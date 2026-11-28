@@ -209,14 +209,84 @@ function tick(dt,w){
   if(g.t>34||distance(g,P)>850){g.stage="fade";g.t=0}
  }else if(g.t>2){record("亡霊遭遇",year,g.x,g.y);ghost=null;nextYear=year+eventDelay(8+Math.random()*15);save()}
 }
+const spiritPortraits=new Map();
+function portrait(kind){
+ if(spiritPortraits.has(kind))return spiritPortraits.get(kind);
+ const tile=document.createElement("canvas");tile.width=216;tile.height=240;
+ const c=tile.getContext("2d");c.scale(2,2);c.translate(54,67);
+ const wraith=kind==="wraith",mimic=kind==="mimic";
+ const ice=wraith?"#cab9ff":mimic?"#acd9ba":"#bbdbea";
+ function shape(path,fill,stroke,width=1){
+  const outline=new Path2D(path);
+  if(fill){c.fillStyle=fill;c.fill(outline);}
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke(outline);}
+ }
+ function wash(x,y,endX,endY,stops){
+  const g=c.createLinearGradient(x,y,endX,endY);
+  stops.forEach(([at,col])=>g.addColorStop(at,col));return g;
+ }
+ c.lineJoin="round";c.lineCap="round";
+ const mantle=wash(-17,-35,19,41,[[0,ice],[.25,"#56616c"],[.48,"#18232d"],[.72,"#414b59"],[1,"#35435b00"]]);
+ shape("M-9 -28 Q-19 -26 -26 -12 Q-28 0 -39 15 Q-28 14 -19 4 Q-22 20 -30 32 Q-18 29 -9 13 Q-12 34 -20 46 Q-7 39 1 22 Q0 38 7 46 Q10 30 15 19 Q22 26 35 27 Q22 16 25 1 Q32 9 41 7 Q28 -6 23 -19 Q17 -28 6 -29 Z",mantle);
+ for(let i=0;i<17;i++){
+  const x=-22+i*2.7,y=-23+Math.abs(i-8)*.9;
+  c.strokeStyle=i%3===0?"#c8e0e866":"#1219248c";c.lineWidth=i%3===0?.7:1.6;
+  c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-4,y+11,x+6,3,x*.89-8+Math.sin(i)*8,18+i%5*4);c.stroke();
+ }
+ // Hinged wrists and tapered, individually curled fingers.
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);if(side===1)c.rotate(wraith?-.44:-.16);
+  shape("M17 -18 Q23 -20 25 -10 L29 0 Q32 -2 32 -8 L34 -10 Q36 -4 33 3 L30 8 Q24 10 22 4 L21 -5 Q17 -3 13 -6 Z",wash(18,-12,32,7,[[0,"#171d2c"],[.6,"#73818a"],[1,ice]]));
+  for(let j=0;j<4;j++){
+   const x=26+j*2.2,y=4-j*.65;c.strokeStyle=j%2?ice:"#a1a9ae";c.lineWidth=1.25-j*.1;
+   c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+2,y+6,x+6+j,y+3,x+6+j,y-2-j*1.35);c.stroke();
+  }c.restore();
+ }
+ c.save();c.translate(-1,-1);c.rotate(mimic?.16:wraith?-.11:-.19);
+ if(!mimic&&!wraith)for(const side of [-1,1]){
+  c.save();c.scale(side,1);shape("M8 -44 C13 -46 17 -52 18 -61 Q17 -54 14 -53 L13 -61 Q11 -49 6 -48 Z","#9aa8ac");c.restore();
+ }
+ const hair=wash(-17,-45,16,-14,[[0,ice],[.19,"#596773"],[.54,"#111726"],[.8,"#242635"],[1,"#6b7282"]]);
+ shape("M-15 -26 C-24 -45 -15 -56 -1 -55 Q15 -58 20 -42 Q22 -32 18 -23 Q16 -16 22 -6 Q12 -8 8 -17 Q2 -13 -4 -14 Q-11 -13 -18 -6 Q-15 -19 -15 -26 Z",hair);
+ const bone=wash(-12,-45,12,-22,[[0,"#fff1da"],[.28,"#dbd4bb"],[.55,"#aab4b0"],[.77,"#74818b"],[1,"#30323d"]]);
+ shape("M-11 -46 Q-6 -52 3 -50 Q13 -49 14 -42 Q16 -36 11 -32 L10 -25 Q6 -22 2 -17 Q-3 -16 -6 -23 L-10 -29 Q-16 -34 -13 -41 Z",bone);
+ shape("M-12 -38 Q-8 -41 -2 -37 Q-4 -31 -9 -33 Q-12 -34 -12 -38 Z","#171b25");
+ shape("M2 -38 Q9 -43 13 -40 Q12 -34 4 -33 Z","#171b25");
+ shape("M0 -37 Q-2 -30 -4 -28 L1 -29 L2 -27",null,"#535a61",.95);
+ shape(wraith?"M-5 -25 Q1 -31 6 -28 Q7 -21 2 -18 Q-3 -17 -5 -25 Z":mimic?"M-9 -29 Q-1 -24 10 -32 Q5 -22 1 -22 Q-5 -23 -9 -29 Z":"M-6 -26 Q1 -29 6 -27 L2 -21 Q-3 -20 -6 -26 Z","#27212b");
+ shape("M-11 -40 Q-7 -44 -2 -40 M3 -40 Q8 -45 12 -43 M-11 -31 L-7 -29",null,"#e7e3d1",.95);
+ shape("M4 -50 L2 -46 L4 -44 L1 -42 M10 -31 L7 -28",null,"#5d646a",.7);
+ // One eye catches the light. The rest of the sockets stay hollow.
+ shape("M5 -37 Q7 -39 9 -38 L7 -36 Z",wraith?"#f6ad98":"#f3f5c8");
+ shape("M-16 -39 Q-18 -57 0 -54 Q7 -55 11 -51 Q-4 -48 -6 -39 Q-10 -32 -15 -28 Q-12 -36 -12 -41 Z",hair);
+ shape("M-2 -53 Q-7 -46 -8 -38 Q-11 -29 -19 -22 Q-13 -32 -13 -39 Q-13 -48 -9 -51 Z","#313843");
+ shape("M6 -52 Q-1 -47 -2 -39 Q-3 -33 -8 -31 Q-4 -37 -5 -41 Q-5 -47 0 -51 Z","#202733");
+ shape("M-13 -46 Q-15 -38 -14 -34 Q-14 -23 -23 -16 M1 -51 Q-5 -44 -5 -39",null,"#879396",.65);
+ if(mimic){
+  shape("M8 -42 Q15 -48 21 -40 L20 -32 L16 -27 L11 -31 Z",bone);
+  shape("M12 -38 L18 -39 Q17 -35 13 -35 Z M14 -32 L18 -34 L16 -31 Z","#272832");
+ }
+ c.restore();spiritPortraits.set(kind,tile);return tile;
+}
+function spiritFigure(ctx,kind,t,scale=1){
+ const image=portrait(kind),sway=Math.sin(t*.72);
+ ctx.save();ctx.rotate(sway*.045);ctx.scale(scale,scale);
+ // The shroud trails the body; the head holds still between uneven tilts.
+ ctx.strokeStyle=kind==="wraith"?"#ba9dde88":"#afc9cb88";ctx.lineWidth=1.2;
+ for(let i=0;i<4;i++){
+  const x=(i-1.4)*9,wave=Math.sin(t+i)*7;
+  ctx.beginPath();ctx.moveTo(x,5);ctx.bezierCurveTo(x-8,21,x+wave,32,x-10+wave,41+i%2*6);ctx.stroke();
+ }
+ ctx.drawImage(image,-54,-67,108,120);ctx.restore();
+}
 function draw(ctx,project,w){
  if(!w||w.mode!=="play")return;
  ctx.save();
  for(const h of hallucinations){
   const v=project(h.x,h.y);if(!v||!Number.isFinite(v.x)||!Number.isFinite(v.y))continue;
   const alpha=Math.max(0,Math.min(.4,h.life/h.maxLife*.38));
-  ctx.globalAlpha=alpha;ctx.fillStyle="#9ad1e3";ctx.shadowColor="#b8dfff";ctx.shadowBlur=9;
-  ctx.beginPath();ctx.ellipse(v.x,v.y-26+Math.sin(h.life*6+h.seed)*4,10,23,0,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(v.x,v.y-17+Math.sin(h.life*6+h.seed)*4);
+  spiritFigure(ctx,ghost?.kind||"mimic",h.life*3+h.seed,.76);ctx.restore();
  }
  ctx.restore();
  // The spirit remains visible as an aura after it enters the player's body.
@@ -233,47 +303,8 @@ function draw(ctx,project,w){
  const g=ghost,q=project(g.x,g.y);if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
  const alpha=g.stage==="fade"?Math.max(0,1-g.t/2):g.stage==="wander"?.30:.82;
  const t=g.t*3+g.seed,bob=Math.sin(t)*4;
- const hue=g.kind==="wraith"?"#c8b7ff":g.kind==="mimic"?"#b4f9d7":"#b5dbf3";
- const glow=g.kind==="wraith"?"#967fe4":g.kind==="mimic"?"#7edec6":"#91d9ff";
- ctx.save();ctx.translate(q.x,q.y-16);ctx.globalAlpha=alpha;ctx.shadowColor=glow;ctx.shadowBlur=15;
- // Fog sheath and three flowing, torn lower hems; no legs or walking gait.
- const halo=ctx.createRadialGradient(0,-10+bob,2,0,-4+bob,50);
- halo.addColorStop(0,"rgba(184,225,247,.24)");halo.addColorStop(1,"rgba(105,160,204,0)");
- ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(0,-2+bob,34,51,0,0,Math.PI*2);ctx.fill();
- for(let i=-1;i<=1;i++){
-  const sway=Math.sin(t*.66+i*1.8)*7;
-  ctx.fillStyle=i===0?hue:glow;ctx.globalAlpha=alpha*(i===0?.31:.20);
-  ctx.beginPath();ctx.moveTo(i*9-8,-3+bob);ctx.quadraticCurveTo(i*14+sway,19+bob,i*16+sway,34+bob+Math.sin(t+i)*5);
-  ctx.quadraticCurveTo(i*15+sway-10,22+bob,i*8+4,-5+bob);ctx.closePath();ctx.fill();
- }
- ctx.globalAlpha=alpha*.66;ctx.fillStyle=hue;
- ctx.beginPath();ctx.moveTo(-15,-18+bob);ctx.bezierCurveTo(-26,-1+bob,-17,13+bob,-9,22+bob);
- ctx.quadraticCurveTo(0,29+bob,5,20+bob);ctx.quadraticCurveTo(24,9+bob,15,-18+bob);ctx.closePath();ctx.fill();
- // Wide broken sleeves and long spectral hands distinguish the silhouette.
- ctx.strokeStyle=hue;ctx.lineCap="round";ctx.lineWidth=7;ctx.globalAlpha=alpha*.76;
- ctx.beginPath();ctx.moveTo(-11,-13+bob);ctx.quadraticCurveTo(-26,-12+bob,-27,6+bob);ctx.moveTo(11,-13+bob);ctx.quadraticCurveTo(27,-12+bob,27,7+bob);ctx.stroke();
- ctx.lineWidth=1.7;ctx.globalAlpha=alpha*.9;ctx.beginPath();
- for(const side of [-1,1])for(let finger=0;finger<3;finger++){
-  const x=side*(26+finger*2),y=6+finger*4+bob;
-  ctx.moveTo(side*27,5+bob);ctx.quadraticCurveTo(x+Math.sin(t+finger)*3,y+8,x,y+10);
- }ctx.stroke();
- // A shaded hood, hollow face, brows, and two independently flickering eyes.
- ctx.globalAlpha=alpha;ctx.fillStyle=hue;ctx.shadowBlur=22;
- ctx.beginPath();ctx.moveTo(-15,-24+bob);ctx.quadraticCurveTo(-16,-53+bob,0,-54+bob);
- ctx.quadraticCurveTo(19,-51+bob,17,-23+bob);ctx.quadraticCurveTo(0,-10+bob,-15,-24+bob);ctx.fill();
- ctx.shadowBlur=0;ctx.fillStyle="#1e3545";ctx.globalAlpha=alpha*.92;
- ctx.beginPath();ctx.ellipse(0,-32+bob,10.5,14,0,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle="#547086";ctx.lineWidth=2.3;ctx.beginPath();ctx.moveTo(-11,-41+bob);ctx.lineTo(-5,-46+bob);ctx.moveTo(11,-41+bob);ctx.lineTo(5,-46+bob);ctx.stroke();
- ctx.globalAlpha=alpha*(.7+.3*Math.sin(t*1.6)**2);ctx.fillStyle="#f1fcff";ctx.shadowColor=glow;ctx.shadowBlur=8;
- ctx.beginPath();ctx.ellipse(-5,-34+bob,2.3,3.5,-.18,0,Math.PI*2);ctx.ellipse(5,-34+bob,2.3,3.5,.18,0,Math.PI*2);ctx.fill();
- ctx.shadowBlur=0;ctx.strokeStyle="#bce7ed";ctx.lineWidth=1;
- ctx.beginPath();ctx.moveTo(-3,-22+bob);ctx.quadraticCurveTo(0,-19+bob,3,-22+bob);ctx.stroke();
- // Orbiting embers visually communicate pursuit and instability.
- for(let i=0;i<4;i++){
-  const a=t*.42+i*Math.PI/2,r=23+i%2*9;
-  ctx.globalAlpha=alpha*(.25+.18*Math.sin(t+i)**2);ctx.fillStyle=glow;
-  ctx.beginPath();ctx.arc(Math.cos(a)*r,-16+bob+Math.sin(a)*19,1.5+i%2,0,Math.PI*2);ctx.fill();
- }
+ ctx.save();ctx.translate(q.x,q.y-16);ctx.globalAlpha=alpha;
+ ctx.save();ctx.translate(0,bob);spiritFigure(ctx,g.kind,t,1.04);ctx.restore();
  if(g.stage==="manifest"){
   ctx.globalAlpha=alpha;ctx.textAlign="center";ctx.font="bold 12px sans-serif";ctx.fillStyle="#effaff";
   if(g.fear>0){
