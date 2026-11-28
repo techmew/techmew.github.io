@@ -509,10 +509,16 @@ function draw(ctx,s,elapsed=0,padding=0){
  const segment=(turn=0,side=0)=>{
   const a=s.dir+turn,dx=Math.cos(a),dy=Math.sin(a),px=-dy,py=dx;
   const sx=s.ownerX+px*side,sy=s.ownerY+py*side;
-  const ex=sx+dx*s.range,ey=sy+dy*s.range,w=s.width+extra;
-  path();ctx.moveTo(sx+px*w,sy+py*w);ctx.lineTo(ex+px*w,ey+py*w);
-  ctx.lineTo(ex-px*w,ey-py*w);ctx.lineTo(sx-px*w,sy-py*w);ctx.closePath();
-  ctx.fill();ctx.stroke();
+  // Ground grit lifts in sequence down the committed lane as the animal braces.
+  ctx.save();ctx.setLineDash([]);ctx.lineCap="round";
+  for(let k=0;k<7;k++){
+   const fraction=(k+.5)/7,spread=(s.width+extra)*(.3+.45*Math.sin(k*2.7));
+   const x=sx+dx*s.range*fraction+px*spread,y=sy+dy*s.range*fraction+py*spread;
+   const lift=3+6*t,drift=4+8*t;
+   ctx.globalAlpha=(.24+.48*t)*(1-.45*fraction);ctx.strokeStyle=k%2?"#ddbd89":"#e8a765";
+   ctx.lineWidth=2.6-t;path();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-dx*4,y-dy*4-lift,x-dx*drift,y-dy*drift-lift);ctx.stroke();
+  }
+  ctx.restore();
  };
  const ring=(x,y,r,width)=>{
   path();ctx.arc(x,y,r+width,0,TWO);ctx.arc(x,y,Math.max(0,r-width),0,TWO,true);

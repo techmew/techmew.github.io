@@ -147,7 +147,84 @@ function record(kind,year,x,y){history.push({kind,year,x:Math.round(x),y:Math.ro
 // Snapshot of the ACTUAL abducting formation; kept after the flying-away event
 // is disposed, until the recorded death image has been composed.
 let lastPlayerCapture=null;
-function resetTransient(){event=null;lastPlayerCapture=null;cooldown=80/3;persist()}
+// Bone flights live only for the current player and encounter. Hull damage is saved with the craft.
+const boneFlights=[],boneBursts=[];
+function throwBone(actor,blocked){
+ if(boneFlights.length>=8)return false;
+ const e=event;let target=null,pos=null,bestThreat=-1,nearest=381;
+ if(e?.stage==="scan"){
+  for(const craft of [e,...(e.wingmen||[])]){
+   const spot=craft===e?e:escortPosition(e,craft),gap=distance(actor,spot);
+   if(gap>380||blocked?.(actor,spot))continue;
+   const tracking=craft===e?e.beam>0:craft.trackingPlayer||craft.playerBeam>0;
+   const threat=tracking?1:0;
+   if(threat>bestThreat||threat===bestThreat&&gap<nearest){target=craft;pos=spot;nearest=gap;bestThreat=threat;}
+  }
+ }
+ const dir=pos&&nearest>1?Math.atan2(pos.y-actor.y,pos.x-actor.x):actor.dir||0;
+ actor.dir=dir;
+ boneFlights.push({owner:actor,event:e,target,x:actor.x,y:actor.y,z:Math.max(actor.groundZ||0,actor.jumpHeight||0)+(actor.r||16)*.8,
+  endX:pos?.x??actor.x+Math.cos(dir)*195,endY:pos?.y??actor.y+Math.sin(dir)*195,age:0,
+  time:target ? .14+Math.min(nearest,380)/1050:.45});
+ return true;
+}
+function updateBones(dt,world){
+ for(let i=boneBursts.length-1;i>=0;i--)if((boneBursts[i].age+=dt)>.48)boneBursts.splice(i,1);
+ for(let i=boneFlights.length-1;i>=0;i--){
+  const shot=boneFlights[i],e=event,craft=shot.target;
+  if(shot.owner!==world.P){boneFlights.splice(i,1);continue;}
+  const live=craft&&shot.event===e&&e?.stage==="scan"&&(craft===e||e.wingmen?.includes(craft));
+  if(live){const spot=craft===e?e:escortPosition(e,craft);shot.endX=spot.x;shot.endY=spot.y;}
+  if((shot.age+=dt)<shot.time)continue;
+  boneFlights.splice(i,1);
+  if(!live||safeBlocked(world,shot,{x:shot.endX,y:shot.endY}))continue;
+  const mother=craft===e,maxHull=mother?(e.formation?6:4):3;
+  craft.hull=Math.max(0,(craft.hull??maxHull)-1);
+  const destroyed=craft.hull===0;
+  boneBursts.push({x:shot.endX,y:shot.endY,z:mother?110:85,age:0,destroyed});
+  const name=mother?(e.formation?"母船":"単独UFO"):"子機";
+  if(mother){
+   e.beam=0;e.npcBeam=0;e.jammed=1.6;e.npcCooldown=1.6;
+  }else{
+   craft.disabled=Math.max(craft.disabled||0,1.6);craft.beam=0;craft.playerBeam=0;craft.trackingPlayer=false;
+  }
+  if(destroyed){
+   if(mother){
+    const lift=e.lifts?.[0];
+    if(lift?.player){world.P._ufoAbducting=false;world.P.stun=0;}
+    else if(!lift?.synthetic&&lift?.rescuedMob)world.mobs.push(lift.rescuedMob);
+    event=null;cooldown=90;encounterClock=0;
+   }else e.wingmen.splice(e.wingmen.indexOf(craft),1);
+   record(name+"撃墜",Math.floor(world.elapsed/120),shot.endX,shot.endY);
+  }
+  world.notify?.(destroyed?name+"を撃墜！":name+"に命中！ 残り"+craft.hull+"発");
+  persist();
+ }
+}
+function drawBone(ctx,x,y,angle){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.strokeStyle="#493e32";ctx.lineWidth=6;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.stroke();ctx.strokeStyle="#fff0c9";ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle="#fff0c9";ctx.beginPath();for(const end of [-6,6])for(const side of [-2,2]){ctx.moveTo(end+2.3,side);ctx.arc(end,side,2.3,0,Math.PI*2);}ctx.fill();ctx.restore();
+}
+function drawBones(ctx,project,world){
+ const p=world.P;
+ if(p?.heldBone){
+  const x=p.x+Math.cos(p.dir)*p.r*.75,y=p.y+Math.sin(p.dir)*p.r*.75;
+  const at=world.projectGroundLabel?.(x,y,Math.max(p.groundZ||0,p.jumpHeight||0)+p.r*.8)||project(x,y);
+  drawBone(ctx,at.x,at.y,-.45);
+ }
+ for(const shot of boneFlights){
+  const t=Math.min(1,shot.age/shot.time),at=world.projectGroundLabel?.(shot.x,shot.y,shot.z)||project(shot.x,shot.y);
+  const end=project(shot.endX,shot.endY),height=shot.target?(shot.target===shot.event?110:85):0;
+  drawBone(ctx,at.x+(end.x-at.x)*t,at.y+(end.y-height-at.y)*t-42*4*t*(1-t),t*12);
+ }
+ for(const burst of boneBursts){
+  const t=burst.age/.48,at=project(burst.x,burst.y),r=(burst.destroyed?52:23)*t;
+  ctx.save();ctx.translate(at.x,at.y-burst.z);ctx.globalAlpha=1-t;ctx.strokeStyle=burst.destroyed?"#ffb454":"#fff29b";ctx.lineWidth=3;
+  ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.moveTo(Math.cos(a)*r*.56,Math.sin(a)*r*.56);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.stroke();ctx.restore();
+ }
+}
+function resetTransient(){boneFlights.length=boneBursts.length=0;event=null;lastPlayerCapture=null;cooldown=80/3;persist()}
 // Debug forcing is immediate; normal era, spawn and cooldown rules remain intact.
 function debugSummon(x,y){
  const e=summon(x,y,false);
@@ -166,6 +243,7 @@ function actorSnapshot(m){
 function beginLift(e,m,spot,player=false){
  if(!e||!m||e.lifts?.length||e.stage!=="scan")return false;
  const lift={actor:actorSnapshot(m),x:Number(m.x)||0,y:Number(m.y)||0,spotX:spot.x,spotY:spot.y,seconds:0,duration:2.4,player,actorId:player?String(m.squadIndividualId||m.ownedId||m.id||""):""};
+ if(!player)lift.rescuedMob={...m};
  e.lifts=[lift];e.beam=0;e.npcBeam=0;e.victim=null;
  if(player){m._ufoAbducting=true;m.hidden=false;m.vx=0;m.vy=0;}
  else{
@@ -200,6 +278,7 @@ function summon(x,y,formation=false,era=100){
 }
 function tick(dt,world){
  if(!world||!world.P||world.mode!=="play")return;
+ if(boneFlights.length||boneBursts.length)updateBones(dt,world);
  const {P,mobs,elapsed}=world,year=Math.floor(elapsed/120),presentEra=eraYear((Number(elapsed)||0)/120);
   // Natural UFOs are unavailable for the first eight calendar years.
   // Do not carry an old world's active craft/alien hazard into YEAR0.
@@ -359,7 +438,8 @@ function tick(dt,world){
   }
   return;
  }
- const e=event;e.t+=dt;
+ const e=event;e.t+=dt;e.jammed=Math.max(0,(e.jammed||0)-dt);
+ if(!e.bonesSupplied&&world.supplyEncounterBones){world.supplyEncounterBones(e.formation?6+(e.wingmen?.length||0)*3:4);e.bonesSupplied=true;}
  if(!Array.isArray(e.lifts))e.lifts=[];
  // Migrate an off-screen, pre-patch encounter without erasing its world state.
  // Do not transport a captured player or NPC in a way that changes death flow.
@@ -462,7 +542,7 @@ function tick(dt,world){
   // Early sightings still hunt wildlife, but a player who stays exposed
   // can be abducted in year zero. A sustained lock is never just a stun.
   const earlyThreat=e.t>=4&&Math.floor((e.t-4)/27)%2===0;
-  const playerSeen=(presentEra>=100||earlyThreat)&&P.hp>0&&!P._ufoAbducting&&!concealed&&!obstructed&&
+  const playerSeen=!e.jammed&&(presentEra>=100||earlyThreat)&&P.hp>0&&!P._ufoAbducting&&!concealed&&!obstructed&&
    distance(P,e)<(presentEra>=180?Math.max(1800,UFO_DETECTION_RANGE):UFO_DETECTION_RANGE);
   if(playerSeen){
    e.lastSeen=.85;e.lastPlayerX=P.x;e.lastPlayerY=P.y;
@@ -760,6 +840,7 @@ function renderWarp(ctx,x,y,r,t,stage,variant){
 }
 function draw(ctx,project,world){
  if(!world||world.mode!=="play")return;
+ drawBones(ctx,project,world);
  // Recorded abductions remain in history; do not render colored circled X street marks.
  for(const site of alienSites){
   const q=project(site.x,site.y);if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y))continue;
@@ -912,6 +993,6 @@ function drawDeathCard(ctx,x,y,w,h){
  renderSaucer(ctx,cx,cy,radius,shot.year,"main");
  ctx.restore();return true;
 }
-function resetWorld(){event=null;lastPlayerCapture=null;cooldown=0;encounterClock=0;history=[];traces=[];alienSites=[];persistTimer=0;try{localStorage.setItem(key,"[]")}catch(_){}persist();return true}
-window.WildUFO={tick,draw,drawDeathCard,resetTransient,resetWorld,summon,debugSummon,history:()=>history.slice(),abductions:()=>history.filter(h=>h.kind.startsWith("NPC誘拐:")||h.kind==="UFO捕獲"),traces:()=>traces.slice(),alienSites:()=>alienSites.slice(),saveState:()=>({event,cooldown,traces:traces.slice(-12),alienSites:alienSites.slice(-4)}),get active(){return event}};
+function resetWorld(){boneFlights.length=boneBursts.length=0;event=null;lastPlayerCapture=null;cooldown=0;encounterClock=0;history=[];traces=[];alienSites=[];persistTimer=0;try{localStorage.setItem(key,"[]")}catch(_){}persist();return true}
+window.WildUFO={tick,draw,throwBone,drawDeathCard,resetTransient,resetWorld,summon,debugSummon,history:()=>history.slice(),abductions:()=>history.filter(h=>h.kind.startsWith("NPC誘拐:")||h.kind==="UFO捕獲"),traces:()=>traces.slice(),alienSites:()=>alienSites.slice(),saveState:()=>({event,cooldown,traces:traces.slice(-12),alienSites:alienSites.slice(-4)}),get active(){return event}};
 })();

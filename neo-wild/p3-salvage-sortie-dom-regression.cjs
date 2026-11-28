@@ -95,8 +95,10 @@ const hitSource=part(game,"function weaponHitDamage(enemy,amount){","function ne
 const damage=new Function("env","with(env){"+hitSource+"return weaponHitDamage;}")(env);
 env.ordinaryMeleeReach=()=>75;
 guardian.strikeDir=0;guardian.windup=.25;guardian.windupTotal=.5;
+let windingActor=null;win.WildDodgeCounter={drawPawDust:(_ctx,m)=>{windingActor=m}};
 api.drawWeaponScrapLabels();
-ok(canvasLabels.some(q=>q.label==="横へ回避"),"windup announces the direction cue");
+eq(windingActor,guardian,"visible dust cue follows the winding guardian");
+delete win.WildDodgeCounter;
 guardian.windup=0;guardian.salvageOpeningUntil=env.elapsed+1.6;
 api.drawWeaponScrapLabels();
 ok(canvasLabels.some(q=>q.label==="反撃"),"miss opens counter cue");

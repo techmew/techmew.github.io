@@ -51,6 +51,11 @@
  }
  // One contact drives the cut, the pressure wave and the trailing hot fragments.
  function bodyPose(m,player,now){
+  if(!player&&(m.windup>0||m.signature)){
+   const sig=m.signature,wind=sig?sig.time:m.windup,total=sig?sig.total:(m.windupTotal||.5);
+   const load=.25+.75*Math.max(0,Math.min(1,1-wind/Math.max(.01,total)));
+   return {angle:sig?.dir??m.strikeDir??m.dir??0,lean:-.36*load,height:1-.31*load};
+  }
   if(player&&m.evadingPounce&&m.pounceTime>0){
    const u=1-Math.min(1,m.pounceTime/(m.pounceDuration||.18)),spring=Math.sin(Math.PI*u);
    return {angle:m.pounceDir,lean:.38*spring,height:.75+.37*spring};
@@ -127,6 +132,20 @@
   }
   c.restore();
  }
+ function drawPawDust(ctx,m,project){
+  const a=m.signature?.dir??m.strikeDir??m.dir??0,r=m.r||18;
+  const left=m.signature?.time??m.windup,total=m.signature?.total??m.windupTotal??.5;
+  const u=Math.max(0,Math.min(1,1-left/Math.max(.01,total)));
+  ctx.save();ctx.lineCap="round";
+  for(const side of [-1,1])for(let j=0;j<3;j++){
+   const travel=r*(.35+u*(.6+j*.19)),width=side*r*(.34+j*.13);
+   const x=m.x-travel*Math.cos(a)-width*Math.sin(a),y=m.y-travel*Math.sin(a)+width*Math.cos(a);
+   const foot=project(x,y,1),trail=project(x-r*.24*Math.cos(a),y-r*.24*Math.sin(a),2+j*2);
+   ctx.globalAlpha=.35+.55*u;ctx.strokeStyle=j===0&&u>.72?"#ffe3a1":"#c5a37b";ctx.lineWidth=1.7+j*.65;
+   ctx.beginPath();ctx.moveTo(foot.x,foot.y);ctx.lineTo(trail.x,trail.y);ctx.stroke();
+  }
+  ctx.restore();
+ }
  function draw(ctx,actor,now,project){
   if(focus&&focus.actor===actor){
    const start=project(focus.x,focus.y,6),end=project(actor.x,actor.y,6);
@@ -174,15 +193,11 @@
    const u=(t.until-now)/.85,r=10+m.r*.35;
    ctx.ellipse(base.x,base.y,r,r*.46,0,Math.PI*(1-u),Math.PI*(1+u));
   }else{
-   const tip=project(m.x+Math.cos(t.angle)*t.reach,m.y+Math.sin(t.angle)*t.reach,3);
-   const a=Math.atan2(tip.y-base.y,tip.x-base.x);
-   ctx.moveTo(base.x,base.y);ctx.lineTo(tip.x,tip.y);
-   ctx.moveTo(tip.x-7*Math.cos(a-.65),tip.y-7*Math.sin(a-.65));ctx.lineTo(tip.x,tip.y);
-   ctx.lineTo(tip.x-7*Math.cos(a+.65),tip.y-7*Math.sin(a+.65));
+   ctx.restore();drawPawDust(ctx,m,project);return;
   }
   ctx.strokeStyle="#17231f";ctx.lineWidth=4;ctx.stroke();
   ctx.strokeStyle=open?"#a6f2cf":m.windup<.16?"#fff0be":"#efaa79";ctx.lineWidth=2;ctx.stroke();
   ctx.restore();
  }
- global.WildDodgeCounter=Object.freeze({begin,sidestep,track,timeScale,miss,strike,draw,bodyPose,finisher});
+ global.WildDodgeCounter=Object.freeze({begin,sidestep,track,timeScale,miss,strike,draw,bodyPose,finisher,drawPawDust});
 })(window);

@@ -5661,18 +5661,9 @@ function drawWeaponScrapLabels(){
   const opening=guard.salvageOpeningUntil>elapsed;
   const winding=guard.windup>0&&Number.isFinite(guard.strikeDir);
   if(winding){
-   // Project both ends at terrain height; the cue follows the committed direction.
-   const dx=Math.cos(guard.strikeDir),dy=Math.sin(guard.strikeDir);
-   const reach=ordinaryMeleeReach(guard);
-   const tip=projectGroundLabel(guard.x+dx*reach,guard.y+dy*reach,4);
-   const base=projectGroundLabel(guard.x,guard.y,4);
-   const angle=Math.atan2(tip.y-base.y,tip.x-base.x);
-   ctx.save();ctx.translate(tip.x,tip.y);ctx.rotate(angle);
-   ctx.strokeStyle=guard.windup<.18?"#fff2b0":"#ffac77";ctx.lineWidth=3;
-   ctx.beginPath();ctx.moveTo(-Math.hypot(tip.x-base.x,tip.y-base.y),0);ctx.lineTo(0,0);
-   ctx.lineTo(-8,-5);ctx.moveTo(0,0);ctx.lineTo(-8,5);ctx.stroke();ctx.restore();
+   window.WildDodgeCounter?.drawPawDust?.(ctx,guard,projectGroundLabel);
   }
-  const cue=opening?"反撃":winding?"横へ回避":"番人";
+  const cue=opening?"反撃":"番人";
   ctx.font="700 11px sans-serif";ctx.strokeStyle="#1b201d";ctx.lineWidth=3;
   ctx.strokeText(cue,pos.x,pos.y-12);ctx.fillStyle=opening?"#a7efd1":winding?"#ffbf91":"#f2e2c2";
   ctx.fillText(cue,pos.x,pos.y-12);
@@ -5813,8 +5804,38 @@ function armAerialPounce(){
  aerialPounceState.set(P,{type:P.type,active:true,spent:false});
  return true;
 }
+function supplyEncounterBones(stock=6){
+ const nearby=carcasses.find(c=>c.type==="bones"&&dist(P,c)<120&&!lineBlocked(P,c));
+ if(nearby){nearby.boneCount=Math.max(stock,nearby.boneCount||3);nearby.ttl=BONE_LIFETIME;return;}
+ for(let i=0;i<12;i++){
+  const angle=(P.dir||0)+i*TWO/12,x=P.x+Math.cos(angle)*40,y=P.y+Math.sin(angle)*40;
+  if(collides(x,y,7,P)||lineBlocked(P,{x,y}))continue;
+  carcasses.push({type:"bones",x,y,r:10,amount:0,ttl:BONE_LIFETIME,boneCount:stock});return;
+ }
+}
+let bonePressConsumed=false;
+function handleBonePress(){
+ bonePressConsumed=false;
+ if(!P||P.hp<=0||P.stun>0||P._ufoAbducting||P.pendingStrike||P.specialWindup>0)return false;
+ if(P.heldBone){
+  if(!window.WildUFO?.throwBone?.(P,lineBlocked))return true;
+  bonePressConsumed=true;P.heldBone=false;playEffect("wing",{volume:.1});saveAuto();return true;
+ }
+ if(P.flying||P.jumpTime>0||P.pounceTime>0||P.groundZ>12)return false;
+ let closest=null,reach=P.r+34;
+ for(const pile of carcasses){
+  if(pile.type!=="bones")continue;
+  const gap=dist(P,pile);
+  if(gap<=reach&&!lineBlocked(P,pile)){closest=pile;reach=gap;}
+ }
+ if(!closest)return false;
+ closest.boneCount=(closest.boneCount??3)-1;
+ if(closest.boneCount<=0)carcasses.splice(carcasses.indexOf(closest),1);
+ bonePressConsumed=true;P.heldBone=true;playEffect("collect",{volume:.12});notify("骨を拾った。もう一度攻撃で投げる");saveAuto();return true;
+}
 function attack(){
- if(mode!=="play"||!P||isControlBlocked())return;
+ if(mode!=="play"||!P||P.heldBone||isControlBlocked())return;
+ if(bonePressConsumed&&(heldActions.touchAttack||heldActions.padAttack||keys.has("j")||keys.has(" ")))return;
  if((P.specialWindup||0)>0)return;
  // One press starts a crow's controlled swoop. The beak strike fires
  // at low altitude without demanding a second tap on a touch screen.
@@ -8462,7 +8483,7 @@ function update(dt){
   isSheltered:insideShelter,
   onAnimalDeath:(m,cause)=>{if(species[m.type])carcasses.push(animalRemains(m));}});
  recordDisasterEncounters();
- window.WildUFO?.tick?.(dt,{P,mobs,elapsed,mode,notify,lineBlocked,beginDeath,WORLD,
+ window.WildUFO?.tick?.(dt,{P,mobs,elapsed,mode,notify,lineBlocked,beginDeath,WORLD,supplyEncounterBones,
   onAnimalDeath:(m,cause)=>{
    if(!m||!species[m.type]||m._ufoDeathProcessed)return;
    m._ufoDeathProcessed=true;m._killRegistered=true;
@@ -9429,6 +9450,10 @@ function nearbyWaterLabel(actor){
  return "";
 }
 function syncHUD(hour){
+ const boneLabel=$("attack-action-label");
+ if(boneLabel&&boneLabel.dataset.holding!==String(!!P?.heldBone)){
+  boneLabel.dataset.holding=String(!!P?.heldBone);boneLabel.textContent=P?.heldBone?"骨を投げる":"連続攻撃";
+ }
  if(!P)return;
  syncSquadHud();
  const setBar=(name,v)=>$(name).style.width=clamp(v,0,100)+"%";
@@ -10902,7 +10927,7 @@ function drawRemainsLabels(){
   if(p.x<27||p.x>vw-27||y<22||y>vh-24)continue;
   ctx.fillStyle=c.type==="bones"?"#263330e8":"#382c29e8";ctx.fillRect(p.x-24,y-11,48,22);
   ctx.strokeStyle=c.type==="bones"?"#f1ebd8":"#e8c2a1";ctx.lineWidth=1.5;ctx.strokeRect(p.x-24,y-11,48,22);
-  ctx.fillStyle=c.type==="bones"?"#fff8e8":"#ffe1c3";ctx.fillText(c.type==="bones"?"骨":"死骸",p.x,y+1);
+  ctx.fillStyle=c.type==="bones"?"#fff8e8":"#ffe1c3";ctx.fillText(c.type==="bones"?"骨 ×"+(c.boneCount??3):"死骸",p.x,y+1);
   if(++shown>=5)break;
  }ctx.restore();
 }
@@ -11274,6 +11299,9 @@ function drawScene(){
   else ctx.fillRect(0,0,WORLD.w,WORLD.h);
  }
  ctx.restore();
+ if(window.WildDodgeCounter?.drawPawDust)for(const m of entities){
+  if(m.strongBoss&&!m.salvageCacheId&&m.hp>0&&(m.windup>0||m.signature))window.WildDodgeCounter.drawPawDust(ctx,m,projectGroundLabel);
+ }
  drawCombatFX(); // Canvas compositing after world view; equally visible on 2D and WebGL.
  if(use3D)drawAligned3DActorStatus();
  if(!use3D)drawNightVision2D(nightAlpha);
@@ -11347,7 +11375,7 @@ function drawScene(){
  }else{previewActor=null;previewPrey=null;}
 
  if(mode!=="dying"){
-  window.WildUFO?.draw?.(ctx,project,{mode,P,
+  window.WildUFO?.draw?.(ctx,project,{mode,P,projectGroundLabel,
    drawAbductee:(c,actor,sx,sy,scale,isPlayer)=>{
     const drawable=isPlayer?P:actor;
     if(!drawable||!Number.isFinite(sx)||!Number.isFinite(sy))return;
@@ -11427,7 +11455,7 @@ function loop(t){
  } finally {requestAnimationFrame(loop);}
 }
 requestAnimationFrame(loop);
-const act=code=>{if(mode!=="play"||isControlBlocked())return;if(code==="jump"&&jump())window.WildFirstSteps?.event?.("jump");if(code==="dash")dash();if(code==="instinct")instinct();if(code==="carry"){if(P.carry)putDownFood();else carryFood();}if(code==="den")upgradeDen();if(code==="eat"&&P.eatCD<=0){P.eatCD=.34;eat()}if(code==="attack")attack()};
+const act=code=>{if(mode!=="play"||isControlBlocked())return;if(code==="jump"&&jump())window.WildFirstSteps?.event?.("jump");if(code==="dash")dash();if(code==="instinct")instinct();if(code==="carry"){if(P.carry)putDownFood();else carryFood();}if(code==="den")upgradeDen();if(code==="eat"&&P.eatCD<=0){P.eatCD=.34;eat()}if(code==="attack"&&!handleBonePress())attack()};
 function keyDown(e){
  const k=e.key.toLowerCase();
  // Menus and pause remain accessible; possession blocks gameplay inputs.
@@ -11439,6 +11467,7 @@ function keyDown(e){
  if(e.repeat&&["shift","q","p","escape","f","l","m","g","h"].includes(k))return;
  const alreadyHeld=keys.has(k);
  if(mode==="play")keys.add(k);
+ if(mode==="play"&&!alreadyHeld&&!e.repeat&&(k==="j"||k===" ")&&handleBonePress())return;
  
  if(mode==="inventory"){if(k==="escape")closeDenInventory();return}
  if(mode==="guide"){if(k==="enter"||k===" "||k==="escape")closeTutorial();return}
@@ -11473,6 +11502,7 @@ document.addEventListener("visibilitychange",()=>{
 window.addEventListener("pagehide",saveAuto);
 window.addEventListener("beforeunload",saveAuto);
 function resetControls(){
+ bonePressConsumed=false;
  ++keyboardDashToken;pounceTouchConsumed=false;
  keys.clear();if(P){resetRush();P.sprintExhausted=false;}joy.id=null;joy.x=0;joy.y=0;gamepadAxes.x=0;gamepadAxes.y=0;
  heldActions.touchAttack=false;heldActions.padAttack=false;heldActions.touchSprint=false;heldActions.padSprint=false;

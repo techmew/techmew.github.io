@@ -124,18 +124,16 @@ const TRACKS=[
  {id:"feather",name:"静か｜Feather Waltz"},
  {id:"heroic",name:"激しい・軽快な管弦楽｜Heroic Age"},
  {id:"bossa",name:"ジャズ｜Bossa Antigua"},
- {id:"silent",name:"無音｜BGMのみオフ"},
- {id:"default",name:"従来のデフォルト｜環境連動"},
- {id:"rush",name:"廃都の残響｜静かなピアノ"},
- {id:"wild",name:"深緑の息吹｜自然と弦"},
- {id:"night",name:"獣の足音｜緊迫の低音"},
- {id:"dawn",name:"夜明けの地平｜広がる旋律"}
+ {id:"default",name:"初期設定｜環境連動"}
 ];
 const TRACK_STORAGE_KEY="wild-reclaim-bgm-choice-v1";
 function loadMusicChoice(){
  try{
   const id=localStorage.getItem(TRACK_STORAGE_KEY);
-  return TRACKS.some(track=>track.id===id)?id:"carefree";
+  if(!id)return "carefree";
+  if(TRACKS.some(track=>track.id===id))return id;
+  if(id==="silent")localStorage.setItem("wild-reclaim-bgm-volume-v1","0");
+  localStorage.setItem(TRACK_STORAGE_KEY,"default");return "default";
  }catch(_){return "carefree"}
 }
 let musicChoice=loadMusicChoice();
@@ -486,13 +484,10 @@ function update(conditions){
   stopComposer();syncRecording(theme,scene.mode||"play");
  }else{
   stopRecording();
-  if(theme==="silent")stopComposer();
-  else{
-   if(!composer||theme!==composer.id&&(musicChoice!=="default"||clock-lastThemeChange>5||theme==="night")){
-    ensureExtraTrack(theme);lastThemeChange=clock;
-   }
-   composerMix(scene.mode||"play");
+  if(!composer||theme!==composer.id&&(musicChoice!=="default"||clock-lastThemeChange>5||theme==="night")){
+   ensureExtraTrack(theme);lastThemeChange=clock;
   }
+  composerMix(scene.mode||"play");
  }
  loopSources.ufo.frequency.setTargetAtTime(scene.ufoLock?169:94,clock,.18);
  for(const [name,value] of Object.entries(targets))loopGains[name].gain.setTargetAtTime(paused?0:value,clock,name==="ufo"?.17:.6);
@@ -572,5 +567,5 @@ function setEnabled(on){
 }
 window.WildAudio={unlock,update,play,playAnimal,preloadAnimal,setEnabled,setMusicChoice,getMusicChoice,setMusicVolume,getMusicVolume,setVolume,getVolume,
  tracks:TRACKS.map(t=>({...t})),fadeForDeath,resetDeathFade,get active(){return started},get enabled(){return enabled},
- get soundtrack(){return TRACKS.find(t=>t.id===(musicChoice==="default"?composer?.id:musicChoice))?.name||TRACKS[0].name}};
+ get soundtrack(){return TRACKS.find(t=>t.id===musicChoice)?.name||TRACKS[0].name}};
 })();
