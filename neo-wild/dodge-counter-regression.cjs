@@ -55,3 +55,12 @@ for(const [style,polygons] of [["claw",4],["jaw",3],["body",9]]){
  assert(paths.some(([k])=>k==="ellipse"));assert(paths.filter(([k])=>k==="closePath").length>=10);
  paths.length=0;d.draw(ctx,p,.99,project);assert.equal(paths.length,0);
 }
+for(const type of ["oldBear","giantBoar","boar"]){
+ const w={};new Function("window",read("dodge-counter.js"))(w);
+ const duel=w.WildDodgeCounter,actor={x:44,y:0,hp:80,r:14},enemy={type,x:0,y:0,r:40,hp:90,windup:.1,windupTotal:.8,strikeDir:0,strongBoss:type!=="boar"};
+ assert(duel.begin(actor,enemy,8,100));assert(!duel.nearMiss(actor,enemy,8.2,clear));
+ assert(Number.isFinite(duel.sidestep(actor,8.2,{x:0,y:1})));
+ actor.y+=9;assert(!duel.nearMiss(actor,enemy,8.24,()=>true));assert(duel.nearMiss(actor,enemy,8.29,clear));
+ assert.equal(duel.timeScale(actor,.01),.22);assert.equal(duel.counterTarget(actor,8.32),enemy);
+ assert(duel.strike(actor,enemy,8.34));assert(!duel.counterTarget(actor,8.35));
+}

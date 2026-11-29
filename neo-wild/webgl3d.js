@@ -454,17 +454,21 @@ function drawStrongAnimal3D(m,clock){
   for(const side of [-1,1]){orb(r*1.06,side*r*.33,r*.60,r*.12,r*.10,r*.12,"#f4da86");orb(r*1.10,side*r*.39,r*.63,r*.04,r*.04,r*.08,"#172521");}
   spike(r*1.76,0,r*.25,r*.24,r*.09,r*.12,"#cb6e75");
  }else if(t==="oldBear"){
+  const lift=window.WildDodgeCounter?.pawLift(m)||0;
   for(const side of [-1,1])for(const front of [-1,1]){
-   const dx=front*r*.64,dy=side*r*.61;
-   orb(dx,dy,r*.34+pace*(front===side?1:-1),r*.29,r*.28,r*.38,"#483a32");
-   for(let k=-1;k<=1;k++)spike(dx+r*.24,dy+k*r*.13,r*.09,r*.07,r*.04,r*.13,"#e7d7b3");
+   const raised=side===-1&&front===1?lift:0;
+   const dx=r*(front*.64+raised*.28),dy=side*r*(.61+raised*.40);
+   const z=r*(.34+raised*2.05)+pace*(front===side?1:-1);
+   if(raised>.02)orb(dx-r*.14,dy+r*.12,(z+r*1.16)*.5,r*.32,r*.31,r*.53,fur);
+   orb(dx,dy,z,r*(.29+raised*.13),r*.28,r*.38,"#483a32");
+   for(let k=-1;k<=1;k++)spike(dx+r*.24,dy+k*r*.13,z-r*.25,r*.07,r*.04,r*(.13+.19*raised),"#efdfbb");
   }
   orb(-r*.08,0,r*.94,r*1.18,r*.88,r*.77,fur);orb(r*.45,0,r*1.24,r*.78,r*.82,r*.80,"#4f3e33");
   orb(r*1.0,0,r*1.02,r*.61,r*.56,r*.55,fur);
   for(const side of [-1,1]){orb(r*.76,side*r*.52,r*1.40,r*.23,r*.21,r*.26,fur);orb(r*1.20,side*r*.32,r*1.17,r*.08,r*.07,r*.08,"#e8bd82");}
   orb(r*1.42,0,r*.89,r*.40,r*.37,r*.30,belly);orb(r*1.72,0,r*.91,r*.14,r*.13,r*.11,"#281f1b");
  }else if(t==="giantBoar"){
-  for(const side of [-1,1])for(const front of [-1,1])orb(front*r*.64,side*r*.58,r*.34+pace*(front===side?1:-1),r*.28,r*.25,r*.38,"#42352e");
+  for(const side of [-1,1])for(const front of [-1,1])orb(r*(front*.64+(front===1?(window.WildDodgeCounter?.scrape(m,side)||0)*.46:0)),side*r*.58,r*.34+pace*(front===side?1:-1),r*.28,r*.25,r*.38,"#42352e");
   orb(-r*.14,0,r*.88,r*1.20,r*.81,r*.72,fur);orb(r*.64,0,r*.98,r*.75,r*.61,r*.59,"#655047");
   for(let i=0;i<8;i++)spike(-r*.83+i*r*.24,0,r*1.43,r*.15,r*.16,r*.43,"#42372d");
   orb(r*1.24,0,r*.77,r*.45,r*.44,r*.37,belly);
@@ -1887,7 +1891,8 @@ function animal(m,player,clock){
  // Feet and real joints are below the torso, and each species has its own proportions.
  for(const s of [-1,1])for(const k of [-1,1]){
   const front=k>0,lead=cat?(s<0?1:.60):fox?.9:large?.53:.65;
-  const dx=k*r*.57+(front?(foreDrive(s,attackReach*lead)-attackPrep*.21)*r:(rushPose===4?-attackReach*r*(cat?.75:fox?.48:.28):0))+(k===s?1:-1)*gait*r*(cat?.34:fox?.34:wolf?.27:.22)+(chargePose&&front?-r*.15:0);
+  const hoof=type==="boar"&&!player&&front?(window.WildDodgeCounter?.scrape(m,s)||0)*r*.48:0;
+  const dx=k*r*.57+hoof+(front?(foreDrive(s,attackReach*lead)-attackPrep*.21)*r:(rushPose===4?-attackReach*r*(cat?.75:fox?.48:.28):0))+(k===s?1:-1)*gait*r*(cat?.34:fox?.34:wolf?.27:.22)+(chargePose&&front?-r*.15:0);
   const dy=s*r*((cat?.25:.45)+crouch*.24)+(front&&cat?attackReach*s*r*.08:0);
   const bob=Math.max(0,gait*(k===s?1:-1))*r*.29*moving+(player&&m.jumpTime>0?r*.18:0)+(front&&kickPose>0?(s<0?1:.35)*r*.48*kickPose:0);
   const pawLift=front?foreDrive(s,attackReach)*r*(cat?.34:fox?.20:.13):(rushPose===4?attackReach*r*.27:0);

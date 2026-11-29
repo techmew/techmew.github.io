@@ -2744,7 +2744,11 @@ function updateBossSignature(m,dt,d){
   m.signature=null;m.swing=Math.max(m.swing||0,.28);
   const cover=insideShelter(P)||lineBlocked(m,P);
   const jumping=(P.jumpHeight||0)>Math.max(22,(P.groundZ||0)+17);
-  if(!cover&&!jumping&&P.inv<=0&&BOSS_PATTERNS.hit(active,P.x,P.y,P.r*.55)){
+  const inStrike=BOSS_PATTERNS.hit(active,P.x,P.y,P.r*.55);
+  const nearDodge=!cover&&window.WildDodgeCounter?.featured?.(m)&&
+   (inStrike||BOSS_PATTERNS.hit(active,P.x-Math.cos(P.pounceDir||0)*32,P.y-Math.sin(P.pounceDir||0)*32,P.r*.55))&&
+   window.WildDodgeCounter.nearMiss(P,m,elapsed,lineBlocked);
+  if(!cover&&!jumping&&!nearDodge&&P.inv<=0&&inStrike){
    const raw=Math.round(species[m.type].damage*active.power*bossStrikePower(m)*(COMBAT_LEVELS?.incoming(m.type,P.level)||1));
    const amount=strongDamageTaken(raw);
    P.hp=Math.max(0,P.hp-amount);P.lastCombatAt=elapsed;
@@ -2766,6 +2770,7 @@ function updateBossSignature(m,dt,d){
  if(!attack)return false;
  if(m.hp<m.maxHp*.45){attack.total*=.88;attack.time=attack.total;}
  m.signature=attack;m.signatureUse=n+1;
+ if(window.WildDodgeCounter?.featured?.(m))window.WildDodgeCounter.begin(P,m,elapsed,attack.range);
  m.signatureCooldown=descriptor.cooldown*(m.hp<m.maxHp*.45?.49:.66)+(m.hp<m.maxHp*.45?0:.45);
  m.attack=Math.max(m.attack,attack.total+.46);
  m.windup=0;m.chargeTime=0;m.aquaticStrike=false;m.vx=0;m.vy=0;
@@ -5821,6 +5826,14 @@ let bonePressConsumed=false;
 function handleBonePress(){
  bonePressConsumed=false;
  if(!P||P.hp<=0||P.stun>0||P._ufoAbducting||P.pendingStrike||P.specialWindup>0)return false;
+ const counter=window.WildDodgeCounter?.counterTarget?.(P,elapsed);
+ if(counter&&dist(P,counter)<=P.r+counter.r+92&&!lineBlocked(P,counter)&&Math.abs((P.groundZ||0)-(counter.groundZ||0))<22){
+  const angle=Math.atan2(counter.y-P.y,counter.x-P.x),travel=Math.min(55,Math.max(0,dist(P,counter)-P.r-counter.r-12));
+  move(P,Math.cos(angle)*travel,Math.sin(angle)*travel);
+  P.dir=angle;P.pounceTime=0;P.pounceRemaining=0;P.evadingPounce=false;P.jumpHeight=P.groundZ||0;
+  P.rushActiveStep=1;P.jumpDive=false;P.pendingStrike=true;P.attackAction=.38;P.atk=Math.max(.26,P.atk||0);
+  resolveAttack(counter);bonePressConsumed=true;return true;
+ }
  if(P.heldBone){
   if(!window.WildUFO?.throwBone?.(P,lineBlocked))return true;
   bonePressConsumed=true;P.heldBone=false;playEffect("wing",{volume:.1});saveAuto();return true;
@@ -5957,7 +5970,7 @@ function resolveBoarDashImpact(x0,y0,x1,y1,isCharging){
  return count;
 }
 function meleeContacts(aerialContact,motion){
- const rear=motion==="hind"&&!P.jumpDive;
+ const rear=motion==="hind"&&!P.jumpDive&&!(aerialContact&&window.WildDodgeCounter?.counterTarget?.(P,elapsed)===aerialContact);
  const precise=["beak","tongue","jaw"].includes(motion);
  const facing=P.dir+(rear?Math.PI:0);
  const contacts=[];
@@ -9311,6 +9324,8 @@ function update(dt){
       if(m.type==="giantGorilla"&&m.stun<=0&&dist(P,m)>P.r+m.r+37){
        const dir=m.strikeDir,rx=m.x+Math.cos(dir)*m.r*.9,ry=m.y+Math.sin(dir)*m.r*.9;
        m.rock={x:rx,y:ry,vx:Math.cos(dir)*540,vy:Math.sin(dir)*540,ttl:.52};label(m.x,m.y-m.r-35,"投石！","#f1d5b6");
+      }else if(m.type==="oldBear"&&m.stun<=0&&dStrike<reach+20&&Math.abs(delta)<1.1&&window.WildDodgeCounter?.nearMiss?.(P,m,elapsed,lineBlocked)){
+       m.stun=Math.max(m.stun,.38);
       }else if(m.stun<=0&&P.inv<=0&&(P.jumpHeight||0)<22&&dStrike<reach&&(overlap||Math.abs(delta)<(m.attackVariation?.arc||.92))&&(overlap||!lineBlocked(m,P))){
        const damage=(P.lastCombatAt=elapsed,strongDamageTaken(Math.round(s.damage*rainStrength(m.type)*(m.strongBoss?bossStrikePower(m):(m.damageScale||enemyDamageFactor()))*(STRONG_ATTACK_PROFILES[m.type]?.damage||1)*(m.attackVariation?.power||1)*(COMBAT_LEVELS?.incoming(m.type,P.level)||1))));
        {applyWildHit(m,damage);interruptRush();P.inv=.42;shake=9;flash=.23;
@@ -9359,7 +9374,10 @@ function update(dt){
    if(charging){
     const ddx=m.x-ox,ddy=m.y-oy,denom=ddx*ddx+ddy*ddy;
     const t=denom>0?clamp(((P.x-ox)*ddx+(P.y-oy)*ddy)/denom,0,1):0;
-    if(!m.chargeHit&&(P.jumpHeight||0)<22&&denom>1&&Math.hypot(P.x-ox-t*ddx,P.y-oy-t*ddy)<Math.max(12,P.r*.72+m.r*.68)&&((P.x-ox)*Math.cos(m.chargeDir)+(P.y-oy)*Math.sin(m.chargeDir))>=-Math.min(P.r,m.r)*.35&&!lineBlocked(m,P)){
+    if(!m.chargeHit&&(m.type==="boar"||m.type==="giantBoar")&&
+     Math.hypot(P.x-ox-t*ddx,P.y-oy-t*ddy)<P.r+m.r+14&&window.WildDodgeCounter?.nearMiss?.(P,m,elapsed,lineBlocked)){
+     m.chargeTime=0;m.stun=Math.max(m.stun,.45);
+    }else if(!m.chargeHit&&(P.jumpHeight||0)<22&&denom>1&&Math.hypot(P.x-ox-t*ddx,P.y-oy-t*ddy)<Math.max(12,P.r*.72+m.r*.68)&&((P.x-ox)*Math.cos(m.chargeDir)+(P.y-oy)*Math.sin(m.chargeDir))>=-Math.min(P.r,m.r)*.35&&!lineBlocked(m,P)){
      m.chargeHit=true;m.chargeTime=0;
      if(P.inv<=0){
       const damage=(P.lastCombatAt=elapsed,strongDamageTaken(Math.round(s.damage*rainStrength(m.type)*(m.strongBoss?bossStrikePower(m):(m.damageScale||enemyDamageFactor()))*(STRONG_ATTACK_PROFILES[m.type]?.damage||1)*(m.attackVariation?.power||1)*(COMBAT_LEVELS?.incoming(m.type,P.level)||1))));
@@ -10196,13 +10214,16 @@ function drawStrongCreature2D(o,r,fur,light,pace,oval,triangle,attackReach){
   triangle([r*1.54,0,r*1.96,-r*.13,r*1.8,0,r*1.96,r*.13],"#c97078");
   if(attackReach>.1)oval(r*1.48,r*.12,r*.35,r*.10,"#21362b");
  }else if(t==="oldBear"){
-  for(const side of [-1,1])for(const x of [-.67,.60])oval(r*x,side*r*.68+pace*side,r*.34,r*.38,"#473b32");
+  const lift=window.WildDodgeCounter?.pawLift(o)||0;
+  for(const side of [-1,1])for(const x of [-.67,.60])if(side!==-1||x<0||!lift)oval(r*x,side*r*.68+pace*side,r*.34,r*.38,"#473b32");
   oval(-r*.08,0,r*1.15,r*.89,fur);oval(r*.32,0,r*.77,r*.77,"#503d32");oval(r*.88,0,r*.65,r*.61,fur);
   for(const side of [-1,1]){oval(r*.61,side*r*.57,r*.24,r*.22,fur);oval(r*1.02,side*r*.33,r*.075,r*.09,"#f4c58d");}
   oval(r*1.38,0,r*.38,r*.33,light);oval(r*1.68,0,r*.13,r*.11,"#251c1a");
   for(const side of [-1,1])for(let k=0;k<3;k++)triangle([r*.82,side*r*(.62+k*.13),r*1.05,side*r*(.71+k*.13),r*.98,side*r*(.54+k*.13)],"#e7d9b7");
+  if(lift){ctx.save();ctx.translate(r*.46,-r*.45);ctx.rotate(-lift*.96);oval(r*.48,0,r*.65,r*.29,fur);oval(r*.98,0,r*.39,r*.32,"#765747");
+   for(let i=-1;i<=1;i++)triangle([r*1.19,i*r*.14-r*.04,r*1.55,i*r*.14-r*.10,r*1.19,i*r*.14+r*.07],"#f1dfb7");ctx.restore()}
  }else if(t==="giantBoar"){
-  for(const side of [-1,1])for(const x of [-.62,.57])oval(r*x,side*r*.61+pace*side,r*.32,r*.37,"#3f332c");
+  for(const side of [-1,1])for(const x of [-.62,.57])oval(r*(x+(x>0?(window.WildDodgeCounter?.scrape(o,side)||0)*.43:0)),side*r*.61+pace*side,r*.32,r*.37,"#3f332c");
   for(let k=0;k<8;k++)triangle([r*(-.85+k*.24),-r*.62,r*(-.74+k*.24),-r*.98,r*(-.58+k*.24),-r*.65],"#44382d");
   oval(-r*.10,0,r*1.17,r*.80,fur);oval(r*.77,0,r*.68,r*.59,"#655146");
   oval(r*1.31,0,r*.36,r*.41,light);oval(r*1.52,-r*.12,r*.08,r*.08,"#42342e");oval(r*1.52,r*.12,r*.08,r*.08,"#42342e");
@@ -10623,7 +10644,7 @@ function drawCreature(o,isPlayer){
   for(let i=0;i<7;i++)triangle([-r*.7+i*r*.21,-r*.63,-r*.6+i*r*.21,-r*.94,-r*.45+i*r*.21,-r*.66],"#4f4339");
   for(const sign of [-1,1]){
    oval(-r*.4,sign*r*.64+pace*sign,r*.34,r*.31,"#4d4137");
-   oval(r*.54,sign*r*.61-pace*sign,r*.32,r*.34,"#55433b");
+   oval(r*(.54+(window.WildDodgeCounter?.scrape(o,sign)||0)*.43),sign*r*.61-pace*sign,r*.32,r*.34,"#55433b");
   }
   oval(-r*.05,0,r*1.01,r*.83,fur);
   oval(r*.67,0,r*.63,r*.57,"#766058");
@@ -11317,7 +11338,8 @@ function drawScene(){
  }
  ctx.restore();
  if(window.WildDodgeCounter?.drawPawDust)for(const m of entities){
-  if(m.strongBoss&&!m.salvageCacheId&&m.hp>0&&(m.windup>0||m.signature))window.WildDodgeCounter.drawPawDust(ctx,m,projectGroundLabel);
+  if(m.hp>0&&window.WildDodgeCounter.featured(m)&&(m.windup>0||m.signature||m.swing>0||m.chargeTime>0))window.WildDodgeCounter.drawStrike(ctx,m,projectGroundLabel);
+  if((m.strongBoss||m.type==="boar")&&m.type!=="oldBear"&&!m.salvageCacheId&&m.hp>0&&(m.windup>0||m.signature))window.WildDodgeCounter.drawPawDust(ctx,m,projectGroundLabel);
  }
  drawCombatFX(); // Canvas compositing after world view; equally visible on 2D and WebGL.
  if(use3D)drawAligned3DActorStatus();
@@ -11407,7 +11429,9 @@ function drawScene(){
   window.WildFloodRescue?.draw?.(ctx,project,{P,mobs,elapsed,mode,lineBlocked,
    floodDepth:(x,y)=>window.WildDisaster?.floodDepth?.(x,y,elapsed/120)||0,
    isPrey:m=>!!species[m.type]?.prey});
-  if(mode==="play"&&P)window.WildDodgeCounter?.draw(ctx,P,elapsed,projectGroundLabel);
+  if(mode==="play"&&P)window.WildDodgeCounter?.draw(ctx,P,elapsed,projectGroundLabel,pos=>{
+   ctx.translate(pos.x,pos.y);ctx.transform(VIEW.a,VIEW.b,VIEW.c,VIEW.d,0,0);ctx.translate(-P.x,-P.y);drawCreature(P,true);
+  });
   drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
   if(mode==="play"&&P)window.WildPackTactics?.draw?.(ctx,project(P.x,P.y),dpr,elapsed);
  }else if(deathSharePending){
