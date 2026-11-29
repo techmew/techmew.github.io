@@ -962,6 +962,28 @@ function makeGiraffe(data){
  lineShadow(root,.85);
  return withSpeciesLocomotion(data,{root,bodyGroup,legs,arms,tail,neck,animate(){}});
 }
+// Smooth, continuous anatomical lofts: elliptical cross sections along the spine.
+function anatomyLoft(parent,material,sections,detail=24){
+ const p=[],idx=[],uv=[],rings=sections.length;
+ for(let i=0;i<rings;i++){
+  const [z,y,rx,ry]=sections[i];
+  for(let j=0;j<=detail;j++){const th=j*Math.PI*2/detail;
+   p.push(Math.cos(th)*Math.max(.001,rx),y+Math.sin(th)*Math.max(.001,ry),z);
+   uv.push(j/detail,i/(rings-1));
+   if(i<rings-1&&j<detail){const a=i*(detail+1)+j,b=a+detail+1;idx.push(a,a+1,b,a+1,b+1,b);}
+  }
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ // Weld normals at the longitudinal seam without changing UVs.
+ const n=g.attributes.normal;for(let i=0;i<rings;i++){const a=i*(detail+1),b=a+detail;const v=new T.Vector3(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z);}
+ const mesh=new T.Mesh(g,material);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function anatomicalPlate(parent,material,x,y,z,width,height,depth){
+ // Rounded, tapered bony plate, with a thick embedded base.
+ const shape=new T.Shape();shape.moveTo(-width*.54,0);shape.quadraticCurveTo(-width*.7,height*.37,-width*.27,height*.78);shape.quadraticCurveTo(0,height*1.15,width*.18,height*.83);shape.quadraticCurveTo(width*.58,height*.52,width*.49,0);shape.closePath();
+ const geo=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:depth*.23,bevelSize:depth*.23,bevelSegments:2,steps:1,curveSegments:7});
+ const mesh=new T.Mesh(geo,material);mesh.position.set(x,y,z);mesh.rotation.y=Math.PI/2;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
 function buildUnscaledBeast(data){
  if(data.kind==='giraffe')return makeGiraffe(data);
  if(KAIJU_SPECS[data.kind])return makeOriginalKaiju(data);
@@ -1047,12 +1069,12 @@ function buildUnscaledBeast(data){
  if(quad){
   const massive=['elephant','hippo','rhino','mammoth','woollyrhino','cavebear','dragon','triceratops','stegosaurus','ankylosaurus'].includes(k);
   const runnerHorse=['deer','unicorn','pegasus'].includes(k);
-  const broad=massive?.68:runnerHorse?.40:.46;
-  const length=massive?1.18:runnerHorse?1.04:.87;
+  const broad=({elephant:.77,mammoth:.82,hippo:.83,rhino:.66,woollyrhino:.71,cavebear:.60,ankylosaurus:.81,stegosaurus:.56,triceratops:.65,tiger:.39,wolf:.32,direwolf:.38,smilodon:.46}[k]|| (massive?.68:runnerHorse?.40:.46));
+  const length=({elephant:1.38,mammoth:1.36,hippo:1.25,rhino:1.30,woollyrhino:1.28,stegosaurus:1.40,ankylosaurus:1.37,tiger:1.09,wolf:.98,direwolf:1.03,smilodon:.96}[k]|| (massive?1.18:runnerHorse?1.04:.87));
   const hipY=massive?1.34:runnerHorse?1.20:1.06;
-  const bh=massive?.57:runnerHorse?.42:.37;
-  b(bodyGroup,coat,0,hipY,0,broad,bh,length,24);
-  b(bodyGroup,light,0,hipY+.11,length*.37,broad*.72,bh*.74,.38,19);
+  const bh=({elephant:.70,mammoth:.76,hippo:.67,rhino:.61,woollyrhino:.65,cavebear:.61,stegosaurus:.62,ankylosaurus:.46,tiger:.38,wolf:.32,direwolf:.37}[k]|| (massive?.57:runnerHorse?.42:.37));
+  anatomyLoft(bodyGroup,coat,[[-length,hipY,.02,.04],[-length*.82,hipY,broad*.65,bh*.64],[-length*.44,hipY,broad*.90,bh*.88],[0,hipY,broad,bh],[length*.45,hipY+.035,broad*.90,bh*.94],[length*.80,hipY+.08,broad*.65,bh*.68],[length,hipY+.10,.07,.10]]);
+  b(bodyGroup,coat,0,hipY+.05,length*.37,broad*.69,bh*.70,.36,20);
   if(['hippo','rhino','woollyrhino','boar','mammoth','elephant'].includes(k)){
    b(bodyGroup,coat,0,hipY+.02,length*.48,broad*.91,bh*.89,.48,20);
   }
@@ -1061,9 +1083,10 @@ function buildUnscaledBeast(data){
   const headY=massive?1.58:runnerHorse?1.79:1.42;
   const faceW=['mammoth','elephant','hippo'].includes(k)?broad*.60:runnerHorse?.23:.30;
   animalHead(bodyGroup,length+.38,headY,faceW,massive?.35:.28,runnerHorse?.47:.34);
-  for(let side of [-1,1]){
-   const ear=b(bodyGroup,coat,side*(faceW+.12),headY+.23,length+.22,massive?.19:.105,massive?.20:.17,.085);
-   ear.rotation.z=side*.35;
+  if(!dinoArmored)for(let side of [-1,1]){
+   const elephant=k==='elephant',mammoth=k==='mammoth',hippo=k==='hippo';
+   const ear=b(bodyGroup,coat,side*(faceW+(elephant?.18:mammoth?.055:.065)),headY+(elephant?-.02:.23),length+.26,elephant?.39:mammoth?.14:hippo?.078:massive?.15:.105,elephant?.62:mammoth?.20:hippo?.09:massive?.17:.17,elephant?.065:.075,18);
+   ear.rotation.z=side*(elephant?.30:.25);ear.rotation.y=side*.18;
   }
   if(runnerHorse||['rhino','woollyrhino','triceratops'].includes(k)){
    for(let side of [-1,1]){const legGap=runnerHorse?.78:.82;limb(.69,.55,side*length*.74,1, broad*.63,runnerHorse?.115:.20,.24,hipY-.17);limb(.69,.55,side*length*.74,-1,broad*.63,runnerHorse?.115:.20,.24,hipY-.17)}
@@ -1077,26 +1100,30 @@ function buildUnscaledBeast(data){
    // Curved trunk and paired tusks distinguish the elephant and mammoth in silhouette.
    const z=length+.72,y=headY-.12;
    trunk=new T.Group();trunk.position.set(0,y,z);bodyGroup.add(trunk);
-   t(trunk,[0,0,0],[0,-.34,.24],.13,coat,.105);
-   t(trunk,[0,-.34,.24],[0,-.77,.39],.105,coat,.077);
-   t(trunk,[0,-.77,.39],[0,-.98,.54],.074,coat,.066);
+   // Smooth curved trunk instead of three disconnected-looking cylinders.
+   const points=[[0,0,0],[0,-.23,.17],[0,-.52,.24],[0,-.82,.33],[0,-1.04,.53]];
+   for(let i=0;i<points.length-1;i++){const a=points[i],q=points[i+1],ra=.16-i*.022,rb=ra-.022;t(trunk,a,q,ra,coat,rb);b(trunk,coat,...q,rb,rb,rb,14);}
+   for(const side of [-1,1])b(trunk,mouth,side*.036,-1.04,.581,.022,.026,.012,10);
    for(let side of [-1,1]){
     t(bodyGroup,[side*.20,headY-.18,length+.64],[side*.38,headY-.30,length+1.04],.095,tusk,.066);
     t(bodyGroup,[side*.38,headY-.30,length+1.04],[side*.43,headY+.04,length+1.23],.066,tusk,.012);
    }
    if(k==='mammoth'){
-    for(let i=0;i<20;i++){const angle=i*2.39996,z=-.9+(i*.18)%2;
-      b(bodyGroup,shade,Math.cos(angle)*broad*.88,hipY+Math.sin(angle)*bh*.86,z,.13,.18,.17,9)}
-    b(bodyGroup,shade,0,headY+.29,length+.35,.38,.20,.21);
+    coat.map=furMaterialTexture;coat.needsUpdate=true;
+    b(bodyGroup,coat,0,hipY+bh*.53,length*.35,broad*.80,bh*.66,length*.49,22);
+    b(bodyGroup,coat,0,headY+.29,length+.35,.38,.25,.25,20);
    }
   }
   if(['rhino','woollyrhino'].includes(k)){
    spike(bodyGroup,tusk,0,headY+.11,length+.78,.55,-.55,.16);
    spike(bodyGroup,tusk,0,headY+.28,length+.60,.28,-.45,.10);
-   if(k==='woollyrhino')for(let i=0;i<22;i++){
-    b(bodyGroup,shade,Math.cos(i*2.4)*broad*.84,hipY+Math.sin(i*2.4)*bh*.7,-.85+i*.083,.125,.13,.12,8)}
+   if(k==='woollyrhino'){coat.map=furMaterialTexture;coat.needsUpdate=true;b(bodyGroup,coat,0,hipY+bh*.50,length*.32,broad*.72,bh*.61,length*.48,20);}
   }
-  if(k==='hippo'){b(bodyGroup,light,0,headY-.20,length+.80,.39,.24,.37,18);b(bodyGroup,mouth,0,headY-.37,length+1.01,.31,.065,.16)}
+  if(k==='hippo'){
+   b(bodyGroup,coat,0,headY-.16,length+.78,.45,.29,.40,22);
+   b(bodyGroup,shade,0,headY-.34,length+.85,.43,.12,.34,18);
+   for(const side of [-1,1]){b(bodyGroup,coat,side*.21,headY+.18,length+.54,.13,.12,.15,16);b(bodyGroup,eye,side*.23,headY+.21,length+.66,.038,.033,.028,12);b(bodyGroup,mouth,side*.22,headY+.005,length+1.04,.055,.033,.042,12);}
+  }
   if(k==='boar'){for(let side of [-1,1]){spike(bodyGroup,tusk,side*.21,headY-.28,length+.74,.25,-.28,.08);spike(bodyGroup,shade,side*.23,headY+.27,length+.25,.28,0,.11)}}
   if(k==='smilodon'){for(let side of [-1,1]){const tooth=cone(bodyGroup,tusk,side*.145,headY-.30,length+.70,.015,.075,.36);tooth.rotation.z=Math.PI}}
   if(k==='wolf'||k==='direwolf'||k==='cerberus'){for(let side of [-1,1])spike(bodyGroup,shade,side*.17,headY+.29,length+.31,.27,0,.09)}
@@ -1131,8 +1158,9 @@ function buildUnscaledBeast(data){
     for(let side of [-1,1])spike(bodyGroup,tusk,side*.26,headY+.31,length+.57,.62,-.38,.12);
     spike(bodyGroup,tusk,0,headY-.10,length+.85,.25,-.55,.11);
    }
-   if(k==='stegosaurus')for(let i=0;i<8;i++){
-    const zz=-length+i*length*.29;spike(bodyGroup,i%2?shade:armor,i%2?.13:-.13,hipY+bh*.64,zz,.42+Math.sin(i*.44)*.28,0,.22);
+   if(k==='stegosaurus')for(let i=0;i<11;i++){
+    const u=i/10,zz=-length*.82+u*length*1.62,h=.19+Math.sin(Math.PI*u)*.56;
+    anatomicalPlate(bodyGroup,i%2?shade:armor,i%2?.13:-.13,hipY+bh*Math.sqrt(Math.max(.1,1-(zz/length)**2))-.10,zz,.22+Math.sin(Math.PI*u)*.16,h,.075);
    }
    if(k==='ankylosaurus'){
     for(let i=0;i<24;i++)spike(bodyGroup,armor,(i%2?1:-1)*(broad*.62),hipY+bh*.75,-length+(i%12)*(length/5.5),.14,0,.12);
@@ -1144,7 +1172,8 @@ function buildUnscaledBeast(data){
    t(tg,[0,0,0],[0,-.15,-.58],.10,coat,.08);
    t(tg,[0,-.15,-.58],[0,-.32,-1.04],.075,shade,.033);
    if(k==='ankylosaurus')b(tg,armor,0,-.35,-1.08,.34,.22,.30,12);
-   if(k==='stegosaurus'||k==='dragon')for(let i=0;i<4;i++)spike(tg,horn,0,-.13,-.35-i*.2,.22,.8,.075);
+   if(k==='stegosaurus')for(const side of [-1,1])for(let i=0;i<2;i++)t(tg,[side*.035,-.24-i*.07,-.77-i*.20],[side*(.31-i*.06),-.08-i*.06,-.92-i*.20],.072,horn,.005);
+   if(k==='dragon')for(let i=0;i<4;i++)spike(tg,horn,0,-.13,-.35-i*.2,.22,.8,.075);
    tail=tg;
   }
  }else if(theropod||bird){
@@ -1152,8 +1181,12 @@ function buildUnscaledBeast(data){
   const longNeck=['moa','gallimimus','parasaurolophus','terrorbird'].includes(k);
   const big=['carnotaurus','trex','spinosaurus'].includes(k);
   const bodyY=bird?.99:(big?1.70:1.32),bodyW=bird?(k==='dodo'?.46:.38):(big?.56:.35);
-  const bodyL=bird?(k==='dodo'?.63:.69):(big?1.10:.78);
-  b(bodyGroup,coat,0,bodyY,-.02,bodyW,bird?(k==='dodo'?.57:.40):(big?.51:.36),bodyL,22);
+  const bodyL=bird?(k==='dodo'?.63:.69):({spinosaurus:1.27,trex:1.10,carnotaurus:1.07,gallimimus:.83,velociraptor:.64,deinonychus:.81,parasaurolophus:1.07}[k]||.78);
+  const bodyH=bird?(k==='dodo'?.57:.40):(big?.51:.36);
+  anatomyLoft(bodyGroup,coat,[
+   [-bodyL,bodyY-.02,.01,.01],[-bodyL*.82,bodyY,bodyW*.65,bodyH*.63],[-bodyL*.42,bodyY,bodyW*.94,bodyH*.94],
+   [0,bodyY,bodyW,bodyH],[bodyL*.42,bodyY+.04,bodyW*.83,bodyH*.88],[bodyL*.76,bodyY+.12,bodyW*.54,bodyH*.58],[bodyL,bodyY+.18,.06,.08]]);
+  if(!bird)for(const side of [-1,1])b(bodyGroup,coat,side*bodyW*.48,bodyY-.20,-bodyL*.25,bodyW*.48,bodyH*.72,bodyL*.40,20);
   const neckTop=longNeck?bodyY+.72:bodyY+.40;
   if(longNeck){
    t(bodyGroup,[0,bodyY+.10,bodyL*.55],[0,neckTop,bodyL*.82],.16,coat,.095);
@@ -1163,17 +1196,28 @@ function buildUnscaledBeast(data){
   }
   const hy=longNeck?neckTop+.10:bodyY+.37;
   const hz=longNeck?bodyL+0.53:bodyL+.66;
-  b(bodyGroup,coat,0,hy,hz,big?.36:bird?.23:.24,.24,big?.50:.32);
-  b(bodyGroup,light,0,hy-.14,hz+.24,.20,.11,.24);
-  eyesPair(bodyGroup,big?.28:.20,hy+.07,hz+.18,big?.055:.044);
   if(bird){
+   b(bodyGroup,coat,0,hy,hz,.22,.23,.29,20);
+   eyesPair(bodyGroup,.17,hy+.065,hz+.15,.037);
    const beak=b(bodyGroup,k==='terrorbird'?horn:gold,0,hy-.07,hz+.40,k==='terrorbird'?.20:.15,.095,k==='terrorbird'?.46:.31);
    beak.rotation.x=.11;
    for(let side of [-1,1])b(bodyGroup,shade,side*bodyW,bodyY+.14,.13,.20,.24,.29,12);
   }else{
-   b(bodyGroup,mouth,0,hy-.21,hz+.40,big?.25:.17,.06,big?.23:.16);
-   if(['trex','carnotaurus','spinosaurus','velociraptor','deinonychus'].includes(k))
-    for(let side of [-1,1])for(let i=0;i<3;i++)spike(bodyGroup,tusk,side*(.08+i*.045),hy-.23,hz+.44,.10,Math.PI,.027);
+   const duck=k==='parasaurolophus'||k==='gallimimus',spino=k==='spinosaurus',rex=k==='trex',carno=k==='carnotaurus';
+   const w=rex?.36:spino?.22:carno?.29:duck?.17:.20,hh=rex?.34:carno?.29:spino?.20:duck?.17:.21;
+   const len=spino?.95:rex?.69:carno?.39:duck?.44:.48;
+   // Continuous skull, broad rear cranium and tapered rostrum.
+   anatomyLoft(bodyGroup,coat,[[hz-.34,hy,.04,.06],[hz-.23,hy,w*.76,hh*.72],[hz,hy,w,hh],[hz+len*.38,hy-.035,w*.79,hh*.70],[hz+len*.79,hy-.07,w*.55,hh*.42],[hz+len,hy-.08,.035,.035]]);
+   anatomyLoft(bodyGroup,duck?horn:shade,[[hz-.19,hy-hh*.56,.03,.02],[hz,hy-hh*.70,w*.80,hh*.32],[hz+len*.38,hy-hh*.66,w*.68,hh*.21],[hz+len*.85,hy-hh*.48,w*.40,hh*.15],[hz+len,hy-hh*.40,.03,.025]],20);
+   for(const side of [-1,1]){
+    b(bodyGroup,shade,side*w*.77,hy+hh*.40,hz+.035,w*.28,hh*.20,.13,14);
+    b(bodyGroup,eye,side*w*.91,hy+hh*.23,hz+.065,.037,.038,.041,12);
+    b(bodyGroup,mouth,side*w*.49,hy-.035,hz+len*.75,.024,.022,.038,10);
+    if(!duck)for(let i=0;i<6;i++){
+     const q=(i+1)/8,xx=side*w*(.72-.36*q),zz=hz+len*q,yy=hy-hh*(.55-.14*q);
+     tube(bodyGroup,[xx,yy,zz],[xx,yy-hh*.20,zz+.012],.016,tusk,.003);
+    }
+   }
   }
   for(let side of [-1,1]){
    const legY=bird?bodyY-.29:bodyY-.35;
@@ -1187,15 +1231,22 @@ function buildUnscaledBeast(data){
     arms.push({sh:arm,side});
    }
    const tg=new T.Group();tg.position.set(0,bodyY-.05,-bodyL*.64);bodyGroup.add(tg);
-   t(tg,[0,0,0],[0,-.10,-.65],bodyW*.47,coat,bodyW*.28);
-   t(tg,[0,-.10,-.65],[0,-.27,-1.3],bodyW*.28,coat,.08);
-   t(tg,[0,-.27,-1.3],[0,-.36,-1.75],.08,shade,.015);
+   const tailL=({trex:2.10,spinosaurus:2.25,carnotaurus:1.96,velociraptor:1.65,deinonychus:1.85,gallimimus:1.65,parasaurolophus:1.82}[k]||1.75);
+   anatomyLoft(tg,coat,[[-tailL,-.19,.009,.009],[-tailL*.80,-.12,bodyW*.10,bodyW*.14],[-tailL*.52,-.06,bodyW*.24,bodyW*(k==='spinosaurus'?.51:.30)],[-tailL*.25,-.025,bodyW*.40,bodyW*(k==='spinosaurus'?.63:.47)],[0,0,bodyW*.62,bodyW*.67],[.16,0,bodyW*.50,bodyW*.48]],20);
    tail=tg;
   }
   if(k==='parasaurolophus')t(bodyGroup,[0,hy+.1,hz-.05],[0,hy+.72,hz-.47],.09,shade,.025);
   if(k==='carnotaurus')horns(bodyGroup,.22,hy+.23,hz+.12,.28);
-  if(k==='spinosaurus')for(let i=0;i<11;i++){
-   spike(bodyGroup,shade,0,bodyY+.23,-bodyL+(i*.2),.39+Math.sin(i/10*Math.PI)*.68,0,.16);
+  if(k==='spinosaurus'){
+   const verts=[],indices=[];
+   for(let i=0;i<=24;i++){
+    const u=i/24,z=-bodyL*.81+u*bodyL*1.52,base=bodyY+.26,top=base+.14+Math.pow(Math.sin(u*Math.PI),.83)*1.04;
+    verts.push(0,base,z,0,top,z);
+    if(i<24){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
+    if(i%3===0)t(bodyGroup,[0,base-.06,z],[0,top-.015,z],.025,shade,.009);
+   }
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
+   const membrane=new T.Mesh(geo,new T.MeshStandardMaterial({color:new T.Color(data.coat).multiplyScalar(.75),roughness:.94,side:T.DoubleSide}));membrane.castShadow=true;bodyGroup.add(membrane);
   }
   if(k==='gallimimus'||k==='velociraptor'||k==='deinonychus')for(let side of [-1,1]){
    b(bodyGroup,shade,side*bodyW*.85,bodyY+.24,-.15,.13,.10,.32);
