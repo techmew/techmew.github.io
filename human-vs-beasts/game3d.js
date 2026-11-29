@@ -2024,7 +2024,7 @@ function stopAmbience(){
  const {src,gain}=ambient;ambient=null;
  try{const ctx=audioCtx;gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(.0001,ctx.currentTime,.10);src.stop(ctx.currentTime+.42)}catch(e){}
 }
-function showScreen(mo){if(mo!=='race'){if(ceremonyStage)endCeremonyStage();stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause()}mode=mo;document.body.classList.remove('menu-mode','race-mode','custom-mode','train-mode','beasts-mode');document.body.classList.add(mo+'-mode');['menu','custom','train','beasts'].forEach(x=>$(x+'Screen').classList.toggle('active',x===mo));$('bottomNav').classList.toggle('gone',mo==='race');document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===mo));$('raceHUD').style.display=mo==='race'?'flex':'none';$('raceControls').style.display=mo==='race'?'block':'none';$('resultOverlay').style.display='none';if(mo!=='race'){$('countdown').style.display='none';human.root.position.z=0;opponent.root.position.z=0;human.root.position.x=humanX;opponent.root.position.x=animalX;human.root.rotation.y=0;opponent.root.rotation.y=0;$('raceMsg').style.display='none';$('raceBanner').textContent='';}else {$('raceBanner').textContent='100m走'}if(mo==='train')renderTraining();if(mo==='custom'){$('customScreen').classList.remove('previewOnly');studioShowFull=false;camSpin=0;renderCustom();}if(mo==='beasts')renderBeasts();refreshMenu()}
+function showScreen(mo){if(mo!=='race'){if(ceremonyStage)endCeremonyStage();stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause()}mode=mo;document.body.classList.remove('menu-mode','race-mode','custom-mode','train-mode','beasts-mode');document.body.classList.add(mo+'-mode');['menu','custom','train','beasts'].forEach(x=>$(x+'Screen').classList.toggle('active',x===mo));$('bottomNav').classList.toggle('gone',mo==='race');document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===mo));$('raceHUD').style.display=mo==='race'?'flex':'none';$('raceControls').style.display=mo==='race'?'block':'none';$('resultOverlay').style.display='none';if(mo!=='race'){$('countdown').style.display='none';human.root.position.z=0;opponent.root.position.z=0;human.root.position.x=humanX;opponent.root.position.x=animalX;human.root.rotation.y=0;opponent.root.rotation.y=0;$('raceMsg').style.display='none';$('raceBanner').textContent='';}else {$('raceBanner').textContent='100m走'}if(mo==='train'){motionDraft=validMotionChoice(save.motionChoice,save.stats);motionPreviewStart=sceneTime;renderTraining();}if(mo==='custom'){$('customScreen').classList.remove('previewOnly');studioShowFull=false;camSpin=0;renderCustom();}if(mo==='beasts')renderBeasts();refreshMenu()}
 const cost=(id)=>{const level=save.stats[id]||1;return Math.round(40+12*(level-1)+2.6*Math.pow(level-1,2))};
 const unlocked=(i)=>!!animals[i]&&(animals[i].id==='giraffe'||animals[i].group==='怪獣'||i===0||i<=save.unlockedStage||save.won.includes(animals[i-1].id));
 // Opponent-specific race briefing uses the same pace profiles as the physics.
@@ -2040,22 +2040,48 @@ function rivalRaceBrief(a){
  return '交互タップで加速、左連打で接近、右連打はコース外に注意';
 }
 function refreshMenu(){let x=animals[save.chosen]||animals[0];if(mode!=='race')prefetchVoice(x.kind);$('bestDisplay').textContent=save.best==null?'--':save.best.toFixed(2)+'秒';$('winDisplay').textContent=save.won.length+' / '+animals.length;$('raceCount').textContent=save.races||0;$('coinDisplay').textContent=Math.floor(save.money).toLocaleString();$('nextName').textContent=x.name;$('nextSub').textContent=x.group+' / '+(GAIT_LABELS[GAIT_MAP[x.kind]]||'走行')+' / '+x.sub;$('nextSpeed').textContent='ゲーム内 '+x.kph+' km/h';$('nextBar').style.width=Math.min(100,x.kph/230*100).toFixed(1)+'%';const win=save.won.includes(x.id);const pb=Number(save.bestByBeast?.[x.id]);const pbText=Number.isFinite(pb)&&pb>0?' / 対戦自己ベスト '+pb.toFixed(2)+'秒':'';$('nextDescription').textContent='第'+(save.chosen+1)+' / '+animals.length+'戦 ・ '+(win?'勝利済み':'勝つと次を解放')+pbText+'。攻略: '+rivalRaceBrief(x);$('startBtn').textContent='▶ '+x.name+'と100m走'}
-function renderTraining(){
- const el=$('trainList');const selected=validMotionChoice(save.motionChoice,save.stats);
- const labels=Object.entries(MOTION_BOOK).flatMap(([k,names])=>names.map((name,i)=>({id:k+':'+(i+1)*5,name})));
- const label=selected==='auto'?'自動（育成レベル連動）':selected==='normal'?'通常走り':labels.find(x=>x.id===selected)?.name||'自動';
- const count=Object.keys(MOTION_BOOK).reduce((sum,k)=>sum+Math.min(10,Math.floor((save.stats[k]||1)/5)),0);
- const head=`<div class="trainitem"><h3>走行モーション ${count}/40 解放</h3><p>使用中：${label}。各能力Lv.5ごとに新しい走法を獲得。能力値は選んだ動きに関係なく有効。</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-motion="auto" aria-pressed="${selected==='auto'}" style="opacity:${selected==='auto'?1:.66}">自動</button><button type="button" data-motion="normal" aria-pressed="${selected==='normal'}" style="opacity:${selected==='normal'?1:.66}">通常走り</button></div></div>`;
- const cards=training.map(item=>{
-  const level=save.stats[item.id]||1,need=cost(item.id),max=level>=50;
-  const unlocked=MOTION_BOOK[item.id].map((name,i)=>{const lv=(i+1)*5,id=item.id+':'+lv,on=selected===id,locked=level<lv;return `<button type="button" data-motion="${id}" aria-pressed="${on}" ${locked?'disabled':''} style="text-align:left;min-height:40px;padding:7px;opacity:${locked?.40:1};${on?'outline:2px solid var(--lime);outline-offset:-2px;':''}">Lv.${lv} ${locked?'🔒 ':on?'✓ ':''}${name}</button>`;}).join('');
-  const next=Math.min(50,(Math.floor(level/5)+1)*5);
-  return `<div class="trainitem"><header><div><div class="label">${item.name}</div><h3>${item.name} <span class="mini">Lv.${level}</span></h3></div><button data-train="${item.id}" ${max||save.money<need?'disabled':''}>${max?'MAX':need+' G'}</button></header><p>${item.desc} ・ ${item.gain}</p><div class="trainLine"><i style="width:${Math.min(100,level*2)}%"></i></div><p>${max?'全モーション解放':'次の解放：Lv.'+next+' '+MOTION_BOOK[item.id][next/5-1]}</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${unlocked}</div></div>`;
- }).join('');
- const scroll=el.scrollTop;el.innerHTML=head+cards;el.scrollTop=scroll;
- el.querySelectorAll('[data-motion]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.motion;if(validMotionChoice(id,save.stats)!==id)return;save.motionChoice=id;store();renderTraining();}));
- el.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.train,n=cost(id);if(save.money<n||save.stats[id]>=50)return;save.money-=n;save.stats[id]++;store();beep(670,.09,'triangle',.055);renderTraining();refreshMenu();}));
+// Looping three-slot motion picker. Only unlocked rewards are selectable.
+function availableMotions(stats){
+ return [{id:'auto',name:'自動（育成レベル連動）',detail:'能力に合わせて変化'},{id:'normal',name:'通常走り',detail:'基本フォーム'},...Object.entries(MOTION_BOOK).flatMap(([k,names])=>names.map((name,i)=>({id:k+':'+(i+1)*5,name,detail:({speed:'脚力',power:'爆発力',stamina:'持久力',technique:'フォーム'})[k]+' Lv.'+(i+1)*5})).filter(x=>validMotionChoice(x.id,stats)===x.id))];
 }
+function motionWrap(index,length){return ((index%length)+length)%length}
+let motionDraft=null,motionPreviewStart=0;
+function renderTraining(){
+ const el=$('trainList'),options=availableMotions(save.stats),equipped=validMotionChoice(save.motionChoice,save.stats);
+ if(!options.some(x=>x.id===motionDraft))motionDraft=equipped;
+ const count=options.length-2,scroll=el.scrollTop;
+ const head=`<div class="trainitem" style="padding:10px"><h3>走り方　${count}/40 解放</h3><p>上下タップ・スワイプで回す</p><div data-motion-wheel role="group" aria-label="走り方選択" tabindex="0" style="touch-action:none;user-select:none;display:grid;gap:3px;background:#0b1925;border-radius:12px;padding:6px;overflow:hidden"><button type="button" data-wheel-step="-1" style="min-height:38px;background:transparent;color:#aabac7;box-shadow:none;font-size:12px"></button><button type="button" data-wheel-step="0" style="min-height:58px;background:#d5ff6f;color:#16232b;white-space:normal;font-size:15px"></button><button type="button" data-wheel-step="1" style="min-height:38px;background:transparent;color:#aabac7;box-shadow:none;font-size:12px"></button></div><p data-motion-status aria-live="polite"></p><button type="button" data-motion-equip style="width:100%;min-height:42px">この走り方を使う</button></div>`;
+ const cards=training.map(item=>{
+  const level=save.stats[item.id]||1,need=cost(item.id),max=level>=50,next=Math.min(50,(Math.floor(level/5)+1)*5);
+  return `<div class="trainitem"><header><div><div class="label">${item.name}</div><h3>${item.name} <span class="mini">Lv.${level}</span></h3></div><button data-train="${item.id}" ${max||save.money<need?'disabled':''}>${max?'MAX':need+' G'}</button></header><p>${item.desc} ・ ${item.gain}</p><div class="trainLine"><i style="width:${Math.min(100,level*2)}%"></i></div><p>${max?'全モーション解放':'次の解放：Lv.'+next+' '+MOTION_BOOK[item.id][next/5-1]}</p></div>`;
+ }).join('');
+ el.innerHTML=head+cards;el.scrollTop=scroll;
+ const wheel=el.querySelector('[data-motion-wheel]'),status=el.querySelector('[data-motion-status]'),equip=el.querySelector('[data-motion-equip]');
+ let index=Math.max(0,options.findIndex(x=>x.id===motionDraft)),suppressClickUntil=0,gesture=null;
+ function paint(){
+  const choice=options[index];motionDraft=choice.id;
+  wheel.querySelectorAll('[data-wheel-step]').forEach(btn=>{
+   const step=Number(btn.dataset.wheelStep),item=options[motionWrap(index+step,options.length)];
+   btn.textContent=step===0?item.name:((step<0?'▲ ':'▼ ')+item.name);
+   btn.setAttribute('aria-label',(step<0?'前：':step>0?'次：':'選択中：')+item.name);
+  });
+  status.textContent=(index+1)+' / '+options.length+'　'+choice.detail+(choice.id===save.motionChoice?' ・ 装備中':'');
+  equip.disabled=choice.id===save.motionChoice;
+  equip.textContent=equip.disabled?'装備中':'この走り方を使う';
+ }
+ function advance(step){if(!step)return;index=motionWrap(index+step,options.length);motionPreviewStart=sceneTime;paint();}
+ function confirm(){const id=options[index].id;if(validMotionChoice(id,save.stats)!==id)return;save.motionChoice=id;store();paint();}
+ wheel.addEventListener('click',e=>{if(Date.now()<suppressClickUntil)return;const b=e.target.closest('[data-wheel-step]');if(!b)return;const step=Number(b.dataset.wheelStep);if(step)advance(step);else confirm();});
+ wheel.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;gesture={id:e.pointerId,y:e.clientY,steps:0};});
+ wheel.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const delta=gesture.y-e.clientY,steps=Math.trunc(delta/36);if(steps){if(!gesture.steps)try{wheel.setPointerCapture(e.pointerId)}catch(_){}gesture.steps+=Math.abs(steps);gesture.y-=steps*36;advance(steps);suppressClickUntil=Date.now()+350;}});
+ const finishGesture=e=>{if(gesture&&gesture.id===e.pointerId){if(gesture.steps)suppressClickUntil=Date.now()+350;gesture=null;}};
+ wheel.addEventListener('pointerup',finishGesture);wheel.addEventListener('pointercancel',finishGesture);wheel.addEventListener('lostpointercapture',finishGesture);
+ wheel.addEventListener('wheel',e=>{e.preventDefault();if(Date.now()<suppressClickUntil)return;advance(Math.sign(e.deltaY));suppressClickUntil=Date.now()+100;},{passive:false});
+ wheel.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();advance(e.key==='ArrowUp'?-1:1);}else if(e.key==='Enter'&&e.target===wheel){e.preventDefault();confirm();}});
+ equip.addEventListener('click',confirm);paint();
+ el.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.train,n=cost(id);if(save.money<n||save.stats[id]>=50)return;save.money-=n;save.stats[id]++;if(save.stats[id]%5===0){motionDraft=id+':'+save.stats[id];motionPreviewStart=sceneTime;}store();beep(670,.09,'triangle',.055);renderTraining();refreshMenu();}));
+}
+
 function renderBeasts(){
  const el=$('animalList'),filter=$('beastTypeFilter')?.value||'all';
  const text=($('beastSearch')?.value||'').trim().toLowerCase();
@@ -4493,6 +4519,7 @@ function frame(){requestAnimationFrame(frame);
  const previewSpeed=mode==='beasts'?(previewGait==='heavyTrot'||previewGait==='giantBiped'||previewGait==='giantQuad'?5.4:previewGait==='kangarooHop'||previewGait==='bound'||previewGait==='pronk'?8.2:previewGait==='mechanicalRun'?6.5:10):0;
  const espeed=visualSky?(race.pegasusFlightSpeed||22):mode==='race'&&race?.phase==='running'&&race.eFinish===null?(race.enemyV||0):previewSpeed;
  if(hspeed>.13)humanGait+=dt*(6.8+clamp(hspeed/8,0,1.7)*4.3);if(espeed>.13)beastGait+=dt*animalGaitRate(animals[Number.isInteger(race?.opponentIndex)?race.opponentIndex:save.chosen].kind,espeed);human.resetComedy();human.animate(humanGait,hspeed,mode==='race'?race.stamina:1,mode==='race'?race.legTaps:null,mode==='race'?race.time:0,dt);if(mode==='race'&&race?.phase==='running'&&hspeed>.13&&race.legTaps&&!race.hitMotion&&save.motionChoice!=='normal')human.applyComedy(save.stats,humanGait,race.time,race.legTaps,race.burstLeft>0,save.motionChoice);
+ if(mode==='train'){const t=Math.max(0,sceneTime-motionPreviewStart),beat=Math.floor(t/.16),taps={L:Math.floor(beat/2)*.32,R:Math.floor((beat-1)/2)*.32+.16};human.animate(t*8,5,1,taps,t,dt);if(motionDraft!=='normal')human.applyComedy(save.stats,t*8,t,taps,false,motionDraft||save.motionChoice);}
  
  if(mode==='race'&&race?.phase==='running'){
  const h=race.hitMotion;
