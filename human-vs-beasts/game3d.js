@@ -202,6 +202,32 @@ function normalizeMotionLoadout(value,stats,legacy='auto'){
  }
  return out;
 }
+function runningBuild(loadout,stats){
+ const chosen=normalizeMotionLoadout(loadout,stats), levels=MOTION_CHANNELS.map(k=>Math.max(1,Math.min(50,Number(stats[k])||1)));
+ const tiers=MOTION_CHANNELS.map((k,i)=>chosen[k]==='normal'?0:chosen[k]==='auto'?Math.floor(levels[i]/5):Number(chosen[k].split(':')[1])/5);
+ // Each unlocked motion trades one attribute for another; tier is not a power ranking.
+ const profiles=[[0,0,0,0],[.07,-.03,.01,.02],[-.03,.09,-.02,.02],[.02,-.04,.10,.01],[.04,.01,-.04,.08],[-.05,.12,-.03,.04],[.09,-.06,.03,-.02],[.01,.04,.07,-.03],[-.02,.02,-.01,.11],[.06,.06,-.08,.01],[.03,-.02,.04,.05]];
+ const out=[1,1,1,1],sum=levels.reduce((a,b)=>a+b,0);
+ for(let i=0;i<4;i++){
+  const t=tiers[i],p=profiles[t], mastery=t?Math.min(1,(levels[i]-t*5)/20):0;
+  for(let j=0;j<4;j++)out[(j+i)%4]+=p[j]*(1+mastery*.35);
+  const share=levels[i]/sum;
+  out[i]+=.12*(share-.25);
+  const next=(i+1)%4, u=tiers[next];
+  if(t&&u){
+   const match=(t+2*u+i)%5;
+   const balance=1-Math.abs(levels[i]-levels[next])/49;
+   const synergy=match===0?.065:match===1?.035:match===4?-.045:-.01;
+   out[i]+=synergy*(.65+.35*balance);
+   out[next]+=synergy*.65;
+  }
+ }
+ return {speed:clamp(out[0],.82,1.24),accel:clamp(out[1],.80,1.28),endurance:clamp(out[2],.80,1.28),control:clamp(out[3],.85,1.20)};
+}
+function runningBuildLabel(){
+ const b=runningBuild(save.motionLoadout,save.stats);
+ return [['速度',b.speed],['加速',b.accel],['持久',b.endurance],['操作',b.control]].map(([k,v])=>k+' '+(v>=1?'+':'')+Math.round((v-1)*100)+'%').join(' ／ ');
+}
 function motionLoadoutActive(loadout){return MOTION_CHANNELS.some(k=>loadout[k]!=='normal');}
 const defaultSave={motionLoadout:{speed:'auto',power:'auto',stamina:'auto',technique:'auto'},motionChoice:'auto',money:170,stats:{speed:2,power:1,stamina:1,technique:1},best:null,won:[],chosen:0,avatar:defaultAvatar,races:0,runnerName:'ランナー',bestByBeast:{}};
 // Recover malformed/partial saves without losing valid career progress.
@@ -2147,17 +2173,17 @@ function renderTraining(){
   const choices=opts.map(x=>`<option value="${x.id}" ${save.motionLoadout[id]===x.id?'selected':''}>${x.id==='auto'?'自動（レベル連動）':x.id==='normal'?'通常':x.detail+' '+x.name}</option>`).join('');
   return `<section class="trainitem"><header><div class="trainstat"><strong>${names[id]}</strong><span class="trainlv"><small>Lv.</small>${level}</span></div><button type="button" class="trainupgrade" data-train="${id}" ${can?'':'disabled'}>${max?'MAX':can?'＋ 強化':'資金不足'}${max?'':'<span>'+need.toLocaleString()+' G</span>'}</button></header><div class="trainLine"><i style="width:${Math.min(100,level*2)}%"></i></div><div class="trainmeta"><span>${item.gain}</span><span>${max?'全10種解放':'次の解放 Lv.'+next}</span></div><div class="trainmotionlabel">走り方（${MOTION_PARTS[id]}）</div><div data-channel-wheel="${id}" role="group" aria-label="${names[id]}の走り方"><button type="button" data-step="-1" aria-label="前の走り方">‹</button><select data-channel-select aria-label="${names[id]}の走り方">${choices}</select><button type="button" data-step="1" aria-label="次の走り方">›</button></div></section>`;
  }).join('');
- el.innerHTML='<div class="trainhelp">左右の矢印で切替・中央タップで一覧。4項目を同時装備し、自動保存。</div>'+cards;el.scrollTop=scroll;
+ el.innerHTML='<div class="trainhelp">左右の矢印で切替・中央タップで一覧。4項目を同時装備し、自動保存。組み合わせと育成比率で性能が変化。</div><div class="trainhelp" id="runningBuildSummary">'+runningBuildLabel()+'</div>'+cards;el.scrollTop=scroll;
  el.querySelectorAll('[data-channel-wheel]').forEach(wheel=>{
   const k=wheel.dataset.channelWheel,options=availableChannelMotions(k,save.stats),select=wheel.querySelector('[data-channel-select]');
   let index=Math.max(0,options.findIndex(x=>x.id===save.motionLoadout[k]));
-  function equip(i){index=motionWrap(i,options.length);const id=options[index].id;if(save.motionLoadout[k]!==id){save.motionLoadout[k]=id;save.motionChoice='auto';motionPreviewStart=sceneTime;store();}select.value=id;}
+  function equip(i){index=motionWrap(i,options.length);const id=options[index].id;if(save.motionLoadout[k]!==id){save.motionLoadout[k]=id;save.motionChoice='auto';motionPreviewStart=sceneTime;store();}select.value=id;const summary=$('runningBuildSummary');if(summary)summary.textContent=runningBuildLabel();}
   wheel.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>equip(index+Number(b.dataset.step))));
   select.addEventListener('change',()=>{const i=options.findIndex(x=>x.id===select.value);if(i>=0)equip(i);else select.value=options[index].id;});
   // A native list opens immediately on the centre; arrow buttons loop without scrolling the page.
   wheel.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<Math.abs(e.deltaY)&&!e.shiftKey)return;e.preventDefault();equip(index+Math.sign(e.deltaX||e.deltaY));},{passive:false});
  });
- el.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.train,n=cost(id);if(save.money<n||save.stats[id]>=50)return;save.money-=n;save.stats[id]++;if(save.stats[id]%5===0){save.motionLoadout[id]=id+':'+save.stats[id];save.motionChoice='auto';motionPreviewStart=sceneTime;}store();beep(670,.09,'triangle',.055);renderTraining();refreshMenu();}));
+ el.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.train,n=cost(id);if(save.money<n||save.stats[id]>=50)return;save.money-=n;save.stats[id]++;if(save.stats[id]%5===0){motionPreviewStart=sceneTime;}store();beep(670,.09,'triangle',.055);renderTraining();refreshMenu();}));
 }
 
 function renderBeasts(){
@@ -2253,7 +2279,7 @@ $('loadAvatarSlot')?.addEventListener('click',()=>{
  refreshHuman();renderCustom();store();$('avatarCount').textContent='キャラ'+(slot+1)+'を呼び出しました';
 });
 // Tap race physics — speed is in metres per second, distances in metres.
-function startRace(){if(mode==='race')return;opponent.root.visible=true;opponent.root.position.y=.13;opponent.boxingElapsed=-1;opponent.memeElapsed=-1;opponent.temperamentPose=null;human.root.position.y=.13;human.torso.rotation.y=0;stopAmbience();prefetchVoice(animals[save.chosen].kind);audioSystem();raceName=animals[save.chosen].name;humanGait=0;beastGait=0;race={opponentIndex:save.chosen,time:0,phase:'countdown',count:3.3,lastCount:4,humanD:0,enemyD:0,humanV:0,enemyV:0,combo:0,lastFoot:'',lastTap:-999,lastRatingAt:-999,drive:0,taps:0,legTaps:{L:-999,R:-999},lastAlternate:-999,sideStreak:0,lateral:humanX,lateralTarget:humanX,lateralVelocity:0,enemyLateral:animalX,offTrack:false,bumpCooldown:0,enemyStumble:0,stamina:1,burstCharge:0,burstLeft:0,burstUsed:false,hFinish:null,eFinish:null,lastStep:-1,lastRivalStep:-1,lastRivalImpact:-1,lastRivalCall:-99,rivalStridePhase:0};showScreen('race');race.time=0;$('countdown').textContent='3';$('countdown').style.display='flex';$('raceBanner').textContent='第'+(save.chosen+1)+'戦 / '+raceName;$('enemyLabel').textContent='対戦相手 / '+raceName;$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready');updateHud(true);}
+function startRace(){if(mode==='race')return;opponent.root.visible=true;opponent.root.position.y=.13;opponent.boxingElapsed=-1;opponent.memeElapsed=-1;opponent.temperamentPose=null;human.root.position.y=.13;human.torso.rotation.y=0;stopAmbience();prefetchVoice(animals[save.chosen].kind);audioSystem();raceName=animals[save.chosen].name;humanGait=0;beastGait=0;race={build:runningBuild(save.motionLoadout,save.stats),opponentIndex:save.chosen,time:0,phase:'countdown',count:3.3,lastCount:4,humanD:0,enemyD:0,humanV:0,enemyV:0,combo:0,lastFoot:'',lastTap:-999,lastRatingAt:-999,drive:0,taps:0,legTaps:{L:-999,R:-999},lastAlternate:-999,sideStreak:0,lateral:humanX,lateralTarget:humanX,lateralVelocity:0,enemyLateral:animalX,offTrack:false,bumpCooldown:0,enemyStumble:0,stamina:1,burstCharge:0,burstLeft:0,burstUsed:false,hFinish:null,eFinish:null,lastStep:-1,lastRivalStep:-1,lastRivalImpact:-1,lastRivalCall:-99,rivalStridePhase:0};showScreen('race');race.time=0;$('countdown').textContent='3';$('countdown').style.display='flex';$('raceBanner').textContent='第'+(save.chosen+1)+'戦 / '+raceName;$('enemyLabel').textContent='対戦相手 / '+raceName;$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready');updateHud(true);}
 function tap(side,overlapping=false){
  if(!race||race.phase!=='running'||race.hFinish!==null)return;
  const r=race,now=r.time,elapsed=now-r.lastTap;
@@ -2287,7 +2313,7 @@ function tap(side,overlapping=false){
  if(alternate){
   r.combo=fresh?1:Math.min(99,r.combo+1);
   const tempoBonus=clamp((.55-elapsed)/.55,0,1);
-  r.drive=clamp(r.drive+.095+save.stats.technique*.003+tempoBonus*.022,0,1.3);
+  r.drive=clamp(r.drive+(.095+save.stats.technique*.003+tempoBonus*.022)*(r.build?.control||1),0,1.3);
   r.burstCharge=clamp(r.burstCharge+5.4+Math.min(3.5,r.combo*.26)+tempoBonus*1.0+save.stats.technique*.12,0,100);
   r.lastAlternate=now;
  }else if(overlapping){
@@ -3800,13 +3826,13 @@ function updateRaceStep(dt){const r=race;if(!r)return;if(r.phase==='countdown'){
  const prevRivalLateral=r.enemyLateral;const prevLateral=r.lateral;const moveFactor=1-Math.exp(-dtSafe*8.4);
  r.lateral+=(r.lateralTarget-r.lateral)*moveFactor;
  r.lateralVelocity=(r.lateral-prevLateral)/Math.max(.005,dtSafe);
- const base=(7.15+(save.stats.speed-1)*1.17+save.stats.technique*.10),maxSpeed=base*(r.burstLeft>0?1.47:1);const sinceTap=r.time-r.lastTap;
+ const base=(7.15+(save.stats.speed-1)*1.17+save.stats.technique*.10),maxSpeed=base*(r.build?.speed||1)*(r.burstLeft>0?1.47:1);const sinceTap=r.time-r.lastTap;
  // A runner must be driven by taps: smoothly wind down within 0.38s rather
  // than continuing at full speed for 0.85s after the player's fingers stop.
  const tapMomentum=(r.taps||0)>0?clamp((.38-sinceTap)/.24,0,1):0;
- const hasInput=tapMomentum>0;const tempo=clamp(.18+r.drive*.79,.18,1.10);const fatigued=(.55+.45*r.stamina);const offCourse=r.lateral < -4.85 || r.lateral > 2.1;const targetHuman=hasInput?maxSpeed*Math.min(1.07,tempo)*fatigued*(offCourse?.76:1)*tapMomentum:0;const accel=7.8+(save.stats.power-1)*.55;
+ const hasInput=tapMomentum>0;const tempo=clamp(.18+r.drive*.79,.18,1.10);const fatigued=(.55+.45*r.stamina);const offCourse=r.lateral < -4.85 || r.lateral > 2.1;const targetHuman=hasInput?maxSpeed*Math.min(1.07,tempo)*fatigued*(offCourse?.76:1)*tapMomentum:0;const accel=(7.8+(save.stats.power-1)*.55)*(r.build?.accel||1);
  if(r.hFinish===null){if(!hasInput){r.humanV=0;r.combo=0;r.lateralTarget=r.lateral;r.sideStreak=0}else if(r.humanV<targetHuman)r.humanV=Math.min(targetHuman,r.humanV+accel*dtSafe);else r.humanV=Math.max(targetHuman,r.humanV-(5.8+22*(1-tapMomentum))*dtSafe);r.humanD+=r.humanV*dtSafe;
- r.stamina=clamp(r.stamina-((r.drive>.50?.012:.001)*(1/(1+save.stats.stamina*.09))+(r.burstLeft>0?.028:0))*dtSafe+(r.drive<.4?.014:0)*dtSafe,.32,1);if(r.humanD>=100){const before=r.humanD-r.humanV*dtSafe;r.hFinish=r.time-dtSafe+(100-before)/Math.max(.01,r.humanV);r.humanD=100;r.humanV=0;r.combo=0;beep(930,.16,'sine',.05)}}
+ r.stamina=clamp(r.stamina-((r.drive>.50?.012:.001)*(1/(1+save.stats.stamina*.09))+(r.burstLeft>0?.028:0))*dtSafe/(r.build?.endurance||1)+(r.drive<.4?.014:0)*dtSafe,.32,1);if(r.humanD>=100){const before=r.humanD-r.humanV*dtSafe;r.hFinish=r.time-dtSafe+(100-before)/Math.max(.01,r.humanV);r.humanD=100;r.humanV=0;r.combo=0;beep(930,.16,'sine',.05)}}
  // Lock rival physics to the opponent selected at race start; menu/async updates must not swap opponents mid-race.
  const rivalIndex=Number.isInteger(r.opponentIndex)?r.opponentIndex:save.chosen;
  const a=animals[Math.max(0,Math.min(animals.length-1,rivalIndex))],maxB=a.kph/3.6;
