@@ -97,33 +97,87 @@ function fallenAngle(e){
  const seed=Math.sin(e.x*.031+e.y*.067)*43758.5453;
  return Number.isFinite(e.angle)?e.angle:-.48+((seed-Math.floor(seed))-.5)*.74;
 }
-// Physical fissure edges are capsule segments; their narrow width leaves detours open.
+// The same cross sections form the visible banks and the walkable-ground boundary.
+const ruptureCache=new WeakMap();
+function rupture(e){
+ let shape=ruptureCache.get(e);if(shape)return shape;
+ const angle=e.angle||0,c=Math.cos(angle),s=Math.sin(angle),length=e.length||110,width=e.width||14;
+ const sections=[],faces=[];
+ let seed=(Math.round(e.x)*73856093^Math.round(e.y)*19349663)>>>0;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const point=(u,v,z)=>[e.x+c*u-s*v,e.y+s*u+c*v,z];
+ for(let i=0;i<=12;i++){
+  const t=i/12,u=(t-.5)*length,taper=Math.sin(t*Math.PI)**.67;
+  const mid=(Math.sin(t*8)*.55+(rand()-.5)*1.1)*width*taper;
+  const lo=mid-width*(.72+rand()*.4)*taper,hi=mid+width*(.78+rand()*.35)*taper;
+  const row=[point(u,lo-taper*3,3),point(u,lo,4+taper*2),point(u,lo+(hi-lo)*.28,2.6),
+   point(u,hi-(hi-lo)*.16,2.6),point(u,hi,3.8),point(u,hi+taper*2,3)];
+  sections.push({u,mid,lo,hi,row});
+  if(i){
+   const prev=sections[i-1].row,colors=["#9a8064",i%3?"#655042":"#765f4c","#17171a",i%2?"#332d2a":"#413630","#796450"];
+   for(let j=0;j<5;j++)faces.push({points:[prev[j],row[j],row[j+1],prev[j+1]],color:colors[j]});
+   if(i%3===2){
+    const side=i%2?1:-1,bank=side>0?hi:lo,tip=bank+side*(width*.7+rand()*8);
+    faces.push({points:[point(u-5,bank,3.2),point(u+2,bank,3.2),point(u+10,tip,3.2)],color:"#4b423a"});
+    const shard=tip+side*(1+rand()*3),lip=point(u+1,shard,3.4);
+    faces.push({points:[lip,point(u+6,shard+side*2,4.8),point(u+9,shard-side*2,3.4)],color:"#907960"});
+    faces.push({points:[lip,point(u+9,shard-side*2,3.4),point(u+6,shard-side*3,3)],color:"#5b5045"});
+    faces.push({points:[point(u+10,tip,3.2),point(u+8,tip-side*2,3.2),point(u+18,tip+side*4,3.2)],color:"#574c40"});
+   }
+  }
+ }
+ shape={c,s,length,sections,faces};ruptureCache.set(e,shape);return shape;
+}
 function fissureGap(e,x,y){
- const a=Number.isFinite(e.angle)?e.angle:0,ca=Math.cos(a),sa=Math.sin(a);
- const dx=x-e.x,dy=y-e.y,half=Math.min(85,Math.max(28,(Number(e.length)||110)*.5));
- const along=Math.max(-half,Math.min(half,dx*ca+dy*sa));
- return Math.hypot(dx-along*ca,dy-along*sa);
+ const d=rupture(e),dx=x-e.x,dy=y-e.y,u=dx*d.c+dy*d.s,v=dy*d.c-dx*d.s;
+ const f=(u/d.length+.5)*12;
+ if(f<0||f>12)return Math.hypot(Math.max(0,Math.abs(u)-d.length/2),v);
+ const i=Math.min(11,Math.floor(f)),t=f-i,a=d.sections[i],b=d.sections[i+1];
+ return Math.max(a.lo+(b.lo-a.lo)*t-v,v-a.hi-(b.hi-a.hi)*t);
+}
+function fallAt(p,year){
+ if(!p||p.hp<=0||p.flying||p.jumpTime>0||p.fallTime>0||(p.groundZ||0)>2||(p.jumpHeight||0)>4)return false;
+ for(const e of events)if(e.kind==="fissure"&&active(e,year)&&Math.abs(p.x-e.x)<(e.length||110)&&Math.abs(p.y-e.y)<(e.length||110)&&fissureGap(e,p.x,p.y)<-.2){
+  const d=rupture(e),along=(p.x-e.x)*d.c+(p.y-e.y)*d.s;
+  const f=Math.max(0,Math.min(12,(along/d.length+.5)*12)),i=Math.min(11,Math.floor(f));
+  const mid=d.sections[i].mid+(d.sections[i+1].mid-d.sections[i].mid)*(f-i);
+  p.fissureFall={fromX:p.x,fromY:p.y,toX:e.x+d.c*along-d.s*mid,toY:e.y+d.s*along+d.c*mid};
+  p.hp=0;p.deathReason="fissure";return true;
+ }
+ return false;
+}
+function logContact(e,x,y,r){
+ const a=fallenAngle(e),c=Math.cos(a),s=Math.sin(a),size=e.scale===3?3:1,along=(x-e.x)*c+(y-e.y)*s;
+ const n=Math.max(-43*size,Math.min(56*size,along)),radius=(13-(n/size+43)/33)*size;
+ return Math.hypot(x-e.x-n*c,y-e.y-n*s)<r+radius;
+}
+function vault(p,dir,year,distance){
+ const c=Math.cos(dir),s=Math.sin(dir);
+ for(const e of events)if(e.kind==="fallen_tree"&&active(e,year)&&Math.hypot(e.x-p.x,e.y-p.y)<340){
+  let entry=-1;
+  for(let d=0;d<=Math.max(185,distance);d+=4){
+   if(logContact(e,p.x+c*d,p.y+s*d,p.r)){if(entry<0)entry=d}
+   else if(entry>=0)return {x:e.x,y:e.y,distance:Math.max(distance,d+8),height:e.scale===3?88:44};
+   if(entry<0&&d>38)break;
+  }
+ }
+ return null;
 }
 function slideGap(e,x,y,r=0){
  return Math.hypot((x-e.x)/(Math.max(24,e.rx||70)+Math.max(0,r)),
                    (y-e.y)/(Math.max(18,e.ry||42)+Math.max(0,r)));
 }
-function blocked(x,y,r,year){
+function blocked(x,y,r,year,player=null){
  // The inner basin is impassable, while the outer rim stays traversable.
  if(craters.some(e=>year>=e.year&&Math.hypot(x-e.x,y-e.y)<Math.max(0,r)+Math.min(65,e.radius*.56)))return true;
  if(standingTrees(year).some(t=>Math.hypot(x-t.x,y-t.y)<Math.max(0,r)+24))return true;
  return events.some(e=>{
   if(e.kind==="landslide")return active(e,year)&&slideGap(e,x,y,r)<1;
-  if(e.kind==="fissure")return active(e,year)&&fissureGap(e,x,y)<Math.max(0,r)+Math.min(28,Math.max(8,Number(e.width)||14));
+  if(e.kind==="fissure")return !player&&active(e,year)&&fissureGap(e,x,y)<r;
   if(e.kind!=="fallen_tree"||!active(e,year))return false;
-  const angle=fallenAngle(e),ca=Math.cos(angle),sa=Math.sin(angle);
-  const along=(x-e.x)*ca+(y-e.y)*sa;
-  const size=e.scale===3?3:1;
-  const nearest=Math.max(-43*size,Math.min(56*size,along));
-  const dx=x-e.x-nearest*ca,dy=y-e.y-nearest*sa;
-  // Collision follows the trunk rather than a large invisible circular barrier.
-  const radius=(10+(1-(nearest/size+43)/99)*3)*size;
-  return dx*dx+dy*dy<Math.pow(Math.max(0,r)+radius,2);
+  if(player?.jumpTime>0&&(player.jumpHeight>=(e.scale===3?65:23)||
+   player.logVault?.x===e.x&&player.logVault.y===e.y))return false;
+  return logContact(e,x,y,Math.max(0,r));
  });
 }
 function floodStrength(e,year){
@@ -264,7 +318,7 @@ function quakeFissure(api,year,site,fallAngle){
   const x=site.x+Math.cos(a)*dist,y=site.y+Math.sin(a)*dist;
   if(!safeSite(x,y,api))continue;
   if(events.some(e=>active(e,year)&&Math.hypot(x-e.x,y-e.y)<210))continue;
-  return {kind:"fissure",x,y,angle:fallAngle+Math.PI/2,length:110,width:14,
+  return {kind:"fissure",x,y,angle:fallAngle+Math.PI/2,length:178,width:16,
    year,duration:eventDelay(8+Math.random()*6),paceVersion:PACE,permanent:false};
  }
  return null;
@@ -462,7 +516,7 @@ function tick(dt,api){
    history.push({kind:e.kind,year:e.year,x:e.x,y:e.y});
    if(fissure)history.push({kind:"fissure",year,x:fissure.x,y:fissure.y});
    history=history.slice(-60);
-   seismicSeconds=3.4;seismicPhase=Math.random()*Math.PI*2;
+   api.onQuake?.();seismicSeconds=3.4;seismicPhase=Math.random()*Math.PI*2;
    api.notify(fissure?"地震発生！地割れが開いた。足元と迂回路に注意":"地震発生！倒木と地割れに警戒");
    if(fissure)announceEscape({...fissure,radius:100},api.mobs);
    for(const m of api.mobs||[])if(m.hp>0&&Math.hypot(m.x-e.x,m.y-e.y)<210){
@@ -569,14 +623,8 @@ function tick(dt,api){
  }
  // Falling into a live fissure is fatal. Check the player separately from
  // terrain blocking so collision resolution cannot turn a lethal gap into a wall.
- for(const e of events)if(e.kind==="fissure"&&active(e,year)&&api.P?.hp>0){
-  const radius=Math.min(28,Math.max(8,Number(e.width)||14));
-  if(fissureGap(e,api.P.x,api.P.y)<=radius+Math.min(12,Math.max(0,Number(api.P.r)||0))){
-   api.P.hp=0;api.P.deathReason="fissure";
-   api.onEvent?.("fissure-fall",{year,x:api.P.x,y:api.P.y});
-   api.notify?.("地割れに落下した！");
-   api.beginDeath?.();break;
-  }
+ if(fallAt(api.P,year)){
+  api.onEvent?.("fissure-fall",{year,x:api.P.x,y:api.P.y});api.notify?.("地割れに落ちた！");api.beginDeath?.();
  }
  // Existing wildlife remembers the ruptured ground as a navigational obstacle.
  // Only nearby NPCs flee; never teleport the player or modify owned companions.
@@ -744,24 +792,6 @@ function draw(ctx,project,year,webglActive=false,ground=project,width=Infinity,h
   ctx.font="bold 14px sans-serif";ctx.fillStyle="#dff7ff";ctx.textAlign="center";
   ctx.fillText("氾濫警戒・避難",p.x,p.y-58);ctx.restore();
  }}
- // Draw the actual collision segment on the ground in both WebGL and 2D mode.
- // This is a world overlay, not a change to the established HUD layout.
- for(const e of events)if(e.kind==="fissure"&&active(e,year)){
-  const mid=project(e.x,e.y);if(!mid)continue;
-  const ca=Math.cos(e.angle||0),sa=Math.sin(e.angle||0),half=(e.length||110)*.5;
-  ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
-  const trace=()=>{ctx.beginPath();for(let i=0;i<=8;i++){
-   const t=(i/8*2-1)*half,jitter=i===0||i===8?0:Math.sin(i*5.37+e.x)*4;
-   const p=project(e.x+t*ca-jitter*sa,e.y+t*sa+jitter*ca);if(!p)continue;
-   if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
-  }};
-  trace();ctx.strokeStyle="rgba(158,109,75,.92)";ctx.lineWidth=29;ctx.stroke();
-  trace();ctx.strokeStyle="rgba(71,42,36,.96)";ctx.lineWidth=23;ctx.stroke();
-  trace();ctx.strokeStyle="rgba(4,7,12,.99)";ctx.lineWidth=17;ctx.stroke();
-  trace();ctx.strokeStyle="rgba(37,25,33,.96)";ctx.lineWidth=7;ctx.stroke();
-  ctx.fillStyle="#f5ddba";ctx.font="bold 12px sans-serif";ctx.textAlign="center";
-  ctx.fillText("地割れ・落下即死",mid.x,mid.y-38);ctx.restore();
- }
  for(const e of events){if(e.kind!=="fallen_tree"||!active(e,year)||webglActive)continue;
   const angle=fallenAngle(e),ca=Math.cos(angle),sa=Math.sin(angle);
   const size=e.scale===3?3:1;
@@ -818,7 +848,11 @@ function quakeShake(now=0){
   y:(Math.cos(time*34+seismicPhase)*7+Math.sin(time*62)*3)*intensity,
   rotation:Math.sin(time*19+seismicPhase)*.010*intensity,strength:intensity};
 }
-window.WildDisaster={tick,draw,quakeShake,blocked,floodDepth,fireIntensity,habitatQuality,history:()=>history.slice(),
+window.WildDisaster={rupture,fallAt,vault,drawFissures(ctx,visible,year){
+ for(const e of events)if(e.kind==="fissure"&&active(e,year)&&visible(e.x,e.y,220)){
+  for(const f of rupture(e).faces){ctx.fillStyle=f.color;ctx.beginPath();for(let i=0;i<f.points.length;i++){const [x,y]=f.points[i];if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}
+ }
+},tick,draw,quakeShake,blocked,floodDepth,fireIntensity,habitatQuality,history:()=>history.slice(),
  events:()=>[...events,...craters],standingTrees:()=>standingTrees(),fixedTrees:()=>worldTrees?.slice()||[],
  getState:()=>({paceVersion:PACE,hazardIntensity:hazardIntensity(lastYear),events:events.slice(),craters:craters.slice(),nextYear,warning,nextFloodYear,floodWarning,nextFireYear,fireWarning,nextMeteorYear,meteorWarning,nextSlideYear,slideWarning,history:history.slice()}),
  resetWorld(){

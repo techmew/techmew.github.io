@@ -1857,6 +1857,7 @@ function animal(m,player,clock){
   }
  }
  animalLift=terrainZ+(player?Math.max(0,m.jumpHeight||0):Math.max(0,m.type==="giantEagle"?m.airHeight||125:m.evadeHeight||0));
+ if(player&&m.deathReason==="fissure")animalLift-=r*(m.deathPose||0)*1.4;
  if(!player&&type==="frog")animalLift+=Math.max(0,Number(m.wetLeapLift)||0); // NPC feet and body rise during a real emergency leap.
  if(player&&(type==="giantTreeFrog"||type==="pacmanFrog"))animalLift+=Math.max(0,Number(m.frogHopLift)||0);
  // The entire individual now visibly surges or braces during attacks, even
@@ -2675,7 +2676,7 @@ function render(o){
   };
   // Rebuild the static room only when the roof changes to its playable cutaway.
   const interiorReveal=buildings.filter(b=>b.interior).map(b=>P&&Math.hypot(P.x-b.x-b.w*.5,P.y-b.y-b.h*.5)<Math.max(b.w,b.h)*.92?1:0).join("");
-  const regionKey=[vw,vh,...[VIEW.a,VIEW.b,VIEW.c,VIEW.d].map(v=>Math.round(v*12)),buildings.length,(o.streetProps||[]).length,(o.scenicProps||[]).length,(o.disasterEvents||[]).filter(e=>e.kind==="fallen_tree"&&(e.permanent||(o.elapsed||0)/120-e.year<e.duration)).map(e=>[Math.round(e.x),Math.round(e.y),Math.round(e.year),Number.isFinite(e.fallAtSeconds)?Math.min(12,Math.floor(Math.max(0,((o.elapsed||0)-e.fallAtSeconds)/1.4)*12)):12].join(",")).join(";"),
+  const regionKey=[vw,vh,...[VIEW.a,VIEW.b,VIEW.c,VIEW.d].map(v=>Math.round(v*12)),buildings.length,(o.streetProps||[]).length,(o.scenicProps||[]).length,(o.disasterEvents||[]).filter(e=>(e.kind==="fallen_tree"||e.kind==="fissure")&&(e.permanent||(o.elapsed||0)/120-e.year<e.duration)).map(e=>[e.kind,e.angle,e.length,e.width,Math.round(e.x),Math.round(e.y),Math.round(e.year),Number.isFinite(e.fallAtSeconds)?Math.min(12,Math.floor(Math.max(0,((o.elapsed||0)-e.fallAtSeconds)/1.4)*12)):12].join(",")).join(";"),
    // The static mesh is refreshed exactly when a slope deposit appears or fades.
    (o.disasterEvents||[]).filter(e=>e.kind==="landslide"&&((o.elapsed||0)/120)>=e.year&&
     (e.permanent||((o.elapsed||0)/120)<e.year+e.duration))
@@ -2813,6 +2814,12 @@ function render(o){
       const z=mountain?.height?.(px,py)||h;
       pyramid(px,py,z+3,6+k%3*2,5+k%2*2,5+k%4*2,
        k%3===0?"#b1a89a":k%3===1?"#514b43":"#8d8072");
+     }
+    }else if(e.kind==="fissure"){
+     for(const face of window.WildDisaster.rupture(e).faces){
+      const verts=face.points.map(([x,y,z])=>[x,y,z+(window.WildMountain?.height?.(x,y)||0)]);
+      const tint=color(face.color);triangle(verts[0],verts[1],verts[2],tint);
+      if(verts.length===4)triangle(verts[0],verts[2],verts[3],tint);
      }
     }else if(e.kind==="fallen_tree")fallenTreeMesh(e,year);
    }
@@ -3149,11 +3156,12 @@ function render(o){
    }
   }
   const playerFirst=meshLength/9;
-  if(P&&!P._ufoAbducting&&!P._ufoAbducted){
-   animal({...P,color:P.base.color,belly:P.base.belly},true,elapsed);
-   carriedFoodMesh(P);
+  if(P&&!P._ufoAbducting&&!P._ufoAbducted&&!(P.deathReason==="fissure"&&P.deathPose>=1)){
+   const fall=P.deathReason==="fissure"?(P.deathPose||0):0;
+   animal({...P,r:P.r*(1-fall),color:P.base.color,belly:P.base.belly},true,elapsed);
+   if(!fall)carriedFoodMesh(P);
    const weapon=o.equippedWeapon,grade=window.WildArsenal?.gradeOf?.(weapon);
-   if(weapon?.owner===P.type&&grade){
+   if(!fall&&weapon?.owner===P.type&&grade){
     const r=Math.max(10,Number(P.r)||16),a=Number(P.dir)||0,dx=Math.cos(a),dy=Math.sin(a);
     animalLift=(window.WildMountain?.height?.(P.x,P.y)||0);
     const air=Math.max(0,(Number(P.jumpHeight)||0)-(Number(P.groundZ)||0));

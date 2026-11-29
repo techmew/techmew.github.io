@@ -3925,7 +3925,7 @@ function collides(x,y,r,actor=null,ignoreWater=false,mountainIgnore=null){
  const aerial=!!actor&&actor===P&&actor.flying&&actor.flightAltitude>=42;
  if(MOUNTAIN?.blocked(x,y,r,mountainIgnore,
   !!actor&&WATER_PLAYABLES.has(actor.type)&&(actor.type==="carp"?swimWaterDepth(x,y)>.035:waterDepth(x,y)>.035||window.WildEastExpedition?.streamBank(x,y,r)))&&!aerial)return true;
- if(window.WildDisaster?.blocked(x,y,r,elapsed/120)&&!aerial)return true;
+ if(window.WildDisaster?.blocked(x,y,r,elapsed/120,actor===P?actor:null)&&!aerial)return true;
  if(!ignoreWater){
   const depth=waterDepth(x,y);
   if(actor&&actor===P&&actor.type==="carp"&&swimWaterDepth(x,y)<=.035)return true;
@@ -4031,6 +4031,7 @@ function recoverPlayerFromGap(o){
 }
 
 function move(o,dx,dy){
+ if(o===P&&o.deathReason==="fissure"&&o.hp<=0)return;
  if(Math.max(Math.abs(dx),Math.abs(dy))>10){
   const parts=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/10);
   for(let i=0;i<parts;i++)move(o,dx/parts,dy/parts);
@@ -4064,6 +4065,7 @@ function move(o,dx,dy){
   const afterX=waterDepth(o.x,o.y);
   if(canStep(o.x,o.y+dy,afterX))o.y+=dy;
  }
+ if(o===P&&window.WildDisaster?.fallAt?.(o,elapsed/120))return;
  if(o===P&&!o.flying&&o.jumpTime<=0&&o.pounceTime<=0){
   const roof=roofAt(o.x,o.y),previous=o.groundZ||0;
   if(roof!==previous){
@@ -6345,7 +6347,9 @@ function jump(){
  aerialPounceState.delete(P); // New jump, not a save-data mutation.
  P.jumpTime=P.jumpDuration;P.jumpHeight=P.groundZ||0;
  P.jumpFromHeight=0;P.jumpPower=cat?83+Math.min(20,(P.level-1)*3):wolf?43:P.type==="carp"?37:P.type==="shoebill"?98:P.type==="giantTreeFrog"?171:P.type==="pacmanFrog"?146:58;
- P.jumpRemaining=moving?distance:0;P.jumpSpeed=distance/P.jumpDuration;
+ P.logVault=moving?window.WildDisaster?.vault?.(P,P.dir,elapsed/120,distance):null;
+ P.jumpRemaining=moving?(P.logVault?.distance||distance):0;P.jumpSpeed=P.jumpRemaining/P.jumpDuration;
+ if(P.logVault)P.jumpPower=Math.max(P.jumpPower,P.logVault.height);
  P.jumpDir=P.dir;P.jumpDive=false;P.jumpAmbush=P.hidden&&P.revealTimer<=0;
  P.wallKicks=0;P.wallKickLast=-1;P.wallKickTime=0;
  P.jumpCD=cat?.56:wolf?1.16:frog?.94:.81;P.sp-=cost;
@@ -7229,6 +7233,10 @@ function advanceDeath(dt){
  // 0.2 * 11 may round just below 2.2, delaying the result by another frame.
  if(deathSequenceTime>=DEATH_SEQUENCE_SECONDS-1e-6)deathSequenceTime=DEATH_SEQUENCE_SECONDS;
  P.deathPose=clamp(deathSequenceTime/.65,0,1);
+ if(P.deathReason==="fissure"&&P.fissureFall){
+  const f=P.fissureFall,t=Math.sin(P.deathPose*Math.PI/2);
+  P.x=f.fromX+(f.toX-f.fromX)*t;P.y=f.fromY+(f.toY-f.fromY)*t;
+ }
  $("hud").style.opacity=String(1-.95*clamp((deathSequenceTime-.22)/1.30,0,1));
  if(deathSequenceTime>=DEATH_SEQUENCE_SECONDS)finish(false);
  return true;
@@ -8513,6 +8521,7 @@ function update(dt){
  updateWeather(dt);
  updateLightning(dt);
  window.WildDisaster?.tick?.(dt,{P,mobs,elapsed,mode,notify,collides,WORLD,roadsX,roadsY,buildings,riverAxis,canalAxis,weather,
+  onQuake:()=>{try{navigator.vibrate?.([65,55,90,85,45])}catch{}},
   isSheltered:insideShelter,
   onAnimalDeath:(m,cause)=>{if(species[m.type])carcasses.push(animalRemains(m));}});
  recordDisasterEncounters();
@@ -8717,7 +8726,7 @@ function update(dt){
      }
     }
     if(P.jumpTime===0){
-     const reachedRoof=landOnSurface();P.vx=0;P.vy=0;P.wallKicks=0;P.wallKickLast=-1;P.wallKickTime=0;
+     const reachedRoof=landOnSurface();P.logVault=null;window.WildDisaster?.fallAt?.(P,elapsed/120);P.vx=0;P.vy=0;P.wallKicks=0;P.wallKickLast=-1;P.wallKickTime=0;
      if(P.type==="shoebill")resolveShoebillStomp();
      if(P.frogSlamPending){P.frogSlamPending=false;resolveSpeciesSpecial();}
      else resolveFrogLanding();
@@ -10541,12 +10550,15 @@ function drawCreature(o,isPlayer){
   for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);
   ctx.closePath();ctx.fill();
  };
+ if(isPlayer&&o.deathReason==="fissure"&&o.deathPose>=1)return;
  ctx.save();ctx.translate(o.x,o.y);
+ if(isPlayer&&o.deathReason==="fissure"&&o.deathPose>0){const k=1-o.deathPose;ctx.scale(k,k)}
  if(isPlayer&&o.hidden)ctx.globalAlpha*=.46; // Match WebGL stealth translucency.
  const lift2D=z=>ctx.translate(VIEW.c*z*.93*cameraZoom/VIEW_DET,-VIEW.a*z*.93*cameraZoom/VIEW_DET);
  const baseZ=isPlayer?(P.groundZ||0):0;
  const floorZ=baseZ+(MOUNTAIN?.height(o.x,o.y)||0);
  if(floorZ>0)lift2D(floorZ);
+ if(isPlayer&&o.deathReason==="fissure")lift2D(-r*(o.deathPose||0));
  oval(r*.37,r*.66,r*1.32,r*.53,"#030c10a0");
  oval(r*.19,r*.32,r*.96,r*.4,"#0b1d2083");
  if(isPlayer&&P.jumpHeight>baseZ)lift2D(P.jumpHeight-baseZ);
@@ -11187,7 +11199,7 @@ function drawScene(){
  // Earthquakes affect the world view only; never transform the app or HUD.
  // Visible but restrained movement: at most about three CSS pixels, world only.
  const quake=mode==="play"?window.WildDisaster?.quakeShake?.(elapsed):null;
- const quakeOffset=quake?{x:Math.max(-3.2,Math.min(3.2,quake.x*.26)),y:Math.max(-2.5,Math.min(2.5,quake.y*.25))}:{x:0,y:0};
+ const quakeOffset=quake?{x:Math.max(-4.5,Math.min(4.5,quake.x*.45)),y:Math.max(-3.5,Math.min(3.5,quake.y*.42))}:{x:0,y:0};
  const appSurface=$("app");
  if(appSurface&&appSurface.style.transform)appSurface.style.transform="";
  const presence=$("boss-presence");
@@ -11225,6 +11237,7 @@ function drawScene(){
    ctx.beginPath();ctx.ellipse(stone.x,stone.y,stone.r*1.4,stone.r*.7,0,0,TWO);ctx.fill();
   }
   drawWorldSnow2D(currentSnowpack(),x,y);
+  window.WildDisaster?.drawFissures?.(ctx,visible,elapsed/120);
   ctx.fillStyle="#504b40";
   window.WildEastExpedition?.eachTrack?.(elapsed,(tx,ty,rx,ry,angle)=>{
    if(!visible(tx,ty,28))return;
@@ -11811,7 +11824,7 @@ function switchSquadLeader(id,death=false){
  P.flightLanding=false;P.flightLandingWarned=false;
  P.jumpTime=0;P.pounceTime=0;P.dashTime=0;P.fallTime=0;
  P.pendingStrike=false;P.windup=0;P.stun=0;P.poisonTime=0;
- P.strongWound=0;P.deathPose=0;P.deathReason=null;
+ P.strongWound=0;P.deathPose=0;P.deathReason=null;P.fissureFall=null;P.logVault=null;
  P.vx=0;P.vy=0;P.hidden=false;P.carry=null;
  P.hunger=Math.max(70,Number.isFinite(P.hunger)?P.hunger:0);
  P.sp=Math.min(P.maxSp||100,Math.max(50,P.sp||0));
