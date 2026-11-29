@@ -119,7 +119,7 @@ function rupture(e){
    if(i%3===2){
     const side=i%2?1:-1,bank=side>0?hi:lo,tip=bank+side*(width*.7+rand()*8);
     faces.push({points:[point(u-5,bank,3.2),point(u+2,bank,3.2),point(u+10,tip,3.2)],color:"#4b423a"});
-    const shard=tip+side*(1+rand()*3),lip=point(u+1,shard,3.4);
+    const shard=tip+side*(1+i%3),lip=point(u+1,shard,3.4);
     faces.push({points:[lip,point(u+6,shard+side*2,4.8),point(u+9,shard-side*2,3.4)],color:"#907960"});
     faces.push({points:[lip,point(u+9,shard-side*2,3.4),point(u+6,shard-side*3,3)],color:"#5b5045"});
     faces.push({points:[point(u+10,tip,3.2),point(u+8,tip-side*2,3.2),point(u+18,tip+side*4,3.2)],color:"#574c40"});
