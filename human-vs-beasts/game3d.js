@@ -1958,6 +1958,38 @@ function emitMemeFx(type,x,z,tx=x,tz=z){
   p.expand=ground?3.5:1.3;
  }
 }
+// Low-cost hit effects: reusable geometry and materials, no render-time mesh creation.
+const hitFxPool=[],hitFxGeos={ring:new T.TorusGeometry(1,.035,5,36),slash:new T.TorusGeometry(1,.045,5,24,Math.PI*.72),spark:new T.SphereGeometry(1,7,5),ray:new T.CylinderGeometry(.018,.018,1,6)};
+for(const [kind,geo] of Object.entries(hitFxGeos))for(let i=0;i<(kind==='spark'?24:kind==='ring'?8:kind==='slash'?8:4);i++){
+ const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:kind==='spark'||kind==='ray'?T.AdditiveBlending:T.NormalBlending}));mesh.visible=false;mesh.renderOrder=4;scene.add(mesh);hitFxPool.push({kind,mesh,life:0,max:1,vx:0,vy:0,vz:0,growth:0});
+}
+function resetHitFx(){for(const p of hitFxPool){p.life=0;p.mesh.visible=false;}}
+function hitFx(kind,color,x,y,z,life,sx,sy,sz,rx=0,ry=0,rz=0,vx=0,vy=0,vz=0,growth=0){
+ let p=hitFxPool.find(q=>q.kind===kind&&q.life<=0);if(!p)p=hitFxPool.filter(q=>q.kind===kind).reduce((a,b)=>a.life<b.life?a:b);
+ Object.assign(p,{life,max:life,vx,vy,vz,growth});const m=p.mesh;m.visible=true;m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.scale.set(sx,sy,sz);m.material.color.setHex(color);m.material.opacity=.85;return m;
+}
+function drawHitImpact(r,type,category){
+ const x=r.lateral,z=r.humanD,side=r.hitMotion?.side||1;
+ const ground=category==='crush',fire=category==='burn',energy=category==='lift'||type==='beam',claw=['catSwipe','swipe','bite','pounce','pack','peck'].includes(type);
+ const y=ground?.20:claw&&category==='limp'?.55:1.05;
+ const color=fire?0xff9c45:energy?0x8ee5fa:ground?0xdcc7a4:claw?0xe6eef2:0xffdb9c;
+ if(ground){
+  for(let i=0;i<2;i++)hitFx('ring',color,x,.19+i*.025,z,.52-i*.1,.38+i*.24,.38+i*.24,.38+i*.24,-Math.PI/2,0,0,0,0,0,3.8);
+ }else if(claw){
+  for(let i=0;i<3;i++)hitFx('slash',color,x+side*.10,y+(i-1)*.20,z+.02,.26,.52,.52,.40,0,side*.72,side*(.45+i*.18),side*.75,.15,0,.8);
+ }else{
+  hitFx('ring',color,x,y,z,.28,.35,.35,.35,0,side*Math.PI/2,0,0,.1,0,3.1);
+  if(energy)hitFx('ring',0xc4f5ff,x,.25,z,.55,.57,.57,.57,-Math.PI/2,0,0,0,1.2,0,.5);
+ }
+ for(let i=0;i<(mobile?7:11);i++){const a=i*2.39996,rad=1.5+(i%4)*.65;
+  hitFx('spark',i%3===0?0xfff2d9:color,x,y,z,.22+(i%4)*.05,.026,.034,.060,0,a,0,Math.cos(a)*rad,ground?.45+(i%3)*.26:.6+(i%4)*.38,Math.sin(a)*rad,-1.2);
+ }
+ if(fire)for(let i=0;i<5;i++)hitFx('spark',i%2?0xe76a36:0xffbf64,x+(i-2)*.11,.65+i*.13,z,.55,.095,.17,.095,0,0,0,side*.28,.9+i*.12,0,1.2);
+ if(energy&&type==='beam'){const a=new T.Vector3(r.enemyLateral,1.3,r.enemyD),b=new T.Vector3(x,y,z),dir=b.clone().sub(a);if(dir.length()>.05){const m=hitFx('ray',0xa9f4ff,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,.15,3,dir.length(),3);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());}}
+}
+function updateHitEffects(dt){
+ for(const p of hitFxPool)if(p.life>0){p.life=Math.max(0,p.life-dt);const m=p.mesh;m.visible=p.life>0&&mode==='race'&&race?.phase==='running';m.material.opacity=.85*Math.pow(p.life/p.max,.68);m.position.x+=p.vx*dt;m.position.y+=p.vy*dt;m.position.z+=p.vz*dt;m.scale.multiplyScalar(Math.max(.2,1+p.growth*dt));}
+}
 const clock=new T.Clock();let mode='menu',race=null,camSpin=0,cameraTarget=new T.Vector3(0,1.5,3),camPos=new T.Vector3(-5.8,3.1,9.2),sceneTime=0,sfx=true,lastHUD=0,raceName='';
 let ceremonyStage=null;
 const initResize=()=>{
@@ -2159,7 +2191,7 @@ function stopAmbience(){
  const {src,gain}=ambient;ambient=null;
  try{const ctx=audioCtx;gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(.0001,ctx.currentTime,.10);src.stop(ctx.currentTime+.42)}catch(e){}
 }
-function showScreen(mo){if(mo!=='beasts')releaseCatalogPreview();if(mo!=='race'){if(ceremonyStage)endCeremonyStage();stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause()}mode=mo;document.body.classList.remove('menu-mode','race-mode','custom-mode','train-mode','beasts-mode');document.body.classList.add(mo+'-mode');['menu','custom','train','beasts'].forEach(x=>$(x+'Screen').classList.toggle('active',x===mo));$('bottomNav').classList.toggle('gone',mo==='race');document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===mo));$('raceHUD').style.display=mo==='race'?'flex':'none';$('raceControls').style.display=mo==='race'?'block':'none';$('resultOverlay').style.display='none';if(mo!=='race'){$('countdown').style.display='none';human.root.position.z=0;opponent.root.position.z=0;human.root.position.x=humanX;opponent.root.position.x=animalX;human.root.rotation.y=0;opponent.root.rotation.y=0;$('raceMsg').style.display='none';$('raceBanner').textContent='';}else {$('raceBanner').textContent='100m走'}if(mo==='train'){motionPreviewStart=sceneTime;renderTraining();const screen=$('trainScreen');screen.classList.remove('train-preview-only');const preview=screen.querySelector('.panelHead button[aria-expanded]');if(preview){preview.textContent='3D確認';preview.setAttribute('aria-expanded','false');}}if(mo==='custom'){$('customScreen').classList.remove('previewOnly');studioShowFull=false;camSpin=0;renderCustom();}if(mo==='beasts')renderBeasts();refreshMenu()}
+function showScreen(mo){if(mo!=='race'){resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;human.root.position.y=.13;}if(mo!=='beasts')releaseCatalogPreview();if(mo!=='race'){if(ceremonyStage)endCeremonyStage();stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause()}mode=mo;document.body.classList.remove('menu-mode','race-mode','custom-mode','train-mode','beasts-mode');document.body.classList.add(mo+'-mode');['menu','custom','train','beasts'].forEach(x=>$(x+'Screen').classList.toggle('active',x===mo));$('bottomNav').classList.toggle('gone',mo==='race');document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===mo));$('raceHUD').style.display=mo==='race'?'flex':'none';$('raceControls').style.display=mo==='race'?'block':'none';$('resultOverlay').style.display='none';if(mo!=='race'){$('countdown').style.display='none';human.root.position.z=0;opponent.root.position.z=0;human.root.position.x=humanX;opponent.root.position.x=animalX;human.root.rotation.y=0;opponent.root.rotation.y=0;$('raceMsg').style.display='none';$('raceBanner').textContent='';}else {$('raceBanner').textContent='100m走'}if(mo==='train'){motionPreviewStart=sceneTime;renderTraining();const screen=$('trainScreen');screen.classList.remove('train-preview-only');const preview=screen.querySelector('.panelHead button[aria-expanded]');if(preview){preview.textContent='3D確認';preview.setAttribute('aria-expanded','false');}}if(mo==='custom'){$('customScreen').classList.remove('previewOnly');studioShowFull=false;camSpin=0;renderCustom();}if(mo==='beasts')renderBeasts();refreshMenu()}
 const cost=(id)=>{const level=save.stats[id]||1;return Math.round(40+12*(level-1)+2.6*Math.pow(level-1,2))};
 const unlocked=(i)=>!!animals[i]&&(animals[i].id==='giraffe'||animals[i].group==='怪獣'||i===0||i<=save.unlockedStage||save.won.includes(animals[i-1].id));
 // Opponent-specific race briefing uses the same pace profiles as the physics.
@@ -2462,7 +2494,7 @@ $('loadAvatarSlot')?.addEventListener('click',()=>{
  refreshHuman();renderCustom();store();$('avatarCount').textContent='キャラ'+(slot+1)+'を呼び出しました';
 });
 // Tap race physics — speed is in metres per second, distances in metres.
-function startRace(){if(mode==='race')return;rememberEncounter(save.chosen);opponent.root.visible=true;opponent.root.position.y=.13;opponent.boxingElapsed=-1;opponent.memeElapsed=-1;opponent.temperamentPose=null;human.root.position.y=.13;human.torso.rotation.y=0;stopAmbience();prefetchVoice(animals[save.chosen].kind);audioSystem();raceName=animals[save.chosen].name;humanGait=0;beastGait=0;race={build:runningBuild(save.motionLoadout,save.stats),opponentIndex:save.chosen,time:0,phase:'countdown',count:3.3,lastCount:4,humanD:0,enemyD:0,humanV:0,enemyV:0,combo:0,lastFoot:'',lastTap:-999,lastRatingAt:-999,drive:0,taps:0,legTaps:{L:-999,R:-999},lastAlternate:-999,sideStreak:0,lateral:humanX,lateralTarget:humanX,lateralVelocity:0,enemyLateral:animalX,offTrack:false,bumpCooldown:0,enemyStumble:0,stamina:1,burstCharge:0,burstLeft:0,burstUsed:false,hFinish:null,eFinish:null,lastStep:-1,lastRivalStep:-1,lastRivalImpact:-1,lastRivalCall:-99,rivalStridePhase:0};showScreen('race');race.time=0;$('countdown').textContent='3';$('countdown').style.display='flex';$('raceBanner').textContent='第'+(save.chosen+1)+'戦 / '+raceName;$('enemyLabel').textContent='対戦相手 / '+raceName;$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready');updateHud(true);}
+function startRace(){if(mode==='race')return;resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;rememberEncounter(save.chosen);opponent.root.visible=true;opponent.root.position.y=.13;opponent.boxingElapsed=-1;opponent.memeElapsed=-1;opponent.temperamentPose=null;human.root.position.y=.13;human.torso.rotation.y=0;stopAmbience();prefetchVoice(animals[save.chosen].kind);audioSystem();raceName=animals[save.chosen].name;humanGait=0;beastGait=0;race={build:runningBuild(save.motionLoadout,save.stats),opponentIndex:save.chosen,time:0,phase:'countdown',count:3.3,lastCount:4,humanD:0,enemyD:0,humanV:0,enemyV:0,combo:0,lastFoot:'',lastTap:-999,lastRatingAt:-999,drive:0,taps:0,legTaps:{L:-999,R:-999},lastAlternate:-999,sideStreak:0,lateral:humanX,lateralTarget:humanX,lateralVelocity:0,enemyLateral:animalX,offTrack:false,bumpCooldown:0,enemyStumble:0,stamina:1,burstCharge:0,burstLeft:0,burstUsed:false,hFinish:null,eFinish:null,lastStep:-1,lastRivalStep:-1,lastRivalImpact:-1,lastRivalCall:-99,rivalStridePhase:0};showScreen('race');race.time=0;$('countdown').textContent='3';$('countdown').style.display='flex';$('raceBanner').textContent='第'+(save.chosen+1)+'戦 / '+raceName;$('enemyLabel').textContent='対戦相手 / '+raceName;$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready');updateHud(true);}
 function tap(side,overlapping=false){
  if(!race||race.phase!=='running'||race.hFinish!==null)return;
  const r=race,now=r.time,elapsed=now-r.lastTap;
@@ -2474,6 +2506,7 @@ function tap(side,overlapping=false){
  const minTapGap=alternatingInput?.035:.065;
  if(Number.isFinite(r.lastAcceptedTap)&&now-r.lastAcceptedTap<minTapGap)return;
  r.lastAcceptedTap=now;
+ if(recoverFromHit(r,side))return;
  const hadFoot=!!r.lastFoot;
  // Alternation is always valid, even for very fast taps. Timing only adjusts a bonus.
  const alternate=hadFoot&&side!==r.lastFoot&&!overlapping;
@@ -2544,7 +2577,7 @@ function showTapRating(r,side,label){
  while(layer.childElementCount>4)layer.firstElementChild.remove();
  setTimeout(()=>mark.remove(),620);
 }
-function activateBurst(){if(!race||race.phase!=='running'||race.burstCharge<99||race.burstLeft>0||race.hFinish!==null)return;race.burstCharge=0;race.burstLeft=2.8;race.burstUsed=true;effect('burst');showNotice('スパート中',1.2);$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready')}
+function activateBurst(){if(!race||race.phase!=='running'||(race.hitMotion&&race.hitMotion.pace<.5)||race.burstCharge<99||race.burstLeft>0||race.hFinish!==null)return;race.burstCharge=0;race.burstLeft=2.8;race.burstUsed=true;effect('burst');showNotice('スパート中',1.2);$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready')}
 function showNotice(s,seconds){$('raceMsg').textContent=s;$('raceMsg').style.display='block';noticeTime=seconds}let noticeTime=0;
 
 let racePicture=null,resultText='',lastResultWon=false;
@@ -3853,7 +3886,7 @@ function finishRace(){
   }
   return;
  }
- r.phase='results';$('countdown').style.display='none';$('raceControls').style.display='none';$('raceHUD').style.display='none';
+ r.phase='results';resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;human.root.position.y=.13;$('countdown').style.display='none';$('raceControls').style.display='none';$('raceHUD').style.display='none';
  const completed=Number.isFinite(r.hFinish);
  // An opponent still running has eFinish=null; numeric comparison with null
  // incorrectly treated it as zero and marked a first-place human as defeated.
@@ -3968,6 +4001,51 @@ function rivalPursuit(r,a,dt,normalSpeed){
  if(charge)return normalSpeed*1.12;
  return clamp(r.humanV+gap*(ambush?3.0:2.5),Math.max(1.5,normalSpeed*.55),normalSpeed*(ambush?1.18:1.12));
 }
+// Hit severity is based on the actual attack, with a bounded recovery time.
+const HIT_REACTIONS={
+ punch:['light',.22,.87,'パンチ'],slap:['fall',.88,.20,'転倒'],catSwipe:['light',.22,.80,'ひっかき'],swipe:['fall',.76,.34,'転倒'],peck:['light',.24,.78,'つつき'],
+ kick:['launch',.72,.26,'吹き飛び'],horn:['launch',.82,.16,'吹き飛び'],ram:['launch',.85,.17,'吹き飛び'],tail:['launch',.72,.28,'吹き飛び'],pounce:['fall',.98,.05,'転倒'],
+ bite:['limp',.95,.64,'足を負傷'],pack:['limp',.82,.66,'足を負傷'],trunk:['launch',1.12,.08,'投げ飛ばし'],throw:['launch',1.12,.08,'投げ飛ばし'],
+ clamp:['hold',1.02,0,'拘束'],gulp:['hold',1.12,0,'拘束'],grab:['hold',.88,0,'拘束'],ufo:['lift',.98,0,'浮遊'],stomp:['crush',.90,.04,'踏みつけ'],
+ shock:['crush',.74,.25,'衝撃'],burrow:['launch',.84,.18,'吹き飛び'],whirl:['launch',.70,.30,'吹き飛び'],flame:['burn',1.20,.63,'炎'],beam:['burn',.90,.55,'光線']
+};
+function applyRivalHit(r,type,loss,side,shove=0){
+ const [category,base,pace,label]=HIT_REACTIONS[type]||['light',.28,.78,'被弾'];
+ const heavy=!['light','limp','burn'].includes(category);
+ if((r.hitImmunityUntil||0)>r.time&&heavy)return false;
+ // Power mitigates raw impact, stamina sustained damage, technique recovery.
+ const resistance=clamp(((save.stats.power||1)-1)*.004+((save.stats.stamina||1)-1)*.0015,0,.28);
+ const recovery=clamp(1-((save.stats.technique||1)-1)*.006, .70,1);
+ const duration=base*recovery,actualLoss=loss*(1-resistance);
+ r.humanV*=1-actualLoss;r.drive*=1-actualLoss*.72;
+ if(category==='burn')r.stamina=clamp(r.stamina-.035*(1-resistance),.32,1);
+ const existing=r.hitMotion;
+ if(!existing||existing.category==='light'||existing.category==='limp'||existing.category==='burn'||!heavy){
+  if(!existing||!['fall','launch','hold','lift','crush'].includes(existing.category))
+   r.hitMotion={type,category,side:side||1,age:0,duration,pace,label,lastRecoveryTap:null,initialDuration:duration};
+ }
+ if(heavy){r.combo=0;r.humanV*=pace;r.burstLeft=0;r.hitImmunityUntil=r.time+duration+.55;}
+ r.lateralTarget=clamp(r.lateralTarget+(side||1)*shove,-5.2,2.5);
+ r.bumpCooldown=Math.max(r.bumpCooldown,.28);
+ r.memeRecoil=1;drawHitImpact(r,type,category);
+ if(heavy)showNotice(label+(category==='launch'?'・着地直前にタップ':category==='hold'||category==='lift'?'・交互連打で脱出':'・左右連打で復帰'),duration);
+ else if(!existing||existing.category!==category)showNotice(label,.42);
+ kickDust(r.lateral,r.humanD,heavy?10:5);soundNoise(.075,heavy?.042:.028,100,1500);
+ return true;
+}
+function recoverFromHit(r,side){
+ const h=r.hitMotion;if(!h)return false;
+ const c=h.category;if(['light','limp','burn'].includes(c))return false;
+ if(c==='launch'){
+  // A correctly timed landing cancels the remaining knockdown.
+  if(h.age>=h.duration*.72){h.age=h.duration;r.drive=Math.max(r.drive,.28);showNotice('着地成功',.48);return false;}
+ }else if(c==='hold'||c==='lift'){
+  if(h.lastRecoveryTap!==side)h.age=Math.min(h.duration,h.age+.075);
+ }else h.age=Math.min(h.duration,h.age+.075);
+ h.lastRecoveryTap=side;
+ if(h.age>=h.duration){r.drive=Math.max(r.drive,.18);showNotice('復帰',.38);}
+ return true;
+}
 function updateMemeAttack(r,a,dt,rig){
  const mode=RIVAL_TEMPERAMENT[a.kind],spec=MEME_ATTACKS[a.kind];rig.temperamentPose=r.temperamentPose;if(!spec)return;
  const [type,count,interval,loss,reach]=spec;
@@ -3989,15 +4067,13 @@ function updateMemeAttack(r,a,dt,rig){
   r.enemyLateral=e<lead?mix(r.memeEntry,target,env):mix(r.memeOrigin,target,env);rig.root.position.x=r.enemyLateral;
   const hit=Math.min(count-1,Math.floor((e-lead-interval*.5)/interval));
   if(hit>=0&&hit>r.memeHit){
-   r.memeHit=hit;emitMemeFx(type,r.enemyLateral,r.enemyD,r.lateral,r.humanD);
+   r.memeHit=hit;
+   if(ranged)emitMemeFx(type,r.enemyLateral,r.enemyD,r.lateral,r.humanD);
    const hitLat=Math.abs(r.enemyLateral-r.lateral);
    const inRange=ranged?Math.hypot(gap,hitLat)<reach+1.0:gap<reach&&hitLat<Math.min(2.3,1.15+reach*.22);
    if(active&&inRange){
-    r.humanV*=1-loss;r.drive*=1-loss*.42;r.memeRecoil=1;
-    r.hitMotion={type,side:r.memeSide,age:0,duration:['ufo','throw','gulp','trunk'].includes(type)?.65:.36};
-    const shove=charge?.62:guard?.28:ranged?.15:.10;
-    r.lateralTarget=clamp(r.lateralTarget+r.memeSide*shove,-5.2,2.5);
-    r.bumpCooldown=Math.max(r.bumpCooldown,.28);kickDust(r.lateral,r.humanD,8);soundNoise(.09,.037,100,1500);
+    const shove=charge?.85:guard?.35:ranged?.15:.15;
+    applyRivalHit(r,type,loss,r.memeSide,shove);
    }
   }
   if(e>=total||!active){r.enemyLateral=r.memeOrigin;rig.root.position.x=r.enemyLateral;r.memeElapsed=-1;r.memeCooldown=guard?2.5:ranged?3.2:charge?2.8:mode==='ambush'?2.1:1.25;r.pursuitCooldown=.8;}
@@ -4013,8 +4089,8 @@ function updateRaceStep(dt){const r=race;if(!r)return;if(r.phase==='countdown'){
  // A runner must be driven by taps: smoothly wind down within 0.38s rather
  // than continuing at full speed for 0.85s after the player's fingers stop.
  const tapMomentum=(r.taps||0)>0?clamp((.38-sinceTap)/.24,0,1):0;
- const hasInput=tapMomentum>0;const tempo=clamp(.18+r.drive*.79,.18,1.10);const fatigued=(.55+.45*r.stamina);const offCourse=r.lateral < -4.85 || r.lateral > 2.1;const targetHuman=hasInput?maxSpeed*Math.min(1.07,tempo)*fatigued*(offCourse?.76:1)*tapMomentum:0;const accel=(7.8+(save.stats.power-1)*.55)*(r.build?.accel||1);
- if(r.hFinish===null){if(!hasInput){r.humanV=0;r.combo=0;r.lateralTarget=r.lateral;r.sideStreak=0}else if(r.humanV<targetHuman)r.humanV=Math.min(targetHuman,r.humanV+accel*dtSafe);else r.humanV=Math.max(targetHuman,r.humanV-(5.8+22*(1-tapMomentum))*dtSafe);r.humanD+=r.humanV*dtSafe;
+ const hasInput=tapMomentum>0;const tempo=clamp(.18+r.drive*.79,.18,1.10);const fatigued=(.55+.45*r.stamina);const offCourse=r.lateral < -4.85 || r.lateral > 2.1;const hitPace=r.hitMotion?.pace??1;const targetHuman=hasInput?maxSpeed*Math.min(1.07,tempo)*fatigued*(offCourse?.76:1)*tapMomentum*hitPace:0;const accel=(7.8+(save.stats.power-1)*.55)*(r.build?.accel||1)*Math.max(.1,hitPace);
+ if(r.hFinish===null){if(hitPace===0){r.humanV=0;}else if(!hasInput){r.humanV=0;r.combo=0;r.lateralTarget=r.lateral;r.sideStreak=0}else if(r.humanV<targetHuman)r.humanV=Math.min(targetHuman,r.humanV+accel*dtSafe);else r.humanV=Math.max(targetHuman,r.humanV-(5.8+22*(1-tapMomentum))*dtSafe);r.humanD+=r.humanV*dtSafe;
  r.stamina=clamp(r.stamina-((r.drive>.50?.012:.001)*(1/(1+save.stats.stamina*.09))+(r.burstLeft>0?.028:0))*dtSafe/(r.build?.endurance||1)+(r.drive<.4?.014:0)*dtSafe,.32,1);if(r.humanD>=100){const before=r.humanD-r.humanV*dtSafe;r.hFinish=r.time-dtSafe+(100-before)/Math.max(.01,r.humanV);r.humanD=100;r.humanV=0;r.combo=0;beep(930,.16,'sine',.05)}}
  // Lock rival physics to the opponent selected at race start; menu/async updates must not swap opponents mid-race.
  const rivalIndex=Number.isInteger(r.opponentIndex)?r.opponentIndex:save.chosen;
@@ -4050,7 +4126,7 @@ function updateRaceStep(dt){const r=race;if(!r)return;if(r.phase==='countdown'){
   rivalVocal(r,a.kind,!!(r.pursuit||r.memeElapsed>=0||r.boxingElapsed>=0));
   if(r.enemyD>=100){const before=r.enemyD-r.enemyV*dtSafe;r.eFinish=r.time-dtSafe+(100-before)/Math.max(.01,r.enemyV);r.enemyD=100;r.enemyV=0}
  }
- r.burstLeft=Math.max(0,r.burstLeft-dtSafe);const ready=r.burstCharge>=99&&r.burstLeft<=0;const button=$('burstBtn');if(button.disabled===ready){button.disabled=!ready;button.classList.toggle('ready',ready)}
+ r.burstLeft=Math.max(0,r.burstLeft-dtSafe);const ready=r.burstCharge>=99&&r.burstLeft<=0&&(!r.hitMotion||r.hitMotion.pace>=.5);const button=$('burstBtn');if(button.disabled===ready){button.disabled=!ready;button.classList.toggle('ready',ready)}
  // Repeated right input moves toward the outside of the rightmost lane (negative world X).
  // Repeated left input moves toward the rival (positive X) and can shoulder-bump it.
  human.root.position.set(r.lateral,.13,r.humanD);human.root.rotation.y=clamp(-r.lateralVelocity*.045,-.13,.13);
@@ -4089,9 +4165,9 @@ function updateRaceStep(dt){const r=race;if(!r)return;if(r.phase==='countdown'){
    if(hitIndex>=0&&hitIndex>r.boxingHitIndex){
     r.boxingHitIndex=hitIndex;
     if(eligible&&r.humanV>1&&Math.abs(r.humanD-r.enemyD)<1.7&&Math.abs(r.enemyLateral-r.lateral)<1.35){
-     r.humanV*=.94;r.drive*=.96;r.boxingRecoil=1;r.hitMotion={type:'punch',side:r.boxingSide||-1,age:0,duration:.20};
+     r.boxingRecoil=1;applyRivalHit(r,'punch',.06,r.boxingSide||-1,.06);
      r.bumpCooldown=Math.max(r.bumpCooldown,.35);
-     kickDust(r.lateral,r.humanD,7);soundNoise(.075,.042,100,1500);soundTone(125,.075,'sine',.028,0,65);
+     soundTone(125,.075,'sine',.028,0,65);
     }
    }
    if(e>=1.90||!eligible){
@@ -4810,30 +4886,41 @@ function frame(){requestAnimationFrame(frame);
  }
  const previewSpeed=mode==='beasts'?(previewGait==='heavyTrot'||previewGait==='giantBiped'||previewGait==='giantQuad'?5.4:previewGait==='kangarooHop'||previewGait==='bound'||previewGait==='pronk'?8.2:previewGait==='mechanicalRun'?6.5:10):0;
  const espeed=visualSky?(race.pegasusFlightSpeed||22):mode==='race'&&race?.phase==='running'&&race.eFinish===null?(race.enemyV||0):previewSpeed;
- if(hspeed>.13)humanGait+=dt*(6.8+clamp(hspeed/8,0,1.7)*4.3);if(espeed>.13)beastGait+=dt*animalGaitRate(animals[Number.isInteger(race?.opponentIndex)?race.opponentIndex:save.chosen].kind,espeed);human.resetComedy();human.animate(humanGait,hspeed,mode==='race'?race.stamina:1,mode==='race'?race.legTaps:null,mode==='race'?race.time:0,dt);if(mode==='race'&&race?.phase==='running'&&hspeed>.13&&race.legTaps&&!race.hitMotion&&motionLoadoutActive(save.motionLoadout))human.applyComedy(save.stats,humanGait,race.time,race.legTaps,race.burstLeft>0,save.motionLoadout);
+ if(hspeed>.13)humanGait+=dt*(6.8+clamp(hspeed/8,0,1.7)*4.3);if(espeed>.13)beastGait+=dt*animalGaitRate(animals[Number.isInteger(race?.opponentIndex)?race.opponentIndex:save.chosen].kind,espeed);human.resetComedy();if(mode==='race'){human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;}human.animate(humanGait,hspeed,mode==='race'?race.stamina:1,mode==='race'?race.legTaps:null,mode==='race'?race.time:0,dt);if(mode==='race'&&race?.phase==='running'&&hspeed>.13&&race.legTaps&&!race.hitMotion&&motionLoadoutActive(save.motionLoadout))human.applyComedy(save.stats,humanGait,race.time,race.legTaps,race.burstLeft>0,save.motionLoadout);
  if(mode==='train'){const t=Math.max(0,sceneTime-motionPreviewStart),beat=Math.floor(t/.16),taps={L:Math.floor(beat/2)*.32,R:Math.floor((beat-1)/2)*.32+.16};human.animate(t*8,5,1,taps,t,dt);if(motionLoadoutActive(save.motionLoadout))human.applyComedy(save.stats,t*8,t,taps,false,save.motionLoadout);}
  
  if(mode==='race'&&race?.phase==='running'){
  const h=race.hitMotion;
  if(hspeed>.13&&!h&&race.time-(race.lastHumanBreathFx??-1)>.32){race.lastHumanBreathFx=race.time;if(save.stats.stamina>=10)emitMemeFx('steam',race.lateral,race.humanD);if(save.stats.speed>=40)emitMemeFx('afterimage',race.lateral,race.humanD);}
- // Visual reactions only; race progress and foot inputs remain authoritative.
+ // Full-body reactions follow the recovery clock, not frame count.
  human.root.position.y=.13;
- if(h){const t=clamp(h.age/h.duration,0,1),p=Math.sin(Math.PI*t),side=h.side||-1;
-  const type=h.type;
-  if(['punch','slap','catSwipe','swipe','peck'].includes(type)){
-   human.torso.rotation.z=side*.48*p;human.head.rotation.z=-side*.34*p;
-  }else if(['horn','neck','dropkick','throw','trunk','grab','ufo','gulp'].includes(type)){
-   human.root.position.y=.13+(['throw','ufo','gulp'].includes(type)?1.05:.55)*p;
-   human.torso.rotation.x=-.45*p;human.torso.rotation.z=side*.52*p;
-  }else if(['stomp','shock','hammer','burrow'].includes(type)){
-   human.torso.position.y-=.22*p;human.torso.rotation.x=.45*p;
-  }else if(['bite','tug','clamp','pack','hug'].includes(type)){
-   human.torso.rotation.y=side*.34*p;human.torso.rotation.z=-side*.24*p;
-   for(const arm of human.arms||[])if(arm.sh)arm.sh.rotation.x-=.42*p;
+ if(h){
+  const t=clamp(h.age/h.duration,0,1),p=Math.sin(Math.PI*t),side=h.side||-1,c=h.category;
+  if(c==='fall'||c==='crush'){
+   const down=Math.min(1,t*6,(1-t)*5);
+   human.skeleton.rotation.z=side*(c==='fall'?1.18:.25)*down;
+   human.skeleton.rotation.x=(c==='crush'?.73:.30)*down;
+   human.skeleton.position.y=-.38*down;
+   for(const leg of human.legs){leg.hip.rotation.x=.42*down;leg.knee.rotation.x=.65*down;}
+  }else if(c==='launch'||c==='lift'){
+   human.root.position.y=.13+(c==='lift'?1.12:.85)*p;
+   human.skeleton.rotation.z=side*(c==='launch'?1.7:.38)*p;
+   human.skeleton.rotation.x=-.48*p;
+   for(const arm of human.arms)arm.sh.rotation.z=arm.side*.75*p;
+  }else if(c==='hold'){
+   human.skeleton.rotation.z=side*.44*p;human.root.position.y=.13+.28*p;
+   for(const arm of human.arms)arm.sh.rotation.x=-.78*p;
+  }else if(c==='limp'){
+   const leg=human.legs[side>0?0:1];if(leg){leg.hip.rotation.x=.38*p;leg.knee.rotation.x=.85*p;}
+   human.torso.rotation.z=side*.23*p;
+  }else if(c==='burn'){
+   human.torso.rotation.x=.28*p;
+   if(race.time-(race.lastBurnFx??-1)>.13){race.lastBurnFx=race.time;hitFx('spark',0x9b8580,race.lateral,1.1,race.humanD,.45,.08,.13,.08,0,0,0,0,.85,-.2,1.5);}
   }else{
-   human.torso.rotation.z=side*.48*p;human.torso.rotation.x=.29*p;
+   human.torso.rotation.z=side*.45*p;human.head.rotation.z=-side*.30*p;
   }
  }
+
 }
  if(mode!=='race'){opponent.memeElapsed=-1;opponent.temperamentPose=null;opponent.boxingElapsed=-1;}
  const hasLanded=opponent.animate(beastGait,espeed,mode==='beasts'?beastShowcaseDistance:visualSky?(race.pegasusBeyond??race.enemyD):race?.enemyD||0);
@@ -4863,6 +4950,7 @@ function frame(){requestAnimationFrame(frame);
  const fx={boar:'steam',mammoth:'snow',woollyrhino:'fur',direwolf:'afterimage',parasaurolophus:'call',golem:'stone',giantrobot:'rocket',velka:'wind',dorogan:'burrow',pegasus:'wind'}[kind];
  if(fx&&race.time-(race.lastMemeFx??-1)>.30){race.lastMemeFx=race.time;emitMemeFx(fx,race.enemyLateral,race.enemyD);if(fx==='call')soundTone(370,.17,'triangle',.025,0,510);}
 }
+updateHitEffects(dt);
 for(const p of memeFx)if(p.life>0){
  p.life-=dt;const m=p.mesh;m.visible=p.life>0&&mode==='race';
  m.position.x+=p.vx*dt;m.position.y+=p.vy*dt;m.position.z+=p.vz*dt;
