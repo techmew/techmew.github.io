@@ -2189,7 +2189,6 @@ function renderTraining(){
 
 // Catalog uses the race's actual 3D model factory, but never changes the race opponent.
 let catalogIndex=-1,catalogAngle=.68,catalogDirty=true,catalogLastFrame=0,catalogRig=null,catalogRigIndex=-1,catalogStage=null,catalogTarget=null,catalogPointer=null;
-const catalogThumbs=new Map();
 function catalogKnown(i){
  const a=animals[i];return !!a&&(i===0||save.won.includes(a.id)||Object.prototype.hasOwnProperty.call(save.bestByBeast||{},a.id)||(save.encountered||[]).includes(a.id));
 }
@@ -2260,7 +2259,7 @@ function installCatalogUI(){
  const style=document.createElement('style');style.textContent=`
  body.beasts-mode #world{visibility:hidden}
  body.beasts-mode #shade{display:none}
- body.beasts-mode #beastsScreen .panel{position:absolute!important;left:8px!important;right:8px!important;top:calc(env(safe-area-inset-top) + 62px)!important;bottom:calc(env(safe-area-inset-bottom) + 72px)!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;padding:10px!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) minmax(0,1.1fr);gap:8px!important;background:#101e29;backdrop-filter:none;pointer-events:auto}
+ body.beasts-mode #beastsScreen .panel{position:absolute!important;left:8px!important;right:8px!important;top:calc(env(safe-area-inset-top) + 62px)!important;bottom:calc(env(safe-area-inset-bottom) + 72px)!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;padding:10px!important;display:grid!important;grid-template-rows:auto minmax(0,1.12fr) minmax(0,1fr);gap:8px!important;background:#101e29;backdrop-filter:none;pointer-events:auto}
  .catalogHead,.catalogInfo,.catalogRotate,.catalogFilters{display:flex;align-items:center;gap:8px;justify-content:space-between;min-width:0}
  .catalogHead h2{font-size:20px;margin:0!important}.catalogHead small,.catalogInfo small{display:block;color:#b7c9d5;font-size:10px;line-height:1.4}
  .catalogHead .btn,.catalogInfo .btn{padding:8px 11px;font-size:12px;white-space:nowrap;flex-shrink:0}
@@ -2272,12 +2271,11 @@ function installCatalogUI(){
  .catalogInfo>div{min-width:0}.catalogInfo strong{display:block;font-size:15px;line-height:1.15}.catalogInfo small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .catalogRotate{justify-content:center;font-size:10px;color:#b7c9d5}.catalogRotate button{border-radius:8px;background:#293f4f;color:#fff;min-width:40px;min-height:26px;font-size:16px}
  .catalogFilters>*{width:50%;min-width:0;background:#213441;color:#fff;border:1px solid #506574;border-radius:8px;padding:6px;font-size:11px}
- #animalList.catalogGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:6px;overflow-y:auto;min-height:0;flex:1;touch-action:pan-y;padding:0 2px 4px 0}
- .catalogTile{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;background:#1b303f;border:1px solid #3b5263;border-radius:9px;overflow:hidden;padding:0;text-align:center;color:#edf4f7;touch-action:pan-y}
- .catalogTile.selected{border:2px solid #c5e9a1}.catalogTile img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#263b48}.catalogTile .catalogTileName{font-size:11px;line-height:1.2;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .catalogTile .catalogBadge{position:absolute;top:3px;left:4px;background:#101e29d9;color:#eef5f9;padding:2px 4px;border-radius:4px;font-size:9px}.catalogTile .catalogQuestion{position:absolute;top:25%;left:50%;transform:translate(-50%,-25%);font-size:22px;text-shadow:0 2px 5px #000}
+ #animalList.catalogGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:44px;align-content:start;gap:6px;overflow-y:auto;min-height:0;flex:1 1 0;touch-action:pan-y;padding:0 2px 4px 0}
+ .catalogTile{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;height:44px;background:#1b303f;border:1px solid #3b5263;border-radius:8px;padding:4px 8px;text-align:center;color:#edf4f7;touch-action:pan-y;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+ .catalogTile.selected{border:2px solid #c5e9a1;background:#314b45}.catalogTile.unknown{color:#9eafbd}
  .catalogCollection .audioCredit{font-size:9px;max-height:55px;overflow:auto;margin:0}.catalogCollection .audioCredit summary{font-size:10px}
- @media(orientation:landscape){body.beasts-mode #beastsScreen .panel{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);bottom:calc(env(safe-area-inset-bottom) + 54px)!important}.catalogHead{grid-column:1/-1}.catalogViewer,.catalogCollection{min-height:0}#animalList.catalogGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ @media(orientation:landscape){body.beasts-mode #beastsScreen .panel{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);bottom:calc(env(safe-area-inset-bottom) + 54px)!important}.catalogHead{grid-column:1/-1}.catalogViewer,.catalogCollection{min-height:0}#animalList.catalogGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
  `;document.head.appendChild(style);
 }
 function catalogSelect(i){
@@ -2289,6 +2287,7 @@ function catalogSelect(i){
  $('catalogDetail').textContent=known?(a.group+' ・ '+a.kph+' km/h'+(Number.isFinite(pb)?' ・ '+pb.toFixed(2)+'秒':'')):(unlocked(i)?'未遭遇・挑戦可能':'未遭遇・未解放');
  const btn=$('catalogChallenge');btn.disabled=!unlocked(i);btn.textContent=unlocked(i)?'挑戦する':'未解放';
  $('catalogStatus').textContent='';catalogDirty=true;
+ if(!known){const canvas=$('catalogCanvas');canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);}
  $('animalList').querySelectorAll('[data-catalog]').forEach(b=>{const selected=Number(b.dataset.catalog)===i;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
 }
 function renderBeasts(){
@@ -2299,43 +2298,27 @@ function renderBeasts(){
  el.replaceChildren();
  for(const {a,i} of filtered){
   const known=catalogKnown(i),b=document.createElement('button');b.type='button';b.className='catalogTile';b.dataset.catalog=String(i);
-  const img=document.createElement('img');img.alt=known?a.name:'未遭遇のシルエット';img.width=128;img.height=96;
-  const key=a.id+':'+known;if(catalogThumbs.has(key))img.src=catalogThumbs.get(key);
-  const name=document.createElement('span');name.className='catalogTileName';name.textContent=known?a.name:'？？？';
-  const badge=document.createElement('span');badge.className='catalogBadge';badge.textContent=save.won.includes(a.id)?'勝利':unlocked(i)?'第'+(i+1)+'戦':'未解放';
-  b.append(img,name,badge);
-  if(!known){const q=document.createElement('span');q.className='catalogQuestion';q.textContent='？';b.appendChild(q);}
+  b.textContent=known?a.name:'？？？';b.classList.toggle('unknown',!known);
   b.onclick=()=>catalogSelect(i);el.appendChild(b);
  }
- if(!filtered.length){el.textContent='該当する動物はありません。';}
+ if(!filtered.length){el.textContent='該当する動物はありません。';releaseCatalogPreview();catalogIndex=-1;catalogDirty=false;$('catalogName').textContent='該当なし';$('catalogDetail').textContent='';$('catalogChallenge').disabled=true;$('catalogMystery').hidden=true;const canvas=$('catalogCanvas');canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);}
  else if(!filtered.some(x=>x.i===catalogIndex))catalogSelect(filtered.find(x=>x.i===save.chosen)?.i??filtered[0].i);
  else catalogSelect(catalogIndex);
  el.scrollTop=scroll;
 }
 function renderCatalogFrame(){
- const now=performance.now();if(now-catalogLastFrame<75)return;catalogLastFrame=now;
- if(catalogDirty&&animals[catalogIndex]){
-  catalogDirty=false;
-  try{
-   if(!catalogRig||catalogRigIndex!==catalogIndex){releaseCatalogPreview();catalogRig=makeExtendedBeast(animals[catalogIndex]);catalogRigIndex=catalogIndex;catalogDirty=false;}
-   catalogPixels(catalogRig,$('catalogCanvas'),catalogAngle,catalogKnown(catalogIndex));$('catalogStatus').textContent='';
-  }catch(e){$('catalogStatus').textContent='3D表示失敗・回転で再試行';console.warn('Catalog preview',e);}
+ if(!catalogDirty||!animals[catalogIndex])return;
+ const now=performance.now();if(now-catalogLastFrame<60)return;catalogLastFrame=now;
+ catalogDirty=false;
+ if(!catalogKnown(catalogIndex)){
+  releaseCatalogPreview();catalogDirty=false;
+  const canvas=$('catalogCanvas');canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
   return;
  }
- const list=$('animalList'),rect=list.getBoundingClientRect();
- for(const tile of list.querySelectorAll('[data-catalog]')){
-  const img=tile.querySelector('img');if(img.hasAttribute('src')||tile.dataset.failed)continue;
-  const tr=tile.getBoundingClientRect();if(tr.bottom<rect.top-80||tr.top>rect.bottom+80)continue;
-  let rig=null;
-  try{
-   const i=Number(tile.dataset.catalog),known=catalogKnown(i),key=animals[i].id+':'+known;
-   if(catalogThumbs.has(key)){img.src=catalogThumbs.get(key);return;}
-   rig=makeExtendedBeast(animals[i]);const canvas=document.createElement('canvas');canvas.width=128;canvas.height=96;
-   catalogPixels(rig,canvas,.72,known);const url=canvas.toDataURL('image/png');catalogThumbs.set(key,url);img.src=url;
-  }catch(e){tile.dataset.failed='1';console.warn('Catalog thumbnail',e);}
-  finally{if(rig)disposeModel(rig.root);}
-  return;
- }
+ try{
+  if(!catalogRig||catalogRigIndex!==catalogIndex){releaseCatalogPreview();catalogRig=makeExtendedBeast(animals[catalogIndex]);catalogRigIndex=catalogIndex;catalogDirty=false;}
+  catalogPixels(catalogRig,$('catalogCanvas'),catalogAngle,true);$('catalogStatus').textContent='';
+ }catch(e){$('catalogStatus').textContent='3D表示失敗・回転で再試行';console.warn('Catalog preview',e);}
 }
 
 const studioFaceTabs=new Set(['face','brows','eyes','nose','mouth','hair']);
