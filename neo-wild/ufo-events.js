@@ -178,10 +178,23 @@ function updateBones(dt,world){
   if((shot.age+=dt)<shot.time)continue;
   boneFlights.splice(i,1);
   if(!live||safeBlocked(world,shot,{x:shot.endX,y:shot.endY}))continue;
+  hitCraft(e,craft,{x:shot.endX,y:shot.endY},world,1);
+ }
+}
+function slashCraft(world,front){
+ const e=event;if(e?.stage!=="scan")return null;
+ let best=null,point=null,range=115;
+ for(const craft of [e,...(e.wingmen||[])]){
+  const spot=craft===e?e:escortPosition(e,craft),d=distance(world.P,spot);
+  if(d<range&&front(spot)&&!safeBlocked(world,world.P,spot)){best=craft;point=spot;range=d}
+ }
+ if(best)hitCraft(e,best,point,world,Infinity);return point;
+}
+function hitCraft(e,craft,spot,world,damage){
   const mother=craft===e,maxHull=mother?(e.formation?6:4):3;
-  craft.hull=Math.max(0,(craft.hull??maxHull)-1);
+  craft.hull=Math.max(0,(craft.hull??maxHull)-damage);
   const destroyed=craft.hull===0;
-  boneBursts.push({x:shot.endX,y:shot.endY,z:mother?110:85,age:0,destroyed});
+  boneBursts.push({x:spot.x,y:spot.y,z:mother?110:85,age:0,destroyed});
   const name=mother?(e.formation?"母船":"単独UFO"):"子機";
   if(mother){
    e.beam=0;e.npcBeam=0;e.jammed=1.6;e.npcCooldown=1.6;
@@ -195,11 +208,10 @@ function updateBones(dt,world){
     else if(!lift?.synthetic&&lift?.rescuedMob)world.mobs.push(lift.rescuedMob);
     event=null;cooldown=90;encounterClock=0;
    }else e.wingmen.splice(e.wingmen.indexOf(craft),1);
-   record(name+"撃墜",Math.floor(world.elapsed/120),shot.endX,shot.endY);
+   record(name+"撃墜",Math.floor(world.elapsed/120),spot.x,spot.y);
   }
   world.notify?.(destroyed?name+"を撃墜！":name+"に命中！ 残り"+craft.hull+"発");
   persist();
- }
 }
 function drawBone(ctx,x,y,angle){
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.strokeStyle="#493e32";ctx.lineWidth=6;ctx.lineCap="round";
@@ -240,9 +252,13 @@ function actorSnapshot(m){
  out.type=typeof out.type==="string"?out.type:"rabbit";
  return out;
 }
-function beginLift(e,m,spot,player=false){
+function beginLift(e,m,spot,player=false,notify){
  if(!e||!m||e.lifts?.length||e.stage!=="scan")return false;
  const lift={actor:actorSnapshot(m),x:Number(m.x)||0,y:Number(m.y)||0,spotX:spot.x,spotY:spot.y,seconds:0,duration:2.4,player,actorId:player?String(m.squadIndividualId||m.ownedId||m.id||""):""};
+ if(player&&window.WildApparitions?.substitute?.(m)){
+  Object.assign(lift,{player:false,synthetic:true,stone:true,actorId:""});e.lifts=[lift];e.beam=0;e.npcBeam=0;e.victim=null;
+  m.inv=Math.max(m.inv||0,2.5);notify?.("身代わり！ 地蔵が代わりに吸い上げられた");persist();return false;
+ }
  if(!player)lift.rescuedMob={...m};
  e.lifts=[lift];e.beam=0;e.npcBeam=0;e.victim=null;
  if(player){m._ufoAbducting=true;m.hidden=false;m.vx=0;m.vy=0;}
@@ -485,7 +501,7 @@ function tick(dt,world){
   if(e.lifts.length&&lift.player){P._ufoAbducting=true;P.stun=Math.max(Number(P.stun)||0,.16);P.vx=0;P.vy=0;}
   if(e.lifts.length&&lift.seconds>=lift.duration){
    const kind=String(lift.actor.species??lift.actor.type??"不明な動物");
-   if(lift.player){
+   if(lift.stone){e.stage="depart";e.t=0;e.departRise=0;world.notify?.("身代わり地蔵を乗せ、UFOが去った")}else if(lift.player){
     lastPlayerCapture={craftCount:1+(Array.isArray(e.wingmen)?e.wingmen.length:0),
      year,x:lift.x,y:lift.y,actor:lift.actor,formation:!!e.formation};
     e.playerCaptured=true;e.stage="depart";e.t=0;e.departRise=0;
@@ -627,7 +643,7 @@ function tick(dt,world){
     if(wing.trackingPlayer&&!e.lifts.length){
      wing.playerBeam=Math.min(5,(Number(wing.playerBeam)||0)+dt);
      wing.beam=0;wing.victim=null;
-     if(wing.playerBeam>=playerLockTime(e)&&beginLift(e,P,spot,true)){
+     if(wing.playerBeam>=playerLockTime(e)&&beginLift(e,P,spot,true,world.notify)){
       wing.playerBeam=0;
       world.onPlayerAbductionStart?.();
       world.notify?.("UFO子機の吸引光線に捕まった！ 遮蔽物へ逃げろ");
@@ -718,7 +734,7 @@ function tick(dt,world){
     world.onEvent?.("ufo-player-harass",{year,x:P.x,y:P.y});
    }
    const fullLock=playerLockTime(e);
-   if(e.beam>=fullLock&&beginLift(e,P,{x:e.x,y:e.y},true)){
+   if(e.beam>=fullLock&&beginLift(e,P,{x:e.x,y:e.y},true,world.notify)){
     e.beam=0;
     world.onPlayerAbductionStart?.();
     world.notify?.("UFOに捕獲された！ 光に吸い上げられている！");
@@ -932,7 +948,10 @@ function draw(ctx,project,world){
   const sx=start.x+(top.x-start.x)*ease+orbit+Math.sin(e.t*13)*3*(1-ease);
   const sy=start.y+(top.y-102-start.y)*ease;
   const scale=Math.max(.045,1-.955*ease);
-  if(world.drawAbductee){world.drawAbductee(ctx,lift.actor,sx,sy,scale,!!lift.player)}
+  if(lift.stone){ctx.save();ctx.filter="grayscale(1)";world.drawAbductee?.(ctx,lift.actor,sx,sy,scale,false);ctx.restore();
+   ctx.save();ctx.translate(sx,sy);ctx.scale(scale,scale);ctx.fillStyle="#929a96";ctx.fillRect(-14,0,28,5);
+   ctx.fillStyle="#d74740";ctx.beginPath();ctx.moveTo(-8,-13);ctx.lineTo(8,-13);ctx.lineTo(2,-4);ctx.fill();ctx.restore();
+  }else if(world.drawAbductee){world.drawAbductee(ctx,lift.actor,sx,sy,scale,!!lift.player)}
   else{ctx.save();ctx.fillStyle="#cfeaf0";ctx.translate(sx,sy);ctx.scale(scale,scale);ctx.beginPath();ctx.ellipse(0,0,Math.max(6,lift.actor.r),Math.max(7,lift.actor.r*.55),0,0,Math.PI*2);ctx.fill();ctx.restore();}
  }
 
@@ -994,5 +1013,5 @@ function drawDeathCard(ctx,x,y,w,h){
  ctx.restore();return true;
 }
 function resetWorld(){boneFlights.length=boneBursts.length=0;event=null;lastPlayerCapture=null;cooldown=0;encounterClock=0;history=[];traces=[];alienSites=[];persistTimer=0;try{localStorage.setItem(key,"[]")}catch(_){}persist();return true}
-window.WildUFO={tick,draw,throwBone,drawDeathCard,resetTransient,resetWorld,summon,debugSummon,history:()=>history.slice(),abductions:()=>history.filter(h=>h.kind.startsWith("NPC誘拐:")||h.kind==="UFO捕獲"),traces:()=>traces.slice(),alienSites:()=>alienSites.slice(),saveState:()=>({event,cooldown,traces:traces.slice(-12),alienSites:alienSites.slice(-4)}),get active(){return event}};
+window.WildUFO={slashCraft,tick,draw,throwBone,drawDeathCard,resetTransient,resetWorld,summon,debugSummon,history:()=>history.slice(),abductions:()=>history.filter(h=>h.kind.startsWith("NPC誘拐:")||h.kind==="UFO捕獲"),traces:()=>traces.slice(),alienSites:()=>alienSites.slice(),saveState:()=>({event,cooldown,traces:traces.slice(-12),alienSites:alienSites.slice(-4)}),get active(){return event}};
 })();

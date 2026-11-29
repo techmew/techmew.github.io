@@ -363,7 +363,7 @@ function startAtmos(){
 }
 function sample(name){
  const sr=22050;
- const lengths={warning:.21,warp:.56,beam:.37,evade:.19,perfect:.40,firePop:.12,quake:1.1,ghost:.8,stepSnow:.18,step:.11,stepHard:.14,stepWater:.19,bite:.27,rake:.18,tapStrike:.13,wing:.33,jump:.27,attack:.24,impact:.38,howl:1.35,thunder:2.6,collect:.18,menu:.13,damage:.38,snarl:.65,rustle:.36,land:.24,death:1.4,level:.70};
+ const lengths={taiko:.36,warning:.21,warp:.56,beam:.37,evade:.19,perfect:.40,firePop:.12,quake:1.1,ghost:.8,stepSnow:.18,step:.11,stepHard:.14,stepWater:.19,bite:.27,rake:.18,tapStrike:.13,wing:.33,jump:.27,attack:.24,impact:.38,howl:1.35,thunder:2.6,collect:.18,menu:.13,damage:.38,snarl:.65,rustle:.36,land:.24,death:1.4,level:.70};
  const duration=lengths[name]||.22,len=Math.ceil(sr*duration),buf=context.createBuffer(1,len,sr),a=buf.getChannelData(0);
  let low=0,mid=0;
  for(let i=0;i<len;i++){
@@ -372,6 +372,7 @@ function sample(name){
   const env=Math.pow(Math.max(0,1-u),name==="thunder"?.9:2.5);
   let v=0;
   switch(name){
+   case "taiko":v=.62*Math.sin(6.283*(88*t+.88*(1-Math.exp(-24*t))))*Math.exp(-8*t)+.26*mid*Math.exp(-44*t);break;
    case "warp":v=(Math.sin(6.283*(520-400*u)*t)+.31*Math.sin(6.283*(820-560*u)*t))*.27*Math.sin(Math.PI*u)+mid*.12;break;
    case "beam":v=(Math.sin(6.283*(280+170*u)*t)+.24*Math.sin(6.283*840*t))*(.15+.14*Math.sin(t*39)**2);break;
    case "warning":v=.29*Math.sin(6.283*(232+82*u)*t)+.24*mid*Math.exp(-t*22);break;

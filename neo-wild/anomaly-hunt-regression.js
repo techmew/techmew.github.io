@@ -3,16 +3,18 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
-function run(which,{hidden=false,blocked=false,start=1200,seconds=140,dt=1/60,hideAt=null,render=false}={}){
+function run(which,{hidden=false,blocked=false,start=1200,seconds=140,dt=1/60,hideAt=null,render=false,jizo=false}={}){
  const mem=new Map();
  const localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)};
  const window={WildWorldClock:{eventYear:y=>y*3,eventIntervalYears:y=>y/3}};
  const fixedMath=Object.create(Math);fixedMath.random=()=>.5;
  const code=fs.readFileSync(__dirname+"/"+which+".js","utf8");
  const context=vm.createContext({window,localStorage,Math:fixedMath});
+ if(jizo)new vm.Script(fs.readFileSync(__dirname+"/apparitions.js","utf8")).runInContext(context);
  new vm.Script(code,{filename:which+".js"}).runInContext(context);
  const P={x:3000,y:3000,hp:100,maxHp:100,sp:100,stun:0,hidden,dir:0,r:20,
   speed:145,ghostPossessedUntil:0,squadIndividualId:"player-0001",type:"cat"};
+ if(jizo)P.spirit={kind:"jizo"};
  const events=[],scaleSamples=[],api=which==="apparitions"?window.WildApparitions:window.WildUFO;
  const ctx=new Proxy({}, {get:(_target,name)=>name==="createLinearGradient"||name==="createRadialGradient"?
   ()=>({addColorStop(){}}):()=>{}});
@@ -50,6 +52,8 @@ assert.equal(early.P.hp,0);
 assert(early.liftedSeconds>1.5,"Actor must remain in tractor beam during lift");
 assert(early.scaleSamples.length>=4&&Math.min(...early.scaleSamples)<.5,
  "Captured actor must visibly rise and shrink via 2D/WebGL shared overlay");
+const stone=run("ufo-events",{jizo:true,seconds:110});
+assert(!stone.P.spirit&&stone.P.hp>0&&!stone.events.includes("capture")&&!stone.events.includes("death"));
 const late=run("ufo-events",{start:4200});
 assert(late.events.includes("capture")&&late.events.includes("death"),"Late-era abduction still works");
 for(const o of [{hidden:true},{blocked:true},{hideAt:83}]){
@@ -72,11 +76,23 @@ for(const [era,formation,disabled,seconds,distant=0] of [[0,false,0,3],[100,true
  assert(Math.abs(arcs.at(-1)-2*Math.PI*.75/seconds)<1e-8,"Player ring must track active fleet size");
 }
 const encounter=run("apparitions",{seconds:0});
-encounter.api.summon(3200,3200,12);
-Object.assign(encounter.api.active,{stage:"manifest",kind:"wraith"});
-const protectedMobs=["squadIndividualId","releasedIndividualId","bossIndividualId"].map(key=>({[key]:"animal",hp:10,x:3200,y:3200}));
-const prey={hp:10,x:3210,y:3200};
-encounter.api.tick(.02,{P:encounter.P,worldYear:12,elapsed:1440,mode:"play",mobs:[...protectedMobs,prey],notify(){}});
-assert(prey.hauntedTime>0&&prey.hp<10);
-assert(protectedMobs.every(m=>m.hp===10&&!m.flee&&!m.hauntedTime));
-console.log("anomaly-hunt-regression PASS: early+late player capture, animated lift, death, stealth, walls, ghost");
+const {api,P}=encounter;
+const w={P,worldYear:12,elapsed:1440,mode:"play",mobs:[],notify(){},isPrey:m=>!!m.prey,covered:()=>true,anchor:()=>({x:P.x-60,y:P.y})};
+function possess(kind){
+ api.debugClear(P);api.summon(P.x,P.y,12,kind);api.active.stage="manifest";
+ for(let i=0;i<12;i++)api.tick(.1,w);
+ assert.equal(P.spirit.kind,kind);
+}
+const enemy={hp:100,x:P.x+28,y:P.y,strongBoss:true};
+const final={...enemy,type:"worldEnd",x:P.x+10},ally={...enemy,companion:true,x:P.x+15};
+w.mobs=[final,ally,enemy];let killed=0;w.kill=()=>killed++;
+possess("samurai");api.tick(.1,w);assert.equal(enemy.hp,0);assert.equal(killed,1);assert.equal(final.hp,100);assert.equal(ally.hp,100);
+possess("jizo");assert(api.substitute(P));assert(!api.substitute(P));
+possess("hair");api.tick(.2,w);P.x+=20;assert(api.stepHair(P,20,0).dx<1);P.pounceTime=.1;api.tick(.1,w);assert(!P.spirit);P.pounceTime=0;
+possess("drum");P.x++;api.tick(.1,w);assert(final.alert>0&&!ally.alert);for(let i=0;i<22;i++)api.tick(.1,w);assert(!P.spirit);
+possess("chef");assert(api.meal(P,false));P.hunger=1;w.mobs=[ally];for(let i=0;i<82;i++)api.tick(.1,w);assert.equal(P.hunger,100);assert.equal(ally.hunger,100);
+possess("chef");assert(api.meal(P,true));assert(!P.spirit);
+possess("hunter");w.mobs=[final];api.tick(.5,w);assert.equal(P.spirit.kind,"hunter");
+possess("fire");const win={};vm.runInNewContext(fs.readFileSync(__dirname+"/storm-cover.js","utf8"),{window:win});
+win.WildStormCover.ignite(P.x+30,P.y);P.x++;win.WildStormCover.tick(.1,"CLEAR",P,[],()=>assert.fail());assert.equal(win.WildStormCover.snapshot().length,0);
+console.log("anomaly-hunt-regression PASS");

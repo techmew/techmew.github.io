@@ -30,6 +30,11 @@
   const close=(p,r)=>Math.hypot(actor.x-p.x,actor.y-p.y)<=r+reach;
   return nearby(actor,100+reach,p=>close(p,p.radius))||giants.some(p=>close(p,46));
  }
+ function anchor(actor,giants){
+  let closest=null,range=140;
+  const visit=p=>{const d=Math.hypot(actor.x-p.x,actor.y-p.y);if(d<range){range=d;closest={x:p.x,y:p.y}}};
+  nearby(actor,range,visit);for(const p of giants)visit(p);return closest;
+ }
  function target(actor,giants){
   let selected=null,count=0;
   const consider=p=>{
@@ -55,6 +60,9 @@
  function tick(dt,weather,actor,mobs,onBurn){
   for(let i=fires.length-1;i>=0;i--){
    const f=fires[i];
+   if(actor?.spirit?.kind==="fire"&&(actor.spirit.wet>0||Math.hypot(actor.vx||0,actor.vy||0)>2||Math.hypot(actor.x-actor.spirit.x,actor.y-actor.spirit.y)>.05)&&Math.hypot(actor.x-f.x,actor.y-f.y)<76+(actor.r||12)){
+    fires.splice(i,1);continue;
+   }
    f.life-=dt*(weather==="RAIN"?8:weather==="THUNDER"?3:1);
    if(f.life<=0){fires.splice(i,1);continue;}
    const burn=a=>{
@@ -91,5 +99,5 @@
   for(const f of fires)fire=Math.max(fire,(1-Math.hypot(actor.x-f.x,actor.y-f.y)/220)*Math.min(1,f.life/3));
   return {trees,fire};
  }
- window.WildStormCover={soundAt,index,cover,target,ignite,tick,draw,restore,snapshot:()=>fires.map(f=>({...f}))};
+ window.WildStormCover={anchor,soundAt,index,cover,target,ignite,tick,draw,restore,snapshot:()=>fires.map(f=>({...f}))};
 })();

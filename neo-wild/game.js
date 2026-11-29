@@ -4032,7 +4032,10 @@ function move(o,dx,dy){
   return;
  }
  // A saved or knockback-displaced player in a gap must have a legal escape.
- if(o===P)recoverPlayerFromGap(o);
+ if(o===P){
+  recoverPlayerFromGap(o);
+  if(o.spirit?.anchor){const step=window.WildApparitions.stepHair(o,dx,dy);if(step){dx=step.dx;dy=step.dy}}
+ }
  // A complete diagonal step is checked first to avoid axis-order corner jamming.
  // If blocked, slide on the unobstructed axis instead of cutting through walls or water.
  const previous=waterDepth(o.x,o.y),actor=o===P?o:null;
@@ -5725,6 +5728,7 @@ function contextAction(longPress=false){
   floodDepth:(x,y)=>window.WildDisaster?.floodDepth?.(x,y,elapsed/120)||0,
   isPrey:m=>!!species[m.type]?.prey
  }))return;
+ if(longPress&&P.spirit?.kind==="chef"&&spiritCook(true))return;
  if(longPress&&tryReleaseCaveSeal())return;
  // Repeatable terrain-specific supplies: hold Action at a visited east trail post.
  if(longPress&&!P.carry&&tryEastTrailSupplies())return;
@@ -6461,10 +6465,25 @@ function carriedFoodBurden(carry,actor){
  const capacity=Math.max(12,(Number(actor?.r)||14)*1.65+Math.min(16,Math.max(0,(Number(actor?.level)||1)-1)*1.5));
  return Math.min(1,Math.max(0,(mass-8)/Math.max(18,capacity)));
 }
+function spiritCook(offer){
+ if(P.spirit?.kind!=="chef"||P.spirit.pot&&!offer||P.jumpTime>0||P.pounceTime>0||P.fallTime>0)return false;
+ let food=P.carry;
+ if(!food){let near=65;for(const f of carcasses){const d=dist(P,f);if(d<near&&foodAtActorLevel(f)&&!lineBlocked(P,f)){food=f;near=d}}}
+ if(!food||!["meat","corpse"].includes(food.type)||!(food.amount>0))return false;
+ const previous={...food},oldCarry=P.carry,oldSpirit={...P.spirit},index=carcasses.indexOf(food);
+ const contests=[];if(index>=0)contestSpecialistKill(food,contests);
+ food.amount=Math.max(0,food.amount-12);
+ if(!food.amount){if(oldCarry)P.carry=null;else if(food.type==="corpse")toBones(food);else carcasses.splice(index,1)}
+ window.WildApparitions.meal(P,offer);
+ if(saveAuto()!==true){finishSpecialistContests(contests,false);Object.assign(food,previous);P.carry=oldCarry;P.spirit=oldSpirit;
+  if(index>=0&&!carcasses.includes(food))carcasses.splice(index,0,food);notify("保存失敗。肉を戻した");return true}
+ finishSpecialistContests(contests,true);notify(offer?"供えた肉を受け取り、料理人が去った":"料理人が肉を鍋へ！ 8秒間、獣から鍋を守れ");syncHUD();return true;
+}
 function carryFood(){
  if(mode!=="play")return false;
  if(P.jumpTime>0||P.pounceTime>0||P.fallTime>0||(P.jumpHeight||0)>(P.groundZ||0)+20){notify("着地してから運ぶ");return false}
  if((P.groundZ||0)>0&&!atDen()){notify("地上で食草・肉を運ぶ");return false}
+ if(P.spirit?.kind==="chef"&&spiritCook(false))return true;
  if(atDen()){
   if(P.carry){
    const kind=foodName(P.carry),value=Math.max(1,Math.round(P.carry.amount*foodBalance(P.carry).stash));
@@ -6533,6 +6552,7 @@ function carryFood(){
 function eat(){
  if(mode!=="play")return;
  if((P.jumpHeight||0)>(P.groundZ||0)+20||P.jumpTime>0||P.pounceTime>0||P.fallTime>0){notify("着地してから食べる");return}
+ if(P.spirit?.kind==="chef"&&spiritCook(false))return true;
  let c=P.carry||null,near=65,carried=!!c;
  if(!c)for(const f of carcasses){const d=dist(P,f);if(foodAtActorLevel(f)&&d<near&&!lineBlocked(P,f)){near=d;c=f}}
  if(!c){notify("食草・肉が近くにない");return}
@@ -8518,13 +8538,10 @@ function update(dt){
     }
    }});
  window.WildApparitions?.tick?.(dt,{P,mobs,elapsed,worldYear:elapsed/120,mode,notify,lineBlocked,
-  onPossession:()=>{
-   playEffect("ghost",{volume:.19});
-   // Abort in-progress attacks, jumps, and dashes without changing save ownership or UI.
-   resetControls();interruptRush();P.atk=0;P.windup=0;
-   P.jumpTime=0;P.jumpRemaining=0;P.pounceTime=0;P.pounceRemaining=0;P.dashTime=0;P.fallTime=0;
-   P.jumpHeight=P.groundZ||0;P.vx=0;P.vy=0;P.noiseBurst=0;
-  },
+  onPossession:()=>playEffect("ghost"),sound:playEffect,kill,isPrey:m=>!!species[m.type]?.prey,
+  covered:()=>naturalCover(P)||insideShelter(P),
+  anchor:()=>window.WildStormCover?.anchor(P,window.WildDisaster?.standingTrees?.()||[]),
+  slashCraft:front=>window.WildUFO?.slashCraft?.({P,mobs,elapsed,notify,lineBlocked},front),
   onEvent:(event,data)=>window.WildTrophies?.record?.(event,data,notify)});
  if(P.hp<=0){beginDeath();return;}
  // A nearby living animal counts as sighted only with clear line-of-sight.
@@ -11385,7 +11402,7 @@ function drawScene(){
     drawCreature(drawable,isPlayer);
     c.restore();
    }});
-  window.WildApparitions?.draw?.(ctx,project,{mode,P});
+  window.WildApparitions?.draw?.(ctx,projectGroundLabel,{mode,P});
   window.WildDisaster?.draw?.(ctx,project,elapsed/120,use3D,use3D?projectGroundLabel:project,vw,vh);
   window.WildFloodRescue?.draw?.(ctx,project,{P,mobs,elapsed,mode,lineBlocked,
    floodDepth:(x,y)=>window.WildDisaster?.floodDepth?.(x,y,elapsed/120)||0,
@@ -11402,7 +11419,7 @@ function drawScene(){
    c.transform(VIEW.a,VIEW.b,VIEW.c,VIEW.d,0,0);
    c.translate(-(drawable.x||0),-(drawable.y||0));drawCreature(drawable,isPlayer);c.restore();
   }});
-  window.WildApparitions?.draw?.(ctx,project,{mode:"play",P});
+  window.WildApparitions?.draw?.(ctx,projectGroundLabel,{mode:"play",P});
   window.WildDisaster?.draw?.(ctx,project,elapsed/120,use3D,use3D?projectGroundLabel:project,vw,vh);
   window.WildFloodRescue?.draw?.(ctx,project,{P,mobs,elapsed,mode:"play",lineBlocked,
    floodDepth:(x,y)=>window.WildDisaster?.floodDepth?.(x,y,elapsed/120)||0,
@@ -12684,7 +12701,8 @@ function debugCaseList(){
  for(const [m,label] of [[1,"冬"],[4,"春"],[7,"夏"],[10,"秋"]])add("世界時計・季節","season:"+m,label+"へ進める");
  for(const [id,label] of Object.entries({CLEAR:"晴",CLOUDY:"曇",RAIN:"雨",THUNDER:"雷雨",WIND:"強風",FOG:"霧",SNOW:"雪・凍結",auto:"自動"}))add("天候・災害","weather:"+id,label);
  for(const [id,label] of Object.entries({lightning:"落雷（予兆→着弾）",quake:"地震・倒木",flood:"洪水・冠水",fire:"山火事",clear:"進行中の災害を解除"}))add("天候・災害","disaster:"+id,label);
- for(const [id,label] of Object.entries({ufo:"UFO接近と拉致",ghost:"亡霊・幻覚・憑依",resetUFO:"UFO退去",resetGhost:"亡霊消去"}))add("異常存在","anomaly:"+id,label);
+ for(const [id,label] of Object.entries({ufo:"UFO接近と拉致",ghost:"憑依霊をランダムに呼ぶ",resetUFO:"UFO退去",resetGhost:"亡霊消去"}))add("異常存在","anomaly:"+id,label);
+ for(const [id,[name]] of Object.entries(window.WildApparitions?.specs||{}))add("異常存在","anomaly:ghost-"+id,name);
  for(const [id,label] of Object.entries({pack:"群れ生成",prey:"獲物生成",food:"食草生成",corpse:"死骸・腐敗・骨化",migration:"生態圧・地域移住",alert:"動物を警戒させる",flee:"動物を逃走させる",rest:"動物を休息させる",feed:"動物を採食させる",injure:"動物を負傷させる"}))add("動物・生態","ecology:"+id,label);
  for(const id of window.WildFauna?.types||[])if(species[id])add("動物を個別生成","animal:"+id,id);
  for(const [id,label] of Object.entries({poison:"毒",wound:"重傷",stun:"麻痺",exhaust:"持久力0",starve:"空腹0",heal:"全回復",hide:"茂みに潜伏",carry:"肉をくわえる",nearDeath:"HP1",death:"死亡・リトライ",level2:"LV2",level10:"LV10",level20:"LV20",oldAge:"寿命直前",invincible:"無敵6秒"}))add("自キャラ状態","player:"+id,label);
@@ -12781,10 +12799,10 @@ function debugRunCase(id){
    const spot=prey?{x:prey.x,y:prey.y}:{x:clamp(P.x+Math.cos(P.dir||0)*110,50,WORLD.w-50),y:clamp(P.y+Math.sin(P.dir||0)*110,50,WORLD.h-50)};
    return window.WildUFO?.debugSummon?.(spot.x,spot.y)?ok(prey?"UFO即出現。動物の吸引→縮小→格納→飛び去りを開始":"UFO即出現。周囲に捕獲可能な動物がいません"):no("UFO生成不可");
   }
-  if(key==="ghost"){
-   if(window.WildApparitions?.active)window.WildApparitions.debugClear?.();
+  if(key==="ghost"||key.startsWith("ghost-")){
+   window.WildApparitions?.debugClear?.(P);
    const angle=P.dir||0,x=clamp(P.x+Math.cos(angle)*85,40,WORLD.w-40),y=clamp(P.y+Math.sin(angle)*85,40,WORLD.h-40);
-   if(!window.WildApparitions?.summon?.(x,y,elapsed/120))return no("亡霊生成不可");
+   if(!window.WildApparitions?.summon?.(x,y,elapsed/120,key.slice(6)))return no("亡霊生成不可");
    const ghost=window.WildApparitions.active;if(ghost){ghost.stage="manifest";ghost.t=0;ghost.fear=0;}
    return ok("亡霊を近距離に即出現。追跡と憑依を開始");
   }
