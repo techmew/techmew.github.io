@@ -2074,7 +2074,7 @@ function stopAmbience(){
  const {src,gain}=ambient;ambient=null;
  try{const ctx=audioCtx;gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(.0001,ctx.currentTime,.10);src.stop(ctx.currentTime+.42)}catch(e){}
 }
-function showScreen(mo){if(mo!=='race'){if(ceremonyStage)endCeremonyStage();stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause()}mode=mo;document.body.classList.remove('menu-mode','race-mode','custom-mode','train-mode','beasts-mode');document.body.classList.add(mo+'-mode');['menu','custom','train','beasts'].forEach(x=>$(x+'Screen').classList.toggle('active',x===mo));$('bottomNav').classList.toggle('gone',mo==='race');document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===mo));$('raceHUD').style.display=mo==='race'?'flex':'none';$('raceControls').style.display=mo==='race'?'block':'none';$('resultOverlay').style.display='none';if(mo!=='race'){$('countdown').style.display='none';human.root.position.z=0;opponent.root.position.z=0;human.root.position.x=humanX;opponent.root.position.x=animalX;human.root.rotation.y=0;opponent.root.rotation.y=0;$('raceMsg').style.display='none';$('raceBanner').textContent='';}else {$('raceBanner').textContent='100m走'}if(mo==='train'){motionPreviewStart=sceneTime;renderTraining();}if(mo==='custom'){$('customScreen').classList.remove('previewOnly');studioShowFull=false;camSpin=0;renderCustom();}if(mo==='beasts')renderBeasts();refreshMenu()}
+function showScreen(mo){if(mo!=='race'){if(ceremonyStage)endCeremonyStage();stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause()}mode=mo;document.body.classList.remove('menu-mode','race-mode','custom-mode','train-mode','beasts-mode');document.body.classList.add(mo+'-mode');['menu','custom','train','beasts'].forEach(x=>$(x+'Screen').classList.toggle('active',x===mo));$('bottomNav').classList.toggle('gone',mo==='race');document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===mo));$('raceHUD').style.display=mo==='race'?'flex':'none';$('raceControls').style.display=mo==='race'?'block':'none';$('resultOverlay').style.display='none';if(mo!=='race'){$('countdown').style.display='none';human.root.position.z=0;opponent.root.position.z=0;human.root.position.x=humanX;opponent.root.position.x=animalX;human.root.rotation.y=0;opponent.root.rotation.y=0;$('raceMsg').style.display='none';$('raceBanner').textContent='';}else {$('raceBanner').textContent='100m走'}if(mo==='train'){motionPreviewStart=sceneTime;renderTraining();const screen=$('trainScreen');screen.classList.remove('train-preview-only');const preview=screen.querySelector('.panelHead button[aria-expanded]');if(preview){preview.textContent='3D確認';preview.setAttribute('aria-expanded','false');}}if(mo==='custom'){$('customScreen').classList.remove('previewOnly');studioShowFull=false;camSpin=0;renderCustom();}if(mo==='beasts')renderBeasts();refreshMenu()}
 const cost=(id)=>{const level=save.stats[id]||1;return Math.round(40+12*(level-1)+2.6*Math.pow(level-1,2))};
 const unlocked=(i)=>!!animals[i]&&(animals[i].id==='giraffe'||animals[i].group==='怪獣'||i===0||i<=save.unlockedStage||save.won.includes(animals[i-1].id));
 // Opponent-specific race briefing uses the same pace profiles as the physics.
@@ -2096,28 +2096,66 @@ function availableChannelMotions(k,stats){
 }
 function motionWrap(index,length){return ((index%length)+length)%length}
 let motionPreviewStart=0;
+function installTrainingLayout(){
+ if(document.getElementById('trainingCompactStyle'))return;
+ const style=document.createElement('style');style.id='trainingCompactStyle';style.textContent=`
+ #trainScreen .panel{gap:7px;padding:12px;background:rgba(18,29,35,.97);width:clamp(330px,43vw,490px)}
+ #trainScreen .panelHead .eyebrow,#trainScreen .panel>.hint{display:none}
+ #trainScreen .panelHead h2{font-size:21px;margin:0;letter-spacing:0}
+ #trainScreen .panelHead{gap:6px;flex-wrap:wrap}
+ #trainScreen .panelHead button{min-height:44px;padding:8px 12px;font-size:12px}
+ #trainScreen #trainList{gap:7px;padding:0 2px 4px 0}
+ #trainScreen .trainitem{padding:9px 10px;background:#21343d;border:1px solid #77929b50;border-radius:12px;flex-shrink:0}
+ #trainScreen .trainstat{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+ #trainScreen .trainstat strong{font-size:15px;color:#f3f6f6}
+ #trainScreen .trainlv{font-size:19px;font-weight:900;color:#deebae;font-variant-numeric:tabular-nums;white-space:nowrap}
+ #trainScreen .trainlv small{font-size:11px;font-weight:600;color:#bdc8c8}
+ #trainScreen .trainupgrade{min-height:44px;min-width:100px;padding:5px 10px;font-size:13px;line-height:1.2;box-shadow:none;background:#dce9ad;color:#1c2b24;white-space:nowrap}
+ #trainScreen .trainupgrade span{display:block;font-size:11px;font-weight:650;margin-top:2px}
+ #trainScreen .trainupgrade:disabled{background:#45545a;color:#d0d8da;opacity:1}
+ #trainScreen .trainLine{margin:5px 0;height:4px}
+ #trainScreen .trainmeta{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#d3dfe1;line-height:1.4}
+ #trainScreen .trainmotionlabel{font-size:12px;font-weight:800;color:#f0f3ee;margin:6px 0 3px}
+ #trainScreen [data-channel-wheel]{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:5px;align-items:stretch;touch-action:pan-y;user-select:none}
+ #trainScreen [data-step]{min-height:46px;padding:0;font-size:24px;line-height:1;color:#fff;background:#405861;border:1px solid #9db4bd55;box-shadow:none;border-radius:9px;touch-action:manipulation}
+ #trainScreen [data-channel-select]{box-sizing:border-box;width:100%;min-width:0;min-height:46px;color:#f5f7f6;background:#12252e;border:1px solid #88a2a9;border-radius:9px;padding:5px 6px;font-size:14px;font-weight:800;touch-action:manipulation}
+ #trainScreen [data-channel-select] option{color:#f5f7f6;background:#12252e}
+ #trainScreen .trainhelp{font-size:11px;color:#d0dedf;padding:3px 2px;line-height:1.4}
+ #trainScreen.train-preview-only #trainList{display:none}
+ #trainScreen.train-preview-only .panel{top:auto;height:auto;min-height:0;bottom:calc(env(safe-area-inset-bottom) + 70px)}
+ @media(max-width:680px) and (orientation:portrait){
+ #trainScreen .panel{left:7px;right:7px;width:auto;top:calc(env(safe-area-inset-top) + 51px);bottom:calc(env(safe-area-inset-bottom) + 66px);height:auto;max-height:none;padding:10px 8px}
+ #trainScreen.train-preview-only .panel{top:auto;height:auto}
+ }
+ @media(orientation:landscape) and (max-height:540px){#trainScreen .panel{width:clamp(300px,48vw,440px);top:52px;bottom:8px}#trainScreen.train-preview-only .panel{top:auto;bottom:8px}}
+ `;
+ document.head.appendChild(style);
+ const screen=$('trainScreen'),head=screen.querySelector('.panelHead'),back=head.querySelector('[data-back]');
+ const title=head.querySelector('h2');if(title)title.textContent='育成・走り方';
+ const preview=document.createElement('button');preview.type='button';preview.className='btn secondary';preview.textContent='3D確認';preview.setAttribute('aria-expanded','false');
+ preview.addEventListener('click',()=>{const on=screen.classList.toggle('train-preview-only');preview.textContent=on?'育成に戻る':'3D確認';preview.setAttribute('aria-expanded',String(on));});
+ head.insertBefore(preview,back);
+}
 function renderTraining(){
+ installTrainingLayout();
  const el=$('trainList'),scroll=el.scrollTop;
  save.motionLoadout=normalizeMotionLoadout(save.motionLoadout,save.stats,save.motionChoice);
+ const names={speed:'脚力',power:'爆発力',stamina:'持久力',technique:'フォーム'};
  const cards=training.map(item=>{
-  const level=save.stats[item.id]||1,need=cost(item.id),max=level>=50,next=Math.min(50,(Math.floor(level/5)+1)*5);
-  return `<div class="trainitem"><header><div><div class="label">${item.name}</div><h3>${item.name} <span class="mini">Lv.${level}</span></h3></div><button data-train="${item.id}" ${max||save.money<need?'disabled':''}>${max?'MAX':need+' G'}</button></header><p>${item.desc} ・ ${item.gain}</p><div class="trainLine"><i style="width:${Math.min(100,level*2)}%"></i></div><p>${max?'全モーション解放':'次の解放：Lv.'+next+' '+MOTION_BOOK[item.id][next/5-1]}</p><div style="margin-top:9px;border-top:1px solid #ffffff22;padding-top:8px"><div class="label">走り方｜${MOTION_PARTS[item.id]}　${Math.floor(level/5)}/10</div><div data-channel-wheel="${item.id}" tabindex="0" role="group" aria-label="${MOTION_PARTS[item.id]}のジョグダイヤル" style="display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:4px;align-items:center;touch-action:pan-y;user-select:none;background:#0b1925;padding:5px;border-radius:12px;margin-top:5px"><button type="button" data-step="-1" aria-label="前の走り方" style="min-height:48px;padding:5px;font-size:20px;border-radius:50%;background:#33495b;color:white">‹</button><button type="button" data-step="0" style="min-height:54px;white-space:normal;padding:5px;background:linear-gradient(180deg,#d5ff6f,#a4bf53);color:#152229;font-size:13px"></button><button type="button" data-step="1" aria-label="次の走り方" style="min-height:48px;padding:5px;font-size:20px;border-radius:50%;background:#33495b;color:white">›</button></div><p data-channel-status="${item.id}" aria-live="polite"></p></div></div>`;
+  const id=item.id,level=save.stats[id]||1,need=cost(id),max=level>=50,can=save.money>=need&&!max,next=Math.min(50,(Math.floor(level/5)+1)*5);
+  const opts=availableChannelMotions(id,save.stats);
+  const choices=opts.map(x=>`<option value="${x.id}" ${save.motionLoadout[id]===x.id?'selected':''}>${x.id==='auto'?'自動（レベル連動）':x.id==='normal'?'通常':x.detail+' '+x.name}</option>`).join('');
+  return `<section class="trainitem"><header><div class="trainstat"><strong>${names[id]}</strong><span class="trainlv"><small>Lv.</small>${level}</span></div><button type="button" class="trainupgrade" data-train="${id}" ${can?'':'disabled'}>${max?'MAX':can?'＋ 強化':'資金不足'}${max?'':'<span>'+need.toLocaleString()+' G</span>'}</button></header><div class="trainLine"><i style="width:${Math.min(100,level*2)}%"></i></div><div class="trainmeta"><span>${item.gain}</span><span>${max?'全10種解放':'次の解放 Lv.'+next}</span></div><div class="trainmotionlabel">走り方（${MOTION_PARTS[id]}）</div><div data-channel-wheel="${id}" role="group" aria-label="${names[id]}の走り方"><button type="button" data-step="-1" aria-label="前の走り方">‹</button><select data-channel-select aria-label="${names[id]}の走り方">${choices}</select><button type="button" data-step="1" aria-label="次の走り方">›</button></div></section>`;
  }).join('');
- el.innerHTML='<div class="trainitem"><h3>4つの動きを組み合わせる</h3><p>各能力のダイヤルを左右にタップ・スワイプ。選択した4つのモーションを同時に装備・保存します。</p><div data-loadout-summary></div></div>'+cards;el.scrollTop=scroll;
- function summary(){el.querySelector('[data-loadout-summary]').textContent=MOTION_CHANNELS.map(k=>availableChannelMotions(k,save.stats).find(x=>x.id===save.motionLoadout[k])?.name||'自動').join(' × ');}
+ el.innerHTML='<div class="trainhelp">左右の矢印で切替・中央タップで一覧。4項目を同時装備し、自動保存。</div>'+cards;el.scrollTop=scroll;
  el.querySelectorAll('[data-channel-wheel]').forEach(wheel=>{
-  const k=wheel.dataset.channelWheel,options=availableChannelMotions(k,save.stats),status=el.querySelector('[data-channel-status="'+k+'"]');
-  let index=Math.max(0,options.findIndex(x=>x.id===save.motionLoadout[k])),gesture=null,suppress=0;
-  function paint(){const item=options[index],center=wheel.querySelector('[data-step="0"]');center.textContent=item.name;center.setAttribute('aria-label','装備中：'+item.name);status.textContent=(index+1)+' / '+options.length+'　'+item.detail+' ・ 装備中';summary();}
-  function advance(step){if(!step)return;index=motionWrap(index+step,options.length);save.motionLoadout[k]=options[index].id;save.motionChoice='auto';motionPreviewStart=sceneTime;store();paint();}
-  wheel.addEventListener('click',e=>{if(Date.now()<suppress)return;const b=e.target.closest('[data-step]');if(b)advance(Number(b.dataset.step)||1);});
-  wheel.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)gesture={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};});
-  wheel.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=gesture.x-e.clientX,dy=gesture.y-e.clientY;if(!gesture.moved&&Math.abs(dy)>16&&Math.abs(dy)>Math.abs(dx)){gesture=null;return;}const steps=Math.trunc(dx/34);if(steps){if(!gesture.moved)try{wheel.setPointerCapture(e.pointerId)}catch(_){}gesture.moved=true;gesture.x-=steps*34;advance(steps);suppress=Date.now()+350;}});
-  const finish=e=>{if(gesture?.id===e.pointerId){if(gesture.moved)suppress=Date.now()+350;gesture=null;}};
-  wheel.addEventListener('pointerup',finish);wheel.addEventListener('pointercancel',finish);wheel.addEventListener('lostpointercapture',finish);
-  wheel.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();advance(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);}});
-  wheel.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<Math.abs(e.deltaY)&&!e.shiftKey)return;e.preventDefault();if(Date.now()<suppress)return;advance(Math.sign(e.deltaX||e.deltaY));suppress=Date.now()+100;},{passive:false});
-  paint();
+  const k=wheel.dataset.channelWheel,options=availableChannelMotions(k,save.stats),select=wheel.querySelector('[data-channel-select]');
+  let index=Math.max(0,options.findIndex(x=>x.id===save.motionLoadout[k]));
+  function equip(i){index=motionWrap(i,options.length);const id=options[index].id;if(save.motionLoadout[k]!==id){save.motionLoadout[k]=id;save.motionChoice='auto';motionPreviewStart=sceneTime;store();}select.value=id;}
+  wheel.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>equip(index+Number(b.dataset.step))));
+  select.addEventListener('change',()=>{const i=options.findIndex(x=>x.id===select.value);if(i>=0)equip(i);else select.value=options[index].id;});
+  // A native list opens immediately on the centre; arrow buttons loop without scrolling the page.
+  wheel.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<Math.abs(e.deltaY)&&!e.shiftKey)return;e.preventDefault();equip(index+Math.sign(e.deltaX||e.deltaY));},{passive:false});
  });
  el.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.train,n=cost(id);if(save.money<n||save.stats[id]>=50)return;save.money-=n;save.stats[id]++;if(save.stats[id]%5===0){save.motionLoadout[id]=id+':'+save.stats[id];save.motionChoice='auto';motionPreviewStart=sceneTime;}store();beep(670,.09,'triangle',.055);renderTraining();refreshMenu();}));
 }
