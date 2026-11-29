@@ -177,7 +177,20 @@ const defaultAvatar={
  shoulderWidth:50,waistWidth:50,chestDepth:50,belly:50,hipWidth:50,armBulk:50,armLength:50,legLength:50,legBulk:50,calfBulk:50,posture:50,
  sleeveLength:45,neckline:50,topPattern:0,pantsLength:65,sole:0,shoeSize:50,wristband:0
 };
-const defaultSave={money:170,stats:{speed:2,power:1,stamina:1,technique:1},best:null,won:[],chosen:0,avatar:defaultAvatar,races:0,runnerName:'ランナー',bestByBeast:{}};
+// Each milestone unlocks a persistent, independently selectable full-body motion.
+const MOTION_BOOK={
+ speed:['もも上げ暴走','大開脚ラン','片足ケンケン','カエル跳び','うさぎ連続ジャンプ','自転車こぎ走り','脚プロペラ','足裏高速シャッフル','横向きゴロゴロ','人間タイヤ'],
+ power:['胸を張ってドスドス','地面踏み抜き','腕ぐるぐるダッシュ','左右パンチ走り','相撲すり足','ロケット前傾','両腕大車輪','ゴリラ突進','上半身置き去り','全身バネ走り'],
+ stamina:['鼻息ラン','ほっぺ風船','胸アコーディオン','大あくび走り','両手頭の後ろ','居眠り走り','寝そべりバタ足','正座スライド','仰向け自転車','横寝ゴロゴロ'],
+ technique:['腕風車','猛烈腰振り競歩','カニ走り','後ろ向き爆走','四足歩行','ゴリラ走り','逆立ち走り','ブリッジ走り','上半身ねじねじ','全身車輪']
+};
+function validMotionChoice(value,stats){
+ if(value==='auto'||value==='normal')return value;
+ if(typeof value!=='string')return 'auto';
+ const m=/^(speed|power|stamina|technique):(5|10|15|20|25|30|35|40|45|50)$/.exec(value);
+ return m&&Number(stats?.[m[1]])>=Number(m[2])?value:'auto';
+}
+const defaultSave={motionChoice:'auto',money:170,stats:{speed:2,power:1,stamina:1,technique:1},best:null,won:[],chosen:0,avatar:defaultAvatar,races:0,runnerName:'ランナー',bestByBeast:{}};
 // Recover malformed/partial saves without losing valid career progress.
 const plainObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const finiteSaveNumber=(v,fallback,min=0,max=1e9)=>typeof v==='number'&&Number.isFinite(v)?clamp(v,min,max):fallback;
@@ -192,6 +205,7 @@ function restoreCareer(v){
  restored.chosen=finiteSaveNumber(v.chosen,0,0,animals.length-1);
  restored.won=Array.isArray(v.won)?[...new Set(v.won.filter(id=>typeof id==='string'&&animals.some(a=>a.id===id)))]:[];
  restored.bestByBeast=plainObject(v.bestByBeast)?Object.fromEntries(Object.entries(v.bestByBeast).filter(([id,time])=>animals.some(a=>a.id===id)&&typeof time==='number'&&Number.isFinite(time)&&time>0)):{};
+ restored.motionChoice=validMotionChoice(v.motionChoice,restored.stats);
  restored.runnerName=typeof v.runnerName==='string'?v.runnerName.slice(0,40):defaultSave.runnerName;
  return restored;
 }
@@ -354,6 +368,63 @@ function humanComedyPose(stats,t,time,L,R,burst){
  }
  return q;
 }
+// A selected motion is cosmetic: hop height is on the model only, never race physics.
+function selectedMotionPose(choice,stats,t,time,L,R,burst){
+ const picked=validMotionChoice(choice,stats);
+ if(picked==='auto')return humanComedyPose(stats,t,time,L,R,burst);
+ const base={speed:1,power:1,stamina:1,technique:1};
+ if(picked==='normal')return humanComedyPose(base,t,time,L,R,burst);
+ const [group,raw]=picked.split(':'),n=Number(raw)/5;
+ if(group==='technique')return humanComedyPose({...base,technique:n*5},t,time,L,R,burst);
+ const q=humanComedyPose(base,t,time,L,R,burst),a=t*(1.15+n*.18)*(burst?1.28:1),w=Math.sin(a),hop=Math.max(0,Math.sin(a)),pulse=Math.max(L,R);
+ q.kind=picked;q.lift=0;
+ const legs=fn=>q.legs.forEach((g,i)=>fn(g,i,i===0?-1:1,Math.sin(a+i*Math.PI)));
+ const arms=fn=>q.arms.forEach((g,i)=>fn(g,i,i===0?-1:1,Math.sin(a+i*Math.PI)));
+ const tuck=()=>{legs(g=>{g[0]=-1.65;g[1]=2.1;});arms(g=>{g[0]=-1.45;g[1]=-1.8;});};
+ if(group==='speed'){
+  switch(n){
+   case 1:legs((g,i,d,z)=>{g[0]=1.65*Math.max(0,z)+.25*(i===0?L:R);g[1]=1.5*Math.max(0,z);});arms((g,i,d,z)=>g[0]=-1.1*z);break;
+   case 2:legs((g,i,d,z)=>{g[0]=1.65*z;g[1]=.22;g[2]=d*(.32+.48*Math.abs(z));});q.tx=-.3;break;
+   case 3:legs((g,i)=>{g[0]=i===0?.12:-1.45;g[1]=i===0?.24+.45*hop:1.8;});q.lift=.30*hop;q.tz=.23*w;arms((g,i,d)=>g[2]=d*.85);break;
+   case 4:legs((g,i,d)=>{g[0]=.85+hop*1.05;g[1]=1.8-hop;g[2]=d*.68;});arms((g,i,d)=>{g[0]=-1.35*hop;g[2]=d*.50;});q.drop=-.45*(1-hop);q.lift=.48*hop;break;
+   case 5:legs((g,i,d)=>{g[0]=.5+hop;g[1]=1.2;g[2]=d*.1;});arms(g=>{g[0]=-1.1;g[1]=-1.5;});q.lift=.60*hop;q.tx=-.38;break;
+   case 6:legs((g,i,d,z)=>{g[0]=a+i*Math.PI;g[1]=.85+.65*z;});arms(g=>{g[0]=-1.25;g[1]=-.4;});q.drop=-.24;q.tx=.25;break;
+   case 7:legs((g,i)=>{g[0]=a*2+i*Math.PI;g[1]=.1;g[2]=0;});arms((g,i,d)=>g[2]=d*.65);break;
+   case 8:legs((g,i,d,z)=>{g[0]=.25+.38*z;g[1]=.22;g[2]=d*(.42+.22*z);});q.ty=w*.52;q.tz=w*.3;break;
+   case 9:q.rz=Math.PI/2;q.rx=a*1.25;legs(g=>{g[0]=.04;g[1]=.04;});arms(g=>{g[0]=-2.9;g[1]=-.1;});break;
+   case 10:q.rx=a*1.7;q.tx=.85;tuck();break;
+  }
+ }
+ if(group==='power'){
+  switch(n){
+   case 1:q.tx=.38;q.chest=1.35;legs((g,i,d,z)=>{g[0]=.65+z*.7;g[1]=.45;});arms((g,i,d)=>g[2]=d*.65);break;
+   case 2:q.drop=-.55*hop;legs((g,i,d,z)=>{g[0]=.2+1.2*Math.max(0,z);g[1]=1.25*Math.max(0,z);});q.tx=.28*hop;break;
+   case 3:arms((g,i)=>{g[0]=a+i*Math.PI;g[1]=-.12;});q.tz=w*.24;break;
+   case 4:arms((g,i,d,z)=>{g[0]=-1.6-.9*z;g[1]=-.65+.55*z;g[2]=d*.15;});q.ty=.65*w;break;
+   case 5:q.drop=-.65;legs((g,i,d,z)=>{g[0]=.65+.35*z;g[1]=1.2;g[2]=d*.85;});arms((g,i,d)=>{g[0]=-.55;g[1]=-1.3;g[2]=d*.7;});break;
+   case 6:q.tx=1.15;arms(g=>{g[0]=1.3;g[1]=-.12;});legs((g,i,d,z)=>{g[0]=1.25*z;g[1]=.75;});break;
+   case 7:arms((g,i,d)=>{g[0]=a*2+i*Math.PI;g[1]=-.05;g[2]=d*.65;});q.tz=.4*w;break;
+   case 8:q.tx=1.05;q.drop=-.45;arms((g,i,d,z)=>{g[0]=1.25*z;g[1]=-.1;g[2]=d*.35;});legs((g,i,d,z)=>{g[0]=.6*z;g[1]=.7;});break;
+   case 9:q.tx=-.95*pulse-.25;q.hx=-.7*pulse;arms((g,i,d,z)=>{g[0]=1.6*z;g[1]=-.4;});legs((g,i)=>g[0]=a+i*Math.PI);break;
+   case 10:q.lift=.70*hop;q.drop=-.65*(1-hop);q.tx=.55*w;legs(g=>{g[0]=1.2*(1-hop);g[1]=1.8*(1-hop);});arms((g,i,d)=>{g[0]=-2.7*hop;g[2]=d*.45;});break;
+  }
+ }
+ if(group==='stamina'){
+  switch(n){
+   case 1:q.chest=1.12+.22*hop;q.hx=.35*w;break;
+   case 2:q.cheek=1.45+.9*hop;q.hx=.12;break;
+   case 3:q.chest=1.05+.65*hop;q.cheek=1.2+.35*hop;q.tx=.25*w;break;
+   case 4:q.yawn=.35+.65*hop;q.hx=-.55*hop;arms((g,i,d)=>{g[0]=-1.7*hop;g[1]=-1.5;g[2]=d*.4;});break;
+   case 5:arms((g,i,d)=>{g[0]=-2.75;g[1]=-1.65;g[2]=d*.75;});q.tx=-.25;break;
+   case 6:q.hx=.55+.25*w;q.tz=.35*w;q.yawn=.4;arms((g,i,d)=>{g[0]=-2.8;g[1]=-1.65;g[2]=d*.75;});break;
+   case 7:q.rx=-Math.PI/2;legs((g,i,d,z)=>{g[0]=.9*z;g[1]=.6;});arms(g=>{g[0]=-2.5;g[1]=-1.5;});break;
+   case 8:q.drop=-.75;legs(g=>{g[0]=.15;g[1]=2.7;});arms((g,i,d,z)=>{g[0]=-.7+.25*z;g[1]=-1.3;});q.tz=.2*w;break;
+   case 9:q.rx=-Math.PI/2;legs((g,i,d,z)=>{g[0]=a+i*Math.PI;g[1]=.75+.65*z;});arms(g=>{g[0]=-2.7;g[1]=-1.6;});break;
+   case 10:q.rz=Math.PI/2;q.rx=a*.85;legs(g=>{g[0]=.55;g[1]=1.0;});arms(g=>{g[0]=-1.2;g[1]=-1.4;});q.hx=.3;break;
+  }
+ }
+ return q;
+}
 function makeRawHuman(a){
  const morph=k=>clamp((Number(a[k]??defaultAvatar[k]??50)-50)/50,-1,1);
  const root=new T.Group(),skeleton=new T.Group();root.add(skeleton);
@@ -458,9 +529,9 @@ function makeRawHuman(a){
   for(const v of legs){v.hip.rotation.set(0,0,0);v.knee.rotation.set(0,0,0);}for(const v of arms){v.sh.rotation.set(0,0,0);v.elbow.rotation.set(0,0,0);}
   chest.scale.copy(chestBase);cheeks.forEach((v,i)=>v.scale.copy(cheekBases[i]));lowerLip.position.y=mouthY-.01;yawnMouth.visible=false;
  }
- function applyComedy(stats,t,time,taps,burst){
+ function applyComedy(stats,t,time,taps,burst,choice='auto'){
   const pulse=side=>{const age=time-taps[side];return age>=0&&age<.28?Math.sin(Math.PI*age/.28):0};
-  const c=humanComedyPose(stats,t,time,pulse('L'),pulse('R'),burst);comedyActive=true;
+  const c=selectedMotionPose(choice,stats,t,time,pulse('L'),pulse('R'),burst);comedyActive=true;
   skeleton.rotation.set(c.rx,c.ry,c.rz);torso.rotation.set(c.tx+morph('posture')*.06,c.ty,c.tz);torso.position.y=baseTorsoY+c.drop*.3;
   head.rotation.set(c.hx-c.tx*.22,c.hy,c.hz-c.tz*.4);
   chest.scale.copy(chestBase);chest.scale.y*=c.chest;chest.scale.z*=1+(c.chest-1)*.55;
@@ -468,7 +539,7 @@ function makeRawHuman(a){
   lowerLip.position.y=mouthY-.01-c.yawn*.045;yawnMouth.visible=c.yawn>.04;yawnMouth.scale.y=.045*Math.max(.05,c.yawn);
   legs.forEach((v,i)=>{const g=c.legs[i];v.hip.rotation.set(g[0],0,g[2]);v.knee.rotation.x=g[1];});
   arms.forEach((v,i)=>{const g=c.arms[i];v.sh.rotation.set(g[0],0,g[2]);v.elbow.rotation.x=g[1];});
-  if(c.kind!=='run'||stats.speed>=20){let floor=Infinity;for(const [node,x,y,z] of supports){point.set(x,y,z);node.localToWorld(point);floor=Math.min(floor,point.y);}if(Number.isFinite(floor))skeleton.position.y=clamp((root.position.y-floor)/Math.max(.001,root.scale.y),-3.5,3.5);}
+  if(c.kind!=='run'||stats.speed>=20){let floor=Infinity;for(const [node,x,y,z] of supports){point.set(x,y,z);node.localToWorld(point);floor=Math.min(floor,point.y);}if(Number.isFinite(floor))skeleton.position.y=clamp((root.position.y-floor+(c.lift||0))/Math.max(.001,root.scale.y),-3.5,3.5);}
  }
  return {root,skeleton,torso,head,arms,legs,resetComedy,applyComedy,animate(t,speed,stamina=1,legTaps=null,raceTime=0,dt=.016){
  const moving=speed>.13,intensity=moving?clamp(speed/9,.15,1.25):0;
@@ -1951,7 +2022,22 @@ function rivalRaceBrief(a){
  return '交互タップで加速、左連打で接近、右連打はコース外に注意';
 }
 function refreshMenu(){let x=animals[save.chosen]||animals[0];if(mode!=='race')prefetchVoice(x.kind);$('bestDisplay').textContent=save.best==null?'--':save.best.toFixed(2)+'秒';$('winDisplay').textContent=save.won.length+' / '+animals.length;$('raceCount').textContent=save.races||0;$('coinDisplay').textContent=Math.floor(save.money).toLocaleString();$('nextName').textContent=x.name;$('nextSub').textContent=x.group+' / '+(GAIT_LABELS[GAIT_MAP[x.kind]]||'走行')+' / '+x.sub;$('nextSpeed').textContent='ゲーム内 '+x.kph+' km/h';$('nextBar').style.width=Math.min(100,x.kph/230*100).toFixed(1)+'%';const win=save.won.includes(x.id);const pb=Number(save.bestByBeast?.[x.id]);const pbText=Number.isFinite(pb)&&pb>0?' / 対戦自己ベスト '+pb.toFixed(2)+'秒':'';$('nextDescription').textContent='第'+(save.chosen+1)+' / '+animals.length+'戦 ・ '+(win?'勝利済み':'勝つと次を解放')+pbText+'。攻略: '+rivalRaceBrief(x);$('startBtn').textContent='▶ '+x.name+'と100m走'}
-function renderTraining(){const el=$('trainList');el.innerHTML='';const cards=training.map(item=>{const level=save.stats[item.id]||1,need=cost(item.id),max=level>=50;return `<div class="trainitem"><header><div><div class="label">${item.name}</div><h3>${item.name} <span class="mini">Lv.${level}</span></h3></div><button data-train="${item.id}" ${max||save.money<need?'disabled':''}>${max?'MAX':need+' G'}</button></header><p>${item.desc} ・ ${item.gain}</p><div class="trainLine"><i style="width:${Math.min(100,level*2)}%"></i></div></div>`}).join('');el.innerHTML=cards;el.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.train,n=cost(id);if(save.money<n||save.stats[id]>=50)return;save.money-=n;save.stats[id]++;store();beep(670,.09,'triangle',.055);renderTraining();refreshMenu()}))}
+function renderTraining(){
+ const el=$('trainList');const selected=validMotionChoice(save.motionChoice,save.stats);
+ const labels=Object.entries(MOTION_BOOK).flatMap(([k,names])=>names.map((name,i)=>({id:k+':'+(i+1)*5,name})));
+ const label=selected==='auto'?'自動（育成レベル連動）':selected==='normal'?'通常走り':labels.find(x=>x.id===selected)?.name||'自動';
+ const count=Object.keys(MOTION_BOOK).reduce((sum,k)=>sum+Math.min(10,Math.floor((save.stats[k]||1)/5)),0);
+ const head=`<div class="trainitem"><h3>走行モーション ${count}/40 解放</h3><p>使用中：${label}。各能力Lv.5ごとに新しい走法を獲得。能力値は選んだ動きに関係なく有効。</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-motion="auto" aria-pressed="${selected==='auto'}" style="opacity:${selected==='auto'?1:.66}">自動</button><button type="button" data-motion="normal" aria-pressed="${selected==='normal'}" style="opacity:${selected==='normal'?1:.66}">通常走り</button></div></div>`;
+ const cards=training.map(item=>{
+  const level=save.stats[item.id]||1,need=cost(item.id),max=level>=50;
+  const unlocked=MOTION_BOOK[item.id].map((name,i)=>{const lv=(i+1)*5,id=item.id+':'+lv,on=selected===id,locked=level<lv;return `<button type="button" data-motion="${id}" aria-pressed="${on}" ${locked?'disabled':''} style="text-align:left;min-height:40px;padding:7px;opacity:${locked?.40:1};${on?'outline:2px solid var(--lime);outline-offset:-2px;':''}">Lv.${lv} ${locked?'🔒 ':on?'✓ ':''}${name}</button>`;}).join('');
+  const next=Math.min(50,(Math.floor(level/5)+1)*5);
+  return `<div class="trainitem"><header><div><div class="label">${item.name}</div><h3>${item.name} <span class="mini">Lv.${level}</span></h3></div><button data-train="${item.id}" ${max||save.money<need?'disabled':''}>${max?'MAX':need+' G'}</button></header><p>${item.desc} ・ ${item.gain}</p><div class="trainLine"><i style="width:${Math.min(100,level*2)}%"></i></div><p>${max?'全モーション解放':'次の解放：Lv.'+next+' '+MOTION_BOOK[item.id][next/5-1]}</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${unlocked}</div></div>`;
+ }).join('');
+ const scroll=el.scrollTop;el.innerHTML=head+cards;el.scrollTop=scroll;
+ el.querySelectorAll('[data-motion]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.motion;if(validMotionChoice(id,save.stats)!==id)return;save.motionChoice=id;store();renderTraining();}));
+ el.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.train,n=cost(id);if(save.money<n||save.stats[id]>=50)return;save.money-=n;save.stats[id]++;store();beep(670,.09,'triangle',.055);renderTraining();refreshMenu();}));
+}
 function renderBeasts(){
  const el=$('animalList'),filter=$('beastTypeFilter')?.value||'all';
  const text=($('beastSearch')?.value||'').trim().toLowerCase();
@@ -4388,7 +4474,7 @@ function frame(){requestAnimationFrame(frame);
  }
  const previewSpeed=mode==='beasts'?(previewGait==='heavyTrot'||previewGait==='giantBiped'||previewGait==='giantQuad'?5.4:previewGait==='kangarooHop'||previewGait==='bound'||previewGait==='pronk'?8.2:previewGait==='mechanicalRun'?6.5:10):0;
  const espeed=visualSky?(race.pegasusFlightSpeed||22):mode==='race'&&race?.phase==='running'&&race.eFinish===null?(race.enemyV||0):previewSpeed;
- if(hspeed>.13)humanGait+=dt*(6.8+clamp(hspeed/8,0,1.7)*4.3);if(espeed>.13)beastGait+=dt*animalGaitRate(animals[Number.isInteger(race?.opponentIndex)?race.opponentIndex:save.chosen].kind,espeed);human.resetComedy();human.animate(humanGait,hspeed,mode==='race'?race.stamina:1,mode==='race'?race.legTaps:null,mode==='race'?race.time:0,dt);if(mode==='race'&&race?.phase==='running'&&hspeed>.13&&race.legTaps&&!race.hitMotion)human.applyComedy(save.stats,humanGait,race.time,race.legTaps,race.burstLeft>0);
+ if(hspeed>.13)humanGait+=dt*(6.8+clamp(hspeed/8,0,1.7)*4.3);if(espeed>.13)beastGait+=dt*animalGaitRate(animals[Number.isInteger(race?.opponentIndex)?race.opponentIndex:save.chosen].kind,espeed);human.resetComedy();human.animate(humanGait,hspeed,mode==='race'?race.stamina:1,mode==='race'?race.legTaps:null,mode==='race'?race.time:0,dt);if(mode==='race'&&race?.phase==='running'&&hspeed>.13&&race.legTaps&&!race.hitMotion)human.applyComedy(save.stats,humanGait,race.time,race.legTaps,race.burstLeft>0,save.motionChoice);
  
  if(mode==='race'&&race?.phase==='running'){
  const h=race.hitMotion;
