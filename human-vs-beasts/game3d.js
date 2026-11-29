@@ -2615,6 +2615,9 @@ function fitPodiumCamera(stage,aspect){
  // the runner, the animal, or a winner's medal.
  const a=Math.max(.35,Math.min(3.5,Number(aspect)||16/9));
  cam.aspect=a;
+ // Reset clipping before iterative fitting; a prior portrait fit can otherwise
+ // classify valid corners as clipped and repeatedly push the camera away.
+ cam.near=.03;cam.far=Math.max(160,Math.hypot(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z)*24+100);
  const halfFov=cam.fov*Math.PI/360;
  const halfHeight=Math.max(1.16,(b.max.y-b.min.y)*.5*1.18);
  const halfWidth=Math.max(2.62,(b.max.x-b.min.x)*.5*1.16);
@@ -2734,8 +2737,8 @@ function buildPodiumPhoto(){
  const naturalHeight=naturalBox.max.y-naturalBox.min.y;
  if(!Number.isFinite(naturalHeight)||naturalHeight<=.01)throw Error('Invalid 3D podium opponent height');
  const expectedHeight=SPECIES_HEIGHT_M[beast.kind];
- if(Math.abs(naturalHeight-expectedHeight)>.15)
-  throw Error('Podium species height differs from race: '+beast.kind);
+ if(Number.isFinite(expectedHeight)&&Math.abs(naturalHeight-expectedHeight)>.15)
+  console.warn('Podium species height differs from reference:',beast.kind,naturalHeight,expectedHeight);
  function seatOnStep(rig,x,platformHeight,z){
   // makeHuman/makeExtendedBeast return rigs; only rig.root is a THREE.Object3D.
   // Reading rig.position used to throw and abort every podium render.
@@ -2747,8 +2750,6 @@ function buildPodiumPhoto(){
   model.position.y=platformHeight-bounds.min.y+.035;
   model.updateMatrixWorld(true);
  }
- seatOnStep(athlete,winningHuman?0:-2.48,winningHuman?1.27:.75,.28);
- seatOnStep(rival,winningHuman?-2.48:0,winningHuman?.75:1.27,.10);
  athlete.root.rotation.y=0;
  rival.root.rotation.y=0;
  athlete.animate(0,0);
@@ -2764,6 +2765,9 @@ function buildPodiumPhoto(){
  }else{
   athlete.arms.forEach(part=>{part.sh.rotation.x=0;part.sh.rotation.z=part.side*.10;part.elbow.rotation.x=-.3;});
  }
+ // Seat the final posed rigs, not their pre-animation bounds.
+ seatOnStep(athlete,winningHuman?0:-2.48,winningHuman?1.27:.75,.28);
+ seatOnStep(rival,winningHuman?-2.48:0,winningHuman?.75:1.27,.10);
  sc.add(athlete.root,rival.root);
  const chain=mat(0xdcc683,.42,.56),gold=mat(0xe4bc5d,.25,.75);
  const green=mat(0x668368,.94),bright=mat(0xf6e8bb,.62);
