@@ -229,7 +229,7 @@ function runningBuildLabel(){
  return [['速度',b.speed],['加速',b.accel],['持久',b.endurance],['操作',b.control]].map(([k,v])=>k+' '+(v>=1?'+':'')+Math.round((v-1)*100)+'%').join(' ／ ');
 }
 function motionLoadoutActive(loadout){return MOTION_CHANNELS.some(k=>loadout[k]!=='normal');}
-const defaultSave={motionLoadout:{speed:'auto',power:'auto',stamina:'auto',technique:'auto'},motionChoice:'auto',money:170,stats:{speed:2,power:1,stamina:1,technique:1},best:null,won:[],chosen:0,avatar:defaultAvatar,races:0,runnerName:'ランナー',bestByBeast:{}};
+const defaultSave={motionLoadout:{speed:'auto',power:'auto',stamina:'auto',technique:'auto'},motionChoice:'auto',money:170,stats:{speed:2,power:1,stamina:1,technique:1},best:null,won:[],chosen:0,avatar:defaultAvatar,races:0,runnerName:'ランナー',bestByBeast:{},encountered:[]};
 // Recover malformed/partial saves without losing valid career progress.
 const plainObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const finiteSaveNumber=(v,fallback,min=0,max=1e9)=>typeof v==='number'&&Number.isFinite(v)?clamp(v,min,max):fallback;
@@ -245,6 +245,7 @@ function restoreCareer(v){
  restored.best=typeof v.best==='number'&&Number.isFinite(v.best)&&v.best>0?v.best:null;
  restored.won=Array.isArray(v.won)?[...new Set(v.won.filter(id=>typeof id==='string'&&animals.some(a=>a.id===id)))]:[];
  restored.bestByBeast=plainObject(v.bestByBeast)?Object.fromEntries(Object.entries(v.bestByBeast).filter(([id,time])=>animals.some(a=>a.id===id)&&typeof time==='number'&&Number.isFinite(time)&&time>0)):{};
+ restored.encountered=Array.isArray(v.encountered)?[...new Set(v.encountered.filter(id=>animals.some(a=>a.id===id)))]:[];
  restored.motionChoice=validMotionChoice(v.motionChoice,restored.stats);
  restored.motionLoadout=normalizeMotionLoadout(v.motionLoadout,restored.stats,restored.motionChoice);
  restored.runnerName=typeof v.runnerName==='string'?v.runnerName.slice(0,40):defaultSave.runnerName;
@@ -2100,7 +2101,7 @@ function stopAmbience(){
  const {src,gain}=ambient;ambient=null;
  try{const ctx=audioCtx;gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(.0001,ctx.currentTime,.10);src.stop(ctx.currentTime+.42)}catch(e){}
 }
-function showScreen(mo){if(mo!=='race'){if(ceremonyStage)endCeremonyStage();stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause()}mode=mo;document.body.classList.remove('menu-mode','race-mode','custom-mode','train-mode','beasts-mode');document.body.classList.add(mo+'-mode');['menu','custom','train','beasts'].forEach(x=>$(x+'Screen').classList.toggle('active',x===mo));$('bottomNav').classList.toggle('gone',mo==='race');document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===mo));$('raceHUD').style.display=mo==='race'?'flex':'none';$('raceControls').style.display=mo==='race'?'block':'none';$('resultOverlay').style.display='none';if(mo!=='race'){$('countdown').style.display='none';human.root.position.z=0;opponent.root.position.z=0;human.root.position.x=humanX;opponent.root.position.x=animalX;human.root.rotation.y=0;opponent.root.rotation.y=0;$('raceMsg').style.display='none';$('raceBanner').textContent='';}else {$('raceBanner').textContent='100m走'}if(mo==='train'){motionPreviewStart=sceneTime;renderTraining();const screen=$('trainScreen');screen.classList.remove('train-preview-only');const preview=screen.querySelector('.panelHead button[aria-expanded]');if(preview){preview.textContent='3D確認';preview.setAttribute('aria-expanded','false');}}if(mo==='custom'){$('customScreen').classList.remove('previewOnly');studioShowFull=false;camSpin=0;renderCustom();}if(mo==='beasts')renderBeasts();refreshMenu()}
+function showScreen(mo){if(mo!=='beasts')releaseCatalogPreview();if(mo!=='race'){if(ceremonyStage)endCeremonyStage();stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause()}mode=mo;document.body.classList.remove('menu-mode','race-mode','custom-mode','train-mode','beasts-mode');document.body.classList.add(mo+'-mode');['menu','custom','train','beasts'].forEach(x=>$(x+'Screen').classList.toggle('active',x===mo));$('bottomNav').classList.toggle('gone',mo==='race');document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===mo));$('raceHUD').style.display=mo==='race'?'flex':'none';$('raceControls').style.display=mo==='race'?'block':'none';$('resultOverlay').style.display='none';if(mo!=='race'){$('countdown').style.display='none';human.root.position.z=0;opponent.root.position.z=0;human.root.position.x=humanX;opponent.root.position.x=animalX;human.root.rotation.y=0;opponent.root.rotation.y=0;$('raceMsg').style.display='none';$('raceBanner').textContent='';}else {$('raceBanner').textContent='100m走'}if(mo==='train'){motionPreviewStart=sceneTime;renderTraining();const screen=$('trainScreen');screen.classList.remove('train-preview-only');const preview=screen.querySelector('.panelHead button[aria-expanded]');if(preview){preview.textContent='3D確認';preview.setAttribute('aria-expanded','false');}}if(mo==='custom'){$('customScreen').classList.remove('previewOnly');studioShowFull=false;camSpin=0;renderCustom();}if(mo==='beasts')renderBeasts();refreshMenu()}
 const cost=(id)=>{const level=save.stats[id]||1;return Math.round(40+12*(level-1)+2.6*Math.pow(level-1,2))};
 const unlocked=(i)=>!!animals[i]&&(animals[i].id==='giraffe'||animals[i].group==='怪獣'||i===0||i<=save.unlockedStage||save.won.includes(animals[i-1].id));
 // Opponent-specific race briefing uses the same pace profiles as the physics.
@@ -2186,20 +2187,155 @@ function renderTraining(){
  el.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.train,n=cost(id);if(save.money<n||save.stats[id]>=50)return;save.money-=n;save.stats[id]++;if(save.stats[id]%5===0){motionPreviewStart=sceneTime;}store();beep(670,.09,'triangle',.055);renderTraining();refreshMenu();}));
 }
 
+// Catalog uses the race's actual 3D model factory, but never changes the race opponent.
+let catalogIndex=-1,catalogAngle=.68,catalogDirty=true,catalogLastFrame=0,catalogRig=null,catalogRigIndex=-1,catalogStage=null,catalogTarget=null,catalogPointer=null;
+const catalogThumbs=new Map();
+function catalogKnown(i){
+ const a=animals[i];return !!a&&(i===0||save.won.includes(a.id)||Object.prototype.hasOwnProperty.call(save.bestByBeast||{},a.id)||(save.encountered||[]).includes(a.id));
+}
+function rememberEncounter(i){
+ const a=animals[i];if(!a)return;
+ if(!Array.isArray(save.encountered))save.encountered=[];
+ if(!save.encountered.includes(a.id)){save.encountered.push(a.id);store();}
+}
+function releaseCatalogPreview(){
+ if(catalogRig){catalogRig.root.removeFromParent();disposeModel(catalogRig.root);catalogRig=null;}
+ catalogRigIndex=-1;catalogDirty=true;
+ if(catalogTarget){catalogTarget.dispose();catalogTarget=null;}
+}
+function catalogScene(){
+ if(!catalogStage){
+  const stage=new T.Scene();stage.background=new T.Color(0x263b48);
+  stage.add(new T.HemisphereLight(0xe4f2ff,0x7a6250,1.65));
+  const key=new T.DirectionalLight(0xffe8d1,1.9);key.position.set(4,7,5);stage.add(key);
+  const rimLight=new T.DirectionalLight(0xb9dbff,1.1);rimLight.position.set(-4,3,-4);stage.add(rimLight);
+  catalogStage={scene:stage,camera:new T.PerspectiveCamera(38,1,.01,1000),mask:new T.MeshBasicMaterial({color:0x101b25})};
+ }
+ return catalogStage;
+}
+function catalogPixels(rig,canvas,angle,known){
+ const stage=catalogScene(),w=canvas.width,h=canvas.height,cam=stage.camera;
+ if(!catalogTarget){catalogTarget=new T.WebGLRenderTarget(w,h,{depthBuffer:true,stencilBuffer:false});}
+ else if(catalogTarget.width!==w||catalogTarget.height!==h)catalogTarget.setSize(w,h);
+ catalogTarget.texture.encoding=renderer.outputEncoding;
+ const prior={target:renderer.getRenderTarget(),viewport:renderer.getViewport(new T.Vector4()),scissor:renderer.getScissor(new T.Vector4()),test:renderer.getScissorTest(),shadow:renderer.shadowMap.enabled,auto:renderer.autoClear,clear:renderer.getClearColor(new T.Color()),alpha:renderer.getClearAlpha()};
+ try{
+  stage.scene.add(rig.root);rig.root.position.set(0,0,0);rig.root.updateMatrixWorld(true);
+  const bounds=new T.Box3().setFromObject(rig.root),sphere=bounds.getBoundingSphere(new T.Sphere());
+  if(!Number.isFinite(sphere.radius)||sphere.radius<=0)throw Error('Invalid catalog model bounds');
+  cam.aspect=w/h;
+  const vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect);
+  const dist=sphere.radius/Math.sin(Math.min(vf,hf))*1.12;
+  cam.near=Math.max(.001,dist-sphere.radius*1.4);cam.far=dist+sphere.radius*4+2;
+  cam.position.copy(sphere.center).add(new T.Vector3(Math.sin(angle)*dist,.12*dist,Math.cos(angle)*dist));
+  cam.lookAt(sphere.center);cam.updateProjectionMatrix();
+  stage.scene.overrideMaterial=known?null:stage.mask;
+  renderer.shadowMap.enabled=false;renderer.autoClear=true;
+  renderer.setRenderTarget(catalogTarget);renderer.setScissorTest(false);renderer.render(stage.scene,cam);
+  const pixels=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(catalogTarget,0,0,w,h,pixels);
+  const ctx=canvas.getContext('2d'),im=ctx.createImageData(w,h),stride=w*4;
+  for(let y=0;y<h;y++)im.data.set(pixels.subarray((h-1-y)*stride,(h-y)*stride),y*stride);
+  ctx.putImageData(im,0,0);
+ }finally{
+  stage.scene.remove(rig.root);stage.scene.overrideMaterial=null;
+  renderer.setRenderTarget(prior.target);renderer.setViewport(prior.viewport);renderer.setScissor(prior.scissor);renderer.setScissorTest(prior.test);
+  renderer.shadowMap.enabled=prior.shadow;renderer.autoClear=prior.auto;renderer.setClearColor(prior.clear,prior.alpha);
+ }
+}
+function installCatalogUI(){
+ const panel=$('beastsScreen').querySelector('.panel');if(panel.dataset.catalog==='1')return;
+ panel.dataset.catalog='1';
+ const credits=panel.querySelector('.audioCredit')?.outerHTML||'';
+ panel.innerHTML='<header class="catalogHead"><div><h2>動物図鑑</h2><small id="catalogCount"></small></div><button class="btn secondary" id="catalogDone">完了</button></header><section class="catalogViewer"><div id="catalogStage"><canvas id="catalogCanvas" width="480" height="320" aria-label="動物の3Dモデル"></canvas><b id="catalogMystery" hidden>？</b><span id="catalogStatus" role="status"></span></div><div class="catalogInfo"><div><strong id="catalogName"></strong><small id="catalogDetail"></small></div><button id="catalogChallenge" class="btn">挑戦する</button></div><div class="catalogRotate"><button id="catalogLeft" type="button" aria-label="左に回転">↶</button><span>ドラッグで回転</span><button id="catalogRight" type="button" aria-label="右に回転">↷</button></div></section><section class="catalogCollection"><div class="catalogFilters"><select id="beastTypeFilter" aria-label="種類で絞り込み"><option value="all">すべて</option></select><input id="beastSearch" type="search" placeholder="発見済みを検索" aria-label="発見済みの動物を検索"></div><div id="animalList" class="scroll catalogGrid"></div>'+credits+'</section>';
+ for(const group of new Set(animals.map(a=>a.group))){const o=document.createElement('option');o.value=group;o.textContent=group;$('beastTypeFilter').appendChild(o);}
+ $('catalogDone').onclick=()=>showScreen('menu');
+ $('beastTypeFilter').onchange=renderBeasts;$('beastSearch').oninput=renderBeasts;
+ $('catalogLeft').onclick=()=>{catalogAngle-=Math.PI/6;catalogDirty=true;};
+ $('catalogRight').onclick=()=>{catalogAngle+=Math.PI/6;catalogDirty=true;};
+ const stage=$('catalogStage');
+ stage.addEventListener('pointerdown',e=>{catalogPointer=e.clientX;stage.setPointerCapture?.(e.pointerId);});
+ stage.addEventListener('pointermove',e=>{if(catalogPointer===null)return;catalogAngle+=(e.clientX-catalogPointer)*.015;catalogPointer=e.clientX;catalogDirty=true;});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,()=>catalogPointer=null);
+ $('catalogChallenge').onclick=()=>{if(!unlocked(catalogIndex))return;save.chosen=catalogIndex;store();refreshOpponent();showScreen('menu');startRace();};
+ const style=document.createElement('style');style.textContent=`
+ body.beasts-mode #world{visibility:hidden}
+ body.beasts-mode #shade{display:none}
+ body.beasts-mode #beastsScreen .panel{position:absolute!important;left:8px!important;right:8px!important;top:calc(env(safe-area-inset-top) + 62px)!important;bottom:calc(env(safe-area-inset-bottom) + 72px)!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;padding:10px!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) minmax(0,1.1fr);gap:8px!important;background:#101e29;backdrop-filter:none;pointer-events:auto}
+ .catalogHead,.catalogInfo,.catalogRotate,.catalogFilters{display:flex;align-items:center;gap:8px;justify-content:space-between;min-width:0}
+ .catalogHead h2{font-size:20px;margin:0!important}.catalogHead small,.catalogInfo small{display:block;color:#b7c9d5;font-size:10px;line-height:1.4}
+ .catalogHead .btn,.catalogInfo .btn{padding:8px 11px;font-size:12px;white-space:nowrap;flex-shrink:0}
+ .catalogViewer,.catalogCollection{display:flex;flex-direction:column;min-height:0;min-width:0;gap:5px}
+ #catalogStage{position:relative;flex:1;min-height:0;background:#263b48;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}
+ #catalogCanvas{display:block;width:100%;height:100%;object-fit:contain}
+ #catalogMystery{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:42px;color:#fff;text-shadow:0 2px 5px #000;pointer-events:none}
+ #catalogMystery[hidden]{display:none}#catalogStatus{position:absolute;bottom:4px;left:6px;color:#fff;font-size:10px;pointer-events:none}
+ .catalogInfo>div{min-width:0}.catalogInfo strong{display:block;font-size:15px;line-height:1.15}.catalogInfo small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .catalogRotate{justify-content:center;font-size:10px;color:#b7c9d5}.catalogRotate button{border-radius:8px;background:#293f4f;color:#fff;min-width:40px;min-height:26px;font-size:16px}
+ .catalogFilters>*{width:50%;min-width:0;background:#213441;color:#fff;border:1px solid #506574;border-radius:8px;padding:6px;font-size:11px}
+ #animalList.catalogGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:6px;overflow-y:auto;min-height:0;flex:1;touch-action:pan-y;padding:0 2px 4px 0}
+ .catalogTile{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;background:#1b303f;border:1px solid #3b5263;border-radius:9px;overflow:hidden;padding:0;text-align:center;color:#edf4f7;touch-action:pan-y}
+ .catalogTile.selected{border:2px solid #c5e9a1}.catalogTile img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#263b48}.catalogTile .catalogTileName{font-size:11px;line-height:1.2;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .catalogTile .catalogBadge{position:absolute;top:3px;left:4px;background:#101e29d9;color:#eef5f9;padding:2px 4px;border-radius:4px;font-size:9px}.catalogTile .catalogQuestion{position:absolute;top:25%;left:50%;transform:translate(-50%,-25%);font-size:22px;text-shadow:0 2px 5px #000}
+ .catalogCollection .audioCredit{font-size:9px;max-height:55px;overflow:auto;margin:0}.catalogCollection .audioCredit summary{font-size:10px}
+ @media(orientation:landscape){body.beasts-mode #beastsScreen .panel{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);bottom:calc(env(safe-area-inset-bottom) + 54px)!important}.catalogHead{grid-column:1/-1}.catalogViewer,.catalogCollection{min-height:0}#animalList.catalogGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ `;document.head.appendChild(style);
+}
+function catalogSelect(i){
+ if(!animals[i])return;
+ if(catalogIndex!==i){releaseCatalogPreview();catalogIndex=i;catalogAngle=.68;}
+ const a=animals[i],known=catalogKnown(i),pb=save.bestByBeast?.[a.id];
+ $('catalogName').textContent=known?a.name:'？？？';
+ $('catalogMystery').hidden=known;
+ $('catalogDetail').textContent=known?(a.group+' ・ '+a.kph+' km/h'+(Number.isFinite(pb)?' ・ '+pb.toFixed(2)+'秒':'')):(unlocked(i)?'未遭遇・挑戦可能':'未遭遇・未解放');
+ const btn=$('catalogChallenge');btn.disabled=!unlocked(i);btn.textContent=unlocked(i)?'挑戦する':'未解放';
+ $('catalogStatus').textContent='';catalogDirty=true;
+ $('animalList').querySelectorAll('[data-catalog]').forEach(b=>{const selected=Number(b.dataset.catalog)===i;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
+}
 function renderBeasts(){
- const el=$('animalList'),filter=$('beastTypeFilter')?.value||'all';
- const text=($('beastSearch')?.value||'').trim().toLowerCase();
- const filtered=animals.map((a,i)=>({a,i})).filter(({a})=>(filter==='all'||a.group===filter)&&(!text||a.name.toLowerCase().includes(text)));
- el.innerHTML=filtered.map(({a,i})=>{
-  const available=unlocked(i),won=save.won.includes(a.id),pb=save.bestByBeast?.[a.id];
-  return `<div class="animalitem ${i===save.chosen?'selected':''} ${available?'':'locked'}">
-   <header><div><div class="label">第${i+1}/${animals.length}戦 <span class="kind">${a.group}</span></div>
-   <h3>${a.name} ${won?'<span class="mini">勝利済</span>':''}</h3></div>
-   <button data-beast="${i}" ${available?'':'disabled'}>${i===save.chosen?'選択中':available?'挑戦する':'未解放'}</button></header>
-   <p>${a.sub} / モデル全高目安 ${SPECIES_HEIGHT_M[a.kind]}m${KAIJU_SPECS[a.kind]?' / 歩幅 '+KAIJU_SPECS[a.kind].strideM+'m':''} / ${GAIT_LABELS[GAIT_MAP[a.kind]]||'走行'} / ゲーム内最高速度 ${a.kph} km/h${Number.isFinite(pb)?' / 自己記録 '+pb.toFixed(2)+'秒':''}${available?'':' / 前の対戦に勝利すると解放'}</p>
-   </div>`}).join('');
- if(!filtered.length)el.textContent='該当する対戦相手はありません。';
- el.querySelectorAll('[data-beast]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.beast);if(!unlocked(i))return;save.chosen=i;store();refreshOpponent();renderBeasts();beep(540,.1)}));
+ installCatalogUI();
+ const el=$('animalList'),scroll=el.scrollTop,filter=$('beastTypeFilter').value||'all',query=$('beastSearch').value.trim().toLowerCase();
+ const filtered=animals.map((a,i)=>({a,i})).filter(({a,i})=>(filter==='all'||a.group===filter)&&(!query||(catalogKnown(i)&&a.name.toLowerCase().includes(query))));
+ $('catalogCount').textContent='発見 '+animals.filter((a,i)=>catalogKnown(i)).length+' / '+animals.length+' 種類';
+ el.replaceChildren();
+ for(const {a,i} of filtered){
+  const known=catalogKnown(i),b=document.createElement('button');b.type='button';b.className='catalogTile';b.dataset.catalog=String(i);
+  const img=document.createElement('img');img.alt=known?a.name:'未遭遇のシルエット';img.width=128;img.height=96;
+  const key=a.id+':'+known;if(catalogThumbs.has(key))img.src=catalogThumbs.get(key);
+  const name=document.createElement('span');name.className='catalogTileName';name.textContent=known?a.name:'？？？';
+  const badge=document.createElement('span');badge.className='catalogBadge';badge.textContent=save.won.includes(a.id)?'勝利':unlocked(i)?'第'+(i+1)+'戦':'未解放';
+  b.append(img,name,badge);
+  if(!known){const q=document.createElement('span');q.className='catalogQuestion';q.textContent='？';b.appendChild(q);}
+  b.onclick=()=>catalogSelect(i);el.appendChild(b);
+ }
+ if(!filtered.length){el.textContent='該当する動物はありません。';}
+ else if(!filtered.some(x=>x.i===catalogIndex))catalogSelect(filtered.find(x=>x.i===save.chosen)?.i??filtered[0].i);
+ else catalogSelect(catalogIndex);
+ el.scrollTop=scroll;
+}
+function renderCatalogFrame(){
+ const now=performance.now();if(now-catalogLastFrame<75)return;catalogLastFrame=now;
+ if(catalogDirty&&animals[catalogIndex]){
+  catalogDirty=false;
+  try{
+   if(!catalogRig||catalogRigIndex!==catalogIndex){releaseCatalogPreview();catalogRig=makeExtendedBeast(animals[catalogIndex]);catalogRigIndex=catalogIndex;catalogDirty=false;}
+   catalogPixels(catalogRig,$('catalogCanvas'),catalogAngle,catalogKnown(catalogIndex));$('catalogStatus').textContent='';
+  }catch(e){$('catalogStatus').textContent='3D表示失敗・回転で再試行';console.warn('Catalog preview',e);}
+  return;
+ }
+ const list=$('animalList'),rect=list.getBoundingClientRect();
+ for(const tile of list.querySelectorAll('[data-catalog]')){
+  const img=tile.querySelector('img');if(img.hasAttribute('src')||tile.dataset.failed)continue;
+  const tr=tile.getBoundingClientRect();if(tr.bottom<rect.top-80||tr.top>rect.bottom+80)continue;
+  let rig=null;
+  try{
+   const i=Number(tile.dataset.catalog),known=catalogKnown(i),key=animals[i].id+':'+known;
+   if(catalogThumbs.has(key)){img.src=catalogThumbs.get(key);return;}
+   rig=makeExtendedBeast(animals[i]);const canvas=document.createElement('canvas');canvas.width=128;canvas.height=96;
+   catalogPixels(rig,canvas,.72,known);const url=canvas.toDataURL('image/png');catalogThumbs.set(key,url);img.src=url;
+  }catch(e){tile.dataset.failed='1';console.warn('Catalog thumbnail',e);}
+  finally{if(rig)disposeModel(rig.root);}
+  return;
+ }
 }
 
 const studioFaceTabs=new Set(['face','brows','eyes','nose','mouth','hair']);
@@ -2279,7 +2415,7 @@ $('loadAvatarSlot')?.addEventListener('click',()=>{
  refreshHuman();renderCustom();store();$('avatarCount').textContent='キャラ'+(slot+1)+'を呼び出しました';
 });
 // Tap race physics — speed is in metres per second, distances in metres.
-function startRace(){if(mode==='race')return;opponent.root.visible=true;opponent.root.position.y=.13;opponent.boxingElapsed=-1;opponent.memeElapsed=-1;opponent.temperamentPose=null;human.root.position.y=.13;human.torso.rotation.y=0;stopAmbience();prefetchVoice(animals[save.chosen].kind);audioSystem();raceName=animals[save.chosen].name;humanGait=0;beastGait=0;race={build:runningBuild(save.motionLoadout,save.stats),opponentIndex:save.chosen,time:0,phase:'countdown',count:3.3,lastCount:4,humanD:0,enemyD:0,humanV:0,enemyV:0,combo:0,lastFoot:'',lastTap:-999,lastRatingAt:-999,drive:0,taps:0,legTaps:{L:-999,R:-999},lastAlternate:-999,sideStreak:0,lateral:humanX,lateralTarget:humanX,lateralVelocity:0,enemyLateral:animalX,offTrack:false,bumpCooldown:0,enemyStumble:0,stamina:1,burstCharge:0,burstLeft:0,burstUsed:false,hFinish:null,eFinish:null,lastStep:-1,lastRivalStep:-1,lastRivalImpact:-1,lastRivalCall:-99,rivalStridePhase:0};showScreen('race');race.time=0;$('countdown').textContent='3';$('countdown').style.display='flex';$('raceBanner').textContent='第'+(save.chosen+1)+'戦 / '+raceName;$('enemyLabel').textContent='対戦相手 / '+raceName;$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready');updateHud(true);}
+function startRace(){if(mode==='race')return;rememberEncounter(save.chosen);opponent.root.visible=true;opponent.root.position.y=.13;opponent.boxingElapsed=-1;opponent.memeElapsed=-1;opponent.temperamentPose=null;human.root.position.y=.13;human.torso.rotation.y=0;stopAmbience();prefetchVoice(animals[save.chosen].kind);audioSystem();raceName=animals[save.chosen].name;humanGait=0;beastGait=0;race={build:runningBuild(save.motionLoadout,save.stats),opponentIndex:save.chosen,time:0,phase:'countdown',count:3.3,lastCount:4,humanD:0,enemyD:0,humanV:0,enemyV:0,combo:0,lastFoot:'',lastTap:-999,lastRatingAt:-999,drive:0,taps:0,legTaps:{L:-999,R:-999},lastAlternate:-999,sideStreak:0,lateral:humanX,lateralTarget:humanX,lateralVelocity:0,enemyLateral:animalX,offTrack:false,bumpCooldown:0,enemyStumble:0,stamina:1,burstCharge:0,burstLeft:0,burstUsed:false,hFinish:null,eFinish:null,lastStep:-1,lastRivalStep:-1,lastRivalImpact:-1,lastRivalCall:-99,rivalStridePhase:0};showScreen('race');race.time=0;$('countdown').textContent='3';$('countdown').style.display='flex';$('raceBanner').textContent='第'+(save.chosen+1)+'戦 / '+raceName;$('enemyLabel').textContent='対戦相手 / '+raceName;$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready');updateHud(true);}
 function tap(side,overlapping=false){
  if(!race||race.phase!=='running'||race.hFinish!==null)return;
  const r=race,now=r.time,elapsed=now-r.lastTap;
@@ -4592,6 +4728,7 @@ function frame(){requestAnimationFrame(frame);
  raceTimeDebt=0;
  sceneTime+=dt;
  if(webglUnavailable)return;
+ if(mode==='beasts'){renderCatalogFrame();return;}
  if(mode==='race'&&race?.phase==='results'){renderCeremonyFrame();return}
  if(mode==='race'&&race?.phase==='pegasusExit')advancePegasusFlight(dt);
  else if(mode==='race')updateRace(raceDt);
