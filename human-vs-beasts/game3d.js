@@ -379,7 +379,7 @@ const contactShadowTexture=new T.DataTexture(contactShadowPixels(48),48,48,T.RGB
 contactShadowTexture.minFilter=T.LinearFilter;contactShadowTexture.magFilter=T.LinearFilter;contactShadowTexture.needsUpdate=true;
 function lineShadow(parent,scale=1){
  const shadow=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:contactShadowTexture,color:0x09141b,transparent:true,opacity:.36,depthWrite:false}));
- shadow.rotation.x=-Math.PI/2;shadow.scale.set(scale*1.28,.65*scale,1);shadow.position.y=.115;parent.add(shadow);return shadow
+ shadow.rotation.x=-Math.PI/2;shadow.scale.set(scale*1.28,.65*scale,1);shadow.position.y=.115;shadow.userData.contactShadow=true;parent.add(shadow);return shadow
 }
 const humanX=-1.6,animalX=1.6;
 // Cosmetic training rewards: no race physics or save-format change.
@@ -714,15 +714,31 @@ function makeBeast(data){
  if(isHorse){sizes={bodyW:.42,bodyH:.48,bodyL:.99,hipY:1.53,headY:2.05,leg:.73,scale:1}}
  if(k==='lion'){sizes={bodyW:.52,bodyH:.45,bodyL:.92,hipY:1.06,headY:1.49,leg:.51,scale:1}}
  if(k==='cheetah'){sizes={bodyW:.32,bodyH:.29,bodyL:.96,hipY:1.02,headY:1.3,leg:.54,scale:1}}
- if(k==='rabbit'){sizes={bodyW:.35,bodyH:.32,bodyL:.55,hipY:.65,headY:.95,leg:.32,scale:1}}
- if(k==='cat'){sizes={bodyW:.30,bodyH:.29,bodyL:.67,hipY:.65,headY:.91,leg:.30,scale:1}}
+ if(k==='rabbit'){sizes={bodyW:.27,bodyH:.30,bodyL:.57,hipY:.65,headY:.82,leg:.32,scale:1}}
+ if(k==='cat'){sizes={bodyW:.25,bodyH:.27,bodyL:.72,hipY:.67,headY:.89,leg:.32,scale:1}}
  if(k==='ostrich'){sizes={bodyW:.40,bodyH:.52,bodyL:.71,hipY:1.38,headY:2.62,leg:.78,scale:1}}
  if(k==='kangaroo'){sizes={bodyW:.38,bodyH:.52,bodyL:.49,hipY:1.24,headY:2.14,leg:.64,scale:1}}
- if(k==='fox'){sizes.bodyL=.73;sizes.headY=1.15}
+ if(k==='fox'){sizes.bodyW=.29;sizes.bodyH=.30;sizes.bodyL=.73;sizes.headY=1.12}
  const S=sizes;const torso=ball(bodyGroup,coat,0,S.hipY,0,S.bodyW,S.bodyH,S.bodyL,20);
  ball(bodyGroup,highlight,0,S.hipY+.12,S.bodyL*.43,S.bodyW*.84,S.bodyH*.85,.28);
  if(k==='lion'){ball(bodyGroup,shade,0,S.headY-.11,S.bodyL*.91,.56,.65,.48);for(let i=0;i<10;i++){const th=i*Math.PI*2/10;ball(bodyGroup,shade,Math.cos(th)*.42,S.headY-.06+Math.sin(th)*.46,S.bodyL*.9,.18,.2,.19)}}
- if(k==='zebra')for(let i=0;i<12;i++){const z=-.75+i*.135;const r=.17+.20*Math.sqrt(Math.max(.05,1-z*z));const strip=ball(bodyGroup,m.black,i%2?S.bodyW*.55:-S.bodyW*.55,S.hipY+(i%3-1)*.09,z,.12,.34,r*.19,9);strip.rotation.z=i%2?.4:-.5}
+ if(k==='zebra'){
+  // Follow the ellipsoid surface rather than floating spheres.
+  for(let i=0;i<10;i++){
+   const positions=[],indices=[],z0=-.82+i*.18;
+   for(let j=0;j<=32;j++){
+    const th=j*Math.PI*2/32;
+    for(const edge of [-1,1]){
+     const z=clamp(z0+.048*Math.sin(th*2+i*.9)+edge*.025,-.96,.96);
+     const r=Math.sqrt(1-z*z)*1.009;
+     positions.push(Math.cos(th)*S.bodyW*r,S.hipY+Math.sin(th)*S.bodyH*r,z*S.bodyL*1.009);
+    }
+    if(j<32){const n=j*2;indices.push(n,n+1,n+2,n+1,n+3,n+2);}
+   }
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();
+   const stripe=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x252525,roughness:.98,side:T.DoubleSide}));bodyGroup.add(stripe);
+  }
+ }
  if(k==='cheetah'){for(let i=0;i<43;i++){const a=i*2.399963,z=-.74+(i*.079)%1.47;const q=Math.sqrt(Math.max(.05,1-(z/S.bodyL)**2));ball(bodyGroup,shade,Math.cos(a)*S.bodyW*q*.93,S.hipY+Math.sin(a)*S.bodyH*q*.93,z,.052,.045,.07,7)}}
  if(k==='kangaroo'||k==='ostrich'){
   if(k==='ostrich'){ball(bodyGroup,shade,-.34,S.hipY+.04,-.06,.19,.37,.31);ball(bodyGroup,shade,.34,S.hipY+.04,-.06,.19,.37,.31);tube(bodyGroup,[0,S.hipY+.2,.44],[0,2.29,.63],.095,coat,.11);ball(bodyGroup,coat,0,2.39,.69,.18,.19,.20);ball(bodyGroup,pale,0,2.36,.9,.12,.06,.19);ball(bodyGroup,m.gold,0,2.29,1.02,.08,.04,.19)}
@@ -747,29 +763,40 @@ function makeBeast(data){
    }
  }else{
   const neck=ball(bodyGroup,coat,0,S.headY-.16,S.bodyL*.79,S.bodyW*.57,isHorse?.47:.28,isHorse?.37:.35);
-  const head=ball(bodyGroup,coat,0,S.headY,S.bodyL+.42,isHorse?.25:.30,isHorse?.34:.28,isHorse?.40:.36);
-  ball(bodyGroup,highlight,0,S.headY-.13,S.bodyL+.68,isHorse?.16:.21,isHorse?.27:.15,isHorse?.28:.28);
-  ball(bodyGroup,nose,0,S.headY-.13,S.bodyL+(isHorse?.91:.95),.13,.08,.075);
+  const shortFace=k==='cat'||k==='rabbit',headZ=S.bodyL+(shortFace?.25:.36),headW=isHorse?.23:shortFace?.21:.25;
+  ball(bodyGroup,coat,0,S.headY,headZ,headW,isHorse?.33:shortFace?.21:.25,isHorse?.39:shortFace?.23:.31);
+  const muzzleZ=headZ+(shortFace?.16:isHorse?.34:.29);
+  ball(bodyGroup,highlight,0,S.headY-(shortFace?.065:.13),muzzleZ,isHorse?.16:shortFace?.125:.17,isHorse?.21:shortFace?.092:.12,isHorse?.25:shortFace?.125:.23);
+  ball(bodyGroup,nose,0,S.headY-(shortFace?.045:.13),muzzleZ+(shortFace?.11:isHorse?.21:.20),shortFace?.049:.105,shortFace?.033:.061,.043);
   // cheeks, eyes and ears
   for(let side of [-1,1]){
-   ball(bodyGroup,eyes,side*(isHorse?.20:.24),S.headY+.08,S.bodyL+.6,.055,.063,.04,12);
-   ball(bodyGroup,white,side*(isHorse?.214:.254),S.headY+.105,S.bodyL+.637,.015,.018,.013,7);
-   const ear=ball(bodyGroup,coat,side*(isHorse?.19:.21),S.headY+.28,S.bodyL+.2, isHorse?.10:.13, k==='rabbit'?.52:isHorse?.25:.23,.115);
-   ear.rotation.z=side*.20;
+   const eyeX=headW*.79,eyeZ=headZ+(shortFace?.13:.17);
+   ball(bodyGroup,eyes,side*eyeX,S.headY+.055,eyeZ,.043,.047,.032,12);
+   ball(bodyGroup,white,side*(eyeX+.009),S.headY+.070,eyeZ+.024,.011,.012,.009,7);
+   const earX=side*headW*.68,earY=S.headY+(k==='rabbit'?.39:k==='cat'?.23:.23),earZ=headZ-.09;
+   const ear=ball(bodyGroup,coat,earX,earY,earZ,k==='rabbit'?.075:isHorse?.075:.10,k==='rabbit'?.39:k==='dog'?.15:isHorse?.19:k==='fox'?.23:.17,.075,14);
+   ear.rotation.z=side*(k==='dog'?.42:.17);
+   if(k==='rabbit'||k==='cat'||k==='fox'){
+    const inner=ball(bodyGroup,mat(0xb38c80,.96),earX,earY,earZ+.058,ear.scale.x*.55,ear.scale.y*.71,.019,12);inner.rotation.z=ear.rotation.z;
+   }
    if(k==='rabbit')rabbitEars.push(ear);
-   if(k==='fox'){ear.scale.y*=1.7;ear.scale.x*=.75}
-   if(k==='cat'){ear.scale.y*=1.32;ear.scale.x*=.8}
   }
-  if(k==='rabbit'){for(let s of [-1,1]){const ear=ball(bodyGroup,highlight,s*.15,S.headY+.67,S.bodyL+.22,.10,.49,.10);ear.rotation.z=s*.14;rabbitEars.push(ear)}}
+  if(k==='rabbit')ball(bodyGroup,highlight,0,S.hipY-.02,-S.bodyL*.94,.13,.13,.15,12);
   if(k==='gazelle'||k==='pronghorn'){for(let s of [-1,1]){tube(bodyGroup,[s*.17,S.headY+.34,S.bodyL+.2],[s*.30,S.headY+.83,S.bodyL+.16],.05,shade,.02);tube(bodyGroup,[s*.30,S.headY+.83,S.bodyL+.16],[s*.44,S.headY+1.1,S.bodyL+.14],.028,shade,.014);if(k==='pronghorn')tube(bodyGroup,[s*.27,S.headY+.65,S.bodyL+.2],[s*.11,S.headY+.82,S.bodyL+.28],.03,shade,.015)}}
   if(k==='horse'||k==='zebra'){for(let i=0;i<7;i++)ball(bodyGroup,shade,0,S.headY+.34-i*.085,S.bodyL-.07+i*.08,.08,.11,.10,9)}
   if(k==='cheetah'){for(let s of [-1,1]){tube(bodyGroup,[s*.22,S.headY+.04,S.bodyL+.68],[s*.22,S.headY-.22,S.bodyL+.80],.023,shade)}}
   const lg=isHorse?.70:S.leg;
   for(let front of [-1,1])for(let side of [-1,1]){
    const hip=new T.Group();hip.position.set(side*S.bodyW*.8,S.hipY-.20,front*S.bodyL*.70);bodyGroup.add(hip);
-   ball(hip,coat,0,-lg*.45,0,large?.19:.14,lg*.65,large?.19:.15);
-   const knee=new T.Group();knee.position.y=-lg*.90;hip.add(knee);ball(knee,coat,0,-lg*.31,.03,large?.12:.10,lg*.40,large?.12:.105);
-   ball(knee,k==='horse'||k==='zebra'?m.black:shade,0,-lg*.72,.12,large?.20:.15,.095,large?.26:.19);legs.push({hip,knee,side,front});
+   const hind=front<0,upper=isHorse?.145:k==='rabbit'&&hind?.16:large?.16:.105,lower=isHorse?.075:large?.096:.072;
+   tube(hip,[0,-lg*.02,0],[0,-lg*.90,hind?-.035:.025],lower,coat,upper);
+   const knee=new T.Group();knee.position.y=-lg*.90;hip.add(knee);
+   tube(knee,[0,0,0],[0,-lg*.73,.065],lower*.75,coat,lower*1.05);
+   const footW=isHorse?.105:k==='rabbit'&&hind?.12:large?.125:.10,footH=isHorse?.10:.065,footL=isHorse?.13:k==='rabbit'&&hind?.23:.145;
+   ball(knee,isHorse?m.black:shade,0,-lg*.75,.09,footW,footH,footL,14);
+   // Cat claws are retracted in a neutral pose; other canids have tiny attached nails.
+   if(!isHorse&&['dog','fox','greyhound','lion','cheetah'].includes(k)&&!catlike)addGroundedDigits(knee,nose,0,-lg*.75,.09,footW,footH,footL,4,.16);
+   legs.push({hip,knee,side,front});
   }
   const tailGroup=new T.Group();tailGroup.position.set(0,S.hipY+.07,-S.bodyL*.83);bodyGroup.add(tailGroup);
   tube(tailGroup,[0,0,0],[0,-.1,-.55],isHorse?.13:.085,coat,.08);
@@ -1003,7 +1030,18 @@ function buildUnscaledBeast(data){
   const knee=new T.Group();knee.position.y=-upper*.83;joint.add(knee);
   if(inorganic)box(knee,thin*1.55,lower*.93,thin*1.8,shade,0,-lower*.45,0,true);
   else b(knee,coat,0,-lower*.38,.025,thin*.74,lower*.48,thin*.75,15);
-  b(knee,inorganic?armor:shade,0,-lower*.81,.16,thin*1.01,.095,heel,12);
+  const hoofed=['deer','unicorn','pegasus','rhino','woollyrhino','hippo'].includes(k);
+  const footW=thin*(hoofed?.78:1.01),footH=hoofed?.105:.095;
+  b(knee,inorganic?armor:shade,0,-lower*.81,.16,footW,footH,heel,14);
+  if(!inorganic&&(theropod||bird||['wolf','direwolf','cavebear','dragon','griffin'].includes(k))){
+   const count=k==='gallimimus'?3:bird?3:theropod?3:4;
+   addGroundedDigits(knee,horn,0,-lower*.81,.16,footW,footH,heel,count,theropod||bird?.42:.18);
+  }
+  if(['velociraptor','deinonychus'].includes(k)){
+   const x=side*footW*.34,y=-lower*.81,z=.16+heel*.64;
+   tube(knee,[x,y,z],[x,y+footH*.42,z+heel*.30],footH*.32,horn,footH*.23);
+   tube(knee,[x,y+footH*.42,z+heel*.30],[x,y+footH*.02,z+heel*.60],footH*.23,horn,footH*.055);
+  }
   legs.push({hip:joint,knee,side,front:z>0?1:-1});
  }
  if(quad){
@@ -1266,96 +1304,19 @@ function makeExtendedBeast(data){
  return normalizeSubjectHeight(rig,rig.bodyGroup,heightM);
 }
 
-function finishAnimalModel(data,rig){
- const g=rig.bodyGroup,k=data.kind;if(!g)return rig;
- const ink=mat(0x272724,.93);
- const dark=mat(new T.Color(data.coat).multiplyScalar(.65),.97);
- const light=mat(new T.Color(data.coat).lerp(new T.Color(0xf1e8d8),.38),.94);
- const dot=(m,x,y,z,w,h,d)=>ball(g,m,x,y,z,w,h,d,12);
- const line=(a,b,m,r=.006)=>tube(g,a,b,r,m,r*.72);
- if(['cat','dog','fox','greyhound','wolf','direwolf','lion','cheetah','tiger','smilodon'].includes(k)){
-  const native=originalBeastIds.includes(data.id),yy=native?(k==='cat'?.95:1.19):1.42,zz=native?(k==='cat'?1.04:1.35):1.40;
-  dot(light,0,yy-.17,zz+.20,.20,.11,.16);dot(ink,0,yy-.13,zz+.34,.065,.037,.040);
-  for(const side of [-1,1]){
-   dot(ink,side*.22,yy+.065,zz+.15,.021,.015,.012);
-   for(let i=0;i<3;i++)line([side*.13,yy-.11+i*.044,zz+.29],[side*(.34+i*.02),yy-.13+i*.044,zz+.13],light,.0045);
-  }
- }
- if(['horse','zebra','gazelle','pronghorn','deer','unicorn','pegasus'].includes(k)){
-  const yy=originalBeastIds.includes(data.id)?1.72:1.75,zz=originalBeastIds.includes(data.id)?1.06:1.45;
-  dot(light,0,yy+.08,zz+.20,.07,.20,.034);
-  for(let i=0;i<7;i++)dot(dark,0,yy+.09+i*.080,zz-.28-i*.041,.062,.081,.071);
- }
- if(['ostrich','dodo','moa','terrorbird','griffin'].includes(k)){
-  const yy=k==='ostrich'?1.35:k==='dodo'?.98:1.15;
-  for(const side of [-1,1])for(let i=0;i<7;i++){
-   const f=dot(i%3===0?light:dark,side*(.32+i*.025),yy+.16-i*.035,(i-3)*.086,.072,.065,.14);
-   f.rotation.y=side*.20;
-  }
- }
- if(['elephant','mammoth','rhino','woollyrhino','hippo','giantsloth','cavebear'].includes(k)){
-  for(let i=0;i<14;i++)dot(i%5===0?light:dark,i%2?.54:-.54,1.25+((i*3)%5)*.077,-.85+i*.125,.034,.09,.05);
- }
- if(['trex','spinosaurus','carnotaurus','velociraptor','deinonychus','gallimimus','triceratops','stegosaurus','ankylosaurus','parasaurolophus'].includes(k)){
-  const yy=['trex','spinosaurus','carnotaurus'].includes(k)?1.76:1.34;
-  for(let i=0;i<22;i++)dot(i%5===0?light:dark,(i%2?.35:-.35),yy+.16+(i%5)*.04,-.73+i*.073,.042,.027,.067);
- }
- if(['golem','giantrobot','alien','minotaur','gorilla','kaiju'].includes(k)){
-  if(['golem','giantrobot'].includes(k))for(let i=0;i<5;i++)dot(i%2?light:dark,0,1.2+i*.22,.40,.29,.02,.035);
-  else if(k!=='gorilla')dot(light,0,1.70,.39,.28,.22,.055);
- }
- if(['dragon','pegasus','griffin'].includes(k)){
-  for(let side of [-1,1]){
-   const shape=new T.Shape();shape.moveTo(0,0);shape.lineTo(side*.90,.27);shape.lineTo(side*1.34,-.15);shape.lineTo(side*.67,-.34);shape.lineTo(0,-.07);shape.closePath();
-   const membrane=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshStandardMaterial({color:new T.Color(data.coat).multiplyScalar(.87),roughness:.96,side:T.DoubleSide}));
-   membrane.position.set(side*.49,k==='dragon'?1.8:1.6,-.42);membrane.rotation.y=side*.2;membrane.castShadow=true;g.add(membrane);
-  }
- }
- // Species-specific anatomy remains in the same rig for races and photos.
- // Add key silhouette cues to the original mammals where the shared
- // quadruped body used to make a cat look like a small dog.
- if(k==='cat'){
-  const earInside=mat(0x9e716d,.90),nosePink=mat(0x8b6661,.87);
-  for(const side of [-1,1]){
-   const ear=new T.Mesh(new T.ConeGeometry(.135,.30,4),light);
-   ear.position.set(side*.22,1.30,.91);ear.rotation.z=-side*.20;ear.rotation.y=Math.PI/4;g.add(ear);
-   dot(earInside,side*.22,1.29,1.00,.052,.103,.025);
-   for(let i=0;i<3;i++)line([side*.10,.83+i*.045,1.51],
-    [side*(.46+i*.07),.82+i*.065,1.41],i===1?light:dark,.006);
-  }
-  dot(nosePink,0,.80,1.55,.066,.044,.037);
-  dot(light,-.12,.77,1.47,.13,.09,.07);dot(light,.12,.77,1.47,.13,.09,.07);
- }
- if(k==='dog'){
-  const earDark=mat(new T.Color(data.coat).multiplyScalar(.62),.98);
-  for(const side of [-1,1]){
-   const flap=dot(earDark,side*.33,1.32,.98,.155,.27,.13);
-   flap.rotation.z=side*.40;
-   dot(light,side*.15,1.08,1.51,.12,.09,.18);
-   for(let toe=-1;toe<=1;toe++)dot(ink,side*.25+toe*.07,.27,1.02,.031,.026,.042);
-  }
-  dot(ink,0,1.00,1.70,.112,.09,.075);
-  dot(light,0,.92,1.56,.25,.15,.22);
- }
- if(k==='rabbit'){
-  const inner=mat(0xba918f,.93);
-  for(const side of [-1,1])dot(inner,side*.15,1.66,.99,.042,.30,.035);
-  dot(light,0,.67,-.58,.16,.15,.13);
- }
- if(['horse','zebra','unicorn','pegasus'].includes(k)){
-  const hoof=mat(0x423d39,.91);
-  for(const leg of rig.legs||[])if(leg.knee)
-   dot(hoof,0,-.57,.24,.17,.105,.17);
-  for(let side of [-1,1])dot(light,side*.18,2.16,1.93,.085,.045,.045);
- }
- if(k==='cheetah'){
-  for(const side of [-1,1])line([side*.21,1.40,1.62],
-   [side*.20,1.07,1.80],ink,.022);
- }
- for(const leg of rig.legs||[])if(leg.knee)for(const side of [-1,1])ball(leg.knee,ink,side*.077,-.54,.24,.029,.036,.060,10);
- return rig;
-}
+// Surface details belong to the original anatomical meshes and joints.
+// The previous generic decoration pass used fixed coordinates unrelated to
+// the species' dimensions, producing detached toes, ears, manes and wings.
+function finishAnimalModel(data,rig){return rig;}
 
+// Continuous curved digit, attached directly to its actual foot joint.
+function addGroundedDigits(parent,material,footX,footY,footZ,width,height,length,count,reach=.30){
+ for(let i=0;i<count;i++){
+  const x=footX+((i+.5)/count-.5)*width*1.28;
+  const z=footZ+length*.62;
+  tube(parent,[x,footY,z],[x,footY-height*.20,footZ+length*(1+reach)],Math.min(width/count*.36,height*.38),material,Math.min(width/count*.12,height*.13));
+ }
+}
 function makeWildBoar(data){
  const root=new T.Group(),body=new T.Group();root.add(body);root.scale.setScalar(1.16);
  const coat=mat(0x73543f,.98),dark=mat(0x41352f,.99),muzzle=mat(0x967a67,.97),nose=mat(0xaf9382,.94),
@@ -2205,9 +2166,9 @@ function releaseCatalogPreview(){
 function catalogScene(){
  if(!catalogStage){
   const stage=new T.Scene();stage.background=new T.Color(0x263b48);
-  stage.add(new T.HemisphereLight(0xe4f2ff,0x7a6250,1.65));
-  const key=new T.DirectionalLight(0xffe8d1,1.9);key.position.set(4,7,5);stage.add(key);
-  const rimLight=new T.DirectionalLight(0xb9dbff,1.1);rimLight.position.set(-4,3,-4);stage.add(rimLight);
+  stage.add(new T.HemisphereLight(0xd8e2eb,0x51473d,.85));
+  const key=new T.DirectionalLight(0xffe8d1,1.10);key.position.set(4,7,5);stage.add(key);
+  const rimLight=new T.DirectionalLight(0xb9dbff,.48);rimLight.position.set(-4,3,-4);stage.add(rimLight);
   catalogStage={scene:stage,camera:new T.PerspectiveCamera(38,1,.01,1000),mask:new T.MeshBasicMaterial({color:0x101b25})};
  }
  return catalogStage;
@@ -2216,11 +2177,11 @@ function catalogPixels(rig,canvas,angle,known){
  const stage=catalogScene(),w=canvas.width,h=canvas.height,cam=stage.camera;
  if(!catalogTarget){catalogTarget=new T.WebGLRenderTarget(w,h,{depthBuffer:true,stencilBuffer:false});}
  else if(catalogTarget.width!==w||catalogTarget.height!==h)catalogTarget.setSize(w,h);
- catalogTarget.texture.encoding=renderer.outputEncoding;
+ catalogTarget.texture.encoding=T.LinearEncoding;
  const prior={target:renderer.getRenderTarget(),viewport:renderer.getViewport(new T.Vector4()),scissor:renderer.getScissor(new T.Vector4()),test:renderer.getScissorTest(),shadow:renderer.shadowMap.enabled,auto:renderer.autoClear,clear:renderer.getClearColor(new T.Color()),alpha:renderer.getClearAlpha()};
  try{
-  stage.scene.add(rig.root);rig.root.position.set(0,0,0);rig.root.updateMatrixWorld(true);
-  const bounds=new T.Box3().setFromObject(rig.root),sphere=bounds.getBoundingSphere(new T.Sphere());
+  stage.scene.add(rig.root);rig.root.position.set(0,0,0);rig.root.traverse(o=>{if(o.userData.contactShadow)o.visible=false;});rig.root.updateMatrixWorld(true);
+  const bounds=new T.Box3().setFromObject(rig.bodyGroup),sphere=bounds.getBoundingSphere(new T.Sphere());
   if(!Number.isFinite(sphere.radius)||sphere.radius<=0)throw Error('Invalid catalog model bounds');
   cam.aspect=w/h;
   const vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect);
