@@ -198,11 +198,12 @@ function restoreCareer(v){
  if(!plainObject(v))return JSON.parse(JSON.stringify(defaultSave));
  const stats=plainObject(v.stats)?v.stats:{},avatar=plainObject(v.avatar)?v.avatar:{};
  const restored={...defaultSave,...v};
- restored.stats=Object.fromEntries(Object.entries(defaultSave.stats).map(([k,n])=>[k,finiteSaveNumber(stats[k],n,0,10000)]));
+ restored.stats=Object.fromEntries(Object.entries(defaultSave.stats).map(([k,n])=>[k,Math.floor(finiteSaveNumber(stats[k],n,1,50))]));
  restored.avatar=Object.fromEntries(Object.entries(defaultAvatar).map(([k,n])=>[k,finiteSaveNumber(avatar[k],n,0,100)]));
  restored.money=finiteSaveNumber(v.money,defaultSave.money,0,1e9);
  restored.races=finiteSaveNumber(v.races,0,0,1e7);
- restored.chosen=finiteSaveNumber(v.chosen,0,0,animals.length-1);
+ restored.chosen=Math.floor(finiteSaveNumber(v.chosen,0,0,animals.length-1));
+ restored.best=typeof v.best==='number'&&Number.isFinite(v.best)&&v.best>0?v.best:null;
  restored.won=Array.isArray(v.won)?[...new Set(v.won.filter(id=>typeof id==='string'&&animals.some(a=>a.id===id)))]:[];
  restored.bestByBeast=plainObject(v.bestByBeast)?Object.fromEntries(Object.entries(v.bestByBeast).filter(([id,time])=>animals.some(a=>a.id===id)&&typeof time==='number'&&Number.isFinite(time)&&time>0)):{};
  restored.motionChoice=validMotionChoice(v.motionChoice,restored.stats);
@@ -244,8 +245,10 @@ const camera=new T.PerspectiveCamera(52,1,.1,420);
 let renderer;
 try {renderer=new T.WebGLRenderer({canvas:$('world'),antialias:!mobile,powerPreference:'high-performance',alpha:false,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.35:1.85));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;}catch(err){fail('WebGL 3Dの起動に失敗しました。WebGL対応ブラウザで開いてください。');return}
 const hemi=new T.HemisphereLight(0xb8c9cf,0x42362e,1.02);scene.add(hemi);
-const sun=new T.DirectionalLight(0xe9d6bd,1.45);sun.position.set(-26,60,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=32;sun.shadow.camera.bottom=-32;sun.shadow.camera.near=5;sun.shadow.camera.far=150;sun.shadow.bias=-.00026;sun.target.position.set(0,0,14);scene.add(sun,sun.target);
-const fill=new T.DirectionalLight(0x8eabba,.27);fill.position.set(20,15,65);scene.add(fill);
+const sun=new T.DirectionalLight(0xe9d6bd,1.45);sun.position.set(-26,60,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=32;sun.shadow.camera.bottom=-32;sun.shadow.camera.near=5;sun.shadow.camera.far=150;sun.shadow.bias=-.00018;sun.shadow.normalBias=.035;sun.target.position.set(0,0,14);scene.add(sun,sun.target);
+const fill=new T.DirectionalLight(0xa4c2d1,.38);fill.position.set(20,15,65);scene.add(fill);
+// Subtle cool rim light separates the silhouettes without a second shadow pass.
+const rim=new T.DirectionalLight(0xd3e4ef,.22);rim.position.set(12,13,-18);scene.add(rim,rim.target);
 const ground=new T.Mesh(new T.PlaneGeometry(480,540),m.grass);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.075,55);ground.receiveShadow=true;scene.add(ground);
 const box=(parent,w,h,d,mt,x=0,y=0,z=0,cast=false)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),mt);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o};
 const sphereCache=new Map(),sharedModelGeometries=new Set();
@@ -321,7 +324,22 @@ function buildStadium(){
  // shadows are available even when no texture files are fetched
 }
 buildStadium();
-function lineShadow(parent,scale=1){const shadow=new T.Mesh(new T.CircleGeometry(1,20),new T.MeshBasicMaterial({color:0x09141b,transparent:true,opacity:.22,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(scale,.5*scale,1);shadow.position.y=.115;parent.add(shadow);return shadow}
+// Soft contact shadows use one tiny procedural texture, with no external assets.
+function contactShadowPixels(size){
+ const data=new Uint8Array(size*size*4);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const d=Math.hypot((x+.5-size/2)/(size/2),(y+.5-size/2)/(size/2)),i=(y*size+x)*4;
+  data[i]=data[i+1]=data[i+2]=255;
+  data[i+3]=Math.round(255*Math.pow(Math.max(0,1-d*d),2.4));
+ }
+ return data;
+}
+const contactShadowTexture=new T.DataTexture(contactShadowPixels(48),48,48,T.RGBAFormat);
+contactShadowTexture.minFilter=T.LinearFilter;contactShadowTexture.magFilter=T.LinearFilter;contactShadowTexture.needsUpdate=true;
+function lineShadow(parent,scale=1){
+ const shadow=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:contactShadowTexture,color:0x09141b,transparent:true,opacity:.36,depthWrite:false}));
+ shadow.rotation.x=-Math.PI/2;shadow.scale.set(scale*1.28,.65*scale,1);shadow.position.y=.115;parent.add(shadow);return shadow
+}
 const humanX=-1.6,animalX=1.6;
 // Cosmetic training rewards: no race physics or save-format change.
 function humanComedyPose(stats,t,time,L,R,burst){
@@ -4282,7 +4300,7 @@ function adaptQuality(dt){
  const fps=perfFrames/Math.max(.01,perfSeconds);
  perfFrames=0;perfSeconds=0;perfGate++;
  if(perfGate<2)return;
- const min=mobile?.85:1.15,max=Math.min(devicePixelRatio||1,mobile?1.35:1.85);
+ const max=Math.min(devicePixelRatio||1,mobile?1.35:1.85),min=Math.min(max,mobile?.85:1.15);
  let target=renderQuality;
  if(fps<29)target=Math.max(min,renderQuality-.12);
  else if(fps>54)target=Math.min(max,renderQuality+.045);
@@ -4474,7 +4492,7 @@ function frame(){requestAnimationFrame(frame);
  }
  const previewSpeed=mode==='beasts'?(previewGait==='heavyTrot'||previewGait==='giantBiped'||previewGait==='giantQuad'?5.4:previewGait==='kangarooHop'||previewGait==='bound'||previewGait==='pronk'?8.2:previewGait==='mechanicalRun'?6.5:10):0;
  const espeed=visualSky?(race.pegasusFlightSpeed||22):mode==='race'&&race?.phase==='running'&&race.eFinish===null?(race.enemyV||0):previewSpeed;
- if(hspeed>.13)humanGait+=dt*(6.8+clamp(hspeed/8,0,1.7)*4.3);if(espeed>.13)beastGait+=dt*animalGaitRate(animals[Number.isInteger(race?.opponentIndex)?race.opponentIndex:save.chosen].kind,espeed);human.resetComedy();human.animate(humanGait,hspeed,mode==='race'?race.stamina:1,mode==='race'?race.legTaps:null,mode==='race'?race.time:0,dt);if(mode==='race'&&race?.phase==='running'&&hspeed>.13&&race.legTaps&&!race.hitMotion)human.applyComedy(save.stats,humanGait,race.time,race.legTaps,race.burstLeft>0,save.motionChoice);
+ if(hspeed>.13)humanGait+=dt*(6.8+clamp(hspeed/8,0,1.7)*4.3);if(espeed>.13)beastGait+=dt*animalGaitRate(animals[Number.isInteger(race?.opponentIndex)?race.opponentIndex:save.chosen].kind,espeed);human.resetComedy();human.animate(humanGait,hspeed,mode==='race'?race.stamina:1,mode==='race'?race.legTaps:null,mode==='race'?race.time:0,dt);if(mode==='race'&&race?.phase==='running'&&hspeed>.13&&race.legTaps&&!race.hitMotion&&save.motionChoice!=='normal')human.applyComedy(save.stats,humanGait,race.time,race.legTaps,race.burstLeft>0,save.motionChoice);
  
  if(mode==='race'&&race?.phase==='running'){
  const h=race.hitMotion;
@@ -4533,7 +4551,7 @@ for(const p of memeFx)if(p.life>0){
 }
 dust.forEach(x=>{if(x.life>0){x.life-=dt;x.mesh.scale.multiplyScalar(1+dt*1.55);x.mesh.position.y+=dt*.16;x.mesh.material.opacity=Math.max(0,.20*x.life/x.max);if(x.life<=0)x.mesh.visible=false}});
  scuffs.forEach(x=>{if(x.life>0){x.life-=dt;x.mesh.material.opacity=Math.max(0,.13*x.life/x.max);if(x.life<=0)x.mesh.visible=false}});
- adaptQuality(dt);updateCam(dt);sun.position.z=(mode==='race'?race.humanD:0)+24;sun.target.position.z=mode==='race'?race.humanD:0;sun.target.updateMatrixWorld();
+ adaptQuality(Number.isFinite(elapsed)?Math.max(0,elapsed):dt);updateCam(dt);rim.position.z=(mode==='race'?race.humanD:0)-18;rim.target.position.z=mode==='race'?race.humanD:0;rim.target.updateMatrixWorld();sun.position.z=(mode==='race'?race.humanD:0)+24;sun.target.position.z=mode==='race'?race.humanD:0;sun.target.updateMatrixWorld();
  // A dedicated right-hand WebGL viewport ensures the editor never obscures the avatar.
  // Reset full viewport on every non-studio frame for race, results and screenshots.
  if(mode==='custom'){
