@@ -2188,7 +2188,7 @@ function renderTraining(){
 }
 
 // Catalog uses the race's actual 3D model factory, but never changes the race opponent.
-let catalogIndex=-1,catalogAngle=.68,catalogDirty=true,catalogLastFrame=0,catalogRig=null,catalogRigIndex=-1,catalogStage=null,catalogTarget=null,catalogPointer=null;
+let catalogIndex=-1,catalogAngle=.68,catalogPitch=.12,catalogDirty=true,catalogLastFrame=0,catalogRig=null,catalogRigIndex=-1,catalogStage=null,catalogTarget=null,catalogPointer=null;
 function catalogKnown(i){
  const a=animals[i];return !!a&&(i===0||save.won.includes(a.id)||Object.prototype.hasOwnProperty.call(save.bestByBeast||{},a.id)||(save.encountered||[]).includes(a.id));
 }
@@ -2199,7 +2199,7 @@ function rememberEncounter(i){
 }
 function releaseCatalogPreview(){
  if(catalogRig){catalogRig.root.removeFromParent();disposeModel(catalogRig.root);catalogRig=null;}
- catalogRigIndex=-1;catalogDirty=true;
+ catalogRigIndex=-1;catalogDirty=true;catalogPointer=null;
  if(catalogTarget){catalogTarget.dispose();catalogTarget=null;}
 }
 function catalogScene(){
@@ -2226,7 +2226,10 @@ function catalogPixels(rig,canvas,angle,known){
   const vf=cam.fov*Math.PI/360,hf=Math.atan(Math.tan(vf)*cam.aspect);
   const dist=sphere.radius/Math.sin(Math.min(vf,hf))*1.12;
   cam.near=Math.max(.001,dist-sphere.radius*1.4);cam.far=dist+sphere.radius*4+2;
-  cam.position.copy(sphere.center).add(new T.Vector3(Math.sin(angle)*dist,.12*dist,Math.cos(angle)*dist));
+  // Full spherical orbit, including overhead and underside, with a stable up vector at both poles.
+  const cp=Math.cos(catalogPitch),sp=Math.sin(catalogPitch),sy=Math.sin(angle),cy=Math.cos(angle);
+  cam.position.copy(sphere.center).add(new T.Vector3(sy*cp*dist,sp*dist,cy*cp*dist));
+  cam.up.set(-sy*sp,cp,-cy*sp);
   cam.lookAt(sphere.center);cam.updateProjectionMatrix();
   stage.scene.overrideMaterial=known?null:stage.mask;
   renderer.shadowMap.enabled=false;renderer.autoClear=true;
@@ -2245,22 +2248,26 @@ function installCatalogUI(){
  const panel=$('beastsScreen').querySelector('.panel');if(panel.dataset.catalog==='1')return;
  panel.dataset.catalog='1';
  const credits=panel.querySelector('.audioCredit')?.outerHTML||'';
- panel.innerHTML='<header class="catalogHead"><div><h2>動物図鑑</h2><small id="catalogCount"></small></div><button class="btn secondary" id="catalogDone">完了</button></header><section class="catalogViewer"><div id="catalogStage"><canvas id="catalogCanvas" width="480" height="320" aria-label="動物の3Dモデル"></canvas><b id="catalogMystery" hidden>？</b><span id="catalogStatus" role="status"></span></div><div class="catalogInfo"><div><strong id="catalogName"></strong><small id="catalogDetail"></small></div><button id="catalogChallenge" class="btn">挑戦する</button></div><div class="catalogRotate"><button id="catalogLeft" type="button" aria-label="左に回転">↶</button><span>ドラッグで回転</span><button id="catalogRight" type="button" aria-label="右に回転">↷</button></div></section><section class="catalogCollection"><div class="catalogFilters"><select id="beastTypeFilter" aria-label="種類で絞り込み"><option value="all">すべて</option></select><input id="beastSearch" type="search" placeholder="発見済みを検索" aria-label="発見済みの動物を検索"></div><div id="animalList" class="scroll catalogGrid"></div>'+credits+'</section>';
+ panel.innerHTML='<header class="catalogHead"><div><h2>動物図鑑</h2><small id="catalogCount"></small></div><button class="btn secondary" id="catalogDone">完了</button></header><section class="catalogViewer"><div id="catalogStage"><canvas id="catalogCanvas" width="480" height="320" aria-label="動物の3Dモデル。上下左右にドラッグして回転"></canvas><b id="catalogMystery" hidden>？</b><span id="catalogStatus" role="status"></span></div><div class="catalogInfo"><div><strong id="catalogName"></strong><small id="catalogDetail"></small></div><button id="catalogChallenge" class="btn">挑戦する</button></div></section><section class="catalogCollection"><div class="catalogFilters"><select id="beastTypeFilter" aria-label="種類で絞り込み"><option value="all">すべて</option></select><input id="beastSearch" type="search" placeholder="発見済みを検索" aria-label="発見済みの動物を検索"></div><div id="animalList" class="scroll catalogGrid"></div>'+credits+'</section>';
  for(const group of new Set(animals.map(a=>a.group))){const o=document.createElement('option');o.value=group;o.textContent=group;$('beastTypeFilter').appendChild(o);}
  $('catalogDone').onclick=()=>showScreen('menu');
  $('beastTypeFilter').onchange=renderBeasts;$('beastSearch').oninput=renderBeasts;
- $('catalogLeft').onclick=()=>{catalogAngle-=Math.PI/6;catalogDirty=true;};
- $('catalogRight').onclick=()=>{catalogAngle+=Math.PI/6;catalogDirty=true;};
  const stage=$('catalogStage');
- stage.addEventListener('pointerdown',e=>{catalogPointer=e.clientX;stage.setPointerCapture?.(e.pointerId);});
- stage.addEventListener('pointermove',e=>{if(catalogPointer===null)return;catalogAngle+=(e.clientX-catalogPointer)*.015;catalogPointer=e.clientX;catalogDirty=true;});
- for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,()=>catalogPointer=null);
+ stage.addEventListener('pointerdown',e=>{if(catalogPointer!==null||!catalogKnown(catalogIndex))return;catalogPointer={id:e.pointerId,x:e.clientX,y:e.clientY};stage.setPointerCapture?.(e.pointerId);});
+ stage.addEventListener('pointermove',e=>{
+  if(!catalogPointer||catalogPointer.id!==e.pointerId)return;
+  const tau=Math.PI*2;
+  catalogAngle=(catalogAngle+(e.clientX-catalogPointer.x)*.012)%tau;
+  catalogPitch=(catalogPitch+(e.clientY-catalogPointer.y)*.012)%tau;
+  catalogPointer.x=e.clientX;catalogPointer.y=e.clientY;catalogDirty=true;
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,e=>{if(catalogPointer?.id===e.pointerId)catalogPointer=null;});
  $('catalogChallenge').onclick=()=>{if(!unlocked(catalogIndex))return;save.chosen=catalogIndex;store();refreshOpponent();showScreen('menu');startRace();};
  const style=document.createElement('style');style.textContent=`
  body.beasts-mode #world{visibility:hidden}
  body.beasts-mode #shade{display:none}
  body.beasts-mode #beastsScreen .panel{position:absolute!important;left:8px!important;right:8px!important;top:calc(env(safe-area-inset-top) + 62px)!important;bottom:calc(env(safe-area-inset-bottom) + 72px)!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;padding:10px!important;display:grid!important;grid-template-rows:auto minmax(0,1.12fr) minmax(0,1fr);gap:8px!important;background:#101e29;backdrop-filter:none;pointer-events:auto}
- .catalogHead,.catalogInfo,.catalogRotate,.catalogFilters{display:flex;align-items:center;gap:8px;justify-content:space-between;min-width:0}
+ .catalogHead,.catalogInfo,.catalogFilters{display:flex;align-items:center;gap:8px;justify-content:space-between;min-width:0}
  .catalogHead h2{font-size:20px;margin:0!important}.catalogHead small,.catalogInfo small{display:block;color:#b7c9d5;font-size:10px;line-height:1.4}
  .catalogHead .btn,.catalogInfo .btn{padding:8px 11px;font-size:12px;white-space:nowrap;flex-shrink:0}
  .catalogViewer,.catalogCollection{display:flex;flex-direction:column;min-height:0;min-width:0;gap:5px}
@@ -2269,7 +2276,6 @@ function installCatalogUI(){
  #catalogMystery{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:42px;color:#fff;text-shadow:0 2px 5px #000;pointer-events:none}
  #catalogMystery[hidden]{display:none}#catalogStatus{position:absolute;bottom:4px;left:6px;color:#fff;font-size:10px;pointer-events:none}
  .catalogInfo>div{min-width:0}.catalogInfo strong{display:block;font-size:15px;line-height:1.15}.catalogInfo small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .catalogRotate{justify-content:center;font-size:10px;color:#b7c9d5}.catalogRotate button{border-radius:8px;background:#293f4f;color:#fff;min-width:40px;min-height:26px;font-size:16px}
  .catalogFilters>*{width:50%;min-width:0;background:#213441;color:#fff;border:1px solid #506574;border-radius:8px;padding:6px;font-size:11px}
  #animalList.catalogGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:44px;align-content:start;gap:6px;overflow-y:auto;min-height:0;flex:1 1 0;touch-action:pan-y;padding:0 2px 4px 0}
  .catalogTile{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;height:44px;background:#1b303f;border:1px solid #3b5263;border-radius:8px;padding:4px 8px;text-align:center;color:#edf4f7;touch-action:pan-y;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
@@ -2280,7 +2286,7 @@ function installCatalogUI(){
 }
 function catalogSelect(i){
  if(!animals[i])return;
- if(catalogIndex!==i){releaseCatalogPreview();catalogIndex=i;catalogAngle=.68;}
+ if(catalogIndex!==i){releaseCatalogPreview();catalogIndex=i;catalogAngle=.68;catalogPitch=.12;catalogPointer=null;}
  const a=animals[i],known=catalogKnown(i),pb=save.bestByBeast?.[a.id];
  $('catalogName').textContent=known?a.name:'？？？';
  $('catalogMystery').hidden=known;
