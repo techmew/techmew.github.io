@@ -242,6 +242,14 @@ function standingGiantTreeMesh(t){
  * Unlike a flat rectangle or stacked oval, each trunk and bough is a tapered
  * multi-face cylinder. All positions are in the existing world coordinate system.
  */
+function fissureMesh(e,count){
+     for(const face of window.WildDisaster.rupture(e).faces){
+      if(face.section>count)break;
+      const verts=face.points.map(([x,y,z])=>[x,y,z+(window.WildMountain?.height?.(x,y)||0)]);
+      const tint=color(face.color);triangle(verts[0],verts[1],verts[2],tint);
+      if(verts.length===4)triangle(verts[0],verts[2],verts[3],tint);
+     }
+}
 function fallenTreeMesh(e,worldYear){
  const fract=n=>n-Math.floor(n),seed=fract(Math.sin(e.x*.031+e.y*.067)*43758.5453);
  const angle=Number.isFinite(e.angle)?e.angle:-.48+(seed-.5)*.74;
@@ -2676,7 +2684,7 @@ function render(o){
   };
   // Rebuild the static room only when the roof changes to its playable cutaway.
   const interiorReveal=buildings.filter(b=>b.interior).map(b=>P&&Math.hypot(P.x-b.x-b.w*.5,P.y-b.y-b.h*.5)<Math.max(b.w,b.h)*.92?1:0).join("");
-  const regionKey=[vw,vh,...[VIEW.a,VIEW.b,VIEW.c,VIEW.d].map(v=>Math.round(v*12)),buildings.length,(o.streetProps||[]).length,(o.scenicProps||[]).length,(o.disasterEvents||[]).filter(e=>(e.kind==="fallen_tree"||e.kind==="fissure")&&(e.permanent||(o.elapsed||0)/120-e.year<e.duration)).map(e=>[e.kind,e.angle,e.length,e.width,Math.round(e.x),Math.round(e.y),Math.round(e.year),Number.isFinite(e.fallAtSeconds)?Math.min(12,Math.floor(Math.max(0,((o.elapsed||0)-e.fallAtSeconds)/1.4)*12)):12].join(",")).join(";"),
+  const regionKey=[vw,vh,...[VIEW.a,VIEW.b,VIEW.c,VIEW.d].map(v=>Math.round(v*12)),buildings.length,(o.streetProps||[]).length,(o.scenicProps||[]).length,(o.disasterEvents||[]).filter(e=>(e.kind==="fallen_tree"||e.kind==="fissure")&&(e.permanent||(o.elapsed||0)/120-e.year<e.duration)).map(e=>[e.kind,e.kind==="fissure"&&window.WildDisaster.openSections(e,o.elapsed/120)===12,e.angle,e.length,e.width,Math.round(e.x),Math.round(e.y),Math.round(e.year),Number.isFinite(e.fallAtSeconds)?Math.min(12,Math.floor(Math.max(0,((o.elapsed||0)-e.fallAtSeconds)/1.4)*12)):12].join(",")).join(";"),
    // The static mesh is refreshed exactly when a slope deposit appears or fades.
    (o.disasterEvents||[]).filter(e=>e.kind==="landslide"&&((o.elapsed||0)/120)>=e.year&&
     (e.permanent||((o.elapsed||0)/120)<e.year+e.duration))
@@ -2816,11 +2824,7 @@ function render(o){
        k%3===0?"#b1a89a":k%3===1?"#514b43":"#8d8072");
      }
     }else if(e.kind==="fissure"){
-     for(const face of window.WildDisaster.rupture(e).faces){
-      const verts=face.points.map(([x,y,z])=>[x,y,z+(window.WildMountain?.height?.(x,y)||0)]);
-      const tint=color(face.color);triangle(verts[0],verts[1],verts[2],tint);
-      if(verts.length===4)triangle(verts[0],verts[2],verts[3],tint);
-     }
+     if(window.WildDisaster.openSections(e,year)===12)fissureMesh(e,12);
     }else if(e.kind==="fallen_tree")fallenTreeMesh(e,year);
    }
    // Abandoned traffic has real 3D depth and matches the fallback drawings.
@@ -2853,6 +2857,9 @@ function render(o){
    staticKey=regionKey;staticRebuilds++;
   }
   meshLength=0;
+  for(const e of o.disasterEvents||[])if(e.kind==="fissure"&&isVisible(e.x,e.y,210)){
+   const n=window.WildDisaster.openSections(e,o.elapsed/120);if(n>0&&n<12)fissureMesh(e,n);
+  }
   window.WildEastExpedition?.eachRapid?.(P,elapsed,weather,(x,y,xx,yy)=>{
    if(!isVisible(x,y,55))return;
    const z=(window.WildMountain?.height(x,y)||0)+3;

@@ -115,29 +115,33 @@ function rupture(e){
   sections.push({u,mid,lo,hi,row});
   if(i){
    const prev=sections[i-1].row,colors=["#9a8064",i%3?"#655042":"#765f4c","#17171a",i%2?"#332d2a":"#413630","#796450"];
-   for(let j=0;j<5;j++)faces.push({points:[prev[j],row[j],row[j+1],prev[j+1]],color:colors[j]});
+   for(let j=0;j<5;j++)faces.push({section:i,points:[prev[j],row[j],row[j+1],prev[j+1]],color:colors[j]});
    if(i%3===2){
     const side=i%2?1:-1,bank=side>0?hi:lo,tip=bank+side*(width*.7+rand()*8);
-    faces.push({points:[point(u-5,bank,3.2),point(u+2,bank,3.2),point(u+10,tip,3.2)],color:"#4b423a"});
+    faces.push({section:i,points:[point(u-5,bank,3.2),point(u+2,bank,3.2),point(u+10,tip,3.2)],color:"#4b423a"});
     const shard=tip+side*(1+i%3),lip=point(u+1,shard,3.4);
-    faces.push({points:[lip,point(u+6,shard+side*2,4.8),point(u+9,shard-side*2,3.4)],color:"#907960"});
-    faces.push({points:[lip,point(u+9,shard-side*2,3.4),point(u+6,shard-side*3,3)],color:"#5b5045"});
-    faces.push({points:[point(u+10,tip,3.2),point(u+8,tip-side*2,3.2),point(u+18,tip+side*4,3.2)],color:"#574c40"});
+    faces.push({section:i,points:[lip,point(u+6,shard+side*2,4.8),point(u+9,shard-side*2,3.4)],color:"#907960"});
+    faces.push({section:i,points:[lip,point(u+9,shard-side*2,3.4),point(u+6,shard-side*3,3)],color:"#5b5045"});
+    faces.push({section:i,points:[point(u+10,tip,3.2),point(u+8,tip-side*2,3.2),point(u+18,tip+side*4,3.2)],color:"#574c40"});
    }
   }
  }
  shape={c,s,length,sections,faces};ruptureCache.set(e,shape);return shape;
 }
-function fissureGap(e,x,y){
+function openSections(e,year){
+ return Number.isFinite(e.openAt)?Math.max(0,Math.min(12,Math.floor((year*120-e.openAt)*9))):12;
+}
+function fissureGap(e,x,y,year){
  const d=rupture(e),dx=x-e.x,dy=y-e.y,u=dx*d.c+dy*d.s,v=dy*d.c-dx*d.s;
  const f=(u/d.length+.5)*12;
+ if(year!==undefined&&(openSections(e,year)===0||f>openSections(e,year)))return Infinity;
  if(f<0||f>12)return Math.hypot(Math.max(0,Math.abs(u)-d.length/2),v);
  const i=Math.min(11,Math.floor(f)),t=f-i,a=d.sections[i],b=d.sections[i+1];
  return Math.max(a.lo+(b.lo-a.lo)*t-v,v-a.hi-(b.hi-a.hi)*t);
 }
 function fallAt(p,year){
  if(!p||p.hp<=0||p.flying||p.jumpTime>0||p.fallTime>0||(p.groundZ||0)>2||(p.jumpHeight||0)>4)return false;
- for(const e of events)if(e.kind==="fissure"&&active(e,year)&&Math.abs(p.x-e.x)<(e.length||110)&&Math.abs(p.y-e.y)<(e.length||110)&&fissureGap(e,p.x,p.y)<-.2){
+ for(const e of events)if(e.kind==="fissure"&&active(e,year)&&Math.abs(p.x-e.x)<(e.length||110)&&Math.abs(p.y-e.y)<(e.length||110)&&fissureGap(e,p.x,p.y,year)<-.2){
   const d=rupture(e),along=(p.x-e.x)*d.c+(p.y-e.y)*d.s;
   const f=Math.max(0,Math.min(12,(along/d.length+.5)*12)),i=Math.min(11,Math.floor(f));
   const mid=d.sections[i].mid+(d.sections[i+1].mid-d.sections[i].mid)*(f-i);
@@ -173,7 +177,7 @@ function blocked(x,y,r,year,player=null){
  if(standingTrees(year).some(t=>Math.hypot(x-t.x,y-t.y)<Math.max(0,r)+24))return true;
  return events.some(e=>{
   if(e.kind==="landslide")return active(e,year)&&slideGap(e,x,y,r)<1;
-  if(e.kind==="fissure")return !player&&active(e,year)&&fissureGap(e,x,y)<r;
+  if(e.kind==="fissure")return !player&&active(e,year)&&fissureGap(e,x,y,year)<r;
   if(e.kind!=="fallen_tree"||!active(e,year))return false;
   if(player?.jumpTime>0&&(player.jumpHeight>=(e.scale===3?65:23)||
    player.logVault?.x===e.x&&player.logVault.y===e.y))return false;
@@ -334,7 +338,7 @@ function schedule(api,year){
   if(!site)break;
   const angle=fallingAngle(site,api);
   if(angle===null)continue;
-  warning={x:site.x,y:site.y,treeId:site.id,angle,year,seconds:4.5};
+  warning={x:site.x,y:site.y,treeId:site.id,angle,year,seconds:4.5,rupture:quakeFissure(api,year,site,angle)};
   api.notify?.("大木が大きく揺れている！ 倒木に注意");
   persist();return true;
  }
@@ -500,6 +504,10 @@ function tick(dt,api){
  const year=api.elapsed/120;
  ensureTrees(api);
  seismicSeconds=Math.max(0,seismicSeconds-dt);
+ for(const tree of events)if(tree.kind==="fallen_tree"&&Number.isFinite(tree.fallAtSeconds)){
+  const since=api.elapsed-tree.fallAtSeconds-1.4;
+  if(!tree.landed&&since>=0&&since<dt+.00001){tree.landed=true;api.onTreeImpact?.(tree)}
+ }
  if(year<lastYear)lastYear=year; // Old SAVE_SCHEMA2 resumes must not erase world history.
  if(warning){
   warning.seconds-=dt;
@@ -511,7 +519,8 @@ function tick(dt,api){
      scale:isGiant?3:1,fallAtSeconds:isGiant?api.elapsed:undefined,
      year,kind:"fallen_tree",radius:isGiant?102:34,duration:eventDelay(5+Math.random()*9),
      paceVersion:PACE,permanent:false};
-   const fissure=quakeFissure(api,year,warning,angle);
+   const fissure=warning.rupture===undefined?quakeFissure(api,year,warning,angle):warning.rupture;
+   if(fissure){fissure.year=year;fissure.openAt=api.elapsed}
    events.push(e);if(fissure)events.push(fissure);events=events.slice(-MAX);warning=null;
    history.push({kind:e.kind,year:e.year,x:e.x,y:e.y});
    if(fissure)history.push({kind:"fissure",year,x:fissure.x,y:fissure.y});
@@ -707,6 +716,56 @@ function drawFlood(ctx,ground,e,year,width,height){
  ctx.fillStyle="#e4fff8";ctx.fillText("冠水",center.x,center.y-11);
  ctx.restore();
 }
+function drawQuakeMotion(ctx,ground,year){
+ const now=year*120;
+ function chip(x,y,height,r,tone){
+  const p=ground(x,y,Math.max(0,height)),floor=ground(x,y,0);
+  ctx.fillStyle="rgba(26,22,19,.35)";ctx.beginPath();ctx.ellipse(floor.x,floor.y,r*1.3,r*.45,0,0,7);ctx.fill();
+  ctx.fillStyle=tone;ctx.beginPath();ctx.moveTo(p.x-r,p.y);ctx.lineTo(p.x-r*.3,p.y-r);ctx.lineTo(p.x+r,p.y-r*.55);ctx.lineTo(p.x+r*.7,p.y+r*.35);ctx.closePath();ctx.fill();
+ }
+ function trace(e,start,end){
+  const d=rupture(e);ctx.beginPath();
+  for(let i=start;i<=end;i++){const q=d.sections[i],p=ground(e.x+d.c*q.u-d.s*q.mid,e.y+d.s*q.u+d.c*q.mid,1);
+   if(i===start)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}
+  ctx.strokeStyle="#43382d";ctx.lineWidth=1.8;ctx.stroke();
+ }
+ function shadow(x,y,angle,length,opacity){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const at=(u,v)=>ground(x+u*c-v*s,y+u*s+v*c,1);
+  const a=at(0,0),b=at(length,0),left=at(length*.76,-28),right=at(length*.76,28);
+  ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle="#1e231c";ctx.lineCap="round";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  ctx.beginPath();ctx.ellipse((left.x+right.x)/2,(left.y+right.y)/2,Math.max(5,Math.hypot(b.x-a.x,b.y-a.y)*.26),Math.max(4,Math.hypot(left.x-right.x,left.y-right.y)*.46),Math.atan2(b.y-a.y,b.x-a.x),0,7);ctx.fillStyle="#20251d";ctx.fill();ctx.restore();
+ }
+ ctx.save();
+ if(warning){
+  const u=Math.max(0,Math.min(1,1-warning.seconds/4.5)),e=warning.rupture;
+  shadow(warning.x,warning.y,warning.angle||0,297*(.60+.40*u),.22+.33*u);
+  if(!e)for(let j=0;j<5;j++){const a=j*2.4;chip(warning.x+Math.cos(a)*30,warning.y+Math.sin(a)*28,Math.abs(Math.sin(now*10+j))*(2+4*u),2+j%2,"#a08c74")}
+  if(e){const end=Math.min(12,Math.floor(u*17));trace(e,0,end);
+   for(let i=1;i<=end;i+=2){const q=rupture(e).sections[i].row[i%3?1:4];chip(q[0],q[1],Math.abs(Math.sin(now*11+i))*6,2+i%3,"#a08c74")}}
+ }
+ for(const e of events){
+  if(e.kind==="fissure"&&Number.isFinite(e.openAt)){
+   const age=now-e.openAt;if(age<0||age>1.75)continue;
+   const n=openSections(e,year);if(n<12)trace(e,n,12);
+   for(let i=Math.max(1,n-3);i<=n;i++){
+    const t=(age-i/9)/.40;if(t<0||t>=1)continue;
+    const q=rupture(e).sections[i],side=i%2?1:4,edge=q.row[side],mid=q.row[2];
+    chip(edge[0]+(mid[0]-edge[0])*t,edge[1]+(mid[1]-edge[1])*t,Math.sin(t*Math.PI)*8,(1-t)*3.4,"#b79a78");
+   }
+  }else if(e.kind==="fallen_tree"&&Number.isFinite(e.fallAtSeconds)){
+   const age=now-e.fallAtSeconds;if(age<0||age>2.15)continue;
+   const a=fallenAngle(e),c=Math.cos(a),s=Math.sin(a),scale=e.scale||1;
+   if(age<1.4){shadow(e.x-43*scale*c,e.y-43*scale*s,a,99*scale,.55);continue}
+   const u=(age-1.4)/.75;ctx.save();ctx.globalAlpha=(1-u)*.52;
+   for(let j=0;j<10;j++){const along=(-32+j*9)*scale,side=(j%2?1:-1)*(6+u*(16+j%4*4));
+    const p=ground(e.x+c*along-s*side,e.y+s*along+c*side,3+14*u);
+    ctx.fillStyle=j%3?"#b59978":"#d0b795";ctx.beginPath();ctx.ellipse(p.x,p.y,3+u*10,2+u*6,0,0,7);ctx.fill()}
+   ctx.restore();
+  }
+ }
+ ctx.restore();
+}
 function draw(ctx,project,year,webglActive=false,ground=project,width=Infinity,height=Infinity){
  // Weather-driven rubble is a real world-space obstacle, shared by WebGL and 2D.
  for(const e of events)if(e.kind==="landslide"&&active(e,year)){
@@ -795,13 +854,16 @@ function draw(ctx,project,year,webglActive=false,ground=project,width=Infinity,h
  for(const e of events){if(e.kind!=="fallen_tree"||!active(e,year)||webglActive)continue;
   const angle=fallenAngle(e),ca=Math.cos(angle),sa=Math.sin(angle);
   const size=e.scale===3?3:1;
-  const root=project(e.x-43*size*ca,e.y-43*size*sa),tip=project(e.x+56*size*ca,e.y+56*size*sa);
+  const rootX=e.x-43*size*ca,rootY=e.y-43*size*sa;
+  const tilt=(Number.isFinite(e.fallAtSeconds)?1-Math.max(0,Math.min(1,(year*120-e.fallAtSeconds)/1.4)):0)*Math.PI/2;
+  const span=99*size,reach=Math.cos(tilt)*span;
+  const root=ground(rootX,rootY,0),tip=ground(rootX+reach*ca,rootY+reach*sa,Math.sin(tilt)*span);
   if(!root||!tip)continue;
   const dx=tip.x-root.x,dy=tip.y-root.y,length=Math.hypot(dx,dy);
   if(length<1)continue;
   const seed=Math.sin(e.x*.029+e.y*.013)*19327.17;
   const random=seed-Math.floor(seed),leafy=year-e.year<leafYears(e);
-  ctx.save();ctx.translate(root.x,root.y);ctx.rotate(Math.atan2(dy,dx)-(Number.isFinite(e.fallAtSeconds)?(1-Math.min(1,Math.max(0,(year*120-e.fallAtSeconds)/1.4)))*Math.PI/2:0));
+  ctx.save();ctx.translate(root.x,root.y);ctx.rotate(Math.atan2(dy,dx));
   ctx.scale(Math.max(.32,length/99),size===3?3:Math.max(.42,Math.min(1.4,length/99)));
   // Contact shadow and raised, tapered bark. The root end is not a yellow disc.
   ctx.fillStyle="rgba(15,28,21,.3)";ctx.beginPath();ctx.ellipse(49,8,61,16,0,0,Math.PI*2);ctx.fill();
@@ -837,7 +899,7 @@ function draw(ctx,project,year,webglActive=false,ground=project,width=Infinity,h
   }
   ctx.restore();
  }
- if(warning){const p=project(warning.x,warning.y);if(p){ctx.save();ctx.strokeStyle="#ffbd4b";ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,45,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#fff0bc";ctx.font="bold 13px sans-serif";ctx.textAlign="center";ctx.fillText("地震・倒木に注意",p.x,p.y-52);ctx.restore();}}
+ drawQuakeMotion(ctx,ground,year);
 }
 restore();
 function quakeShake(now=0){
@@ -848,9 +910,9 @@ function quakeShake(now=0){
   y:(Math.cos(time*34+seismicPhase)*7+Math.sin(time*62)*3)*intensity,
   rotation:Math.sin(time*19+seismicPhase)*.010*intensity,strength:intensity};
 }
-window.WildDisaster={rupture,fallAt,vault,drawFissures(ctx,visible,year){
+window.WildDisaster={openSections,rupture,fallAt,vault,drawFissures(ctx,visible,year){
  for(const e of events)if(e.kind==="fissure"&&active(e,year)&&visible(e.x,e.y,220)){
-  for(const f of rupture(e).faces){ctx.fillStyle=f.color;ctx.beginPath();for(let i=0;i<f.points.length;i++){const [x,y]=f.points[i];if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}
+  const count=openSections(e,year);for(const f of rupture(e).faces){if(f.section>count)break;ctx.fillStyle=f.color;ctx.beginPath();for(let i=0;i<f.points.length;i++){const [x,y]=f.points[i];if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}
  }
 },tick,draw,quakeShake,blocked,floodDepth,fireIntensity,habitatQuality,history:()=>history.slice(),
  events:()=>[...events,...craters],standingTrees:()=>standingTrees(),fixedTrees:()=>worldTrees?.slice()||[],

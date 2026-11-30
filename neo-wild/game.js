@@ -8521,6 +8521,7 @@ function update(dt){
  updateWeather(dt);
  updateLightning(dt);
  window.WildDisaster?.tick?.(dt,{P,mobs,elapsed,mode,notify,collides,WORLD,roadsX,roadsY,buildings,riverAxis,canalAxis,weather,
+  onTreeImpact:tree=>{if(dist(P,tree)<650){playEffect("impact",{volume:.18,rate:.72});try{navigator.vibrate?.(65)}catch{}}},
   onQuake:()=>{try{navigator.vibrate?.([65,55,90,85,45])}catch{}},
   isSheltered:insideShelter,
   onAnimalDeath:(m,cause)=>{if(species[m.type])carcasses.push(animalRemains(m));}});
@@ -11438,7 +11439,7 @@ function drawScene(){
     c.restore();
    }});
   window.WildApparitions?.draw?.(ctx,projectGroundLabel,{mode,P});
-  window.WildDisaster?.draw?.(ctx,project,elapsed/120,use3D,use3D?projectGroundLabel:project,vw,vh);
+  window.WildDisaster?.draw?.(ctx,project,elapsed/120,use3D,projectGroundLabel,vw,vh);
   window.WildFloodRescue?.draw?.(ctx,project,{P,mobs,elapsed,mode,lineBlocked,
    floodDepth:(x,y)=>window.WildDisaster?.floodDepth?.(x,y,elapsed/120)||0,
    isPrey:m=>!!species[m.type]?.prey});
@@ -11457,7 +11458,7 @@ function drawScene(){
    c.translate(-(drawable.x||0),-(drawable.y||0));drawCreature(drawable,isPlayer);c.restore();
   }});
   window.WildApparitions?.draw?.(ctx,projectGroundLabel,{mode:"play",P});
-  window.WildDisaster?.draw?.(ctx,project,elapsed/120,use3D,use3D?projectGroundLabel:project,vw,vh);
+  window.WildDisaster?.draw?.(ctx,project,elapsed/120,use3D,projectGroundLabel,vw,vh);
   window.WildFloodRescue?.draw?.(ctx,project,{P,mobs,elapsed,mode:"play",lineBlocked,
    floodDepth:(x,y)=>window.WildDisaster?.floodDepth?.(x,y,elapsed/120)||0,
    isPrey:m=>!!species[m.type]?.prey});
