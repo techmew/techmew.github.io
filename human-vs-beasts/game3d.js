@@ -3816,8 +3816,16 @@ function makeRacePhoto(){
    function placeFallbackModel(model,x,top){
     model.position.set(x,0,.1);model.rotation.set(0,0,0);
     model.visible=true;model.updateMatrixWorld(true);
-    const box=new T.Box3().setFromObject(model);
-    if(box.isEmpty()||!Number.isFinite(box.min.y))throw primaryError;
+    let box=new T.Box3().setFromObject(model);
+    if(box.isEmpty()||!box.min.toArray().concat(box.max.toArray()).every(Number.isFinite))throw primaryError;
+    // Fit the fallback portrait too: a giant rival must not hide the runner.
+    const size=box.getSize(new T.Vector3());
+    if(size.y<=.001)throw primaryError;
+    const factor=Math.min(Math.max(1.24,Math.min(2.75,size.y))/size.y,1.70/Math.max(.001,size.x),3.15/Math.max(.001,size.z));
+    model.scale.multiplyScalar(factor);model.updateMatrixWorld(true);
+    box=new T.Box3().setFromObject(model);
+    // Center asymmetric silhouettes on their own podium step.
+    model.position.x+=x-(box.min.x+box.max.x)/2;
     model.position.y=top+.08-box.min.y;
     model.updateMatrixWorld(true);
    }
