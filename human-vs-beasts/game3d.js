@@ -4401,7 +4401,7 @@ function releaseAllFootPointers(){
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){releaseAllFootPointers();if(race){race.skipResumeFrame=true;race.inputSuspended=true;}}
- else if(document.hasFocus()){if(race){race.inputSuspended=false;race.skipResumeFrame=true;}}
+ else if(document.hasFocus()||race?.phase==='results'){if(race){race.inputSuspended=false;race.skipResumeFrame=true;}}
 });
 window.addEventListener('blur',()=>{releaseAllFootPointers();if(race){race.skipResumeFrame=true;race.inputSuspended=true;}});
 window.addEventListener('focus',()=>{if(race&&!document.hidden){race.inputSuspended=false;race.skipResumeFrame=true;}});
@@ -4912,7 +4912,9 @@ function frame(){requestAnimationFrame(frame);
  const elapsed=clock.getDelta(),dt=Math.min(.065,Math.max(0,Number.isFinite(elapsed)?elapsed:0));
  // Pause WebGL and post-finish flight when Android WebView is inactive.
  // Consume the stale frame delta without advancing race or animation.
- if(document.hidden||(mode==='race'&&race?.inputSuspended)){
+ // Result rendering needs no foot input. Returning from native sharing or
+ // an Android WebView without a focus event must not freeze the podium.
+ if(document.hidden||(mode==='race'&&race?.inputSuspended&&race.phase!=='results')){
   raceTimeDebt=0;
   return;
  }
