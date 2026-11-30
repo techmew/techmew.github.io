@@ -257,19 +257,28 @@ let debugMode=false;
 const store=()=>{if(debugMode)return;try{localStorage.setItem('animal100m_v4',JSON.stringify(save))}catch(e){}};
 
 const originalBeastIds=['dog','cat','fox','rabbit','zebra','greyhound','ostrich','kangaroo','horse','lion','gazelle','pronghorn','cheetah'];
-if(save.rosterVersion!==2){
- const originalStage=Math.max(0,Math.min(originalBeastIds.length-1,Math.floor(Number(save.chosen)||0)));
- const oldChoice=originalBeastIds[originalStage];
- const chosenNew=animals.findIndex(a=>a.id===oldChoice);
- const reachedOld=originalBeastIds.reduce((furthest,id,i)=>save.won.includes(id)?Math.max(furthest,i+1):furthest,0);
- const reachedNew=animals.findIndex(a=>a.id===originalBeastIds[Math.min(reachedOld,originalBeastIds.length-1)]);
- save.chosen=Math.max(0,save.won.includes('cheetah')&&oldChoice==='cheetah'?Math.min(animals.length-1,chosenNew+1):chosenNew);
- save.unlockedStage=Math.max(0,save.chosen,reachedNew);
- save.rosterVersion=2;store();
-}else{
- save.chosen=Math.max(0,Math.min(animals.length-1,Math.floor(Number(save.chosen)||0)));
- save.unlockedStage=Math.max(0,Math.min(animals.length-1,Math.floor(Number(save.unlockedStage)||0)));
+// Normalize progression on every load, including older saves missing unlockedStage.
+function normalizeCareerProgress(career){
+ const regular=animals.slice(0,50);
+ const isBonus=i=>animals[i]?.id==='giraffe'||animals[i]?.group==='怪獣';
+ const indexFor=id=>animals.findIndex(a=>a.id===id);
+ if(career.rosterVersion!==2){
+  const originalStage=Math.max(0,Math.min(originalBeastIds.length-1,Math.floor(Number(career.chosen)||0)));
+  const oldChoice=originalBeastIds[originalStage],chosenNew=indexFor(oldChoice);
+  const reachedOld=originalBeastIds.reduce((furthest,id,i)=>career.won.includes(id)?Math.max(furthest,i+1):furthest,0);
+  const reachedNew=indexFor(originalBeastIds[Math.min(reachedOld,originalBeastIds.length-1)]);
+  career.chosen=Math.max(0,career.won.includes('cheetah')&&oldChoice==='cheetah'?Math.min(49,chosenNew+1):chosenNew);
+  career.unlockedStage=Math.max(0,career.chosen,reachedNew);
+  career.rosterVersion=2;
+ }
+ career.chosen=Math.max(0,Math.min(animals.length-1,Math.floor(Number(career.chosen)||0)));
+ const wonStage=regular.reduce((stage,animal,i)=>!isBonus(i)&&career.won.includes(animal.id)?Math.max(stage,Math.min(49,i+1)):stage,0);
+ career.unlockedStage=Math.max(wonStage,Math.max(0,Math.min(49,Math.floor(Number(career.unlockedStage)||0))));
+ // Bonus selection never unlocks the regular campaign.
+ if(!isBonus(career.chosen)&&career.chosen>career.unlockedStage)career.chosen=career.unlockedStage;
+ return career;
 }
+normalizeCareerProgress(save);store();
 
 const training=[{id:'speed',name:'脚力・最高速度',desc:'最高速度とトップスピード維持を強化',gain:'+4.2km/h'}, {id:'power',name:'爆発力・加速',desc:'スタートからの加速、踏み込み効率を強化',gain:'加速 +8%'},{id:'stamina',name:'心肺・持久力',desc:'連打で消費する体力を軽減',gain:'持久力 +8%'},{id:'technique',name:'走法・フォーム',desc:'連打効率とコンボ蓄積を強化',gain:'効率 +7%'}];
 const mat=(color,roughness=.86,metalness=.01)=>new T.MeshStandardMaterial({color,roughness,metalness});
