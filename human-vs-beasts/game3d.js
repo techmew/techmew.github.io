@@ -1969,9 +1969,13 @@ function hitFx(kind,color,x,y,z,life,sx,sy,sz,rx=0,ry=0,rz=0,vx=0,vy=0,vz=0,grow
  Object.assign(p,{life,max:life,vx,vy,vz,growth});const m=p.mesh;m.visible=true;m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.scale.set(sx,sy,sz);m.material.color.setHex(color);m.material.opacity=.85;return m;
 }
 function drawHitImpact(r,type,category){
- const x=r.lateral,z=r.humanD,side=r.hitMotion?.side||1;
+ const side=r.hitMotion?.side||1;
  const ground=category==='crush',fire=category==='burn',energy=category==='lift'||type==='beam',claw=['catSwipe','swipe','bite','pounce','pack','peck'].includes(type);
- const y=ground?.20:claw&&category==='limp'?.55:1.05;
+ // Anchor impacts to the current customized rig rather than an arbitrary
+ // world height. The player can have a different height or body posture.
+ const hitNode=category==='limp'?(human.legs[side>0?0:1]?.knee||human.torso):type==='peck'?human.head:human.torso;
+ const point=hitNode.getWorldPosition(new T.Vector3());
+ const x=ground?r.lateral:point.x,z=ground?r.humanD:point.z,y=ground?.20:Math.max(.24,point.y+(category==='limp'?-.06:.17));
  const color=fire?0xff9c45:energy?0x8ee5fa:ground?0xdcc7a4:claw?0xe6eef2:0xffdb9c;
  if(ground){
   for(let i=0;i<2;i++)hitFx('ring',color,x,.19+i*.025,z,.52-i*.1,.38+i*.24,.38+i*.24,.38+i*.24,-Math.PI/2,0,0,0,0,0,3.8);
@@ -4060,12 +4064,12 @@ function recoverFromHit(r,side){
  const c=h.category;if(['light','limp','burn'].includes(c))return false;
  if(c==='launch'){
   // A correctly timed landing cancels the remaining knockdown.
-  if(h.age>=h.duration*.72){h.age=h.duration;r.drive=Math.max(r.drive,.28);showNotice('着地成功',.48);return false;}
+  if(h.age>=h.duration*.82){r.hitMotion=null;r.drive=Math.max(r.drive,.28);showNotice('着地成功',.48);return false;}
  }else if(c==='hold'||c==='lift'){
   if(h.lastRecoveryTap!==side)h.age=Math.min(h.duration,h.age+.075);
  }else h.age=Math.min(h.duration,h.age+.075);
  h.lastRecoveryTap=side;
- if(h.age>=h.duration){r.drive=Math.max(r.drive,.18);showNotice('復帰',.38);}
+ if(h.age>=h.duration){r.hitMotion=null;r.drive=Math.max(r.drive,.18);showNotice('復帰',.38);return false;}
  return true;
 }
 function updateMemeAttack(r,a,dt,rig){
@@ -4073,7 +4077,8 @@ function updateMemeAttack(r,a,dt,rig){
  const [type,count,interval,loss,reach]=spec;
  const lead=mode==='charge'?.34:mode==='ranged'?.40:mode==='ambush'?.16:.24,ret=mode==='charge'?.34:.24,total=lead+count*interval+ret;
  r.memeCooldown=Math.max(0,(r.memeCooldown||0)-dt);if(r.memeElapsed==null)r.memeElapsed=-1;
- const active=r.hFinish===null&&r.eFinish===null&&r.humanV>1;
+ const raceActive=r.hFinish===null&&r.eFinish===null;
+ const active=raceActive&&r.humanV>1;
  const gap=Math.abs(r.humanD-r.enemyD),lat=Math.abs(r.enemyLateral-r.lateral);
  const guard=mode==='guard',ranged=mode==='ranged',charge=mode==='charge';
  const trigger=guard?gap<Math.min(reach,1.65)&&lat<1.48:ranged?gap<reach+.75&&lat<4.5:gap<reach+.45&&lat<Math.min(2.8,1.65+reach*.24);
@@ -4081,6 +4086,12 @@ function updateMemeAttack(r,a,dt,rig){
   r.memeElapsed=0;r.memeEntry=r.enemyLateral;r.memeOrigin=r.pursuit?.origin??r.enemyLateral;
   r.memeSide=r.pursuit?.side??(r.lateral<r.enemyLateral?-1:1);r.memeHit=-1;r.pursuit=null;
   r.memeTarget=clamp(r.lateral-r.memeSide*Math.min(1.4,.85+reach*.10),r.memeOrigin-3.6,r.memeOrigin+2.6);
+  if(['launch','fall','hold','lift','crush'].includes(HIT_REACTIONS[type]?.[0])){
+   // Advance warning is tied to the same lead interval as collision testing.
+   showNotice('攻撃注意',lead+interval*.5);
+   const y=.20;
+   hitFx('ring',0xe5b879,r.lateral,y,r.humanD,lead+interval*.5,.48,.48,.48,-Math.PI/2,0,0,0,0,0,1.2);
+  }
  }
  if(r.memeElapsed>=0){
   r.memeElapsed+=dt;const e=r.memeElapsed;
@@ -4093,12 +4104,12 @@ function updateMemeAttack(r,a,dt,rig){
    if(ranged)emitMemeFx(type,r.enemyLateral,r.enemyD,r.lateral,r.humanD);
    const hitLat=Math.abs(r.enemyLateral-r.lateral);
    const inRange=ranged?Math.hypot(gap,hitLat)<reach+1.0:gap<reach&&hitLat<Math.min(2.3,1.15+reach*.22);
-   if(active&&inRange){
+   if(raceActive&&inRange){
     const shove=charge?.85:guard?.35:ranged?.15:.15;
     applyRivalHit(r,type,loss,r.memeSide,shove);
    }
   }
-  if(e>=total||!active){r.enemyLateral=r.memeOrigin;rig.root.position.x=r.enemyLateral;r.memeElapsed=-1;r.memeCooldown=guard?2.5:ranged?3.2:charge?2.8:mode==='ambush'?2.1:1.25;r.pursuitCooldown=.8;}
+  if(e>=total||!raceActive){r.enemyLateral=r.memeOrigin;rig.root.position.x=r.enemyLateral;r.memeElapsed=-1;r.memeCooldown=guard?2.5:ranged?3.2:charge?2.8:mode==='ambush'?2.1:1.25;r.pursuitCooldown=.8;}
  }
  rig.memeElapsed=r.memeElapsed<0?-1:r.memeElapsed-lead+.24;rig.memeSide=r.memeSide;
 }
