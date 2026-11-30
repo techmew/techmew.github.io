@@ -2613,7 +2613,8 @@ let podiumPreviewURL=null,podiumPreviewToken=0;
 function showCapturedPodiumCanvas(source){
  const view=$('result3DWindow');
  if(!view||!source||!source.width||!source.height)return false;
- if(mobile&&source===racePicture&&ceremonyStage?.photoCaptured){
+ // A failed stage rebuild may leave no ceremonyStage, but the previous verified photo remains valid.
+ if(mobile&&source===racePicture){
   clearCapturedPodiumCanvas();source.dataset.podiumSnapshot='1';source.setAttribute('aria-label','3D表彰台の撮影画像');
   source.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none';
   view.appendChild(source);$('resultPhoto').hidden=true;view.hidden=false;return true;
@@ -4622,7 +4623,17 @@ async function recaptureRacePhoto(){
    racePicture=previousPhoto;
    cacheRaceSharePhoto(previousPhoto);
    if(ceremonyStage)ceremonyStage.photoCaptured=true;
-   try{showCapturedPodiumCanvas(previousPhoto)}catch(err){console.warn('Previous 3D photo preview unavailable',err)}
+   let visible=false;
+   try{visible=showCapturedPodiumCanvas(previousPhoto)}catch(err){console.warn('Previous 3D photo preview unavailable',err)}
+   // If copying pixels fails on desktop too, mount the verified original.
+   if(!visible){
+    const view=$('result3DWindow');
+    clearCapturedPodiumCanvas();
+    previousPhoto.dataset.podiumSnapshot='1';
+    previousPhoto.setAttribute('aria-label','3D表彰台の撮影画像');
+    previousPhoto.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none';
+    view.appendChild(previousPhoto);view.hidden=false;$('resultPhoto').hidden=true;
+   }
    $('shareHelp').textContent='再撮影できませんでした。前の3D写真は保存・共有できます。';
   }
   recaptureBusy=false;button.disabled=false;button.textContent='3D写真を再撮影';
