@@ -2601,6 +2601,11 @@ let podiumPreviewURL=null,podiumPreviewToken=0;
 function showCapturedPodiumCanvas(source){
  const view=$('result3DWindow');
  if(!view||!source||!source.width||!source.height)return false;
+ if(mobile&&source===racePicture&&ceremonyStage?.photoCaptured){
+  clearCapturedPodiumCanvas();source.dataset.podiumSnapshot='1';source.setAttribute('aria-label','3D表彰台の撮影画像');
+  source.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none';
+  view.appendChild(source);$('resultPhoto').hidden=true;view.hidden=false;return true;
+ }
  // Android WebView can fail a full-size 2D allocation even when the original
  // GPU portrait is valid. Retry with progressively smaller *3D pixel copies*.
  // The full-resolution racePicture remains untouched for download and sharing.
@@ -3007,7 +3012,19 @@ function buildPodiumPhoto(){
  }else{
   athlete.arms.forEach(part=>{part.sh.rotation.x=0;part.sh.rotation.z=part.side*.10;part.elbow.rotation.x=-.3;});
  }
- // Seat the final posed rigs, not their pre-animation bounds.
+ // Scale only the freshly constructed photo rigs; gameplay dimensions remain unchanged.
+ function fitPortraitRig(rig,maxWidth,minHeight,maxHeight,maxDepth){
+  const shadows=[];rig.root.traverse(node=>{if(node.userData.contactShadow)shadows.push(node);});
+  for(const node of shadows){node.removeFromParent();disposeModel(node);}
+  rig.root.updateMatrixWorld(true);
+  const b=new T.Box3().setFromObject(rig.root),v=b.getSize(new T.Vector3());
+  if(!v.toArray().every(Number.isFinite)||v.y<=.001)throw Error('Invalid portrait rig size');
+  const factor=Math.min(Math.max(minHeight,Math.min(maxHeight,v.y))/v.y,maxWidth/Math.max(.001,v.x),maxDepth/Math.max(.001,v.z));
+  rig.root.scale.multiplyScalar(factor);rig.root.updateMatrixWorld(true);
+  return factor;
+ }
+ const athletePhotoScale=fitPortraitRig(athlete,1.78,1.65,2.12,2.1);
+ const rivalPhotoScale=fitPortraitRig(rival,1.70,1.24,2.75,3.15);
  seatOnStep(athlete,winningHuman?0:-2.48,winningHuman?1.27:.75,.28);
  seatOnStep(rival,winningHuman?-2.48:0,winningHuman?.75:1.27,.10);
  sc.add(athlete.root,rival.root);
@@ -3040,7 +3057,7 @@ function buildPodiumPhoto(){
   const bounds=new T.Box3().setFromObject(rival.bodyGroup),size=new T.Vector3();
   bounds.getSize(size);
   const rootScale=Math.max(.0001,rival.root.scale.x);
-  const pendantWorld=Math.min(.62,Math.max(.075,naturalHeight*.23));
+  const pendantWorld=Math.min(.62,Math.max(.075,size.y*.23));
   const neckMount=new T.Group();
   neckMount.position.set(0,(bounds.min.y+size.y*.74-rival.root.position.y)/rootScale,
    (bounds.max.z-size.z*.18-rival.root.position.z)/rootScale);
@@ -3078,7 +3095,7 @@ function buildPodiumPhoto(){
  sunlight.target.updateMatrixWorld(true);
  const cam=new T.PerspectiveCamera(39,16/9,.1,160);
  // Portrait Android previews must refit after changing the camera aspect.
- const stage={scene:sc,camera:cam,fitBounds:{min:subjects.min.clone(),max:subjects.max.clone()}};
+ const stage={scene:sc,camera:cam,fitBounds:{min:subjects.min.clone(),max:subjects.max.clone()},portraitScales:[athletePhotoScale,rivalPhotoScale]};
  // A genuinely broken model must not turn the entire result screen grey.
  if(!subjects.min.toArray().every(Number.isFinite)||!subjects.max.toArray().every(Number.isFinite))
   throw Error('Invalid podium subject bounds');
@@ -3097,11 +3114,14 @@ function endCeremonyStage(){
   const canvas=renderer.domElement,shade=$('shade');
   shade.parentNode.insertBefore(canvas,shade);
   canvas.removeAttribute('style');
-  old.scene.traverse(o=>{if(o.isMesh&&o.material?.map?.isCanvasTexture&&o.material.map!==furMaterialTexture)o.material.map.dispose()});
+  const protectedMaps=new Set([furMaterialTexture,contactShadowTexture,...animalPatternCache.values()]);
+  const maps=new Set();old.scene.traverse(o=>{if(o.isMesh)for(const material of (Array.isArray(o.material)?o.material:[o.material]))if(material?.map?.isCanvasTexture&&!protectedMaps.has(material.map)&&!sharedMaterials.has(material))maps.add(material.map);});
+  for(const rig of [human,opponent])rig.root.traverse(o=>{if(o.isMesh)for(const material of (Array.isArray(o.material)?o.material:[o.material]))maps.delete(material?.map);});
+  for(const map of maps)map.dispose();
   disposeModel(old.scene);
  }catch(e){console.warn('3D podium release',e)}
  $('result3DWindow').hidden=true;$('resultPhoto').hidden=true;
- racePicture=null;raceShareBlob=null;raceShareCanvas=null;manualXSharePrepared=false;podiumRetryAttempts=0;podiumRetryFrame=0;initResize();
+ racePicture=null;raceShareBlob=null;raceShareCanvas=null;manualXSharePrepared=false;podiumRetryAttempts=0;podiumRetryFrame=0;renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.35:1.85));initResize();
 }
 // Some Android WebViews throw (rather than return null) for optional 2D
 // context attributes. Retry with progressively simpler options so a working
@@ -3566,16 +3586,16 @@ function captureCeremonyPhoto(){
   // obscured most of the actual 3D subjects, making valid photos look blank.
   // Scale the caption and its safe margins with the real framebuffer size.
   const photoScale=Math.min(1,w/640,h/360);
-  const footerH=Math.round(84*photoScale);
+  const footerH=Math.round(62*photoScale);
   const start=h-footerH,gradient=ctx.createLinearGradient(0,start,0,h);
   gradient.addColorStop(0,'rgba(8,20,25,0)');gradient.addColorStop(.22,'rgba(8,20,25,.82)');gradient.addColorStop(1,'rgba(8,20,25,.96)');
   ctx.fillStyle=gradient;ctx.fillRect(0,start,w,footerH);
   const margin=Math.round(24*photoScale);
   ctx.fillStyle='#fff9ee';ctx.textAlign='left';
   ctx.font='600 '+Math.max(8,Math.round(19*photoScale))+'px system-ui,sans-serif';
-  ctx.fillText('動物と100m走 / '+raceName,margin,start+Math.round(29*photoScale),w-margin*2);
+  ctx.fillText('動物と100m走 / '+raceName,margin,start+Math.round(20*photoScale),w-margin*2);
   ctx.font='800 '+Math.max(12,Math.round(30*photoScale))+'px system-ui,sans-serif';
-  ctx.fillText(resultText,margin,start+Math.round(63*photoScale),w-margin*2);
+  ctx.fillText(resultText,margin,start+Math.round(43*photoScale),w-margin*2);
   ctx.textAlign='right';ctx.fillStyle='#ccd7d4';
   ctx.font='500 '+Math.max(7,Math.round(13*photoScale))+'px sans-serif';
   ctx.fillText('techmew.github.io/human-vs-beasts/',w-Math.round(20*photoScale),h-Math.round(8*photoScale),w-margin*2);
@@ -3594,7 +3614,7 @@ function captureCeremonyPhoto(){
   // in a canvas and pre-encoding for Share runs independently. Use toBlob
   // for the preview on mobile; never block the race result screen on toDataURL.
   if(mobile){
-   void showAsyncPodiumPreview(photo);
+   $('shareHelp').textContent='3D表彰台写真を保存・共有できます。';
    return true;
   }
   let src='';
@@ -3795,7 +3815,9 @@ function makeRacePhoto(){
   canvas.style.position='relative';canvas.style.inset='auto';canvas.style.width='100%';canvas.style.height='100%';
   const w=Math.max(320,preview.clientWidth||340),h=Math.max(180,preview.clientHeight||192);
   fitPodiumCamera(ceremonyStage,w/h);
+  renderer.setRenderTarget(null);renderer.setScissorTest(false);
   renderer.setPixelRatio(Math.min(1.4,devicePixelRatio||1));renderer.setSize(w,h,false);
+  renderer.setViewport(0,0,w,h);renderer.autoClear=true;
   renderer.render(ceremonyStage.scene,ceremonyStage.camera);
   // Show the live 3D podium before GPU capture on Android.
   // frame() captures after two rendered frames.
