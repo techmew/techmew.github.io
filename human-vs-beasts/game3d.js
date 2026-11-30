@@ -3930,6 +3930,15 @@ function advancePegasusFlight(dt){
  }
 }
 
+function raceRecordFeedback(completed,time,previous,enemy){
+ if(!completed||!Number.isFinite(time))return '';
+ const parts=[];
+ if(!Number.isFinite(previous)||previous<=0)parts.push('初記録');
+ else if(time<previous)parts.push('対戦自己ベスト更新 '+(previous-time).toFixed(2)+'秒短縮');
+ else parts.push('対戦自己ベスト '+previous.toFixed(2)+'秒（今回 +'+(time-previous).toFixed(2)+'秒）');
+ if(Number.isFinite(enemy))parts.push(Math.abs(time-enemy)<.005?'ほぼ同着':(time<enemy?'勝差 ':'負差 ')+Math.abs(time-enemy).toFixed(2)+'秒');
+ return parts.join(' / ');
+}
 function finishRace(){
  const r=race;if(!r||r.phase==='results')return;
  const opponentIndex=Number.isInteger(r.opponentIndex)&&r.opponentIndex>=0&&r.opponentIndex<animals.length?r.opponentIndex:save.chosen;
@@ -3951,9 +3960,10 @@ function finishRace(){
  // An opponent still running has eFinish=null; numeric comparison with null
  // incorrectly treated it as zero and marked a first-place human as defeated.
  const won=completed&&(!Number.isFinite(r.eFinish)||r.hFinish<r.eFinish);
- const record=completed?r.hFinish:r.time;
+ const previousBest=save.bestByBeast[opponent.id];
+ const recordFeedback=raceRecordFeedback(completed,r.hFinish,previousBest,r.eFinish);
  save.races=(save.races||0)+1;
- if(completed){save.best=save.best==null?r.hFinish:Math.min(save.best,r.hFinish);const key=opponent.id;save.bestByBeast[key]=Math.min(save.bestByBeast[key]||999,r.hFinish)}
+ if(completed){save.best=save.best==null?r.hFinish:Math.min(save.best,r.hFinish);const key=opponent.id;save.bestByBeast[key]=Number.isFinite(previousBest)&&previousBest>0?Math.min(previousBest,r.hFinish):r.hFinish}
  const reward=Math.max(15,Math.round((won?190:completed?65:30)+opponent.tier*(won?68:completed?13:0)+(completed?Math.max(0,18-r.hFinish)*4:0)));
  save.money+=reward;
  // Bonus monster wins must not unlock all 50 regular rivals.
@@ -3974,7 +3984,8 @@ function finishRace(){
  $('resultEnemy').textContent=Number.isFinite(r.eFinish)?r.eFinish.toFixed(2)+'秒':'ゴール前に終了';
  $('resultMoney').textContent='+'+reward+' G';
  $('resultMsg').textContent=won?(bonusChallenge?'追加対戦に勝利しました。通常50種の進行は変わりません。':'勝ちました。'+(atLast?'通常50種との対戦を終えました。':'次の動物に挑戦できます。')):completed?'負けました。育成してから再挑戦できます。':'35秒以内にゴールできませんでした。タップして走ってください。';
- lastResultWon=won;resultText=(completed?r.hFinish.toFixed(2)+'秒':'未完走')+'  /  '+(won?'勝ち':'負け');
+ if(recordFeedback)$('resultMsg').textContent+=' '+recordFeedback;
+ lastResultWon=won;resultText=(completed?r.hFinish.toFixed(2)+'秒':'未完走')+'  /  '+(won?'勝ち':completed?'負け':'未完走');
  $('resultOverlay').style.display='flex';
  stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause();makeRacePhoto();refreshMenu();effect(won?'victory':'defeat');
 }
