@@ -2310,7 +2310,7 @@ function catalogPixels(rig,canvas,angle,known){
  const stage=catalogScene(),w=canvas.width,h=canvas.height,cam=stage.camera;
  if(!catalogTarget){catalogTarget=new T.WebGLRenderTarget(w,h,{depthBuffer:true,stencilBuffer:false});}
  else if(catalogTarget.width!==w||catalogTarget.height!==h)catalogTarget.setSize(w,h);
- catalogTarget.texture.encoding=T.LinearEncoding;
+ catalogTarget.texture.encoding=T.sRGBEncoding;
  const prior={target:renderer.getRenderTarget(),viewport:renderer.getViewport(new T.Vector4()),scissor:renderer.getScissor(new T.Vector4()),test:renderer.getScissorTest(),shadow:renderer.shadowMap.enabled,auto:renderer.autoClear,clear:renderer.getClearColor(new T.Color()),alpha:renderer.getClearAlpha()};
  try{
   stage.scene.add(rig.root);rig.root.position.set(0,0,0);rig.root.traverse(o=>{if(o.userData.contactShadow)o.visible=false;});rig.root.updateMatrixWorld(true);
@@ -2328,8 +2328,16 @@ function catalogPixels(rig,canvas,angle,known){
   stage.scene.overrideMaterial=known?null:stage.mask;
   renderer.shadowMap.enabled=false;renderer.autoClear=true;
   renderer.setRenderTarget(catalogTarget);renderer.setScissorTest(false);renderer.render(stage.scene,cam);
+  const gl=renderer.getContext();if(gl.isContextLost?.())throw Error('Catalog context lost');
+  for(let n=0;n<8&&gl.getError()!==gl.NO_ERROR;n++){}
   const pixels=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(catalogTarget,0,0,w,h,pixels);
-  const ctx=canvas.getContext('2d'),im=ctx.createImageData(w,h),stride=w*4;
+  if(gl.getError()!==gl.NO_ERROR)throw Error('Catalog readback failed');
+  // Reject cleared pixels instead of painting a grey/white canvas over a
+  // previously rendered animal. The next gesture can retry the selected rig.
+  let lo=255,hi=0,opaque=0;
+  for(let i=0;i<pixels.length;i+=4){if(pixels[i+3]<240)continue;opaque++;const l=(pixels[i]*3+pixels[i+1]*6+pixels[i+2])/10;lo=Math.min(lo,l);hi=Math.max(hi,l);}
+  if(opaque<w*h*.95||hi-lo<5)throw Error('Catalog framebuffer blank');
+  const ctx=podiumCanvas2D(canvas),im=ctx.createImageData(w,h),stride=w*4;
   for(let y=0;y<h;y++)im.data.set(pixels.subarray((h-1-y)*stride,(h-y)*stride),y*stride);
   ctx.putImageData(im,0,0);
  }finally{
@@ -2387,7 +2395,7 @@ function catalogSelect(i){
  $('catalogDetail').textContent=known?(a.group+' ・ '+a.kph+' km/h'+(Number.isFinite(pb)?' ・ '+pb.toFixed(2)+'秒':'')):(unlocked(i)?'未遭遇・挑戦可能':'未遭遇・未解放');
  const btn=$('catalogChallenge');btn.disabled=!unlocked(i);btn.textContent=unlocked(i)?'挑戦する':'未解放';
  $('catalogStatus').textContent='';catalogDirty=true;
- if(!known){const canvas=$('catalogCanvas');canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);}
+ if(!known||catalogRigIndex!==i){const canvas=$('catalogCanvas');canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);}
  $('animalList').querySelectorAll('[data-catalog]').forEach(b=>{const selected=Number(b.dataset.catalog)===i;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
 }
 function renderBeasts(){
@@ -2408,7 +2416,7 @@ function renderBeasts(){
 }
 function renderCatalogFrame(){
  if(!catalogDirty||!animals[catalogIndex])return;
- const now=performance.now();if(now-catalogLastFrame<60)return;catalogLastFrame=now;
+ const now=performance.now();if(now-catalogLastFrame<45)return;catalogLastFrame=now;
  catalogDirty=false;
  if(!catalogKnown(catalogIndex)){
   releaseCatalogPreview();catalogDirty=false;
@@ -2416,7 +2424,7 @@ function renderCatalogFrame(){
   return;
  }
  try{
-  if(!catalogRig||catalogRigIndex!==catalogIndex){releaseCatalogPreview();catalogRig=makeExtendedBeast(animals[catalogIndex]);catalogRigIndex=catalogIndex;catalogDirty=false;}
+  if(!catalogRig||catalogRigIndex!==catalogIndex){const pointer=catalogPointer;releaseCatalogPreview();catalogPointer=pointer;catalogRig=makeExtendedBeast(animals[catalogIndex]);catalogRigIndex=catalogIndex;catalogDirty=false;}
   catalogPixels(catalogRig,$('catalogCanvas'),catalogAngle,true);$('catalogStatus').textContent='';
  }catch(e){$('catalogStatus').textContent='3D表示失敗・回転で再試行';console.warn('Catalog preview',e);}
 }
