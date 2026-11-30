@@ -3154,6 +3154,21 @@ function podiumPhysicalScissor(x,y,w,h){
  const ratio=renderer.getPixelRatio()||1;
  renderer.setScissor(x/ratio,y/ratio,w/ratio,h/ratio);
 }
+// Some mobile drivers report NO_ERROR but return a cleared full-frame read.
+ // Sample both halves before deciding whether to retry the same target in strips.
+function podiumReadbackHasContent(pixels,w,h){
+ if(!pixels||pixels.length!==w*h*4||w<2||h<1)return false;
+ const halves=[{n:0,opaque:0,min:255,max:0},{n:0,opaque:0,min:255,max:0}];
+ const step=Math.max(1,Math.floor(Math.min(w,h)/48));
+ for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+  const p=(y*w+x)*4,b=halves[x<w/2?0:1];b.n++;
+  if(pixels[p+3]<245)continue;
+  b.opaque++;
+  const l=(pixels[p]*3+pixels[p+1]*6+pixels[p+2])/10;
+  b.min=Math.min(b.min,l);b.max=Math.max(b.max,l);
+ }
+ return halves.every(b=>b.n>0&&b.opaque>=b.n*.95)&&Math.max(...halves.map(b=>b.max))-Math.min(...halves.map(b=>b.min))>=12;
+}
 function capturePodiumFromGPU(ctx,w,h,lowMemory=false){
  // A fresh offscreen framebuffer is essential on Android: the visible WebGL
  // drawing buffer may already have been discarded by the compositor.
@@ -3228,6 +3243,7 @@ function capturePodiumFromGPU(ctx,w,h,lowMemory=false){
    readError=gl.getError();
    wholeReadOK=readError===gl.NO_ERROR;
   }catch(error){console.warn('Full podium readback unavailable; trying strips',error)}
+  if(wholeReadOK&&!podiumReadbackHasContent(pixels,w,h))wholeReadOK=false;
   if(!wholeReadOK){
    for(let n=0;n<8&&gl.getError()!==gl.NO_ERROR;n++){}
    const stripRows=Math.max(1,Math.min(h,Math.floor(65536/Math.max(1,w*4))));
