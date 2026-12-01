@@ -1938,7 +1938,24 @@ function refreshHuman(){
   try{flushHumanRebuild()}catch(error){console.warn('Avatar preview rebuild failed',error)}
  }),45);
 }
-function refreshOpponent(){const old=opponent.root;scene.remove(old);disposeModel(old);opponent=makeExtendedBeast(animals[save.chosen]);opponent.root.position.set(animalX,.13,0);scene.add(opponent.root);refreshMenu()}
+let loadedOpponentIndex=save.chosen;
+function refreshOpponent(){
+ // Construct the replacement before disposing the active opponent.
+ // A failed model allocation must not leave a missing rival or stale race rig.
+ const index=save.chosen;
+ try{
+  const replacement=makeExtendedBeast(animals[index]);
+  replacement.root.position.set(animalX,.13,0);
+  scene.add(replacement.root);
+  const old=opponent.root;
+  opponent=replacement;loadedOpponentIndex=index;
+  scene.remove(old);disposeModel(old);
+ }catch(error){
+  console.warn('Opponent model preparation failed',error);
+  return false;
+ }
+ refreshMenu();return true;
+}
 // Subtle footstep puffs, with pooled 3D meshes.
 const dust=[],dustMat=new T.MeshBasicMaterial({color:0xcdb8a3,transparent:true,opacity:.22,depthWrite:false});for(let i=0;i<38;i++){const p=new T.Mesh(sphereGeometry(8),dustMat.clone());p.visible=false;scene.add(p);dust.push({mesh:p,life:0,max:1})}let dustCursor=0;
  // Race scuffs are faint track-level motion marks; unlike neon speed lines they remain grounded.
@@ -2529,7 +2546,7 @@ $('loadAvatarSlot')?.addEventListener('click',()=>{
  refreshHuman();renderCustom();store();$('avatarCount').textContent='キャラ'+(slot+1)+'を呼び出しました';
 });
 // Tap race physics — speed is in metres per second, distances in metres.
-function startRace(){if(mode==='race')return;try{flushHumanRebuild()}catch(error){console.warn('Race avatar preparation failed',error);humanRebuildScheduled=true;return;}resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;rememberEncounter(save.chosen);opponent.root.visible=true;opponent.root.position.y=.13;opponent.boxingElapsed=-1;opponent.memeElapsed=-1;opponent.temperamentPose=null;human.root.position.y=.13;human.torso.rotation.y=0;stopAmbience();prefetchVoice(animals[save.chosen].kind);audioSystem();raceName=animals[save.chosen].name;humanGait=0;beastGait=0;race={avatar:{...save.avatar},build:runningBuild(save.motionLoadout,save.stats),opponentIndex:save.chosen,time:0,phase:'countdown',count:3.3,lastCount:4,humanD:0,enemyD:0,humanV:0,enemyV:0,combo:0,lastFoot:'',lastTap:-999,lastRatingAt:-999,drive:0,taps:0,legTaps:{L:-999,R:-999},lastAlternate:-999,sideStreak:0,lateral:humanX,lateralTarget:humanX,lateralVelocity:0,enemyLateral:animalX,offTrack:false,bumpCooldown:0,enemyStumble:0,stamina:1,burstCharge:0,burstLeft:0,burstUsed:false,hFinish:null,eFinish:null,lastStep:-1,lastRivalStep:-1,lastRivalImpact:-1,lastRivalCall:-99,rivalStridePhase:0};showScreen('race');race.time=0;$('countdown').textContent='3';$('countdown').style.display='flex';$('raceBanner').textContent='第'+(save.chosen+1)+'戦 / '+raceName;$('enemyLabel').textContent='対戦相手 / '+raceName;$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready');updateHud(true);}
+function startRace(){if(mode==='race')return;if(loadedOpponentIndex!==save.chosen&&!refreshOpponent()){showNotice('対戦相手の読み込みに失敗しました。再試行してください。',3);return;}try{flushHumanRebuild()}catch(error){console.warn('Race avatar preparation failed',error);humanRebuildScheduled=true;return;}resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;rememberEncounter(save.chosen);opponent.root.visible=true;opponent.root.position.y=.13;opponent.boxingElapsed=-1;opponent.memeElapsed=-1;opponent.temperamentPose=null;human.root.position.y=.13;human.torso.rotation.y=0;stopAmbience();prefetchVoice(animals[save.chosen].kind);audioSystem();raceName=animals[save.chosen].name;humanGait=0;beastGait=0;race={avatar:{...save.avatar},build:runningBuild(save.motionLoadout,save.stats),opponentIndex:save.chosen,time:0,phase:'countdown',count:3.3,lastCount:4,humanD:0,enemyD:0,humanV:0,enemyV:0,combo:0,lastFoot:'',lastTap:-999,lastRatingAt:-999,drive:0,taps:0,legTaps:{L:-999,R:-999},lastAlternate:-999,sideStreak:0,lateral:humanX,lateralTarget:humanX,lateralVelocity:0,enemyLateral:animalX,offTrack:false,bumpCooldown:0,enemyStumble:0,stamina:1,burstCharge:0,burstLeft:0,burstUsed:false,hFinish:null,eFinish:null,lastStep:-1,lastRivalStep:-1,lastRivalImpact:-1,lastRivalCall:-99,rivalStridePhase:0};showScreen('race');race.time=0;$('countdown').textContent='3';$('countdown').style.display='flex';$('raceBanner').textContent='第'+(save.chosen+1)+'戦 / '+raceName;$('enemyLabel').textContent='対戦相手 / '+raceName;$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready');updateHud(true);}
 function tap(side,overlapping=false){
  if(!race||race.phase!=='running'||race.hFinish!==null)return;
  const r=race,now=r.time,elapsed=now-r.lastTap;
