@@ -1914,14 +1914,24 @@ function disposeModel(root){
  for(const material of ms){if(material&&!sharedMaterials.has(material)&&material.dispose)material.dispose()}
  });
 }
-let humanRebuildScheduled=false;
+let humanRebuildScheduled=false,humanRebuildRevision=0;
+function flushHumanRebuild(){
+ if(!humanRebuildScheduled)return false;
+ humanRebuildScheduled=false;++humanRebuildRevision;
+ // Build before removing the old rig so a failed allocation cannot erase it.
+ const next=makeHuman(save.avatar);
+ next.root.position.set(humanX,.13,0);
+ scene.add(next.root);
+ const old=human.root;human=next;scene.remove(old);disposeModel(old);
+ return true;
+}
 function refreshHuman(){
  if(humanRebuildScheduled)return;
  humanRebuildScheduled=true;
+ const revision=++humanRebuildRevision;
  setTimeout(()=>requestAnimationFrame(()=>{
-  humanRebuildScheduled=false;
-  const old=human.root;scene.remove(old);disposeModel(old);
-  human=makeHuman(save.avatar);human.root.position.set(humanX,.13,mode==='race'?(race?.humanD||0):0);scene.add(human.root);
+  if(revision!==humanRebuildRevision||!humanRebuildScheduled||mode==='race')return;
+  try{flushHumanRebuild()}catch(error){console.warn('Avatar preview rebuild failed',error)}
  }),45);
 }
 function refreshOpponent(){const old=opponent.root;scene.remove(old);disposeModel(old);opponent=makeExtendedBeast(animals[save.chosen]);opponent.root.position.set(animalX,.13,0);scene.add(opponent.root);refreshMenu()}
@@ -2515,7 +2525,7 @@ $('loadAvatarSlot')?.addEventListener('click',()=>{
  refreshHuman();renderCustom();store();$('avatarCount').textContent='キャラ'+(slot+1)+'を呼び出しました';
 });
 // Tap race physics — speed is in metres per second, distances in metres.
-function startRace(){if(mode==='race')return;resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;rememberEncounter(save.chosen);opponent.root.visible=true;opponent.root.position.y=.13;opponent.boxingElapsed=-1;opponent.memeElapsed=-1;opponent.temperamentPose=null;human.root.position.y=.13;human.torso.rotation.y=0;stopAmbience();prefetchVoice(animals[save.chosen].kind);audioSystem();raceName=animals[save.chosen].name;humanGait=0;beastGait=0;race={build:runningBuild(save.motionLoadout,save.stats),opponentIndex:save.chosen,time:0,phase:'countdown',count:3.3,lastCount:4,humanD:0,enemyD:0,humanV:0,enemyV:0,combo:0,lastFoot:'',lastTap:-999,lastRatingAt:-999,drive:0,taps:0,legTaps:{L:-999,R:-999},lastAlternate:-999,sideStreak:0,lateral:humanX,lateralTarget:humanX,lateralVelocity:0,enemyLateral:animalX,offTrack:false,bumpCooldown:0,enemyStumble:0,stamina:1,burstCharge:0,burstLeft:0,burstUsed:false,hFinish:null,eFinish:null,lastStep:-1,lastRivalStep:-1,lastRivalImpact:-1,lastRivalCall:-99,rivalStridePhase:0};showScreen('race');race.time=0;$('countdown').textContent='3';$('countdown').style.display='flex';$('raceBanner').textContent='第'+(save.chosen+1)+'戦 / '+raceName;$('enemyLabel').textContent='対戦相手 / '+raceName;$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready');updateHud(true);}
+function startRace(){if(mode==='race')return;try{flushHumanRebuild()}catch(error){console.warn('Race avatar preparation failed',error);humanRebuildScheduled=true;return;}resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;rememberEncounter(save.chosen);opponent.root.visible=true;opponent.root.position.y=.13;opponent.boxingElapsed=-1;opponent.memeElapsed=-1;opponent.temperamentPose=null;human.root.position.y=.13;human.torso.rotation.y=0;stopAmbience();prefetchVoice(animals[save.chosen].kind);audioSystem();raceName=animals[save.chosen].name;humanGait=0;beastGait=0;race={avatar:{...save.avatar},build:runningBuild(save.motionLoadout,save.stats),opponentIndex:save.chosen,time:0,phase:'countdown',count:3.3,lastCount:4,humanD:0,enemyD:0,humanV:0,enemyV:0,combo:0,lastFoot:'',lastTap:-999,lastRatingAt:-999,drive:0,taps:0,legTaps:{L:-999,R:-999},lastAlternate:-999,sideStreak:0,lateral:humanX,lateralTarget:humanX,lateralVelocity:0,enemyLateral:animalX,offTrack:false,bumpCooldown:0,enemyStumble:0,stamina:1,burstCharge:0,burstLeft:0,burstUsed:false,hFinish:null,eFinish:null,lastStep:-1,lastRivalStep:-1,lastRivalImpact:-1,lastRivalCall:-99,rivalStridePhase:0};showScreen('race');race.time=0;$('countdown').textContent='3';$('countdown').style.display='flex';$('raceBanner').textContent='第'+(save.chosen+1)+'戦 / '+raceName;$('enemyLabel').textContent='対戦相手 / '+raceName;$('burstBtn').disabled=true;$('burstBtn').classList.remove('ready');updateHud(true);}
 function tap(side,overlapping=false){
  if(!race||race.phase!=='running'||race.hFinish!==null)return;
  const r=race,now=r.time,elapsed=now-r.lastTap;
@@ -2992,7 +3002,7 @@ function buildPodiumPhoto(){
  // Bind the podium to the completed race, not the next unlocked selection.
  const finishedOpponent=race&&Number.isInteger(race.opponentIndex)?race.opponentIndex:save.chosen;
  const beast=animals[Math.max(0,Math.min(animals.length-1,finishedOpponent))];
- const athlete=makeHuman(save.avatar),rival=makeExtendedBeast(beast);
+ const athlete=makeHuman(race?.avatar||save.avatar),rival=makeExtendedBeast(beast);
  const winningHuman=lastResultWon;
  // Preserve the customized avatar's normalized height. setScalar() erased the
  // height slider and shrank the actual player to 0.90–1.16 world metres.
@@ -3140,6 +3150,8 @@ function endCeremonyStage(){
   const maps=new Set();old.scene.traverse(o=>{if(o.isMesh)for(const material of (Array.isArray(o.material)?o.material:[o.material]))if(material?.map?.isCanvasTexture&&!protectedMaps.has(material.map)&&!sharedMaterials.has(material))maps.add(material.map);});
   for(const rig of [human,opponent])rig.root.traverse(o=>{if(o.isMesh)for(const material of (Array.isArray(o.material)?o.material:[o.material]))maps.delete(material?.map);});
   for(const map of maps)map.dispose();
+  // LightShadow owns GPU render targets separately from mesh materials.
+  old.scene.traverse(o=>{if(o.isLight&&o.shadow){o.shadow.dispose();}});
   disposeModel(old.scene);
  }catch(e){console.warn('3D podium release',e)}
  $('result3DWindow').hidden=true;$('resultPhoto').hidden=true;
