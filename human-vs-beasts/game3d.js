@@ -4673,6 +4673,7 @@ $('shareRace')?.addEventListener('click',async()=>{
  const current=()=>mode==='race'&&race===resultRace&&race?.phase==='results';
  if(!current())return;
  const button=$('shareRace'),msg=raceCaption()+' '+raceUrl;
+ if(button.disabled)return;
  // An X web-intent cannot attach files. Never silently post text-only.
  if(manualXSharePrepared){
   window.location.assign('https://twitter.com/intent/tweet?text='+encodeURIComponent(msg));
@@ -4681,7 +4682,8 @@ $('shareRace')?.addEventListener('click',async()=>{
  button.disabled=true;
  try{
   // Already-encoded image allows native share within the original tap gesture.
-  const cached=raceShareCanvas===racePicture?raceShareBlob:null;
+  const cachedPhoto=racePicture;
+  const cached=raceShareCanvas===cachedPhoto?raceShareBlob:null;
   if(cached&&typeof File==='function'&&navigator.share){
    const type=cached.type==='image/jpeg'?'image/jpeg':'image/png';
    const file=new File([cached],'100m-race-result.'+(type==='image/jpeg'?'jpg':'png'),{type});
@@ -4698,7 +4700,8 @@ $('shareRace')?.addEventListener('click',async()=>{
    }
   }
   if(!current())return;
-  const blob=cached||await raceImageBlob();
+  // Reject stale cached photos after an asynchronous native-share failure.
+  const blob=(cached&&cachedPhoto===racePicture)?cached:await raceImageBlob();
   if(!current())return;
   if(!blob){
    $('shareHelp').textContent='3D写真がありません。「3D写真を再撮影」で写真を作成してください。画像なしのX投稿画面には移動しません。';
@@ -4710,14 +4713,14 @@ $('shareRace')?.addEventListener('click',async()=>{
   try{
    link.href=url;
    link.download='100m走_'+new Date().toISOString().slice(0,10)+(blob.type==='image/jpeg'?'.jpg':'.png');
-   document.body.appendChild(link);link.click();link.remove();
+   document.body.appendChild(link);link.click();
   }catch(err){
    $('shareHelp').textContent='このブラウザは写真保存を制限しています。標準ブラウザで再試行してください。';
    return;
-  }finally{setTimeout(()=>URL.revokeObjectURL(url),45000)}
+  }finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),45000)}
   manualXSharePrepared=true;
   button.textContent='Xを開く（写真を添付）';
-  $('shareHelp').textContent='写真を保存しました。次にXを開き、画像アイコンから保存した3D写真を添付してください。';
+  $('shareHelp').textContent='写真の保存を開始しました。保存を確認してからXを開き、画像アイコンで3D写真を添付してください。';
  }finally{button.disabled=false}
 });
 $('audioBtn').addEventListener('click',()=>{sfx=!sfx;$('audioBtn').textContent=sfx?'♪':'×';if(!sfx){stopAmbience();for(const player of Object.values(loadedCalls))player.pause()}else if(mode==='race'&&race?.phase==='running')startAmbience()});$('fullBtn').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})});
