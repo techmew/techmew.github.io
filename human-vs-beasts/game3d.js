@@ -1914,23 +1914,27 @@ function disposeModel(root){
  for(const material of ms){if(material&&!sharedMaterials.has(material)&&material.dispose)material.dispose()}
  });
 }
-let humanRebuildScheduled=false,humanRebuildRevision=0;
+let humanRebuildScheduled=false,humanRebuildRevision=0,humanRebuildQueued=false;
 function flushHumanRebuild(){
  if(!humanRebuildScheduled)return false;
- humanRebuildScheduled=false;++humanRebuildRevision;
- // Build before removing the old rig so a failed allocation cannot erase it.
+ // Keep the pending flag until the replacement is successfully attached.
+ // A failed preview must be retried before the next race starts.
+ ++humanRebuildRevision;humanRebuildQueued=false;
  const next=makeHuman(save.avatar);
  next.root.position.set(humanX,.13,0);
  scene.add(next.root);
+ humanRebuildScheduled=false;
  const old=human.root;human=next;scene.remove(old);disposeModel(old);
  return true;
 }
 function refreshHuman(){
- if(humanRebuildScheduled)return;
- humanRebuildScheduled=true;
+ if(humanRebuildScheduled&&humanRebuildQueued)return;
+ humanRebuildScheduled=true;humanRebuildQueued=true;
  const revision=++humanRebuildRevision;
  setTimeout(()=>requestAnimationFrame(()=>{
-  if(revision!==humanRebuildRevision||!humanRebuildScheduled||mode==='race')return;
+  if(revision!==humanRebuildRevision)return;
+  humanRebuildQueued=false;
+  if(!humanRebuildScheduled||mode==='race')return;
   try{flushHumanRebuild()}catch(error){console.warn('Avatar preview rebuild failed',error)}
  }),45);
 }
@@ -3151,7 +3155,7 @@ function endCeremonyStage(){
   for(const rig of [human,opponent])rig.root.traverse(o=>{if(o.isMesh)for(const material of (Array.isArray(o.material)?o.material:[o.material]))maps.delete(material?.map);});
   for(const map of maps)map.dispose();
   // LightShadow owns GPU render targets separately from mesh materials.
-  old.scene.traverse(o=>{if(o.isLight&&o.shadow){o.shadow.dispose();}});
+  old.scene.traverse(o=>{if(o.isLight&&o.shadow){try{if(typeof o.shadow.dispose==='function')o.shadow.dispose();else{o.shadow.map?.dispose();o.shadow.mapPass?.dispose();}}catch(error){console.warn('Podium shadow release',error)}}});
   disposeModel(old.scene);
  }catch(e){console.warn('3D podium release',e)}
  $('result3DWindow').hidden=true;$('resultPhoto').hidden=true;
