@@ -2767,6 +2767,7 @@ async function showAsyncPodiumPreview(canvas){
  if(typeof canvas.toBlob!=='function')return showCanvasWithoutEncoder();
  let blob=null;
  for(const format of ['image/jpeg','image/png']){
+  if(token!==podiumPreviewToken||!ceremonyStage||racePicture!==canvas)return false;
   try{
    blob=await new Promise(resolve=>{
     let settled=false;
@@ -2780,7 +2781,11 @@ async function showAsyncPodiumPreview(canvas){
  }
  if(!blob)return showCanvasWithoutEncoder();
  if(token!==podiumPreviewToken||!ceremonyStage||racePicture!==canvas)return false;
- const url=URL.createObjectURL(blob);
+ let url;
+ try{url=URL.createObjectURL(blob)}catch(error){
+  console.warn('Podium preview URL unavailable',error);
+  return showCanvasWithoutEncoder();
+ }
  const image=$('resultPhoto');
  try{
   // Decode into a detached image first. A timed-out DOM image must not
