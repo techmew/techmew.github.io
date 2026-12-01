@@ -3143,7 +3143,7 @@ function endCeremonyStage(){
   disposeModel(old.scene);
  }catch(e){console.warn('3D podium release',e)}
  $('result3DWindow').hidden=true;$('resultPhoto').hidden=true;
- racePicture=null;raceShareBlob=null;raceShareCanvas=null;manualXSharePrepared=false;podiumRetryAttempts=0;podiumRetryFrame=0;renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.35:1.85));initResize();
+ racePicture=null;raceShareBlob=null;raceShareCanvas=null;manualXSharePrepared=false;const shareButton=$('shareRace');if(shareButton)shareButton.textContent='写真と結果をXで共有';podiumRetryAttempts=0;podiumRetryFrame=0;renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.35:1.85));initResize();
 }
 // Some Android WebViews throw (rather than return null) for optional 2D
 // context attributes. Retry with progressively simpler options so a working
@@ -4569,7 +4569,7 @@ async function saveRacePhoto(){
  const current=()=>mode==='race'&&race===resultRace&&race?.phase==='results';
  if(!current())return false;
  const button=$('downloadRace');
- if(button.disabled)return false;
+ if(button.disabled||recaptureBusy||$('shareRace').disabled)return false;
  button.disabled=true;
  try{
   const photo=racePicture;
@@ -4611,7 +4611,7 @@ $('downloadRace')?.addEventListener('click',()=>{void saveRacePhoto()});
 // Rebuilds the customized human and the opponent from the finished race.
 let recaptureBusy=false;
 async function recaptureRacePhoto(){
- if(recaptureBusy||mode!=='race'||race?.phase!=='results')return false;
+ if(recaptureBusy||mode!=='race'||race?.phase!=='results'||$('downloadRace').disabled||$('shareRace').disabled)return false;
  if(webglUnavailable){$('shareHelp').textContent='3D描画の復旧待ちです。復旧後に再撮影してください。';return false}
  const resultRace=race;
  const isCurrent=()=>mode==='race'&&race===resultRace&&race.phase==='results';
@@ -4673,7 +4673,7 @@ $('shareRace')?.addEventListener('click',async()=>{
  const current=()=>mode==='race'&&race===resultRace&&race?.phase==='results';
  if(!current())return;
  const button=$('shareRace'),msg=raceCaption()+' '+raceUrl;
- if(button.disabled)return;
+ if(button.disabled||recaptureBusy||$('downloadRace').disabled)return;
  // An X web-intent cannot attach files. Never silently post text-only.
  if(manualXSharePrepared){
   window.location.assign('https://twitter.com/intent/tweet?text='+encodeURIComponent(msg));
