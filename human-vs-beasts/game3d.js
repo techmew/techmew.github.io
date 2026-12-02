@@ -4984,8 +4984,13 @@ function frame(){requestAnimationFrame(frame);
  // Never bank hidden-tab or resume time: a stopped player cannot tap while
  // the rival is simulated. Keep the same 250ms ceiling as updateRace().
  const raceActive=mode==='race'&&race?.phase!=='results'&&!webglUnavailable&&!document.hidden&&!race?.inputSuspended;
- if(!raceActive||race?.skipResumeFrame)raceTimeDebt=0;
- else raceTimeDebt=Math.min(.25,raceTimeDebt+Math.max(0,elapsed));
+ if(!raceActive)raceTimeDebt=0;
+ else if(race.skipResumeFrame){
+  // Consume the resume flag here: updateRace(0) returns before clearing it.
+  // Otherwise every subsequent frame has zero physics time forever.
+  race.skipResumeFrame=false;
+  raceTimeDebt=0;
+ }else raceTimeDebt=Math.min(.25,raceTimeDebt+Math.max(0,elapsed));
  const raceDt=raceTimeDebt;
  raceTimeDebt=0;
  sceneTime+=dt;
