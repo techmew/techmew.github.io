@@ -1912,7 +1912,11 @@ function animal(m,player,clock){
    legHeight*1.35+jointFlex+bodyBob*.24,r*.135,r*.13,legHeight*.40,
    large?"#596b6b":fox?"#a05f35":cat?"#909e91":base,dir,6,3);
   // Keep the bottom of each paw on or above its walkable surface.
-  ellipsoid(fx(dx,dy),fy(dx,dy),legHeight+Math.max(0,bob)+pawLift,fox?r*.16:cat?r*.17:rabbit?(front?r*.15:r*.28):r*.21,fox?r*.14:cat?r*.14:rabbit?(front?r*.15:r*.24):r*.19,legHeight,large?"#465158":fox?"#372f2a":cat?"#89968b":base,dir,7,4);
+  const footLift=Math.max(0,bob)+pawLift;
+  ellipsoid(fx(dx,dy),fy(dx,dy),legHeight+footLift,fox?r*.16:cat?r*.17:rabbit?(front?r*.15:r*.19):r*.21,fox?r*.14:cat?r*.14:rabbit?(front?r*.15:r*.18):r*.19,legHeight,large?"#465158":fox?"#372f2a":cat?"#89968b":base,dir,7,4);
+  // A rabbit's long hind foot follows the same gait and attack lift as its leg.
+  // Do not draw a second stationary paw underneath the moving limb.
+  if(rabbit&&!front)ellipsoid(fx(dx-r*.12,dy),fy(dx-r*.12,dy),footLift+r*.19,r*.41,r*.23,r*.19,base,dir,8,4);
  }
  ellipsoid(fx(r*(attackReach*.16-attackPrep*.16)+bodyDrive,0),fy(r*(attackReach*.16-attackPrep*.16)+bodyDrive,0),h+r*.28-attackPrep*r*.11+attackReach*r*.09+bodyBob,
   large?r*1.22:fox?r*1.15:cat?r*1.04:rabbit?r*.91:type==="dog"?r*1.08:rat?r*.76:pigeon?r*.72:r*.91,
@@ -1922,7 +1926,6 @@ function animal(m,player,clock){
   // Rounded haunches and broad hind feet, not four identical short legs.
   for(const side of [-1,1]){
    ellipsoid(fx(-r*.49,side*r*.39),fy(-r*.49,side*r*.39),h+r*.12,r*.42,r*.30,r*.39,torso,dir,9,5);
-   ellipsoid(fx(-r*.78,side*r*.50),fy(-r*.78,side*r*.50),r*.19,r*.41,r*.23,r*.19,base,dir,8,4);
   }
  }
  if(type==="alpha"){
