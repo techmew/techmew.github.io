@@ -21,9 +21,9 @@ uniform float uZoom;
 uniform float uNight;
 uniform float uLandscape;
 uniform vec3 uTint;
-varying vec2 vWorldXY;
-varying vec3 vColor;
-varying float vGrassDetail;
+varying mediump vec2 vWorldXY;
+varying mediump vec3 vColor;
+varying mediump float vGrassDetail;
 varying mediump vec2 vTile;
 varying mediump vec3 vDetail;
 varying mediump vec3 vMaterialLight;
@@ -56,35 +56,38 @@ uniform sampler2D uSurface;
 uniform sampler2D uDetailAtlas;
 uniform vec4 uNightVision; // player x/y, heading radians, range
 uniform float uNightVisionStrength;
-varying vec3 vColor;
-varying float vGrassDetail;
+varying mediump vec3 vColor;
+varying mediump float vGrassDetail;
 varying mediump vec2 vTile;
 varying mediump vec3 vDetail;
 varying mediump vec3 vMaterialLight;
-varying vec2 vWorldXY;
+varying mediump vec2 vWorldXY;
 void main(){
  vec3 shaded=vColor;
  // Each tile is padded inward at sampling time; no cross-tile bleeding.
  if(vDetail.z>.5){
   float id=floor(vDetail.z-.5);
   float group=floor(id/16.0),tile=mod(id,16.0);
-  vec2 origin=vec2(mod(group,4.0)*4.0+mod(tile,4.0),floor(group/4.0)*4.0+floor(tile/4.0))*32.0;
-  vec2 uv=(origin+vec2(1.5)+fract(vDetail.xy)*29.0)/vec2(512.0,256.0);
+  vec2 origin=vec2(mod(group,4.0)*4.0+mod(tile,4.0),floor(group/4.0)*4.0+floor(tile/4.0))*64.0;
+  vec2 uv=(origin+vec2(1.5)+fract(vDetail.xy)*61.0)/vec2(1024.0,512.0);
   vec3 material=texture2D(uDetailAtlas,uv).rgb;
   float luminance=dot(material,vec3(.299,.587,.114));
-  // Use the image's actual pigment for weathered walls, not just a darkening multiplier.
-  // Keep existing directional light, night tint and underlying model colour.
-  if(id>=64.0 && distance(material,vec3(.50196))>.012){
-   vec3 wall=mix(vec3(luminance),material,1.0);
-   float greenery=clamp((material.g-material.b)*3.0+(material.g-material.r)*2.0,0.0,1.0);
-   float blend=.47+greenery*.19;
-   shaded=mix(shaded,wall*vMaterialLight,blend);
-   shaded*=1.0+(luminance-.5)*.22;
-  }else{
-   float strength=id>=16.0?.38:.50;
-   shaded*=1.0+(luminance-.5)*strength;
-   // Preserve species colours and use only restrained image chroma.
-   shaded+= (material-vec3(luminance))*vMaterialLight*(id>=16.0?.12:.20);
+  // Visible but restrained photo albedo, independent of the underlying flat vertex tint.
+  // A neutral tile leaves the original appearance unchanged while an image loads.
+  if(distance(material,vec3(.50196))>.012){
+   vec3 light=max(vMaterialLight,vec3(.27,.29,.30));
+   if(id>=64.0){
+    float greenery=clamp((material.g-material.b)*3.0+(material.g-material.r)*2.0,0.0,1.0);
+    shaded=mix(shaded,material*light,.65+greenery*.12);
+   }else if(id<16.0){
+    float weight=id==13.0?.40:(id==3.0?.22:.40);
+    shaded=mix(shaded,material*light,weight);
+    shaded*=1.0+(luminance-.5)*.30;
+   }else{
+    // Animal body pattern is retained; avoid bleaching dark coats.
+    shaded*=1.0+(luminance-.5)*.63;
+    shaded+=(material-vec3(luminance))*vMaterialLight*.17;
+   }
   }
  }
  if(vGrassDetail>.5){
@@ -111,11 +114,12 @@ void main(){
 function shader(type,src){const v=gl.createShader(type);gl.shaderSource(v,src);gl.compileShader(v);if(!gl.getShaderParameter(v,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(v));return v;}
 let program,buffer,attrPos,attrNormal,attrColor,ucenter,usize,uview,uzoom,unight,utint,ualpha,unightVision,unightVisionStrength,uLandscape;
 let surfaceTexture,detailTexture,attrDetail,uDetailAtlas;
+const detailLoadState=Object.create(null);
 // Five independently verified, lightweight atlases. A neutral tile is used until loaded.
 function loadDetailAtlas(){
- const tex=gl.createTexture(),sheet=document.createElement('canvas');sheet.width=512;sheet.height=256;
+ const tex=gl.createTexture(),sheet=document.createElement('canvas');sheet.width=1024;sheet.height=512;
  const ctx=sheet.getContext('2d');if(!ctx)throw Error('texture atlas canvas unavailable');
- ctx.fillStyle='#808080';ctx.fillRect(0,0,512,256);
+ ctx.fillStyle='#808080';ctx.fillRect(0,0,1024,512);
  const upload=()=>{
   const oldUnit=gl.getParameter(gl.ACTIVE_TEXTURE);gl.activeTexture(gl.TEXTURE1);
   const old=gl.getParameter(gl.TEXTURE_BINDING_2D);
@@ -126,11 +130,14 @@ function loadDetailAtlas(){
  };
  upload();
  ['environment','mammal','bird','reptile_aquatic','building_overgrowth'].forEach((name,i)=>{
-  const img=new Image();img.onload=()=>{if(detailTexture!==tex||gl.isContextLost())return;try{
-   ctx.drawImage(img,(i%4)*128,Math.floor(i/4)*128,128,128);upload();
-  }catch(err){console.warn('Wild detail atlas '+name,err);}};
-  img.onerror=()=>console.warn('Wild detail atlas unavailable: '+name);
-  img.src='./textures/'+name+'_atlas.jpg?rev=1';
+  const img=new Image(),hi=i===0||i===4;detailLoadState[name]="loading";
+  img.onload=()=>{if(detailTexture!==tex||gl.isContextLost())return;try{
+   ctx.drawImage(img,(i%4)*256,Math.floor(i/4)*256,256,256);upload();
+   detailLoadState[name]=img.naturalWidth+"x"+img.naturalHeight;
+  }catch(err){detailLoadState[name]="upload error";console.warn('Wild detail atlas '+name,err);}};
+  img.onerror=()=>{if(hi&&!img.src.includes('_atlas.jpg')){img.src='./textures/'+name+'_atlas.jpg?rev=1';return;}
+   detailLoadState[name]="load error";console.warn('Wild detail atlas unavailable: '+name);};
+  img.src='./textures/'+name+(hi?'_atlas_256.webp?rev=3':'_atlas.jpg?rev=1');
  });return tex;
 }
 function bindDetailAtlas(){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,detailTexture);gl.uniform1i(uDetailAtlas,1);gl.activeTexture(gl.TEXTURE0);}
@@ -195,7 +202,8 @@ function reserveTriangle(){
  larger.set(meshData);meshData=larger;
 }
 // Material IDs refer to a fixed row-major tile order in the saved source images.
-let detailScope=0,actorDetail=null,buildingDetail=null;
+let detailScope=0,actorDetail=null,buildingDetail=null,forcedDetail=-1;
+function withDetail(id,fn){const old=forcedDetail;forcedDetail=id;try{return fn()}finally{forcedDetail=old;}}
 const speciesMaterial={
  cat:20,strayCat:20,manul:22,fox:19,wildFox:19,tibetanFox:18,wolf:22,alpha:22,oneEyedWolf:22,albinoWolf:31,
  dog:17,wildDog:24,raccoonDog:24,tanuki:24,badger:22,rat:16,rabbit:18,weasel:17,otter:17,boar:27,giantBoar:27,
@@ -208,7 +216,7 @@ const speciesMaterial={
  snake:48,venomSnake:52,giantSnake:52,giantAnaconda:48,carp:57
 };
 function actorTile(type){
- if(type==='worldEnd')return -1; // No suitable dedicated supernatural material in this batch.
+ if(type==='worldEnd')return 61; // Provisional rugged skin; dedicated supernatural art not yet available.
  if(Object.prototype.hasOwnProperty.call(speciesMaterial,type))return speciesMaterial[type];
  if(/tyrann|dinosaur|raptor|tricer|spino|stego|saur/i.test(type))return 51;
  if(/bird|eagle|hawk|owl/i.test(type))return 35;
@@ -220,6 +228,10 @@ const terrainColors=new Map([
  ["#323d3e",4],["#344145",4],["#316e83",13],["#79a99c",13],["#337e8c",13],["#72a9b0",13],
  ["#315b61",13],["#438f91",13],["#9aa17b",6],["#897565",5],["#85715e",5],["#b1a07c",6],
  ["#737c73",10],["#8d8467",5],["#f4f6f3",15],["#635339",11],["#69573d",11],
+ ["#61503a",11],["#72573b",11],["#594831",11],["#466d45",8],["#355f3d",8],["#386540",8],["#537c51",8],["#3b6a45",8],
+ ["#79a99c",13],["#66766b",14],["#726e5c",4],["#bcb99d",1],["#675e4b",1],["#b2a18b",12],["#796a59",12],
+ ["#646b63",1],["#5c6c67",1],["#67766c",1],["#394b4a",1],["#56646c",1],["#67736d",1],["#45545b",1],["#394e50",1],["#343f42",1],
+ ["#4b8155",8],["#42614b",8],["#497a4b",8],["#6c9362",8],["#8fc1c2",13],["#337e8c",13],["#abdcd6",13],
  ["#789294",3],["#a2b4ac",3],["#50656a",3],["#85918a",3],["#58665e",1],["#87918a",1]
 ].map(([hex,id])=>[hex,id]));
 const terrainColorCache=new Map();
@@ -229,7 +241,7 @@ function terrainTile(t,nz){
  if(id===undefined){
   const [r,g,b]=t;const hex='#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
   id=terrainColors.get(hex);
-  if(id===undefined)id=g>r*1.10&&g>b*1.10?8:b>r*1.13&&g>r*1.10?13:r>g*1.13&&g>b*1.08?5:Math.max(r,g,b)-Math.min(r,g,b)<.13?10:5;
+  if(id===undefined)id=g>r*1.06&&g>b*1.07?8:b>r*1.13&&g>r*1.10?13:r>g*1.13&&g>b*1.08?5:Math.max(r,g,b)-Math.min(r,g,b)<.13?10:5;
   if(terrainColorCache.size<4096)terrainColorCache.set(key,id);
  }
  return id;
@@ -237,27 +249,25 @@ function terrainTile(t,nz){
 function detailCoordinates(p,nx,ny,nz,t){
  if(actorDetail){
   const a=actorDetail,id=a.id;
-  if(id<0||t===color("#1c302b"))return [0,0,0];
+  if(id<0||t===color("#1c302b")||(id===61&&Math.max(t[0],t[1],t[2])>.27))return [0,0,0];
   const dx=p[0]-a.x,dy=p[1]-a.y,lx=dx*a.cos+dy*a.sin,ly=-dx*a.sin+dy*a.cos;
   return [(lx+ly*.37)/a.scale,(p[2]-animalLift+ly*.58)/a.scale,id+1];
  }
  if(buildingDetail){
   const b=buildingDetail;
-  if(nz>.5)return [p[0]/115,p[1]/115,2];
+  if(nz>.5)return [p[0]/86,p[1]/86,2];
   const xface=Math.abs(nx)>Math.abs(ny);
   const side=xface?(nx>0?0:1):(ny>0?2:3);
-  const variant=(b.seed+side*5)%16;
-  // Every weathered exterior has at least one ivy face, one moss face,
-  // one grass/crack face and one stain face, with deterministic variants.
-  const worn=(b.broken||b.seed%3!==0);
-  const faceTile=side===0?((b.seed%2)+1):side===1?(4+b.seed%4):side===2?(8+b.seed%4):(12+b.seed%4);
-  const id=b.interior?1:(worn?64+faceTile:(b.seed%2?1:0));
+  // Ivy appears on both outward-facing faces of every exterior; other sides
+  // carry moss and ground-edge vegetation. Interior walls remain concrete.
+  const faceTile=side===0||side===2?(b.seed%3):(side===1?4+b.seed%4:8+b.seed%4);
+  const id=b.interior?1:64+faceTile;
   const u=xface?(p[1]-b.y)/b.h:(p[0]-b.x)/b.w;
   return [clamp(u,0,.999),clamp(1-(p[2]-b.z)/b.height,0,.999),id+1];
  }
- if(!detailScope)return [0,0,0];
- const id=detailScope===2?15:terrainTile(t,nz);
- const scale=id===13?150:id===8?105:115;
+ if(!detailScope&&forcedDetail<0)return [0,0,0];
+ const id=forcedDetail>=0?forcedDetail:detailScope===2?15:terrainTile(t,nz);
+ const scale=id===13?95:id===8?72:id===11?52:85;
  const side=Math.abs(nz)<.55;
  return [(side&&Math.abs(nx)>Math.abs(ny)?p[1]:p[0])/scale,(side?-p[2]:p[1])/scale,id+1];
 }
@@ -2795,7 +2805,7 @@ canvas.addEventListener("webglcontextrestored",()=>{
  }
 });
 function render(o){
- detailScope=0;actorDetail=null;buildingDetail=null;
+ detailScope=0;actorDetail=null;buildingDetail=null;forcedDetail=-1;
  if(failed)return false;
  try{
   const {vw,vh,dpr,cam,VIEW,buildings,plants,carcasses,mobs,P,elapsed,weather,WORLD,species}=o;
@@ -2962,8 +2972,8 @@ function render(o){
        k%3===0?"#b1a89a":k%3===1?"#514b43":"#8d8072");
      }
     }else if(e.kind==="fissure"){
-     if(window.WildDisaster.openSections(e,year)===12)fissureMesh(e,12);
-    }else if(e.kind==="fallen_tree")fallenTreeMesh(e,year);
+     if(window.WildDisaster.openSections(e,year)===12)withDetail(10,()=>fissureMesh(e,12));
+    }else if(e.kind==="fallen_tree")withDetail(11,()=>fallenTreeMesh(e,year));
    }
    // Abandoned traffic has real 3D depth and matches the fallback drawings.
    for(const prop of o.streetProps||[]){
@@ -2996,13 +3006,13 @@ function render(o){
   }
   meshLength=0;
   for(const e of o.disasterEvents||[])if(e.kind==="fissure"&&isVisible(e.x,e.y,210)){
-   const n=window.WildDisaster.openSections(e,o.elapsed/120);if(n>0&&n<12)fissureMesh(e,n);
+   const n=window.WildDisaster.openSections(e,o.elapsed/120);if(n>0&&n<12)withDetail(10,()=>fissureMesh(e,n));
   }
   window.WildEastExpedition?.eachRapid?.(P,elapsed,weather,(x,y,xx,yy)=>{
    if(!isVisible(x,y,55))return;
    const z=(window.WildMountain?.height(x,y)||0)+3;
    const endZ=(window.WildMountain?.height(xx,yy)||0)+3;
-   quad([x-1.4,y,z],[x+1.4,y,z],[xx+.65,yy,endZ],[xx-.65,yy,endZ],color("#abdcd6"));
+   withDetail(13,()=>quad([x-1.4,y,z],[x+1.4,y,z],[xx+.65,yy,endZ],[xx-.65,yy,endZ],color("#abdcd6")));
   });
   window.WildMovementTrail?.each(P,elapsed,(x,y,z,rx,ry,c,s,tint)=>{
    quad([x+c*rx,y+s*rx,z],[x-s*ry,y+c*ry,z],[x-c*rx,y-s*rx,z],[x+s*ry,y-c*ry,z],color(tint));
@@ -3013,8 +3023,8 @@ function render(o){
    quad([x+c*rx,y+s*rx,z],[x-s*ry,y+c*ry,z],[x-c*rx,y-s*rx,z],[x+s*ry,y-c*ry,z],color("#504b40"));
   });
   const foliageSeason=seasonIndexFromElapsed(elapsed);
-  detailScope=1;for(const p of plants)if(isVisible(p.x,p.y,p.r*2+90))vegetation(p,elapsed,foliageSeason);detailScope=0;
-  for(const den of o.dens||[])if(isVisible(den.x,den.y,160))denBeddingMesh(den);
+  detailScope=1;for(const p of plants)if(isVisible(p.x,p.y,p.r*2+90))withDetail(8,()=>vegetation(p,elapsed,foliageSeason));detailScope=0;
+  for(const den of o.dens||[])if(isVisible(den.x,den.y,160))withDetail(12,()=>denBeddingMesh(den));
   // Continuous snow coverage sampled in world coordinates. Adjacent mesh
   // triangles share identical edge intersections; no square tile silhouettes.
   const snow=clamp(o.snowpack||0,0,1);
@@ -3192,7 +3202,7 @@ function render(o){
     if(a===P&&(a.jumpTime>0||a.pounceTime>0||(a.jumpHeight||0)>(a.groundZ||0)+8))continue;
     if(o.waterAt(a.x,a.y)<.10)continue;
     const r=Math.max(10,Math.min(38,(a.r||16)*1.3));
-    ellipsoid(a.x,a.y,.58,r,r*.68,.32,"#8fc1c2",a.dir||0,9,2);
+    withDetail(13,()=>ellipsoid(a.x,a.y,.58,r,r*.68,.32,"#8fc1c2",a.dir||0,9,2));
    }
   }
   const ghostStart=meshLength/12; // Food and every animal; not vegetation.
@@ -3280,9 +3290,13 @@ function render(o){
    const wing=resting?0:Math.sin(bird.wing)*11,spread=resting?6:19;
    const colorWing=color(bird.type==="crow"?"#243036":"#91a19b");
    const pt=(dx,dy,dz)=>[x+dx*c-dy*s,y+dx*s+dy*c,z+dz];
-   triangle(pt(-7,-2,0),pt(6,0,1),pt(resting?-10:-13,-spread,wing),colorWing);
-   triangle(pt(-7,2,0),pt(6,0,1),pt(resting?-10:-13,spread,-wing),colorWing);
-   ellipsoid(x,y,z,8,3,3,bird.type==="crow"?"#293537":"#a5b1a9",bird.dir,6,3);
+   const prevActor=actorDetail;
+   actorDetail={id:actorTile(bird.type),x,y,cos:c,sin:s,scale:12};
+   try{
+    triangle(pt(-7,-2,0),pt(6,0,1),pt(resting?-10:-13,-spread,wing),colorWing);
+    triangle(pt(-7,2,0),pt(6,0,1),pt(resting?-10:-13,spread,-wing),colorWing);
+    ellipsoid(x,y,z,8,3,3,bird.type==="crow"?"#293537":"#a5b1a9",bird.dir,6,3);
+   }finally{actorDetail=prevActor;}
   }
   // Primate warnings and projectiles use the same world positions as hit tests.
   for(const m of mobs){
@@ -3481,6 +3495,7 @@ function captureDeathFrame(){
  }catch(err){console.warn("Death WebGL readback failed",err);return null}
 }
 window.Wild3D={available:true,render,captureDeathFrame,previewAnimal:bestiaryRender,get frames(){return frames},
- get stats(){return {staticRebuilds,staticTriangles:staticCount/3,
+ get textureStatus(){return {...detailLoadState}},
+ get stats(){return {textureAtlases:{...detailLoadState},staticRebuilds,staticTriangles:staticCount/3,
   snowRebuilds,snowTriangles:snowCount/3,dynamicTriangles:dynamicCount/3}}};
 })();
