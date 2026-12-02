@@ -26,6 +26,7 @@ varying vec3 vColor;
 varying float vGrassDetail;
 varying mediump vec2 vTile;
 varying mediump vec3 vDetail;
+varying mediump vec3 vMaterialLight;
 void main(){
  vec2 d=aPosition.xy-uCenter;
  float sx=uSize.x*0.5+uView.x*d.x+uView.z*d.y;
@@ -40,6 +41,7 @@ void main(){
  vec3 key=vec3(1.0,.84,.66)*bright*.62;
  float edge=1.0-abs(dot(n,normalize(vec3(.30,.68,.67))));
  float rim=edge*edge*edge*wrap;
+ vMaterialLight=(sky+key)*uTint*(1.08-uNight*.91);
  vColor=(aColor*(sky+key)+vec3(.14,.11,.075)*rim)*uTint*(1.08-uNight*.91);
  vGrassDetail=uLandscape*step(.88,n.z)*(1.0+step(aColor.r*1.06,aColor.g)*step(aColor.b*1.08,aColor.g));
  vTile=aPosition.xy/216.0;
@@ -58,6 +60,7 @@ varying vec3 vColor;
 varying float vGrassDetail;
 varying mediump vec2 vTile;
 varying mediump vec3 vDetail;
+varying mediump vec3 vMaterialLight;
 varying vec2 vWorldXY;
 void main(){
  vec3 shaded=vColor;
@@ -67,9 +70,22 @@ void main(){
   float group=floor(id/16.0),tile=mod(id,16.0);
   vec2 origin=vec2(mod(group,4.0)*4.0+mod(tile,4.0),floor(group/4.0)*4.0+floor(tile/4.0))*32.0;
   vec2 uv=(origin+vec2(1.5)+fract(vDetail.xy)*29.0)/vec2(512.0,256.0);
-  vec3 detail=texture2D(uDetailAtlas,uv).rgb-vec3(.5);
-  float strength=id>=64.0?.38:(id>=16.0?.23:.28);
-  shaded*=1.0+detail*strength;
+  vec3 material=texture2D(uDetailAtlas,uv).rgb;
+  float luminance=dot(material,vec3(.299,.587,.114));
+  // Use the image's actual pigment for weathered walls, not just a darkening multiplier.
+  // Keep existing directional light, night tint and underlying model colour.
+  if(id>=64.0 && distance(material,vec3(.50196))>.012){
+   vec3 wall=mix(vec3(luminance),material,1.0);
+   float greenery=clamp((material.g-material.b)*3.0+(material.g-material.r)*2.0,0.0,1.0);
+   float blend=.47+greenery*.19;
+   shaded=mix(shaded,wall*vMaterialLight,blend);
+   shaded*=1.0+(luminance-.5)*.22;
+  }else{
+   float strength=id>=16.0?.38:.50;
+   shaded*=1.0+(luminance-.5)*strength;
+   // Preserve species colours and use only restrained image chroma.
+   shaded+= (material-vec3(luminance))*vMaterialLight*(id>=16.0?.12:.20);
+  }
  }
  if(vGrassDetail>.5){
   vec3 material=texture2D(uSurface,vTile).rgb-.5;
@@ -231,7 +247,11 @@ function detailCoordinates(p,nx,ny,nz,t){
   const xface=Math.abs(nx)>Math.abs(ny);
   const side=xface?(nx>0?0:1):(ny>0?2:3);
   const variant=(b.seed+side*5)%16;
-  const id=b.interior?1:(b.broken||b.seed%3!==0?64+variant:(b.seed%2?1:0));
+  // Every weathered exterior has at least one ivy face, one moss face,
+  // one grass/crack face and one stain face, with deterministic variants.
+  const worn=(b.broken||b.seed%3!==0);
+  const faceTile=side===0?((b.seed%2)+1):side===1?(4+b.seed%4):side===2?(8+b.seed%4):(12+b.seed%4);
+  const id=b.interior?1:(worn?64+faceTile:(b.seed%2?1:0));
   const u=xface?(p[1]-b.y)/b.h:(p[0]-b.x)/b.w;
   return [clamp(u,0,.999),clamp(1-(p[2]-b.z)/b.height,0,.999),id+1];
  }
