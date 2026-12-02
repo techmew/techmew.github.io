@@ -13,6 +13,7 @@ const vertex=String.raw`
 attribute vec3 aPosition;
 attribute vec3 aNormal;
 attribute vec3 aColor;
+attribute vec3 aDetail;
 uniform vec2 uCenter;
 uniform vec2 uSize;
 uniform vec4 uView;
@@ -24,6 +25,7 @@ varying vec2 vWorldXY;
 varying vec3 vColor;
 varying float vGrassDetail;
 varying mediump vec2 vTile;
+varying mediump vec3 vDetail;
 void main(){
  vec2 d=aPosition.xy-uCenter;
  float sx=uSize.x*0.5+uView.x*d.x+uView.z*d.y;
@@ -41,6 +43,7 @@ void main(){
  vColor=(aColor*(sky+key)+vec3(.14,.11,.075)*rim)*uTint*(1.08-uNight*.91);
  vGrassDetail=uLandscape*step(.88,n.z)*(1.0+step(aColor.r*1.06,aColor.g)*step(aColor.b*1.08,aColor.g));
  vTile=aPosition.xy/216.0;
+ vDetail=aDetail;
  vWorldXY=aPosition.xy;
 }
 `;
@@ -48,14 +51,26 @@ const fragment=String.raw`
 precision mediump float;
 uniform float uAlpha;
 uniform sampler2D uSurface;
+uniform sampler2D uDetailAtlas;
 uniform vec4 uNightVision; // player x/y, heading radians, range
 uniform float uNightVisionStrength;
 varying vec3 vColor;
 varying float vGrassDetail;
 varying mediump vec2 vTile;
+varying mediump vec3 vDetail;
 varying vec2 vWorldXY;
 void main(){
  vec3 shaded=vColor;
+ // Each tile is padded inward at sampling time; no cross-tile bleeding.
+ if(vDetail.z>.5){
+  float id=floor(vDetail.z-.5);
+  float group=floor(id/16.0),tile=mod(id,16.0);
+  vec2 origin=vec2(mod(group,4.0)*4.0+mod(tile,4.0),floor(group/4.0)*4.0+floor(tile/4.0))*32.0;
+  vec2 uv=(origin+vec2(1.5)+fract(vDetail.xy)*29.0)/vec2(512.0,256.0);
+  vec3 detail=texture2D(uDetailAtlas,uv).rgb-vec3(.5);
+  float strength=id>=64.0?.38:(id>=16.0?.23:.28);
+  shaded*=1.0+detail*strength;
+ }
  if(vGrassDetail>.5){
   vec3 material=texture2D(uSurface,vTile).rgb-.5;
   float meadow=step(1.5,vGrassDetail);
@@ -79,7 +94,30 @@ void main(){
 `;
 function shader(type,src){const v=gl.createShader(type);gl.shaderSource(v,src);gl.compileShader(v);if(!gl.getShaderParameter(v,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(v));return v;}
 let program,buffer,attrPos,attrNormal,attrColor,ucenter,usize,uview,uzoom,unight,utint,ualpha,unightVision,unightVisionStrength,uLandscape;
-let surfaceTexture;
+let surfaceTexture,detailTexture,attrDetail,uDetailAtlas;
+// Five independently verified, lightweight atlases. A neutral tile is used until loaded.
+function loadDetailAtlas(){
+ const tex=gl.createTexture(),sheet=document.createElement('canvas');sheet.width=512;sheet.height=256;
+ const ctx=sheet.getContext('2d');if(!ctx)throw Error('texture atlas canvas unavailable');
+ ctx.fillStyle='#808080';ctx.fillRect(0,0,512,256);
+ const upload=()=>{
+  const oldUnit=gl.getParameter(gl.ACTIVE_TEXTURE);gl.activeTexture(gl.TEXTURE1);
+  const old=gl.getParameter(gl.TEXTURE_BINDING_2D);
+  try{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  }finally{gl.bindTexture(gl.TEXTURE_2D,old);gl.activeTexture(oldUnit);}
+ };
+ upload();
+ ['environment','mammal','bird','reptile_aquatic','building_overgrowth'].forEach((name,i)=>{
+  const img=new Image();img.onload=()=>{if(detailTexture!==tex||gl.isContextLost())return;try{
+   ctx.drawImage(img,(i%4)*128,Math.floor(i/4)*128,128,128);upload();
+  }catch(err){console.warn('Wild detail atlas '+name,err);}};
+  img.onerror=()=>console.warn('Wild detail atlas unavailable: '+name);
+  img.src='./textures/'+name+'_atlas.jpg?rev=1';
+ });return tex;
+}
+function bindDetailAtlas(){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,detailTexture);gl.uniform1i(uDetailAtlas,1);gl.activeTexture(gl.TEXTURE0);}
 function buildSurfaceTexture(){
  const size=128,bytes=new Uint8Array(size*size*4);
  let seed=7149;
@@ -115,6 +153,8 @@ function initializeGPU(){
  gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  surfaceTexture=buildSurfaceTexture();
+ detailTexture=loadDetailAtlas();
+ attrDetail=gl.getAttribLocation(program,'aDetail');uDetailAtlas=gl.getUniformLocation(program,'uDetailAtlas');
  buffer=gl.createBuffer();
  attrPos=gl.getAttribLocation(program,"aPosition");
  attrNormal=gl.getAttribLocation(program,"aNormal");
@@ -134,14 +174,78 @@ function color(hex){if(Array.isArray(hex))return hex;let c=cache.get(hex);if(c)r
 function tone(hex,s){const c=color(hex);return c.map(v=>Math.min(1,v*s));}
 let meshData=new Float32Array(65536),meshLength=0;
 function reserveTriangle(){
- if(meshLength+27<=meshData.length)return;
+ if(meshLength+36<=meshData.length)return;
  const larger=new Float32Array(meshData.length*2);
  larger.set(meshData);meshData=larger;
+}
+// Material IDs refer to a fixed row-major tile order in the saved source images.
+let detailScope=0,actorDetail=null,buildingDetail=null;
+const speciesMaterial={
+ cat:20,strayCat:20,manul:22,fox:19,wildFox:19,tibetanFox:18,wolf:22,alpha:22,oneEyedWolf:22,albinoWolf:31,
+ dog:17,wildDog:24,raccoonDog:24,tanuki:24,badger:22,rat:16,rabbit:18,weasel:17,otter:17,boar:27,giantBoar:27,
+ deer:29,giantMoose:17,serow:22,mountainGoat:25,blackBear:21,oldBear:17,lion:18,giantLion:18,tiger:24,whiteTiger:31,
+ cheetah:23,hyena:23,giantHyena:23,giraffe:23,zebra:28,blackPanther:21,giantBuffalo:27,
+ gorilla:21,giantGorilla:21,macaque:26,chimpanzee:21,hedgehog:27,armadillo:50,
+ elephant:60,giantElephant:60,hippo:60,giantHippo:60,rhino:60,
+ crow:33,pigeon:32,shoebill:43,giantEagle:35,penguin:42,
+ frog:54,giantTreeFrog:54,pacmanFrog:55,crocodile:49,giantCrocodile:49,giantLizard:51,
+ snake:48,venomSnake:52,giantSnake:52,giantAnaconda:48,carp:57
+};
+function actorTile(type){
+ if(type==='worldEnd')return -1; // No suitable dedicated supernatural material in this batch.
+ if(Object.prototype.hasOwnProperty.call(speciesMaterial,type))return speciesMaterial[type];
+ if(/tyrann|dinosaur|raptor|tricer|spino|stego|saur/i.test(type))return 51;
+ if(/bird|eagle|hawk|owl/i.test(type))return 35;
+ if(/fish|shark/i.test(type))return 57;
+ if(/snake|lizard|reptile/i.test(type))return 48;
+ return 16; // New ordinary animal forms retain a subtle neutral coat.
+}
+const terrainColors=new Map([
+ ["#323d3e",4],["#344145",4],["#316e83",13],["#79a99c",13],["#337e8c",13],["#72a9b0",13],
+ ["#315b61",13],["#438f91",13],["#9aa17b",6],["#897565",5],["#85715e",5],["#b1a07c",6],
+ ["#737c73",10],["#8d8467",5],["#f4f6f3",15],["#635339",11],["#69573d",11],
+ ["#789294",3],["#a2b4ac",3],["#50656a",3],["#85918a",3],["#58665e",1],["#87918a",1]
+].map(([hex,id])=>[hex,id]));
+const terrainColorCache=new Map();
+function terrainTile(t,nz){
+ // Cache by RGB value only for explicit palette colours; use channel ratios for the remainder.
+ const key=t[0]+','+t[1]+','+t[2];let id=terrainColorCache.get(key);
+ if(id===undefined){
+  const [r,g,b]=t;const hex='#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
+  id=terrainColors.get(hex);
+  if(id===undefined)id=g>r*1.10&&g>b*1.10?8:b>r*1.13&&g>r*1.10?13:r>g*1.13&&g>b*1.08?5:Math.max(r,g,b)-Math.min(r,g,b)<.13?10:5;
+  if(terrainColorCache.size<4096)terrainColorCache.set(key,id);
+ }
+ return id;
+}
+function detailCoordinates(p,nx,ny,nz,t){
+ if(actorDetail){
+  const a=actorDetail,id=a.id;
+  if(id<0||t===color("#1c302b"))return [0,0,0];
+  const dx=p[0]-a.x,dy=p[1]-a.y,lx=dx*a.cos+dy*a.sin,ly=-dx*a.sin+dy*a.cos;
+  return [(lx+ly*.37)/a.scale,(p[2]-animalLift+ly*.58)/a.scale,id+1];
+ }
+ if(buildingDetail){
+  const b=buildingDetail;
+  if(nz>.5)return [p[0]/115,p[1]/115,2];
+  const xface=Math.abs(nx)>Math.abs(ny);
+  const side=xface?(nx>0?0:1):(ny>0?2:3);
+  const variant=(b.seed+side*5)%16;
+  const id=b.interior?1:(b.broken||b.seed%3!==0?64+variant:(b.seed%2?1:0));
+  const u=xface?(p[1]-b.y)/b.h:(p[0]-b.x)/b.w;
+  return [clamp(u,0,.999),clamp(1-(p[2]-b.z)/b.height,0,.999),id+1];
+ }
+ if(!detailScope)return [0,0,0];
+ const id=detailScope===2?15:terrainTile(t,nz);
+ const scale=id===13?150:id===8?105:115;
+ const side=Math.abs(nz)<.55;
+ return [(side&&Math.abs(nx)>Math.abs(ny)?p[1]:p[0])/scale,(side?-p[2]:p[1])/scale,id+1];
 }
 function writeVertex(p,nx,ny,nz,t){
  meshData[meshLength++]=p[0];meshData[meshLength++]=p[1];meshData[meshLength++]=p[2];
  meshData[meshLength++]=nx;meshData[meshLength++]=ny;meshData[meshLength++]=nz;
  meshData[meshLength++]=t[0];meshData[meshLength++]=t[1];meshData[meshLength++]=t[2];
+ const detail=detailCoordinates(p,nx,ny,nz,t);meshData[meshLength++]=detail[0];meshData[meshLength++]=detail[1];meshData[meshLength++]=detail[2];
 }
  // Static district geometry is rebuilt only when the camera enters a new region.
  // Animal and vegetation animation still update every frame.
@@ -163,6 +267,11 @@ function box(x,y,z,w,h,height,col,roofCol=col){
  quad([x1,y,z],[x1,y1,z],[x1,y1,z1],[x1,y,z1],tone(col,.76));
  quad([x1,y1,z],[x,y1,z],[x,y1,z1],[x1,y1,z1],tone(col,1.04));
  quad([x,y1,z],[x,y,z],[x,y,z1],[x,y1,z1],tone(col,.83));
+}
+function texturedBuildingBox(b,x,y,z,w,h,height,col,roofCol=col,interior=false){
+ const prev=buildingDetail;
+ buildingDetail={x,y,z,w:Math.max(1,w),h:Math.max(1,h),height:Math.max(1,height),seed:Math.abs(Math.floor((Number(b.seed)||b.x*.17+b.y*.13)*271)),broken:!!b.broken,interior};
+ try{box(x,y,z,w,h,height,col,roofCol)}finally{buildingDetail=prev;}
 }
 let animalLift=0,animalCollapseTransform=null;
 // Only the dying player's mesh rolls onto its side; the roof-level shadow remains fixed.
@@ -1811,6 +1920,11 @@ function worldEndMesh(m,clock){
  }
 }
 function animal(m,player,clock){
+ const prev=actorDetail,dir=Number(m.dir)||0;
+ actorDetail={id:actorTile(String(m.type||'')),x:m.x,y:m.y,cos:Math.cos(dir),sin:Math.sin(dir),scale:Math.max(4,(m.r||16)*1.3)};
+ try{return animalGeometry(m,player,clock)}finally{actorDetail=prev;}
+}
+function animalGeometry(m,player,clock){
  if(m.type==="worldEnd"){worldEndMesh(m,clock);return;}
  const type=m.type==="strayCat"?"cat":m.type==="wildFox"?"fox":m.type,c=m.base||m.species||null,base=m.color||(c&&c.color)||"#86928d",belly=m.belly||(c&&c.belly)||"#c5ccbd";
  const r=m.r||16,collapse=player?clamp(m.deathPose||0,0,1):0,dir=(m.dir||0)+collapse*.24,cos=Math.cos(dir),sin=Math.sin(dir),speed=Math.hypot(m.vx||0,m.vy||0);
@@ -2661,6 +2775,7 @@ canvas.addEventListener("webglcontextrestored",()=>{
  }
 });
 function render(o){
+ detailScope=0;actorDetail=null;buildingDetail=null;
  if(failed)return false;
  try{
   const {vw,vh,dpr,cam,VIEW,buildings,plants,carcasses,mobs,P,elapsed,weather,WORLD,species}=o;
@@ -2698,7 +2813,7 @@ function render(o){
   if(regionKey!==staticKey||cameraTravel>=140){
    staticCamX=cam.x;staticCamY=cam.y;
    const staticVisible=(x,y,margin=150)=>isVisible(x,y,margin+150);
-   meshLength=0;terrain(WORLD,o.roadsX||[530,1410,2320,3270],o.roadsY||[465,1170,1890],staticVisible,buildings,o.cityWater,o.cityBridges);
+   meshLength=0;detailScope=1;terrain(WORLD,o.roadsX||[530,1410,2320,3270],o.roadsY||[465,1170,1890],staticVisible,buildings,o.cityWater,o.cityBridges);
    mountainTerrain(staticVisible);
    for(const site of o.landmarks||[])if(staticVisible(site.x,site.y,600))landmarkMesh(site);
    // Light decorative rewilding; keep it out of physics and saved plants[].
@@ -2735,7 +2850,7 @@ function render(o){
      [b.x+b.w-wall,b.y,wall,b.h],
      [b.x,b.y+b.h-wall,b.w,wall]
     ];
-    for(const [x,y,w,h] of walls)box(x,y,0,w,h,high,"#5c6c67","#9caba0");
+    for(const [x,y,w,h] of walls)texturedBuildingBox(b,x,y,0,w,h,high,"#5c6c67","#9caba0",true);
     for(const [x,y,w,h] of [
       [b.x+34,b.y+b.h*.57,52,31],
       [b.x+b.w-92,b.y+b.h*.58,54,30]
@@ -2752,7 +2867,7 @@ function render(o){
     continue;
    }
    const h=b.roofZ||135+(b.kind%4)*75; // Low roofs have matching walkable height.
-   box(b.x,b.y,0,b.w,b.h,h,b.kind%2?"#56646c":"#67736d",b.kind%2?"#45545b":"#58665e");
+   texturedBuildingBox(b,b.x,b.y,0,b.w,b.h,h,b.kind%2?"#56646c":"#67736d",b.kind%2?"#45545b":"#58665e");
    box(b.x+13,b.y+13,h-5.2,b.w-26,b.h-26,6,"#394e50","#87918a");
    if(b.broken)box(b.x+b.w*.65,b.y+b.h*.28,h+.8,b.w*.23,b.h*.30,14,"#343f42","#5e6a64");
    // Torn roofline, wall-creeping vines and broken windows: an old building,
@@ -2853,10 +2968,10 @@ function render(o){
      box(x-13,y-3,28,26,6,19,"#67817a","#a2aca0");
     }
    }
-   const staticVertices=meshData.subarray(0,meshLength);
+   detailScope=0;const staticVertices=meshData.subarray(0,meshLength);
    gl.bindBuffer(gl.ARRAY_BUFFER,staticBuffer);
    gl.bufferData(gl.ARRAY_BUFFER,staticVertices,gl.STATIC_DRAW);
-   staticCount=staticVertices.length/9;
+   staticCount=staticVertices.length/12;
    staticKey=regionKey;staticRebuilds++;
   }
   meshLength=0;
@@ -2878,7 +2993,7 @@ function render(o){
    quad([x+c*rx,y+s*rx,z],[x-s*ry,y+c*ry,z],[x-c*rx,y-s*rx,z],[x+s*ry,y-c*ry,z],color("#504b40"));
   });
   const foliageSeason=seasonIndexFromElapsed(elapsed);
-  for(const p of plants)if(isVisible(p.x,p.y,p.r*2+90))vegetation(p,elapsed,foliageSeason);
+  detailScope=1;for(const p of plants)if(isVisible(p.x,p.y,p.r*2+90))vegetation(p,elapsed,foliageSeason);detailScope=0;
   for(const den of o.dens||[])if(isVisible(den.x,den.y,160))denBeddingMesh(den);
   // Continuous snow coverage sampled in world coordinates. Adjacent mesh
   // triangles share identical edge intersections; no square tile silhouettes.
@@ -2907,7 +3022,7 @@ function render(o){
    // whole animal simulation or freeze the camera on a weather transition.
    if(!snowBuild||snowBuild.key!==snowKey)
     snowBuild={key:snowKey,x:NaN,y:NaN,parts:[],floats:0};
-   const build=snowBuild,snowDataStart=meshLength;
+   const build=snowBuild,snowDataStart=meshLength;detailScope=2;
    let complete=true;
    if(renderSnow>.06||alpineInView){
    // Mobile GPU needs fewer ground triangles. Retain the same smooth
@@ -3036,7 +3151,7 @@ function render(o){
    }
    // meshData is reused by animals on every frame: copy this frame's completed
    // snow batch before continuing to generate the dynamic scene.
-   const part=meshData.slice(snowDataStart,meshLength);
+   detailScope=0;const part=meshData.slice(snowDataStart,meshLength);
    meshLength=snowDataStart;
    if(part.length){build.parts.push(part);build.floats+=part.length;}
    if(complete){
@@ -3045,7 +3160,7 @@ function render(o){
     for(const chunk of build.parts){snowVertices.set(chunk,offset);offset+=chunk.length;}
     gl.bindBuffer(gl.ARRAY_BUFFER,snowBuffer);
     gl.bufferData(gl.ARRAY_BUFFER,snowVertices,gl.STATIC_DRAW);
-    snowCount=snowVertices.length/9;
+    snowCount=snowVertices.length/12;
     snowCacheKey=snowKey;snowBuild=null;snowRebuilds++;
    }
   }
@@ -3060,7 +3175,7 @@ function render(o){
     ellipsoid(a.x,a.y,.58,r,r*.68,.32,"#8fc1c2",a.dir||0,9,2);
    }
   }
-  const ghostStart=meshLength/9; // Food and every animal; not vegetation.
+  const ghostStart=meshLength/12; // Food and every animal; not vegetation.
   for(const c of carcasses)if(isVisible(c.x,c.y,50))foodMesh(c,species);
   // Unknown right-side scrap: deliberately uncoloured by rarity until pickup.
   // All mesh positions use the same actual Mountain world Z as the 2D marker.
@@ -3165,7 +3280,7 @@ function render(o){
     ellipsoid(stone.x,stone.y,z+20,7,6,5,"#b3a999",0,8,4);
    }
   }
-  const playerFirst=meshLength/9;
+  const playerFirst=meshLength/12;
   if(P&&!P._ufoAbducting&&!P._ufoAbducted&&!(P.deathReason==="fissure"&&P.deathPose>=1)){
    const fall=P.deathReason==="fissure"?(P.deathPose||0):0;
    animal({...P,r:P.r*(1-fall),color:P.base.color,belly:P.base.belly},true,elapsed);
@@ -3187,7 +3302,7 @@ function render(o){
      py+dy*r*.23+side*dx*r*.17-2,z+3,4,4,7,grade.color);
    }
   }
-  const playerEnd=meshLength/9;
+  const playerEnd=meshLength/12;
   const ghostEnd=playerEnd;
   const vertices=meshData.subarray(0,meshLength);
   gl.useProgram(program);
@@ -3205,12 +3320,12 @@ function render(o){
   gl.uniform1f(unightVisionStrength,vision?.strength||0);gl.uniform1f(ualpha,1);gl.disable(gl.BLEND);gl.depthMask(true);
   const bindAttributes=(buf)=>{
    gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-   for(const [a,offset] of [[attrPos,0],[attrNormal,12],[attrColor,24]]){
+   for(const [a,offset] of [[attrPos,0],[attrNormal,12],[attrColor,24],[attrDetail,36]]){
     if(a<0)continue;
-    gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,offset);
+    gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,48,offset);
    }
   };
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,surfaceTexture);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,surfaceTexture);bindDetailAtlas();
   gl.uniform1f(uLandscape,1);
   bindAttributes(staticBuffer);
   if(staticCount)gl.drawArrays(gl.TRIANGLES,0,staticCount);
@@ -3219,7 +3334,7 @@ function render(o){
   if(snowCount)gl.drawArrays(gl.TRIANGLES,0,snowCount);
   bindAttributes(buffer);
   gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);
-  dynamicCount=vertices.length/9;
+  dynamicCount=vertices.length/12;
   // Animals behind walls and roofs remain faintly visible: the stencil draws
   // exactly one translucent pixel where the static depth buffer occludes them.
   const hasOcclusionStencil=!!gl.getContextAttributes()?.stencil;
@@ -3308,11 +3423,11 @@ function bestiaryRender(m,target,yaw=0,zoom=1,tilt=0){
   gl.uniform1f(uLandscape,0);
   gl.uniform4f(unightVision,0,0,0,1);gl.uniform1f(unightVisionStrength,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);
-  for(const [attr,offset] of [[attrPos,0],[attrNormal,12],[attrColor,24]]){
-   if(attr<0)continue;gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,3,gl.FLOAT,false,36,offset);
+  for(const [attr,offset] of [[attrPos,0],[attrNormal,12],[attrColor,24],[attrDetail,36]]){
+   if(attr<0)continue;gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,3,gl.FLOAT,false,48,offset);
   }
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,surfaceTexture);
-  gl.drawArrays(gl.TRIANGLES,0,vertices.length/9);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,surfaceTexture);bindDetailAtlas();
+  gl.drawArrays(gl.TRIANGLES,0,vertices.length/12);
   const pixels=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
   const ctx=target.getContext("2d"),out=ctx.createImageData(w,h);
   for(let row=0;row<h;row++)out.data.set(pixels.subarray((h-1-row)*w*4,(h-row)*w*4),row*w*4);
