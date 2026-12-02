@@ -80,7 +80,7 @@ void main(){
     float greenery=clamp((material.g-material.b)*3.0+(material.g-material.r)*2.0,0.0,1.0);
     shaded=mix(shaded,material*light,.65+greenery*.12);
    }else if(id<16.0){
-    float weight=id==13.0?.40:(id==3.0?.22:.40);
+    float weight=id==13.0?.36:(id==3.0?.20:.40);
     shaded=mix(shaded,material*light,weight);
     shaded*=1.0+(luminance-.5)*.30;
    }else{
@@ -207,7 +207,7 @@ function withDetail(id,fn){const old=forcedDetail;forcedDetail=id;try{return fn(
 const speciesMaterial={
  cat:20,strayCat:20,manul:22,fox:19,wildFox:19,tibetanFox:18,wolf:22,alpha:22,oneEyedWolf:22,albinoWolf:31,
  dog:17,wildDog:24,raccoonDog:24,tanuki:24,badger:22,rat:16,rabbit:18,weasel:17,otter:17,boar:27,giantBoar:27,
- deer:29,giantMoose:17,serow:22,mountainGoat:25,blackBear:21,oldBear:17,lion:18,giantLion:18,tiger:24,whiteTiger:31,
+ deer:29,giantMoose:17,serow:22,mountainGoat:25,blackBear:21,oldBear:17,lion:18,giantLion:18,tiger:20,whiteTiger:20,
  cheetah:23,hyena:23,giantHyena:23,giraffe:23,zebra:28,blackPanther:21,giantBuffalo:27,
  gorilla:21,giantGorilla:21,macaque:26,chimpanzee:21,hedgehog:27,armadillo:50,
  elephant:60,giantElephant:60,hippo:60,giantHippo:60,rhino:60,
@@ -260,7 +260,7 @@ function detailCoordinates(p,nx,ny,nz,t){
   const side=xface?(nx>0?0:1):(ny>0?2:3);
   // Ivy appears on both outward-facing faces of every exterior; other sides
   // carry moss and ground-edge vegetation. Interior walls remain concrete.
-  const faceTile=side===0||side===2?(b.seed%3):(side===1?4+b.seed%4:8+b.seed%4);
+  const faceTile=side===0||side===2?(b.seed%3):(side===1?4+b.seed%4:(b.broken?12+b.seed%4:8+b.seed%4));
   const id=b.interior?1:64+faceTile;
   const u=xface?(p[1]-b.y)/b.h:(p[0]-b.x)/b.w;
   return [clamp(u,0,.999),clamp(1-(p[2]-b.z)/b.height,0,.999),id+1];
@@ -297,6 +297,11 @@ function box(x,y,z,w,h,height,col,roofCol=col){
  quad([x1,y,z],[x1,y1,z],[x1,y1,z1],[x1,y,z1],tone(col,.76));
  quad([x1,y1,z],[x,y1,z],[x,y1,z1],[x1,y1,z1],tone(col,1.04));
  quad([x,y1,z],[x,y,z],[x,y,z1],[x,y1,z1],tone(col,.83));
+}
+// Explicit material assignments avoid colour heuristics selecting rock for glass,
+ // soil for timber, or river texture for blue-grey asphalt. Keep mesh geometry unchanged.
+function materialBox(id,x,y,z,w,h,height,col,roofCol=col){
+ return withDetail(id,()=>box(x,y,z,w,h,height,col,roofCol));
 }
 function texturedBuildingBox(b,x,y,z,w,h,height,col,roofCol=col,interior=false){
  const prev=buildingDetail;
@@ -2667,7 +2672,7 @@ function mountainTerrain(isVisible){
 }
 function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges=[]){
  // Raised road edges, lane paint and broken curbs give a consistent world-space scale.
- box(0,0,-6,w.w,w.h,6,"#26392f","#53634b");
+ materialBox(8,0,0,-6,w.w,w.h,6,"#26392f","#53634b");
  // Regional ground changes visibly without drawing every distant building.
  
  const regionalBases=[
@@ -2676,14 +2681,14 @@ function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges
   [6300,0,2100,2600,"#6a7256","#9aa17b"],[0,2600,2800,3400,"#244c33","#3f8150"],
   [2800,2600,2800,3400,"#554d48","#897565"],[5600,2600,2800,3400,"#405960","#6b8e96"]
  ];
- for(const [x,y,w,h,base,top] of regionalBases)box(x,y,-.4,w,h,.45,base,top);
+ for(const [i,[x,y,w,h,base,top]] of regionalBases.entries())materialBox([7,5,8,8,6,8,5,14][i],x,y,-.4,w,h,.45,base,top);
  const river=y=>7505+68*Math.sin(y/390),canal=x=>5025+35*Math.sin(x/390);
  for(const seg of cityWater){
   if(!isVisible(seg.cx,seg.cy,440))continue;
   const [a,b,c,d]=seg.pts;
   const at=(p,q,t,z)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,z];
   for(const [from,to,tint] of [[0,.075,"#79a99c"],[.075,.925,"#316e83"],[.925,1,"#79a99c"]])
-   quad(at(a,d,from,3),at(b,c,from,3),at(b,c,to,3),at(a,d,to,3),color(tint));
+   withDetail(13,()=>quad(at(a,d,from,3),at(b,c,from,3),at(b,c,to,3),at(a,d,to,3),color(tint)));
   const r=detailNoise(seg.cx+seg.cy)*.40+.26;
   quad(at(a,d,r,3.3),at(b,c,r+.01,3.3),at(b,c,r+.018,3.3),at(a,d,r+.016,3.3),color("#72a9b0"));
  }
@@ -2707,9 +2712,9 @@ function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges
    [p[3][0],p[3][1],h(...p[3])],color("#337e8c"));
  }
  for(const y of roadsY){
-  box(0,y-80,0,8400,160,1,"#323d3e","#344145");
-  box(0,y-86,0,8400,6,2,"#565d54","#717e68");
-  box(0,y+80,0,8400,6,5,"#565d54","#717e68");
+  materialBox(4,0,y-80,0,8400,160,1,"#323d3e","#344145");
+  materialBox(1,0,y-86,0,8400,6,2,"#565d54","#717e68");
+  materialBox(1,0,y+80,0,8400,6,5,"#565d54","#717e68");
   for(let x=140;x<8400;x+=280){
    if(!isVisible(x,y,850))continue; // Distant road details do not belong in the local GPU mesh.
    box(x,y-2,1,76,4,.8,"#697066","#8d9285");
@@ -2717,9 +2722,9 @@ function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges
   }
  }
  for(const x of roadsX){
-  box(x-80,0,.18,160,w.h,1,"#323d3e","#344145");
-  box(x-86,0,.18,6,w.h,2,"#565d54","#717e68");
-  box(x+80,0,.18,6,w.h,5,"#565d54","#717e68");
+  materialBox(4,x-80,0,.18,160,w.h,1,"#323d3e","#344145");
+  materialBox(1,x-86,0,.18,6,w.h,2,"#565d54","#717e68");
+  materialBox(1,x+80,0,.18,6,w.h,5,"#565d54","#717e68");
   for(let y=150;y<w.h;y+=280){
    if(!isVisible(x,y,850))continue; // Nearby details return after camera region changes.
    box(x-2,y,1.18,4,70,.8,"#697066","#8d9285");
@@ -2898,7 +2903,7 @@ function render(o){
    }
    const h=b.roofZ||135+(b.kind%4)*75; // Low roofs have matching walkable height.
    texturedBuildingBox(b,b.x,b.y,0,b.w,b.h,h,b.kind%2?"#56646c":"#67736d",b.kind%2?"#45545b":"#58665e");
-   box(b.x+13,b.y+13,h-5.2,b.w-26,b.h-26,6,"#394e50","#87918a");
+   materialBox(1,b.x+13,b.y+13,h-5.2,b.w-26,b.h-26,6,"#394e50","#87918a");
    if(b.broken)box(b.x+b.w*.65,b.y+b.h*.28,h+.8,b.w*.23,b.h*.30,14,"#343f42","#5e6a64");
    // Torn roofline, wall-creeping vines and broken windows: an old building,
    // not a newly constructed intact office tower.
@@ -2946,8 +2951,8 @@ function render(o){
    for(let k=1;k<5;k++){
     const z=k*h/5;
     for(let j=1;j<5;j++){
-     box(b.x+j*b.w/5-11,b.y-1,z,22,3,12,"#789294","#a2b4ac");
-     box(b.x+b.w-1,b.y+j*b.h/5-11,z,3,22,12,"#50656a","#85918a");
+     materialBox(3,b.x+j*b.w/5-11,b.y-1,z,22,3,12,"#789294","#a2b4ac");
+     materialBox(3,b.x+b.w-1,b.y+j*b.h/5-11,z,3,22,12,"#50656a","#85918a");
     }
    }
    }

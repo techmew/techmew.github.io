@@ -1,0 +1,104 @@
+# WILD RECLAIM テクスチャ適用台帳
+
+更新: 2026-12-03 / material4
+
+原本5枚（各1254×1254）を目視照合。GitHubには軽量版を登録済み。以下はゼロ始まりのグローバル素材ID（行優先）。画像保存・原本内容の目視確認とコード割当を区別し、GPU表示確認は未実施。128pxアトラスの動物素材は1タイル32px、256pxアトラスの環境・壁面は1タイル64px。拡大しただけで原画像の解像度が増えたとは判定しない。
+
+| ID | 素材 | 配信ファイル | 作成・保存 | 原本目視 |
+|---:|---|---|---|---|
+| 0 | 塗装壁 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 1 | コンクリート | textures/environment_atlas_256.webp | 済 | 確認 |
+| 2 | レンガ | textures/environment_atlas_256.webp | 済 | 確認 |
+| 3 | ガラス | textures/environment_atlas_256.webp | 済 | 確認 |
+| 4 | アスファルト | textures/environment_atlas_256.webp | 済 | 確認 |
+| 5 | 土 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 6 | 砂 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 7 | 砂利 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 8 | 草 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 9 | 苔 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 10 | 岩 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 11 | 樹皮 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 12 | 木材 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 13 | 川面 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 14 | 泥 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 15 | 雪 | textures/environment_atlas_256.webp | 済 | 確認 |
+| 16 | 灰毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 17 | 茶毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 18 | 淡茶毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 19 | 赤毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 20 | 縞毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 21 | 黒毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 22 | 灰長毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 23 | 斑点毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 24 | 茶縞毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 25 | 白茶毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 26 | 長毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 27 | 粗毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 28 | シマウマ縞 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 29 | 鹿斑 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 30 | 灰茶毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 31 | 白毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 32 | 灰羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 33 | 黒羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 34 | 白羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 35 | 茶羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 36 | 斑点羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 37 | 綿羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 38 | 光沢羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 39 | 縞羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 40 | 淡羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 41 | 茶斑羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 42 | 白黒羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 43 | 青灰羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 44 | 緑羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 45 | 赤茶羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 46 | クリーム羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 47 | 暗灰羽 | textures/bird_atlas.jpg | 済 | 確認 |
+| 48 | 細鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 49 | ワニ鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 50 | 大鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 51 | 粒鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 52 | 縞蛇鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 53 | 甲羅 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 54 | 緑両生類皮膚 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 55 | 斑両生類皮膚 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 56 | 暗斑皮膚 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 57 | 銀魚鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 58 | 暗魚鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 59 | 緑魚鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 60 | 厚皮 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 61 | 隆起皮膚 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 62 | 荒皮 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 63 | 腹鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 64 | 薄つた | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 65 | 中つた | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 66 | 密つた | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 67 | 枯れつた | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 68 | 薄苔 | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 69 | 斑苔 | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 70 | 密苔 | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 71 | 黒苔 | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 72 | 割れ目草 | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 73 | 根元草 | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 74 | 屋上草 | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 75 | 壁面草 | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 76 | 雨だれ | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 77 | 黒ずみ | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 78 | 剥離 | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+| 79 | ひび | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
+
+## 適用と検証
+
+| 対象 | コード割当 | 描画確認・未達 |
+|---|---|---|
+| 地域地面・道路・路肩 | 砂利7、土5、草8、砂6、泥14、アスファルト4、コンクリ1を明示 | 未描画検証 |
+| 市街河川 | 13を明示 | 未描画検証 |
+| 建物外壁・屋根・窓 | つた64–66、苔68–71、草72–75または劣化76–79、屋根1、窓3 | 未描画検証、全細部への割当は未完 |
+| 動物 | speciesMaterial / actorTile による割当、トラ縞修正 | 全種の実機確認未実施、体表UV・部位別・解像度改善未完 |
+| 鳥群 | actorTile | 未描画検証 |
+| 植物・倒木・雪 | 8/11/15等 | 専用葉・幹・季節素材は不足 |
+| 終末ボス | 61暫定 | 専用素材なし |
+| 都市小物・特殊敵・災害・エフェクト | 一部暫定、専用素材未作成 | 未完 |
+| Canvas2D | 未対応 | 未完 |
+
+検査: JavaScript構文、明示材質ID、壁4面・屋根、トラ割当のコードテスト合格。公開版へのアクセスは作業環境DNS失敗。ブラウザのシェーダリンク、画像ロード、昼夜の実画面、スマホ性能は未確認。コードのみで完了扱いにしない。
