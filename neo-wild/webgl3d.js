@@ -758,8 +758,9 @@ function drawCommonAnimal3D(m,clock){
  const fx=(dx,dy)=>m.x+dx*c-dy*sn,fy=(dx,dy)=>m.y+dx*sn+dy*c;
  const fur=m.color||(t==="crow"?"#313b44":t==="snake"?"#587b50":"#977c62");
  const belly=m.belly||"#d2baa4";
- const orb=(dx,dy,z,rx,ry,rz,col)=>ellipsoid(fx(dx,dy),fy(dx,dy),z,rx,ry,rz,col,dir,8,5);
- const horn=(dx,dy,z,rx,ry,h,col)=>pyramid(fx(dx,dy),fy(dx,dy),z,rx,ry,h,col);
+ const part=(tile,fn)=>{const prev=actorDetail;if(prev&&tile!==undefined)actorDetail={...prev,id:tile};try{return fn()}finally{actorDetail=prev;}};
+ const orb=(dx,dy,z,rx,ry,rz,col,tile)=>part(tile,()=>ellipsoid(fx(dx,dy),fy(dx,dy),z,rx,ry,rz,col,dir,8,5));
+ const horn=(dx,dy,z,rx,ry,h,col,tile)=>part(tile,()=>pyramid(fx(dx,dy),fy(dx,dy),z,rx,ry,h,col));
  const gait=Math.sin((m.step||0)*.9+clock*1.1);
  if(t==="rat"){
   const startled=(m.flee||0)>0,resting=!!m.resting;
@@ -835,14 +836,14 @@ function drawCommonAnimal3D(m,clock){
    const x=r*(2.5-k*.48),y=Math.sin(k*.86+clock*.7)*r*.33;
    orb(x,y,r*.19,r*(.42-k*.022),r*(.28-k*.015),r*.20,k%2?fur:belly);
   }
-  if(lift>0)orb(r*.96,0,r*.30+lift*.45,r*.28,r*.30,r*.30,belly);
+  if(lift>0)orb(r*.96,0,r*.30+lift*.45,r*.28,r*.30,r*.30,belly,63);
   orb(r*(ready?1.33:striking?1.64:1.43),0,r*.23+lift,r*.52,r*.35,r*.23,fur);
-  for(const side of [-1,1])orb(r*(ready?1.56:1.66),side*r*.23,r*.35+lift,r*.06,r*.06,r*.07,"#f8e8b8");
-  horn(r*(ready?1.85:1.94),0,r*.16+lift,r*.15,r*.09,r*.12,"#bc8179");
+  for(const side of [-1,1])orb(r*(ready?1.56:1.66),side*r*.23,r*.35+lift,r*.06,r*.06,r*.07,"#f8e8b8",-1);
+  horn(r*(ready?1.85:1.94),0,r*.16+lift,r*.15,r*.09,r*.12,"#bc8179",-1);
   if(m.type==="venomSnake"){
    for(let k=0;k<6;k++)orb(r*(2.5-k*.67),Math.sin(k*.7)*r*.14,r*.44,r*.12,r*.35,r*.09,"#e8c34f");
-   for(const side of [-1,1])orb(r*1.61,side*r*.26,r*.39,r*.085,r*.075,r*.075,"#161b12");
-   horn(r*1.94,-r*.18,r*.13,r*.08,r*.07,r*.17,"#fff0bd");
+   for(const side of [-1,1])orb(r*1.61,side*r*.26,r*.39,r*.085,r*.075,r*.075,"#161b12",-1);
+   horn(r*1.94,-r*.18,r*.13,r*.08,r*.07,r*.17,"#fff0bd",-1);
   }
  }else if(t==="frog"){
   for(const side of [-1,1]){
