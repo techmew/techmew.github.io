@@ -369,17 +369,17 @@ function ellipsoid(x,y,z,rx,ry,rz,col,heading=0,segments=9,rings=5){z+=animalLif
 function standingGiantTreeMesh(t){
  const x=t.x,y=t.y,seed=Math.sin(x*.037+y*.021)*19.37;
  ellipsoid(x+18,y+15,1,51,28,1.3,"#193324",.28,8,3);
- ellipsoid(x,y,88,21,20,89,"#61503a",.15,11,6);
- ellipsoid(x,y,176,16,16,81,"#72573b",-.16,10,6);
+ withDetail(11,()=>ellipsoid(x,y,88,21,20,89,"#61503a",.15,11,6));
+ withDetail(11,()=>ellipsoid(x,y,176,16,16,81,"#72573b",-.16,10,6));
  for(let k=0;k<5;k++){
   const a=k*2.4+seed,dist=39+(k%3)*9,cx=x+Math.cos(a)*dist,cy=y+Math.sin(a)*dist;
-  ellipsoid((x+cx)*.5,(y+cy)*.5,206+k*5,13,14,37,"#594831",a,9,5);
-  ellipsoid(cx,cy,230+k*9,40+(k%2)*10,38+(k%3)*6,40,k%2?"#466d45":"#355f3d",a,9,5);
+  withDetail(11,()=>ellipsoid((x+cx)*.5,(y+cy)*.5,206+k*5,13,14,37,"#594831",a,9,5));
+  withDetail(8,()=>ellipsoid(cx,cy,230+k*9,40+(k%2)*10,38+(k%3)*6,40,k%2?"#466d45":"#355f3d",a,9,5));
  }
- ellipsoid(x,y,282,63,58,48,"#386540",.24,11,6);
+ withDetail(8,()=>ellipsoid(x,y,282,63,58,48,"#386540",.24,11,6));
  for(let k=0;k<5;k++){
   const a=k*TAU/5+seed;
-  ellipsoid(x+Math.cos(a)*18,y+Math.sin(a)*18,311,31,28,26,k%2?"#537c51":"#3b6a45",a,8,4);
+  withDetail(8,()=>ellipsoid(x+Math.cos(a)*18,y+Math.sin(a)*18,311,31,28,26,k%2?"#537c51":"#3b6a45",a,8,4));
  }
 }
 /* Earthquake debris: physically grounded fallen wood, with deterministic variation.
@@ -446,7 +446,7 @@ function fallenTreeMesh(e,worldYear){
  const ringPoint=(rad,i)=>[cap[0]+side[0]*rad*size*Math.cos(i*TAU/16),cap[1]+side[1]*rad*size*Math.cos(i*TAU/16),cap[2]+rad*size*Math.sin(i*TAU/16)];
  for(let ri=0;ri<rings.length-1;ri++){
   for(let i=0;i<16;i++){
-   quad(ringPoint(rings[ri],i),ringPoint(rings[ri],i+1),ringPoint(rings[ri+1],i+1),ringPoint(rings[ri+1],i),color(cols[ri]));
+   withDetail(12,()=>quad(ringPoint(rings[ri],i),ringPoint(rings[ri],i+1),ringPoint(rings[ri+1],i+1),ringPoint(rings[ri+1],i),color(cols[ri])));
   }
  }
  // Broken side branches sit in the ground, with twigs and uneven crown.
@@ -470,7 +470,7 @@ function fallenTreeMesh(e,worldYear){
     const at=point(branch.at+branch.len*(.45+j*.14),
      branch.side*branch.len*(.65+j*.11)+(j-1)*4,5+j*1.6);
     const crownColors=["#365e40","#476f46","#567b4e","#31593a"];
-    ellipsoid(at[0],at[1],at[2],(8+(j%2)*3)*size,(5.6+j*.5)*size,5.5*size,crownColors[(k+j)%4],angle+branch.side*.46,10,5);
+    withDetail(8,()=>ellipsoid(at[0],at[1],at[2],(8+(j%2)*3)*size,(5.6+j*.5)*size,5.5*size,crownColors[(k+j)%4],angle+branch.side*.46,10,5));
    }
   }
  }
