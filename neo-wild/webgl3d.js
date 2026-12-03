@@ -1265,8 +1265,9 @@ function drawRarePlayable3D(m,clock){
  const sizeFactor=young?.84:1;
  const r=(m.r||18)*sizeFactor,dir=m.dir||0,c=Math.cos(dir),sn=Math.sin(dir);
  const fx=(dx,dy)=>m.x+dx*c-dy*sn,fy=(dx,dy)=>m.y+dx*sn+dy*c;
- const orb=(dx,dy,z,rx,ry,rz,col,seg=8,ring=5)=>ellipsoid(fx(dx,dy),fy(dx,dy),z,rx,ry,rz,col,dir,seg,ring);
- const spike=(dx,dy,z,rx,ry,height,col)=>pyramid(fx(dx,dy),fy(dx,dy),z,rx,ry,height,col);
+ const part=(col,fn)=>{const prev=actorDetail;if(t==="shoebill"&&prev){const id=["#8a9088","#7a877d","#687b73","#ebd392","#171b1b","#c5bf9f","#afa88e","#dfd6b5","#797865","#8e8872","#e5ddba","#77735e","#656454","#6e7265"].includes(col)?-1:["#52656d","#667983"].includes(col)?47:["#8f9fa5","#aab6b8","#a2afb3"].includes(col)?32:43;actorDetail={...prev,id};}try{return fn()}finally{actorDetail=prev;}};
+ const orb=(dx,dy,z,rx,ry,rz,col,seg=8,ring=5)=>part(col,()=>ellipsoid(fx(dx,dy),fy(dx,dy),z,rx,ry,rz,col,dir,seg,ring));
+ const spike=(dx,dy,z,rx,ry,height,col)=>part(col,()=>pyramid(fx(dx,dy),fy(dx,dy),z,rx,ry,height,col));
  const move=clamp(Math.hypot(m.vx||0,m.vy||0)/190,0,1);
  // One stride per distance travelled; no idle paddling. Both step field names
  // are supported because wild NPCs and the controlled individual differ.
