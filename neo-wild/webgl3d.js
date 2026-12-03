@@ -1533,7 +1533,8 @@ function drawPenguinPlayable3D(m,clock){
  if(m.type!=="penguin")return false;
  const r=m.r||23,dir=m.dir||0,c=Math.cos(dir),s=Math.sin(dir);
  const X=(x,y)=>m.x+x*c-y*s,Y=(x,y)=>m.y+x*s+y*c;
- const orb=(x,y,z,a,b,h,col)=>ellipsoid(X(x,y),Y(x,y),z,a,b,h,col,dir,11,6);
+ const part=(id,fn)=>{const prev=actorDetail;if(prev)actorDetail={...prev,id};try{return fn()}finally{actorDetail=prev;}};
+ const orb=(x,y,z,a,b,h,col)=>part(col==="#eaece4"?34:["#d69b51","#f3f9ee","#111d23","#d7a26c"].includes(col)?-1:33,()=>ellipsoid(X(x,y),Y(x,y),z,a,b,h,col,dir,11,6));
  const speed=Math.hypot(Number(m.vx)||0,Number(m.vy)||0);
  const beat=Math.sin((m.steps||m.step||0)*3.9)*Math.min(1,speed/130);
  const slide=Math.max(0,Number(m.bellySlide)||0),slidePose=clamp(slide/.19,0,1);
@@ -1566,8 +1567,8 @@ function drawPenguinPlayable3D(m,clock){
  // Two-piece beak opens on each rapid strike; both parts follow the same head offset.
  const billReach=r*(1.04+headDrive/r+.16*jab);
  const billGap=r*.075*jab;
- pyramid(X(billReach,0),Y(billReach,0),headZ-r*.25+billGap,r*(.24+.13*jab),r*.14,r*.19,"#dda458");
- pyramid(X(billReach-r*.035,0),Y(billReach-r*.035,0),headZ-r*.35-billGap,r*(.20+.08*jab),r*.115,r*.105,"#bd793b");
+ part(-1,()=>pyramid(X(billReach,0),Y(billReach,0),headZ-r*.25+billGap,r*(.24+.13*jab),r*.14,r*.19,"#dda458"));
+ part(-1,()=>pyramid(X(billReach-r*.035,0),Y(billReach-r*.035,0),headZ-r*.35-billGap,r*(.20+.08*jab),r*.115,r*.105,"#bd793b"));
  orb(r*.83+headDrive,0,headZ-r*.30,r*.22,r*.29,r*.14,"#d7a26c");
  orb(-r*.94,0,bodyZ-r*.09,r*.34,r*.29,r*.23,"#21333b");
  return true;
