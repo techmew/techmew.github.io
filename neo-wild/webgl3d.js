@@ -1827,8 +1827,9 @@ function drawAquaticPlayable3D(m,clock){
  if(m.type!=="otter"&&m.type!=="carp")return false;
  const fish=m.type==="carp",r=m.r||16,angle=Number(m.dir)||0,c=Math.cos(angle),s=Math.sin(angle);
  const px=(x,y)=>m.x+x*c-y*s,py=(x,y)=>m.y+x*s+y*c;
- const orb=(x,y,z,a,b,h,color)=>ellipsoid(px(x,y),py(x,y),z,a,b,h,color,angle,11,7);
- const spike=(x,y,z,a,h,color)=>pyramid(px(x,y),py(x,y),z,a,a,h,color);
+ const part=(tile,fn)=>{const prev=actorDetail;if(prev&&tile!==undefined)actorDetail={...prev,id:tile};try{return fn()}finally{actorDetail=prev;}};
+ const orb=(x,y,z,a,b,h,color,tile)=>part(tile,()=>ellipsoid(px(x,y),py(x,y),z,a,b,h,color,angle,11,7));
+ const spike=(x,y,z,a,h,color,tile)=>part(tile,()=>pyramid(px(x,y),py(x,y),z,a,a,h,color));
  const effort=Math.min(1,Math.hypot(Number(m.vx)||0,Number(m.vy)||0)/160),swim=Math.max(0,Math.min(1,Number(m.swimVisual)||0));
  const beat=Math.sin((m.steps||m.step||0)*2.5+clock*1.2)*effort;
  if(fish){
@@ -1836,36 +1837,36 @@ function drawAquaticPlayable3D(m,clock){
   const gold="#96805d",shade="#746446",shine="#c2ad83";
   orb(0,0,r*.48,r*1.27,r*.63,r*.54,gold);
   orb(r*.78,0,r*.50,r*.67,r*.51,r*.46,shine);
-  orb(r*1.25,0,r*.42,r*.28,r*.33,r*.20,"#8c7358");
+  orb(r*1.25,0,r*.42,r*.28,r*.33,r*.20,"#8c7358",-1);
   for(const side of [-1,1]){
-   orb(r*.92,side*r*.35,r*.59,r*.10,r*.07,r*.075,"#252626");
-   orb(r*.40,side*r*.60,r*.27+beat*r*.08,r*.53,r*.11,r*.085,shade);
-   spike(-r*.14,side*r*.45,r*.20,r*.18,-r*.27,shade);
+   orb(r*.92,side*r*.35,r*.59,r*.10,r*.07,r*.075,"#252626",-1);
+   orb(r*.40,side*r*.60,r*.27+beat*r*.08,r*.53,r*.11,r*.085,shade,-1);
+   spike(-r*.14,side*r*.45,r*.20,r*.18,-r*.27,shade,-1);
   }
   for(let i=0;i<5;i++)orb(-r*.66+i*r*.37,0,r*.88+Math.sin(i*.6)*r*.06,r*.15,r*.14,r*.10,shine);
-  spike(-r*.36,0,r*.97,r*.37,r*.63,shade);
+  spike(-r*.36,0,r*.97,r*.37,r*.63,shade,-1);
   const tailY=beat*r*.29;
   orb(-r*1.33,tailY,r*.46,r*.55,r*.16,r*.19,gold);
-  for(const side of [-1,1])spike(-r*1.95,tailY+side*r*.32,r*.45,r*.28,r*.49,shade);
+  for(const side of [-1,1])spike(-r*1.95,tailY+side*r*.32,r*.45,r*.28,r*.49,shade,-1);
   for(let i=-2;i<=2;i++)orb(-r*.53+i*r*.35,-r*.48,r*.68,r*.11,r*.045,r*.055,i%2?shade:shine);
  }else{
   // Otter: sleek, low swimmer with paddle feet and long muscular tail.
   const fur="#6d5545",belly="#c8ac8e",wetBody=swim?r*.07:0;
   orb(-r*.17,0,r*.46-wetBody,r*1.28,r*.49,r*.43,fur);
-  orb(r*.42,0,r*.33-wetBody,r*.78,r*.39,r*.28,belly);
+  orb(r*.42,0,r*.33-wetBody,r*.78,r*.39,r*.28,belly,25);
   for(const front of [-1,1])for(const side of [-1,1]){
    const wave=Math.sin((m.steps||m.step||0)*3.1+(front===side?0:Math.PI))*effort;
    orb(front*r*.64+wave*r*.18,side*r*.43,r*(.15+.08*Math.max(0,wave)),r*.25,r*.19,r*.18,fur);
    orb(front*r*.85+wave*r*.14,side*r*.50,r*.08,r*.24,r*.20,r*.09,"#4c3d34");
   }
   orb(r*.92,0,r*.49-wetBody,r*.58,r*.47,r*.39,fur);
-  orb(r*1.29,0,r*.32-wetBody,r*.47,r*.31,r*.25,belly);
+  orb(r*1.29,0,r*.32-wetBody,r*.47,r*.31,r*.25,belly,25);
   for(const side of [-1,1]){
    orb(r*.87,side*r*.38,r*.79-wetBody,r*.17,r*.17,r*.19,fur);
-   orb(r*1.22,side*r*.30,r*.55-wetBody,r*.085,r*.07,r*.08,"#182023");
-   for(let n=-1;n<=1;n++)orb(r*1.52,side*r*(.19+n*.10),r*.30,r*.22,r*.015,r*.013,"#e6ddd0");
+   orb(r*1.22,side*r*.30,r*.55-wetBody,r*.085,r*.07,r*.08,"#182023",-1);
+   for(let n=-1;n<=1;n++)orb(r*1.52,side*r*(.19+n*.10),r*.30,r*.22,r*.015,r*.013,"#e6ddd0",-1);
   }
-  orb(r*1.65,0,r*.28-wetBody,r*.13,r*.15,r*.09,"#332826");
+  orb(r*1.65,0,r*.28-wetBody,r*.13,r*.15,r*.09,"#332826",-1);
   for(let j=0;j<7;j++)orb(-r*(1.23+j*.29),Math.sin(j*.44+clock*1.4)*r*.17*swim,r*(.36-j*.035),r*(.30-j*.023),r*(.20-j*.015),r*(.19-j*.014),fur);
  }
  return true;
