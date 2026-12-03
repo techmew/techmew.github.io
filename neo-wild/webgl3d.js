@@ -2986,21 +2986,21 @@ function render(o){
     const x=prop.x,y=prop.y;
     if(prop.type==="car"){
      const horiz=Math.abs(prop.dir)<.5,w=horiz?70:38,h=horiz?38:70;
-     box(x-w/2,y-h/2,2,w,h,16,prop.seed%2?"#7d6b60":"#63726c","#88928b");
-     box(x-w*.24,y-h*.34,18,w*.48,h*.68,17,"#50646b","#6a8080");
+     materialBox(0,x-w/2,y-h/2,2,w,h,16,prop.seed%2?"#7d6b60":"#63726c","#88928b");
+     materialBox(3,x-w*.24,y-h*.34,18,w*.48,h*.68,17,"#50646b","#6a8080");
      for(const side of [-1,1])for(const back of [-1,1])
-      box(x+side*w*.34-6,y+back*h*.44-6,0,12,12,12,"#1e282b","#363c3a");
+      materialBox(10,x+side*w*.34-6,y+back*h*.44-6,0,12,12,12,"#1e282b","#363c3a");
     }else if(prop.type==="bicycle"){
-     for(const side of [-1,1])box(x+side*13-7,y-6,1,14,12,13,"#34403f","#778986");
-     box(x-16,y-2,10,32,4,5,"#9aab9e","#aebfb1");
+     for(const side of [-1,1])materialBox(10,x+side*13-7,y-6,1,14,12,13,"#34403f","#778986");
+     materialBox(0,x-16,y-2,10,32,4,5,"#9aab9e","#aebfb1");
     }else if(prop.type==="vending"){
-     box(x-14,y-10,1,28,20,42,"#885b53","#b57960");
-     box(x-11,y-11,15,21,4,21,"#acc4bd","#d6d6c3");
+     materialBox(0,x-14,y-10,1,28,20,42,"#885b53","#b57960");
+     materialBox(3,x-11,y-11,15,21,4,21,"#acc4bd","#d6d6c3");
     }else if(prop.type==="barrier"){
-     box(x-19,y-4,3,38,8,13,"#c59e6c","#ebc288");
+     materialBox(12,x-19,y-4,3,38,8,13,"#c59e6c","#ebc288");
     }else{
-     box(x-2,y-2,0,4,4,43,"#52655f","#8e9585");
-     box(x-13,y-3,28,26,6,19,"#67817a","#a2aca0");
+     materialBox(0,x-2,y-2,0,4,4,43,"#52655f","#8e9585");
+     materialBox(0,x-13,y-3,28,26,6,19,"#67817a","#a2aca0");
     }
    }
    detailScope=0;const staticVertices=meshData.subarray(0,meshLength);
