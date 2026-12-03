@@ -130,7 +130,7 @@ function loadDetailAtlas(){
  };
  upload();
  ['environment','mammal','bird','reptile_aquatic','building_overgrowth'].forEach((name,i)=>{
-  const img=new Image(),hi=i===0||i===1||i===4;detailLoadState[name]="loading";
+  const img=new Image(),hi=true;detailLoadState[name]="loading";
   img.onload=()=>{if(detailTexture!==tex||gl.isContextLost())return;try{
    ctx.drawImage(img,(i%4)*256,Math.floor(i/4)*256,256,256);upload();
    detailLoadState[name]=img.naturalWidth+"x"+img.naturalHeight;

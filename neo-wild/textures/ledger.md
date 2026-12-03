@@ -1,8 +1,8 @@
 # WILD RECLAIM テクスチャ適用台帳
 
-更新: 2026-12-03 / material7
+更新: 2026-12-03 / material8
 
-原本5枚（各1254×1254）を目視照合。GitHubには軽量版を登録済み。以下はゼロ始まりのグローバル素材ID（行優先）。画像保存・原本内容の目視確認とコード割当を区別し、GPU表示確認は未実施。鳥類・爬虫類等は128pxアトラス（1タイル32px）。環境・壁面・哺乳類は256pxアトラス（1タイル64px）。拡大しただけで原画像の解像度が増えたとは判定しない。
+原本5枚（各1254×1254）を目視照合。GitHubには軽量版を登録済み。以下はゼロ始まりのグローバル素材ID（行優先）。画像保存・原本内容の目視確認とコード割当を区別し、GPU表示確認は未実施。全5系統の優先配信素材を256pxアトラス（1タイル64px）に統一。旧128px JPEGは読み込み失敗時の代替として維持。拡大しただけで原画像の解像度が増えたとは判定しない。
 
 | ID | 素材 | 配信ファイル | 作成・保存 | 原本目視 |
 |---:|---|---|---|---|
@@ -38,38 +38,38 @@
 | 29 | 鹿斑 | textures/mammal_atlas_256.webp | 済 | 確認 |
 | 30 | 灰茶毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
 | 31 | 白毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
-| 32 | 灰羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 33 | 黒羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 34 | 白羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 35 | 茶羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 36 | 斑点羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 37 | 綿羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 38 | 光沢羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 39 | 縞羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 40 | 淡羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 41 | 茶斑羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 42 | 白黒羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 43 | 青灰羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 44 | 緑羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 45 | 赤茶羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 46 | クリーム羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 47 | 暗灰羽 | textures/bird_atlas.jpg | 済 | 確認 |
-| 48 | 細鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 49 | ワニ鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 50 | 大鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 51 | 粒鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 52 | 縞蛇鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 53 | 甲羅 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 54 | 緑両生類皮膚 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 55 | 斑両生類皮膚 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 56 | 暗斑皮膚 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 57 | 銀魚鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 58 | 暗魚鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 59 | 緑魚鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 60 | 厚皮 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 61 | 隆起皮膚 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 62 | 荒皮 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
-| 63 | 腹鱗 | textures/reptile_aquatic_atlas.jpg | 済 | 確認 |
+| 32 | 灰羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 33 | 黒羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 34 | 白羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 35 | 茶羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 36 | 斑点羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 37 | 綿羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 38 | 光沢羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 39 | 縞羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 40 | 淡羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 41 | 茶斑羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 42 | 白黒羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 43 | 青灰羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 44 | 緑羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 45 | 赤茶羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 46 | クリーム羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 47 | 暗灰羽 | textures/bird_atlas_256.webp | 済 | 確認 |
+| 48 | 細鱗 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 49 | ワニ鱗 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 50 | 大鱗 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 51 | 粒鱗 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 52 | 縞蛇鱗 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 53 | 甲羅 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 54 | 緑両生類皮膚 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 55 | 斑両生類皮膚 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 56 | 暗斑皮膚 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 57 | 銀魚鱗 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 58 | 暗魚鱗 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 59 | 緑魚鱗 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 60 | 厚皮 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 61 | 隆起皮膚 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 62 | 荒皮 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
+| 63 | 腹鱗 | textures/reptile_aquatic_atlas_256.webp | 済 | 確認 |
 | 64 | 薄つた | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
 | 65 | 中つた | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
 | 66 | 密つた | textures/building_overgrowth_atlas_256.webp | 済 | 確認 |
@@ -94,7 +94,7 @@
 | 地域地面・道路・路肩 | 砂利7、土5、草8、砂6、泥14、アスファルト4、コンクリ1を明示 | 未描画検証 |
 | 市街河川 | 13を明示 | 未描画検証 |
 | 建物外壁・屋根・窓 | つた64–66、苔68–71、草72–75または劣化76–79、屋根1、窓3 | 未描画検証、全細部への割当は未完 |
-| 動物 | speciesMaterial / actorTile による割当、トラ縞修正 | 全種の実機確認未実施、体表UV・部位別・解像度改善未完 |
+| 動物 | speciesMaterial / actorTile による割当、トラ縞修正 | 全種の実機確認未実施、体表UV・部位別割当改善未完（既存3系統は64px化） |
 | 鳥群 | actorTile | 未描画検証 |
 | 植物・倒木・雪 | 8/11/15等 | 専用葉・幹・季節素材は不足 |
 | 終末ボス | 61暫定 | 専用素材なし |
@@ -111,3 +111,6 @@
 
 ### material7
 哺乳類原本1254×1254を目視確認し、Lanczosで256×256へ縮小、WebPに再圧縮（3164 bytes）。既存32×32タイルの拡大ではなく原本から64×64タイルを生成。Git blob SHA `1af89f82cab58e7bb74a6b80b565a3327bf5f8ad` を原本変換ファイルと照合。ロード処理を256px版優先、従来JPEGへのフォールバック付きに変更。既存の種別割当・モデル形状は維持。JS構文と模擬画像ロード経路を検証。鳥・爬虫類原本の高解像度版のGitHub登録は未達。実際のシェーダリンク・GPU描画・性能・公開版反映は未確認（公開サイトDNS失敗）。
+
+### material8
+鳥類・爬虫類/両生類/魚類の原本各1254×1254を目視照合。Lanczosで各256×256に変換しWebP品質15で再圧縮（鳥3068 bytes、爬虫類等2970 bytes）。各16タイルの元画像から64px化し、元画像からの再変換ファイルとGit blob SHAを照合。鳥 `4f0c4e7d203d7edf3796baffeb9d4518fd42c67f`、爬虫類等 `594e29db01b35fd6e35d8130a091aa3ecd85f500`。全5系統のWebPを優先ロードし従来JPEGへのフォールバックを維持。GPUアトラスは1024×512のまま。種別割当・モデル形状・操作は変更しない。JS構文、5系統の模擬ロード・配置座標・フォールバック経路を検証。公開版DNS解決失敗、実GPUリンク・昼夜描画・モバイル性能・部位別UVは未検証。専用素材不足および全対象の適用完了判定は未達。
