@@ -1445,7 +1445,8 @@ function drawPlayableFrog3D(m,clock){
  const young=m.age==="若い"||m.ageStage==="young",male=m.sex==="オス"||m.sex==="male";
  const r=(m.r||29)*(young?.83:1),dir=Number(m.dir)||0,c=Math.cos(dir),sn=Math.sin(dir);
  const fx=(x,y)=>m.x+x*c-y*sn,fy=(x,y)=>m.y+x*sn+y*c;
- const orb=(x,y,z,rx,ry,rz,col,seg=10,ring=6)=>ellipsoid(fx(x,y),fy(x,y),z,rx,ry,rz,col,dir,seg,ring);
+ const smooth=new Set(["#e6d39a","#151e1b","#f7efd2","#4a3631","#d49391","#b96573","#d7838d","#e49fa0","#9ddb82","#b7a66b","#a2d47c","#b4a06b"]);
+ const orb=(x,y,z,rx,ry,rz,col,seg=10,ring=6)=>{const prev=actorDetail;if(prev&&smooth.has(col))actorDetail={...prev,id:-1};try{return ellipsoid(fx(x,y),fy(x,y),z,rx,ry,rz,col,dir,seg,ring)}finally{actorDetail=prev;}};
  const spike=(x,y,z,w,h,col)=>pyramid(fx(x,y),fy(x,y),z,w,w,h,col);
  const skin=tree?"#62bd65":"#879748",dark=tree?"#34915a":"#5c6535",belly=tree?"#d5e5ad":"#d4b777";
  const speed=Math.hypot(Number(m.vx)||0,Number(m.vy)||0),motion=Math.min(1,speed/150);
