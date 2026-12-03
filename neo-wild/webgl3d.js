@@ -1906,6 +1906,7 @@ function drawPlayableBird3D(m,clock){
 // beyond the existing dynamic buffer. Rendered at elephant radius x5.
 function worldEndMesh(m,clock){
  animalLift=0;
+ const plain=(...args)=>{const prev=actorDetail;if(prev)actorDetail={...prev,id:-1};try{return ellipsoid(...args)}finally{actorDetail=prev;}};
  const x=m.x,y=m.y,r=Math.max(80,Math.min(345,Number(m.r)||345));
  const dir=m.dir||0,cz=window.WildMountain?.height(x,y)||0;
  const exposed=m.worldEndOpening>0,bodyZ=cz+r*(exposed?.54:.68),attack=Number(m.worldEndCharge)||0;
@@ -1914,15 +1915,15 @@ function worldEndMesh(m,clock){
  const attackPhase=Math.max(0,Math.floor(Number(m.worldEndAttackPhase)||0))%3;
  const warningTargets=Array.isArray(m.worldEndThreats)?m.worldEndThreats.filter(t=>
   Number.isFinite(t?.x)&&Number.isFinite(t?.y)&&Number.isFinite(t?.radius)&&t.radius>0):[];
- ellipsoid(x,y,cz+2,r*1.16,r*.95,2.2,"#04060b",dir,12,3);
+ plain(x,y,cz+2,r*1.16,r*.95,2.2,"#04060b",dir,12,3);
  ellipsoid(x,y,bodyZ,r*.95,r*.79,r*.64,"#09090e",dir,14,8);
  ellipsoid(x-r*.13,y+r*.02,bodyZ+r*.18,r*.70,r*.66,r*.49,"#11101a",dir,12,7);
  // A single enormous pale eye on the facing side. No mouth or second eye.
  const fx=Math.cos(dir),fy=Math.sin(dir);
  const eyeX=x+fx*r*.70,eyeY=y+fy*r*.70,eyeZ=bodyZ+r*.42;
- ellipsoid(eyeX,eyeY,eyeZ,r*(exposed?.26:.21),r*.17,r*(exposed?.25:.20),exposed?"#ffb55d":"#f2eadf",dir,10,6);
- ellipsoid(eyeX+fx*r*.065,eyeY+fy*r*.065,eyeZ-r*.005,r*.105,r*.09,r*.105,"#39303d",dir,9,6);
- ellipsoid(eyeX+fx*r*.106,eyeY+fy*r*.106,eyeZ+r*.015,r*.053,r*.049,r*.056,"#080710",dir,8,5);
+ plain(eyeX,eyeY,eyeZ,r*(exposed?.26:.21),r*.17,r*(exposed?.25:.20),exposed?"#ffb55d":"#f2eadf",dir,10,6);
+ plain(eyeX+fx*r*.065,eyeY+fy*r*.065,eyeZ-r*.005,r*.105,r*.09,r*.105,"#39303d",dir,9,6);
+ plain(eyeX+fx*r*.106,eyeY+fy*r*.106,eyeZ+r*.015,r*.053,r*.049,r*.056,"#080710",dir,8,5);
  // Eight tentacles now aim and wind up toward the actual warned impact zones.
  for(let i=0;i<8;i++){
   const a=dir+i*Math.PI/4,ca=Math.cos(a),sa=Math.sin(a);
@@ -1946,12 +1947,12 @@ function worldEndMesh(m,clock){
  }
  if(attack>0){
   // Eye and crown signal the last quarter of the existing 2.2s windup.
-  ellipsoid(eyeX+fx*r*.13,eyeY+fy*r*.13,eyeZ+r*.015,
+  plain(eyeX+fx*r*.13,eyeY+fy*r*.13,eyeZ+r*.015,
    r*(.07+.035*strikePulse),r*(.06+.03*strikePulse),r*.07,
    strikeProgress>.73?"#ffb78d":"#c86d63",dir,8,5);
   for(let i=0;i<3;i++){
    const a=clock*.6+i*Math.PI*2/3;
-   ellipsoid(x+Math.cos(a)*r*.34,y+Math.sin(a)*r*.34,
+   plain(x+Math.cos(a)*r*.34,y+Math.sin(a)*r*.34,
     cz+r*(1.16+.13*strikePulse),r*.095,r*.085,r*.11,
     attackPhase===2?"#c85c74":"#b16b69",dir,7,4);
   }
