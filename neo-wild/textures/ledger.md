@@ -1,8 +1,8 @@
 # WILD RECLAIM テクスチャ適用台帳
 
-更新: 2026-12-03 / material6
+更新: 2026-12-03 / material7
 
-原本5枚（各1254×1254）を目視照合。GitHubには軽量版を登録済み。以下はゼロ始まりのグローバル素材ID（行優先）。画像保存・原本内容の目視確認とコード割当を区別し、GPU表示確認は未実施。128pxアトラスの動物素材は1タイル32px、256pxアトラスの環境・壁面は1タイル64px。拡大しただけで原画像の解像度が増えたとは判定しない。
+原本5枚（各1254×1254）を目視照合。GitHubには軽量版を登録済み。以下はゼロ始まりのグローバル素材ID（行優先）。画像保存・原本内容の目視確認とコード割当を区別し、GPU表示確認は未実施。鳥類・爬虫類等は128pxアトラス（1タイル32px）。環境・壁面・哺乳類は256pxアトラス（1タイル64px）。拡大しただけで原画像の解像度が増えたとは判定しない。
 
 | ID | 素材 | 配信ファイル | 作成・保存 | 原本目視 |
 |---:|---|---|---|---|
@@ -22,22 +22,22 @@
 | 13 | 川面 | textures/environment_atlas_256.webp | 済 | 確認 |
 | 14 | 泥 | textures/environment_atlas_256.webp | 済 | 確認 |
 | 15 | 雪 | textures/environment_atlas_256.webp | 済 | 確認 |
-| 16 | 灰毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 17 | 茶毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 18 | 淡茶毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 19 | 赤毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 20 | 縞毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 21 | 黒毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 22 | 灰長毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 23 | 斑点毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 24 | 茶縞毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 25 | 白茶毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 26 | 長毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 27 | 粗毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 28 | シマウマ縞 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 29 | 鹿斑 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 30 | 灰茶毛 | textures/mammal_atlas.jpg | 済 | 確認 |
-| 31 | 白毛 | textures/mammal_atlas.jpg | 済 | 確認 |
+| 16 | 灰毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 17 | 茶毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 18 | 淡茶毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 19 | 赤毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 20 | 縞毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 21 | 黒毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 22 | 灰長毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 23 | 斑点毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 24 | 茶縞毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 25 | 白茶毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 26 | 長毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 27 | 粗毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 28 | シマウマ縞 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 29 | 鹿斑 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 30 | 灰茶毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
+| 31 | 白毛 | textures/mammal_atlas_256.webp | 済 | 確認 |
 | 32 | 灰羽 | textures/bird_atlas.jpg | 済 | 確認 |
 | 33 | 黒羽 | textures/bird_atlas.jpg | 済 | 確認 |
 | 34 | 白羽 | textures/bird_atlas.jpg | 済 | 確認 |
@@ -108,3 +108,6 @@
 
 ### material6
 立木の幹・枝に樹皮11、樹冠に草8（葉専用素材の暫定代用）を明示。倒木の切断面は木材12、残存葉は草8、幹は従来の樹皮11。形状・物理・季節条件は維持。JS構文検証済み。実描画・性能・動物素材高解像度化は未確認・未完。
+
+### material7
+哺乳類原本1254×1254を目視確認し、Lanczosで256×256へ縮小、WebPに再圧縮（3164 bytes）。既存32×32タイルの拡大ではなく原本から64×64タイルを生成。Git blob SHA `1af89f82cab58e7bb74a6b80b565a3327bf5f8ad` を原本変換ファイルと照合。ロード処理を256px版優先、従来JPEGへのフォールバック付きに変更。既存の種別割当・モデル形状は維持。JS構文と模擬画像ロード経路を検証。鳥・爬虫類原本の高解像度版のGitHub登録は未達。実際のシェーダリンク・GPU描画・性能・公開版反映は未確認（公開サイトDNS失敗）。
