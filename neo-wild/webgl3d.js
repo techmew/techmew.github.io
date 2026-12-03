@@ -207,7 +207,7 @@ function withDetail(id,fn){const old=forcedDetail;forcedDetail=id;try{return fn(
 const speciesMaterial={
  cat:20,strayCat:20,manul:22,fox:19,wildFox:19,tibetanFox:18,wolf:22,alpha:22,oneEyedWolf:22,albinoWolf:31,
  dog:17,wildDog:24,raccoonDog:24,tanuki:24,badger:22,rat:16,rabbit:18,weasel:17,otter:17,boar:27,giantBoar:27,
- deer:29,giantMoose:17,serow:22,mountainGoat:25,blackBear:21,oldBear:17,lion:18,giantLion:18,tiger:20,whiteTiger:20,
+ deer:29,giantMoose:17,serow:22,mountainGoat:25,blackBear:21,oldBear:17,lion:18,giantLion:18,tiger:20,whiteTiger:31,
  cheetah:23,hyena:23,giantHyena:23,giraffe:23,zebra:28,blackPanther:21,giantBuffalo:27,
  gorilla:21,giantGorilla:21,macaque:26,chimpanzee:21,hedgehog:27,armadillo:50,
  elephant:60,giantElephant:60,hippo:60,giantHippo:60,rhino:60,
