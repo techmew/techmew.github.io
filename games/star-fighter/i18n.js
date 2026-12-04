@@ -9,7 +9,7 @@
   'ja':{},
   'en':{
    lang:'English',
-   difficulty:'Difficulty',easy:'Easy',normal:'Normal',hard:'Hard',
+   localeLabel:'Language',difficulty:'Difficulty',easy:'Easy',normal:'Normal',hard:'Hard',
    title:'⌂ Title',help:'Controls ?',swipe:'Swipe to maneuver precisely',
    quickHint:'Move with left pad; weapons auto-fire. NOVA and upgrade buttons are on the right.\nChoose rewards and routes mid-flight by moving vertically.\nChange Easy / Normal / Hard at any time above.',
    firstStart:'Launch in portrait',landscapeStart:'Launch in landscape',
@@ -34,15 +34,16 @@
  let locale='ja';
  try{if(localStorage.getItem(KEY)==='en')locale='en'}catch(_){}
  const originals=new Map();
+ const originalHtml=new Map();
  const staticText=[
   ['.difficulty-choice > span','difficulty'],
+  ['.language-choice > span','localeLabel'],
   ['#difficultySelect option[value="easy"]','easy'],
   ['#difficultySelect option[value="normal"]','normal'],
   ['#difficultySelect option[value="hard"]','hard'],
   ['#titleReturnBtn','title'],
   ['#helpBtn','help'],
   ['.touch-pad-center small','swipe'],
-  ['.quick-hint','quickHint'],
   ['#sfShareSampleBtn','sharing'],
   ['#sfShareDownload','saveImage'],
   ['#sfShareImageCopy','copyImage'],
@@ -69,7 +70,11 @@
    const result=locale==='en'?t(key):originals.get(node);
    if(node.textContent!==result)node.textContent=result;
   }
-  const hint=$('.quick-hint');if(hint)hint.style.whiteSpace='pre-line';
+  const hint=$('.quick-hint');if(hint){
+   if(!originalHtml.has(hint))originalHtml.set(hint,hint.innerHTML);
+   if(locale==='en'){hint.textContent=t('quickHint');hint.style.whiteSpace='pre-line'}
+   else {hint.innerHTML=originalHtml.get(hint);hint.style.whiteSpace='normal'}
+  }
   const start=$('#landscapeStartBtn');
   if(start){
    if(!originals.has(start))originals.set(start,start.innerHTML);
