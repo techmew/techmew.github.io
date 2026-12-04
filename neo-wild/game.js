@@ -5161,7 +5161,7 @@ function drinkWildWater(m,sp,dt,spotted,playerDistance){
  if(playerDistance<320)label(m.x,m.y-m.r-24,"水を飲む","#b5e8f1");
  return {vx:0,vy:0};
 }
-function animalRemains(m){const n=species[m.type].food;return {x:m.x,y:m.y,r:Math.max(9,m.r*.78),type:"corpse",animalType:m.type,amount:n,initialAmount:n,ttl:150,phase:rnd(0,6)};}
+function animalRemains(m){const n=species[m.type].food;return {x:m.x,y:m.y,r:Math.max(9,m.r*.78),type:"corpse",animalType:m.type,boneTier:boneTierFor(m),amount:n,initialAmount:n,ttl:150,phase:rnd(0,6)};}
 
 function claimPredatorKill(killer,prey){
  const corpse=animalRemains(prey);
@@ -5220,12 +5220,46 @@ function eatClaimedKill(m,sp,dt,playerDistance){
 // Own-kill reservation prevents scavenger theft, but remaining meat is public
 // once the feeding session ends or its 24-second lease expires.
 const BONE_LIFETIME=45; // Seconds of actual unpaused game time.
-function toBones(c){c.type="bones";c.amount=0;c.ttl=BONE_LIFETIME;}
+const BONE_XP_RATE=Object.freeze({small:.05,normal:.05,large:.10,dinosaur:.15,boss:.25});
+const BONE_SIZE=Object.freeze({small:.7,normal:1,large:1.5,dinosaur:2,boss:3});
+function boneTierFor(m){
+ const type=String(m.animalType||m.type||"");
+ if(m.strongBoss||m.worldEndBoss||type==="worldEnd"||/^(giant(?!TreeFrog)|alpha$|oldBear$|blackPanther$|oneEyedWolf$|whiteTiger$)/i.test(type))return "boss";
+ if(m.dinosaur||species[type]?.dinosaur||/dinosaur|tyrann|tricerat|raptor|brachio|stego|spino|ankyl|allosaur|恐竜/i.test(type))return "dinosaur";
+ if(["elephant","hippo","rhino","giraffe","zebra","gorilla","lion","tiger","blackBear","bear","crocodile","moose","bison"].includes(type)||Number(m.r)>=35)return "large";
+ return ["rat","rabbit","frog","pigeon","crow","hedgehog","snake"].includes(type)?"small":"normal";
+}
+function bonePileTier(c){return Object.prototype.hasOwnProperty.call(BONE_XP_RATE,c.boneTier)?c.boneTier:boneTierFor(c);}
+function toBones(c){c.type="bones";c.amount=0;c.ttl=BONE_LIFETIME;c.boneTier=bonePileTier(c);c.boneSize=BONE_SIZE[c.boneTier];}
+function boneGrowthAvailable(c){
+ return !!c&&c.type==="bones"&&c.ttl>0&&(c.boneCount??3)>0&&!!c.animalType&&!!species[c.animalType]&&!c.boneXpClaimed;
+}
+function nearestGrowthBone(){
+ if(!P||P.hp<=0||P.flying||P.jumpTime>0||P.pounceTime>0||P.groundZ>12)return null;
+ let best=null,reach=P.r+34;
+ for(const c of carcasses){
+  if(!boneGrowthAvailable(c))continue;
+  const gap=dist(P,c);
+  if(gap<=reach&&!lineBlocked(P,c)){best=c;reach=gap;}
+ }
+ return best;
+}
+function claimBoneCollectionXp(c){
+ if(!P||!boneGrowthAvailable(c))return 0;
+ const amount=Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(c)]));
+ c.boneXpClaimed=true;
+ if(!awardCombatXp(amount)){c.boneXpClaimed=false;return 0;}
+ c.boneCount=(c.boneCount??3)-1;
+ if(c.boneCount<=0){const i=carcasses.indexOf(c);if(i>=0)carcasses.splice(i,1);}
+ label(c.x,c.y-50,"BONE +"+amount+" DNA","#ffd28a");
+ playEffect("collect",{volume:.18});
+ checkCombatLevelUp();saveAuto();return amount;
+}
 function normalizeRemains(c){
  if(!c||typeof c!=="object")return;
  c.claimedBy=typeof c.claimedBy==="string"&&c.claimedBy.length<80?c.claimedBy:null;
  c.claimUntil=Number.isFinite(c.claimUntil)?Math.max(0,c.claimUntil):0;
- if(c.type==="bones")c.ttl=clamp(Number.isFinite(c.ttl)?c.ttl:BONE_LIFETIME,0,BONE_LIFETIME);
+ if(c.type==="bones"){c.ttl=clamp(Number.isFinite(c.ttl)?c.ttl:BONE_LIFETIME,0,BONE_LIFETIME);c.boneTier=bonePileTier(c);c.boneSize=BONE_SIZE[c.boneTier];c.boneXpClaimed=c.boneXpClaimed===true;}
  if(c.type==="corpse"&&(!Number.isFinite(c.initialAmount)||c.initialAmount<=0))
   c.initialAmount=Math.max(1,Number(c.amount)||1);
 }
@@ -5733,6 +5767,7 @@ function drawEquippedWeapon2D(actor){
 
 function contextAction(longPress=false){
  if(mode!=="play"||!P||isControlBlocked())return;
+ if(!longPress){const bone=nearestGrowthBone();if(bone&&claimBoneCollectionXp(bone)>0)return;}
  const lesson=window.WildFirstSteps?.status?.();
  if(!longPress&&lesson?.active&&["hunt","meal"].includes(lesson.kind)&&nearbyFood()&&P.eatCD<=0){
   P.eatCD=.34;eat();return;
@@ -5881,13 +5916,11 @@ function resolveBoneEnemyHit(m,shot){
  else if(!species[m.type].prey)m.flee=0;
  emitCombatFX("hit",P.type,"melee",m.x,m.y,theta,1.6,5,m.r,m.groundZ||0);
  blood(m.x,m.y,"#ffe0a0",12,145);label(m.x,m.y-m.r-20,"-"+damage,"#ffe5b4");
- if(m.hp<=0)kill(m,true);
- else awardBoneXp(1,m);
+ if(m.hp<=0)kill(m);
  return damage;
 }
 function boneImpactFeedback(point,destroyed,isUfo){
  if(!P)return;
- if(isUfo)awardBoneXp(destroyed?5:2,point);
  if(dist(P,point)>700)return;
  shake=Math.max(shake,destroyed?10:isUfo?8:7);
  playEffect("impact",{volume:destroyed?.30:.24,rate:isUfo?.76:.9});
@@ -6229,12 +6262,7 @@ function awardCombatXp(amount){
   }
  return true;
 }
-function awardBoneXp(amount,point){
- if(!awardCombatXp(amount))return;
- label(point.x,point.y-50,"BONE +"+amount+" DNA","#ffd28a");
- checkCombatLevelUp();saveAuto();
-}
-function kill(m,boneKill=false){
+function kill(m){
  // A defeated entity grants exactly one carcass, trophy, XP reward and bestiary entry.
  if(!m||m.hp>0||m._killRegistered)return;
  m._killRegistered=true;
@@ -6268,11 +6296,9 @@ function kill(m,boneKill=false){
   notify("強敵を討伐："+material+"の希少素材を獲得");
  }
  const windDNA=m.windStalkReward?Math.max(1,Math.round(species[m.type].xp*.25)):0;
-  const baseDNA=species[m.type].xp;
-  const boneDNA=boneKill?Math.max(1,Math.round(baseDNA)):0;
-  const earnedDNA=baseDNA+windDNA+boneDNA;
+  const earnedDNA=species[m.type].xp+windDNA;
   awardCombatXp(earnedDNA);
-  label(m.x,m.y-50,(boneKill?"BONE ":"")+"+"+earnedDNA+" DNA"+(windDNA?"（風下狩猟）":""),boneKill?"#ffd28a":"#9aeac7");
+  label(m.x,m.y-50,"+"+earnedDNA+" DNA"+(windDNA?"（風下狩猟）":""),"#9aeac7");
  checkCombatLevelUp();
  if(kills===3||kills===9)notify("狩猟成功 / 食物連鎖が変化する");
  checkMission();
@@ -6284,7 +6310,6 @@ function kill(m,boneKill=false){
   saveAuto();
   window.WildBossRoster?.queueOffer?.(pendingBossRecruit);
  }
- if(boneKill)saveAuto();
 }
 let pendingBossRecruit=null;
 function presentQueuedBossRecruit(){
@@ -9650,7 +9675,7 @@ function syncHUD(hour){
   const cache=nearestWeaponScrap(95);
   const cacheAction=cache?.guardState==="engaged"?(scrapOpening(cache,scrapLivingGuardian(cache))?"今だ・奪取":cache.siegeTotal===1?"空振りを誘う":"番人を倒す"):
    cache?.guardState==="pending"?"番人を誘い出す":cache?"ガラクタを拾う":null;
-  contextLabel.textContent=cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearestTerritoryPost()?"縄張り":"行動";}
+  contextLabel.textContent=nearestGrowthBone()?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(nearestGrowthBone())])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearestTerritoryPost()?"縄張り":"行動";}
   $("kill-line").textContent="HUNT "+String(kills).padStart(2,"0");
  $("score-line").textContent="SCORE "+String(Math.floor(elapsed*4+kills*88+(P.level-1)*110+totalScore)).padStart(6,"0");
  $("combo-line").textContent=P.comboTimer>0&&P.combo>1?"COMBO ×"+P.combo:"";
@@ -10138,7 +10163,7 @@ function drawItem(c){
  if(terrainZ>0)ctx.translate(VIEW.c*terrainZ*.93*cameraZoom/VIEW_DET,-VIEW.a*terrainZ*.93*cameraZoom/VIEW_DET);
  ctx.fillStyle="#081a1694";ctx.beginPath();ctx.ellipse(1,5,Math.max(16,(c.r||9)*1.6),8,0,0,TWO);ctx.fill();
  if(c.type==="corpse"||c.type==="bones"){
-  const r=Math.max(15,Math.min(36,(c.r||9)*1.28)),fur=species[c.animalType]?.color||"#988b78";
+  const r=c.type==="bones"?18*(c.boneSize||1):Math.max(15,Math.min(36,(c.r||9)*1.28)),fur=species[c.animalType]?.color||"#988b78";
   const fraction=clamp(Number(c.amount)/Math.max(1,Number(c.initialAmount)||Number(c.amount)||1),0,1);
   ctx.save();ctx.rotate(c.phase||0);ctx.lineCap="round";
   if(c.type==="bones"){
@@ -11601,7 +11626,7 @@ function keyDown(e){
  }
  if(k==="l")act("jump");
  if(k==="r")act("instinct");
- if(k==="e"){if(mode==="play"&&P&&nearestWeaponScrap(95))contextAction(false);else act("eat");}if(k==="g")act("carry");if(k==="h")act("den");
+ if(k==="e"){if(mode==="play"&&P&&(nearestGrowthBone()||nearestWeaponScrap(95)))contextAction(false);else act("eat");}if(k==="g")act("carry");if(k==="h")act("den");
  if(k==="escape"&&mode==="map")toggleWorldMap();else if(k==="p"||k==="escape")togglePause();
  if(k==="f")fullScreen();if(k==="m")toggleWorldMap();if(k==="-"||k==="_")adjustZoom(-.13);if(k==="="||k==="+")adjustZoom(.13);
 }
