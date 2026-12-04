@@ -355,6 +355,7 @@ let pounceTouchConsumed=false,keyboardDashToken=0;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),rnd=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const VIEW={a:.94,b:.20,c:-.28,d:.68};
 let VIEW_DET=VIEW.a*VIEW.d-VIEW.b*VIEW.c;
+const CAMERA_ZOOM_MIN=.2,CAMERA_ZOOM_MAX=1.6;
 let cameraYaw=0,cameraZoom=.8,guideWisp=null,guideGoal=null;
 function updateCameraView(){
  const cs=Math.cos(cameraYaw),sn=Math.sin(cameraYaw),z=cameraZoom;
@@ -1988,7 +1989,7 @@ function start(newWorld=false){
  scoreRunId=createScoreRunId();
  // Only the first ever playthrough displays tutorial milestones; retry never repeats them.
  previouslyOnboardedAtRunStart=automaticTutorialShown;
- bossPresenceUntil=0;lastBossPresenceAt=-1e9;deathSequenceTime=0;window.WildAudio?.resetDeathFade?.();$("hud").style.opacity="";autosaveClock=0;audioTick=0;mode="play";show("");cameraYaw=0;cameraZoom=.8;guideWisp=null;guideGoal=null;updateCameraView();$('zoom-level').textContent='80%';$("world-map").classList.add("hidden");elapsed=newWorld?NEW_WORLD_START_ELAPSED:loadWorldChronicle().elapsed;day=1+Math.floor(elapsed/85);kills=0;meals=0;hiddenHold=0;tutorialHuntBase=0;tutorialStashBase=0;expedition=1;freeStep=0;freeTarget=0;questReady=false;mission=debugTutorialSession?0:7;missionComplete=!debugTutorialSession;
+ bossPresenceUntil=0;lastBossPresenceAt=-1e9;deathSequenceTime=0;window.WildAudio?.resetDeathFade?.();$("hud").style.opacity="";autosaveClock=0;audioTick=0;mode="play";show("");cameraYaw=0;cameraZoom=.8;guideWisp=null;guideGoal=null;updateCameraView();$("world-map").classList.add("hidden");elapsed=newWorld?NEW_WORLD_START_ELAPSED:loadWorldChronicle().elapsed;day=1+Math.floor(elapsed/85);kills=0;meals=0;hiddenHold=0;tutorialHuntBase=0;tutorialStashBase=0;expedition=1;freeStep=0;freeTarget=0;questReady=false;mission=debugTutorialSession?0:7;missionComplete=!debugTutorialSession;
  // New games start in free survival, never require 4 popup quests to unlock exploration.
  gameIntroPending=!!newWorld&&!gameIntroSeen&&!debugTutorialSession;
  firstStepsPending=!!newWorld&&!debugTutorialSession&&!window.WildFirstSteps?.done?.();
@@ -2506,8 +2507,8 @@ function restoreSnapshot(snapshot){
   birdFlocks=snapshot.birdFlocks.filter(normalizeBirdRoost);
  }
  cameraYaw=Number.isFinite(snapshot.camera?.yaw)?snapshot.camera.yaw:0;
- cameraZoom=clamp(Number.isFinite(snapshot.camera?.zoom)?snapshot.camera.zoom:.8,.47,1.6);
- updateCameraView();$("zoom-level").textContent=Math.round(cameraZoom*100)+"%";
+ cameraZoom=clamp(Number.isFinite(snapshot.camera?.zoom)?snapshot.camera.zoom:.8,CAMERA_ZOOM_MIN,CAMERA_ZOOM_MAX);
+ updateCameraView();
  cam.x=clamp(Number.isFinite(snapshot.camera?.x)?snapshot.camera.x:P.x-vw/2,0,Math.max(0,WORLD.w-vw));
  cam.y=clamp(Number.isFinite(snapshot.camera?.y)?snapshot.camera.y:P.y-vh/2,0,Math.max(0,WORLD.h-vh));
  huntTarget=null;ambushTarget=null;huntSlowUntil=0;pounceStreaks.length=0;$("hunt-cinematic").classList.remove("show");guideWisp=null;guideGoal=null;guideCache=null;particles=[];popups=[];autosaveClock=0;
@@ -4388,7 +4389,7 @@ function drawCombatFX(){
  if(mode==="dying"||mode==="over")return;
  if(!combatFX.length){drawMacaqueStones();return;}
  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
- const zoom=Math.max(.5,Math.min(1.7,cameraZoom));
+ const zoom=clamp(cameraZoom,CAMERA_ZOOM_MIN,CAMERA_ZOOM_MAX);
  for(const fx of combatFX){
   if(fx.time<0)continue; // Second strike is delayed: left then right, never simultaneous.
   const u=Math.max(0,Math.min(1,fx.time/fx.last)),fade=Math.pow(1-u,1.2);
@@ -11129,7 +11130,7 @@ function drawDeathVignette(){
 const snowTiles2D=new Map();
 let tileSnowAmount=-1;
 function drawWorldSnow2D(snow,viewX,viewY){
- const mountain=MOUNTAIN,step=64,margin=Math.max(vw,vh)*.92+125;
+ const mountain=MOUNTAIN,step=64,margin=Math.max(vw,vh)*.92*Math.max(1,.8/cameraZoom)+125;
  const alpineInView=!!mountain?.snowCover&&viewX+vw+margin>=10100&&viewX-margin<=mountain.EAST&&viewY+vh+margin>=2600&&viewY-margin<=5100;
  if(snow<=.06&&!alpineInView)return;
  const sx=Math.max(0,Math.floor((viewX-margin)/step)*step),sy=Math.max(0,Math.floor((viewY-margin)/step)*step);
@@ -11219,10 +11220,10 @@ function drawScene(){
  const entities=mobs.filter(m=>visible(m.x,m.y,70));if(P&&!P._ufoAbducted)entities.push(P);
  ctx.save();ctx.translate(vw/2,vh/2);ctx.transform(VIEW.a,VIEW.b,VIEW.c,VIEW.d,0,0);ctx.translate(-x-vw/2,-y-vh/2);
  if(!use3D){
-  const farLeft=Math.max(0,Math.floor((x-vw*.7)/180)*180-180),farTop=Math.max(0,Math.floor((y-vh*1.3)/180)*180-180);
+  const spread=Math.max(1,.8/cameraZoom),farLeft=Math.max(0,Math.floor((x-vw*.7*spread)/180)*180-180),farTop=Math.max(0,Math.floor((y-vh*1.3*spread)/180)*180-180);
  for(const [x,y,w,h,col] of BIOME_AREAS){ctx.fillStyle=col;ctx.fillRect(x,y,w,h);}
  MOUNTAIN?.draw2D(ctx,visible);
- for(let xx=farLeft;xx<x+vw*1.8+180;xx+=180)for(let yy=farTop;yy<y+vh*2.3+180;yy+=180){
+ for(let xx=farLeft;xx<Math.min(WORLD.w,x+vw*1.8*spread+180);xx+=180)for(let yy=farTop;yy<Math.min(WORLD.h,y+vh*2.3*spread+180);yy+=180){
   const n=noise(xx/180,yy/180);ctx.fillStyle=n>.5?"#536a4214":"#b6a8850a";ctx.beginPath();ctx.ellipse(xx+78,yy+65,75+n*30,45+n*19,n,0,TWO);ctx.fill();
  }
  roadDraw();
@@ -12308,9 +12309,7 @@ miniControl.addEventListener("keydown",e=>{
 });
 
 $("map-close").addEventListener("click",toggleWorldMap);
-function adjustZoom(delta){if(mode!=="play")return;cameraZoom=clamp(Math.round((cameraZoom+delta)*100)/100,.47,1.6);updateCameraView();$("zoom-level").textContent=Math.round(cameraZoom*100)+"%";}
-$("zoom-out").addEventListener("click",()=>adjustZoom(-.13));
-$("zoom-in").addEventListener("click",()=>adjustZoom(.13));
+function adjustZoom(delta){if(mode!=="play"||!Number.isFinite(delta))return;cameraZoom=clamp(Math.round((cameraZoom+delta)*100)/100,CAMERA_ZOOM_MIN,CAMERA_ZOOM_MAX);updateCameraView();}
 document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>{if(mode!=="upgrade")return;const up=b.dataset.upgrade;
  if(up==="fang")P.damage=Math.round(P.damage*1.25);else if(up==="fleet")P.speed=Math.round(P.speed*1.15);else{P.maxHp+=30;P.hp=Math.min(P.maxHp,P.hp+65)}
  mode="play";show("");notify("適応完了 / "+b.querySelector("b").textContent);playEffect("level")
@@ -12417,8 +12416,8 @@ gameSurface.addEventListener("pointermove",e=>{
  else if(orbitPointers.size===2){
   const gap=cameraPointerGap();
   if(lastPinchDistance>12&&gap>12){
-   cameraZoom=clamp(cameraZoom*gap/lastPinchDistance,.47,1.6);
-   updateCameraView();$("zoom-level").textContent=Math.round(cameraZoom*100)+"%";
+   cameraZoom=clamp(cameraZoom*gap/lastPinchDistance,CAMERA_ZOOM_MIN,CAMERA_ZOOM_MAX);
+   updateCameraView();
   }
   lastPinchDistance=gap;
  }

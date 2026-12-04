@@ -3050,7 +3050,7 @@ function render(o){
   // Overscan preserves continuous edges when the camera moves within a sector.
   const snowSector=256,snowCellX=Math.floor(cam.x/snowSector),snowCellY=Math.floor(cam.y/snowSector);
   const snowAnchorX=snowCellX*snowSector,snowAnchorY=snowCellY*snowSector;
-  const snowViewMargin=vh*.85+250+snowSector;
+  const snowViewMargin=vh*.85+Math.max(vw,vh)*.85*Math.max(0,.8/(o.cameraZoom||.8)-1)+250+snowSector;
   const alpineInView=typeof snowMountain?.snowCover==="function"
    &&snowAnchorX+vw+snowViewMargin>=10100&&snowAnchorX-snowViewMargin<=13600
    &&snowAnchorY+vh+snowViewMargin>=2600&&snowAnchorY-snowViewMargin<=5100;
@@ -3359,7 +3359,7 @@ function render(o){
   gl.uniform2f(ucenter,cam.x+vw/2+quakeX,cam.y+vh/2+quakeY);
   gl.uniform2f(usize,vw,vh);
   gl.uniform4f(uview,VIEW.a,VIEW.b,VIEW.c,VIEW.d);
-   gl.uniform1f(uzoom,clamp(o.cameraZoom||1,.47,1.6));
+   gl.uniform1f(uzoom,clamp(o.cameraZoom||1,.2,1.6));
   gl.uniform1f(unight,night);gl.uniform3f(utint,profile.tint[0],profile.tint[1],profile.tint[2]);
   const vision=o.nightVision;
   gl.uniform4f(unightVision,P?.x||0,P?.y||0,P?.dir||0,vision?.range||1);
