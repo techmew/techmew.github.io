@@ -752,9 +752,9 @@ function updateRunResult(kind){
  set('resultRoutes',G.routeHistory.map(r=>'S'+String(r.stage).padStart(2,'0')+' '+(r.risk?localText('高危険','HIGH RISK'):localText('補給','SUPPLY'))+' · '+displayText(r.route)).join(' / ')||localText('分岐なし','No branches'));
  set('resultRewards',G.rewardHistory.map(r=>'S'+String(r.stage+1).padStart(2,'0')+' '+displayText(r.name)).join(' / ')||localText('獲得なし','No rewards'));
 }
-function showOverlay(kind){
- if(kind!=='win'&&kind!=='over')window.StarFighterResultShare?.reset();
- $('sfShareSampleBtn').hidden=kind!=='title';
+function showOverlay(kind,preserveShare=false){
+ if(!preserveShare&&kind!=='win'&&kind!=='over')window.StarFighterResultShare?.reset();
+ if(!preserveShare)$('sfShareSampleBtn').hidden=kind!=='title';
  updateRunResult(kind);
  // Reset old scroll offsets when reopening title, pause and results.
  ui.overlay.scrollTop=0;
@@ -772,8 +772,9 @@ function showOverlay(kind){
 }
 
 window.addEventListener('starfighter:locale',()=>{
- if(G.mode==='title'||G.mode==='paused'||G.mode==='over'||G.mode==='win')showOverlay(G.mode==='paused'?'pause':G.mode);
+ if(G.mode==='title'||G.mode==='paused'||G.mode==='over'||G.mode==='win')showOverlay(G.mode==='paused'?'pause':G.mode,true);
  else window.StarFighterLocale?.apply();
+ window.StarFighterResultShare?.refreshLocale();
  $('sidePauseBtn').innerHTML=G.mode==='paused'?localText('▶ <span>再開</span>','▶ <span>RESUME</span>'):localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');
  if(!gpStatus.hidden)gpStatus.textContent=localText('GAMEPAD 接続中','GAMEPAD CONNECTED');
  applySoundMix();updateDebugModeControls();updateHud();
