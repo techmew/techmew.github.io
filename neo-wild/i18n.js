@@ -100,6 +100,34 @@ const additionalFormats=[
 
 
 const extendedFormats=[
+ [/^(.+)\n(.+)$/,m=>m[0].split("\n").map(translate).join("\n")],
+ [/^骨\s*×\s*(\d+)$/,m=>"Bones ×"+m[1]],
+ [/^☠ 毒\s*(\d+)秒｜生命が減少$/,m=>"☠ Poison "+m[1]+"s | HP draining"],
+ [/^装備：(.+) \/ ボス攻撃\+([\d.]+)%$/,m=>"Equipped: "+translate(m[1])+" / Boss damage +"+m[2]+"%"],
+ [/^(.+)\s+Lv\.(\d+)$/,m=>translate(m[1])+" Lv."+m[2]],
+ [/^(.+) LV(\d+)$/,m=>translate(m[1])+" Lv."+m[2]],
+ [/^(確保|未確保)\s+(.+)$/,m=>(m[1]==="確保"?"Secured: ":"Unclaimed: ")+translate(m[2])],
+ [/^空き枠ガチャ（初期残り\s*(\d+)・放流券\s*(\d+)）$/,m=>"Empty slot draw ("+m[1]+" free, "+m[2]+" release tickets)"],
+ [/^初期ガチャ残り\s*(\d+)体・放流補充券\s*(\d+)枚。最大3体まで。$/,m=>"Free draws: "+m[1]+" · Release tickets: "+m[2]+". Maximum 3 animals."],
+ [/^(.+)の名前$/,m=>translate(m[1])+"'s name"],
+ [/^(.+)を野生に放ちますか？ この個体は所有に戻せません。ガチャ券を1枚補充します。野生では強化個体として再登場します。(.*)$/,m=>"Release "+displayAnimalName(m[1])+"? This animal cannot return to your roster. Gain one draw ticket. It may return stronger in the wild."+ (m[2]?" "+translate(m[2]):"")],
+ [/^最後の個体なので次はガチャから再出発します。$/,()=> "This is your last animal. Your next run starts with a draw."],
+ [/^ランダム開始地点：(.+)。地図で巣と探索場所を確認$/,m=>"Random starting location: "+translate(m[1])+". Check the map for dens and exploration sites."],
+ [/^現在地：(.+)$/,m=>"Location: "+translate(m[1])],
+ [/^東部踏破\s*(\d+)\/(\d+)$/,m=>"Eastern trail "+m[1]+"/"+m[2]],
+ [/^水中探索\s*(\d+)\/(\d+)$/,m=>"Underwater exploration "+m[1]+"/"+m[2]],
+ [/^水中補給\s*(.+)$/,m=>"Underwater supply "+translate(m[1])],
+ [/^補給地点\s*(.+)$/,m=>"Supply point "+translate(m[1])],
+ [/^東部探索\s*(.+)$/,m=>"Eastern exploration "+translate(m[1])],
+ [/^ガラクタ番人 残り\s*(\d+)体：(.+)$/,m=>"Salvage guardians left: "+m[1]+" · "+translate(m[2])],
+ [/^番人撃破！ 残り\s*(\d+)体を倒すとガラクタ解放$/,m=>"Guardian defeated! Defeat "+m[1]+" more to unlock salvage."],
+ [/^武器装備：(.+)$/,m=>"Weapon equipped: "+translate(m[1])],
+ [/^ガラクタ鑑定：(.+)$/,m=>"Salvage identified: "+translate(m[1])],
+ [/^能力継承：(.+)$/,m=>"Inherited ability: "+translate(m[1])],
+ [/^(.+)を操作中$/,m=>"Playing as "+translate(m[1])],
+ [/^獲得\s*(\d+)$/,m=>"Unlocked "+m[1]],
+ [/^骨\s*×\s*(\d+)$/,m=>"Bones ×"+m[1]],
+
  [/^天候変化：(.+)$/,m=>`Weather changed: ${translate(m[1])}`],
  [/^([春夏秋冬])\s*(\d{1,2})月$/,m=>`${translate(m[1])} · Month ${m[2]}`],
 
@@ -261,7 +289,7 @@ function textNode(n){
 function attrs(n){
  if(n.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName))return;
  let cache=storedAttrs.get(n);if(!cache){cache=new Map();storedAttrs.set(n,cache)}
- for(const key of ["aria-label","title","placeholder"]){
+ for(const key of ["aria-label","title","placeholder","alt"]){
   if(!n.hasAttribute(key))continue;
   const raw=n.getAttribute(key),old=cache.get(key);
   if(locale==="ja"){if(old&&raw===old.en)n.setAttribute(key,old.ja);continue}
@@ -298,7 +326,7 @@ let translationObserver=null;
 function observeLanguage(){
  if(!translationObserver)return;
  translationObserver.disconnect();
- if(locale==="en")translationObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","placeholder"]});
+ if(locale==="en")translationObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","placeholder","alt"]});
 }
 function setLanguage(next){
  if(next!=="en"&&next!=="ja")return false;
@@ -346,7 +374,7 @@ refresh();
     const parent=node.parentElement;
     if(parent&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(parent.tagName)&&!parent.closest(".hidden,[hidden]"))addText(node.nodeValue);
    }else if(node.nodeType===1&&!node.closest(".hidden,[hidden]")){
-    for(const key of ["aria-label","title","placeholder"])if(node.hasAttribute(key))addText(node.getAttribute(key));
+    for(const key of ["aria-label","title","placeholder","alt"])if(node.hasAttribute(key))addText(node.getAttribute(key));
    }
   }
   return [...remaining];

@@ -3979,3 +3979,858 @@ window.WildI18nPhrases = [
 ["○で食べる・調べる","Eat or interact"],
 ["食料・ガラクタの近くで○／E。巣では食料庫を開く","Press Action or E near food and scrap; at a den, open the pantry"]
 ];
+
+window.WildI18nPhrases.push(...[
+ [
+  "もうひとつの地球",
+  "Another Earth"
+ ],
+ [
+  "ここは、もうひとつの地球。",
+  "This is another Earth."
+ ],
+ [
+  "人類の文明が崩れ、動物たちが生きる世界。",
+  "Human civilization has fallen, and wildlife has reclaimed the world."
+ ],
+ [
+  "世界の外にいるあなた",
+  "Beyond This World"
+ ],
+ [
+  "あなたの使命は、この世界を救うこと。",
+  "Your mission is to save this world."
+ ],
+ [
+  "しかし、あなた自身は直接干渉できない。",
+  "But you cannot intervene directly."
+ ],
+ [
+  "動物アバター",
+  "Animal Avatars"
+ ],
+ [
+  "動物をアバターとして操り、",
+  "Take control of an animal avatar."
+ ],
+ [
+  "あなたの意志で世界の未来を変えよう。",
+  "Change the future of this world through your actions."
+ ],
+ [
+  "生き延びろ",
+  "Survive"
+ ],
+ [
+  "飢餓、獣の攻撃、そして自然災害。",
+  "Hunger, hostile wildlife, and natural disasters await."
+ ],
+ [
+  "あらゆる脅威を乗り越え、生き延びろ。",
+  "Overcome every threat and stay alive."
+ ],
+ [
+  "強くなれ",
+  "Grow Stronger"
+ ],
+ [
+  "探索し、経験を積み、武器を集めよ。",
+  "Explore, gain experience, and collect weapons."
+ ],
+ [
+  "来たる戦いに備えて強くなれ。",
+  "Grow stronger for the battle ahead."
+ ],
+ [
+  "セカイノオワリ",
+  "The End of the World"
+ ],
+ [
+  "この世の終わり",
+  "The End of the World"
+ ],
+ [
+  "100年後、「セカイノオワリ」が現れる。",
+  "In 100 years, the End of the World will appear."
+ ],
+ [
+  "その存在を倒し、パラレルワールドの崩壊を防げ。",
+  "Defeat it and save this parallel world from destruction."
+ ],
+ [
+  "世界の物語を見る",
+  "Watch the Opening Story"
+ ],
+ [
+  "タイトルへ戻る",
+  "Return to Title"
+ ],
+ [
+  "冒険を始める",
+  "Begin Adventure"
+ ],
+ [
+  "ゲームの目的",
+  "Game Objective"
+ ],
+ [
+  "100年後の終末に備えて生き残れ",
+  "Survive and prepare for the end in 100 years"
+ ],
+ [
+  "直接干渉できないパラレルワールドで動物アバターとして生き延び、100年後に現れる巨大ボス「セカイノオワリ」（この世の終わり）を倒し、世界の崩壊を防ごう。",
+  "Survive as an animal avatar in a parallel world you cannot directly enter. Defeat the giant boss, the End of the World, after 100 years to save this world."
+ ],
+ [
+  "操作：○で食事・拾う、○長押しで運搬。死亡した動物は永久に失われます。",
+  "Tap ○ to eat or pick up items; hold ○ to carry. Animal death is permanent."
+ ],
+ [
+  "自由に探索できます",
+  "Explore freely"
+ ],
+ [
+  "目的",
+  "Objective"
+ ],
+ [
+  "火傷！",
+  "Burned!"
+ ],
+ [
+  "落雷で木が燃えた！",
+  "Lightning set a tree on fire!"
+ ],
+ [
+  "落雷予兆！ 逃げろ",
+  "Lightning incoming! Run!"
+ ],
+ [
+  "落雷！",
+  "Lightning strike!"
+ ],
+ [
+  "草に沈む郊外",
+  "Overgrown Suburbs"
+ ],
+ [
+  "北の原生林",
+  "Northern Primeval Forest"
+ ],
+ [
+  "峠の山道",
+  "Mountain Pass"
+ ],
+ [
+  "山道・渓谷",
+  "Mountain Trail and Gorge"
+ ],
+ [
+  "高地の水源",
+  "Highland Spring"
+ ],
+ [
+  "白峰の雪原",
+  "White Peak Snowfield"
+ ],
+ [
+  "獣道を越えて食料を見つける",
+  "Cross the animal trail to find food"
+ ],
+ [
+  "川を上流までたどった者だけが知る水場",
+  "A watering hole known only to those who follow the river upstream"
+ ],
+ [
+  "白峰の展望台",
+  "White Peak Lookout"
+ ],
+ [
+  "雪の山頂で世界の広がりを見渡す",
+  "Survey the world from the snowy summit"
+ ],
+ [
+  "奥山の洞窟",
+  "Remote Mountain Cave"
+ ],
+ [
+  "危険な暗闇の奥に残る生存の知恵",
+  "Survival knowledge hidden deep in the dangerous darkness"
+ ],
+ [
+  "桜坂駅周辺",
+  "Sakurazaka Station Area"
+ ],
+ [
+  "山道",
+  "Mountain Trail"
+ ],
+ [
+  "渓谷",
+  "Gorge"
+ ],
+ [
+  "雪山",
+  "Snowy Mountain"
+ ],
+ [
+  "朝霧川の水中",
+  "Asagiri River Underwater"
+ ],
+ [
+  "森の採食術",
+  "Forest Foraging"
+ ],
+ [
+  "空腹の進行をさらに10%軽減",
+  "Reduce hunger decay by a further 10%"
+ ],
+ [
+  "源流の持久力",
+  "Headwater Endurance"
+ ],
+ [
+  "スタミナ回復 +2/秒",
+  "Stamina recovery +2/s"
+ ],
+ [
+  "山稜の脚力",
+  "Ridge Runner"
+ ],
+ [
+  "移動速度 +4%",
+  "Movement speed +4%"
+ ],
+ [
+  "洞窟の生存力",
+  "Cave Survival"
+ ],
+ [
+  "最大生命 +14",
+  "Max HP +14"
+ ],
+ [
+  "原生林のねぐら",
+  "Forest Den"
+ ],
+ [
+  "山麓の岩陰",
+  "Foothill Rock Shelter"
+ ],
+ [
+  "渓谷の避難場所",
+  "Gorge Shelter"
+ ],
+ [
+  "雪山の岩陰",
+  "Snowy Mountain Shelter"
+ ],
+ [
+  "山麓の森",
+  "Foothill Forest"
+ ],
+ [
+  "山腹・渓谷",
+  "Mountain Slope and Gorge"
+ ],
+ [
+  "山頂の岩場",
+  "Rocky Summit"
+ ],
+ [
+  "山頂洞窟",
+  "Summit Cave"
+ ],
+ [
+  "未踏の探索地点",
+  "Undiscovered Site"
+ ],
+ [
+  "桜坂駅跡",
+  "Sakurazaka Station Ruins"
+ ],
+ [
+  "入口",
+  "Entrance"
+ ],
+ [
+  "屋内避難所",
+  "Indoor Shelter"
+ ],
+ [
+  "死骸",
+  "Carcass"
+ ],
+ [
+  "仲間",
+  "Companion"
+ ],
+ [
+  "潜伏中",
+  "Hidden"
+ ],
+ [
+  "危険な気配。攻撃範囲を見極めろ",
+  "Danger nearby. Watch its attack range."
+ ],
+ [
+  "洞窟制覇 +600",
+  "Cave conquered +600"
+ ],
+ [
+  "洞窟入口の物資",
+  "Cave Entrance Supplies"
+ ],
+ [
+  "落石の狭道",
+  "Rockfall Passage"
+ ],
+ [
+  "洞窟最奥の備蓄",
+  "Deep Cave Supplies"
+ ],
+ [
+  "落石の狭道を突破！ スタミナを消耗した",
+  "Rockfall passage cleared! Stamina depleted."
+ ],
+ [
+  "洞窟探検達成：食料・得点・ガチャ権を獲得",
+  "Cave explored: food, points and a draw ticket earned."
+ ],
+ [
+  "偽の足跡！",
+  "False tracks!"
+ ],
+ [
+  "東部の番人",
+  "Eastern Guardian"
+ ],
+ [
+  "武器保管庫が満杯です（240本）",
+  "Weapon storage is full (240 weapons)."
+ ],
+ [
+  "武器保管庫への保存に失敗しました。ガラクタはそのまま残します",
+  "Could not save the weapon. Salvage remains in place."
+ ],
+ [
+  "巣の武器保管庫で装備可能",
+  "Equip it at the den's weapon storage."
+ ],
+ [
+  "別の動物専用。全巣共通の保管庫へ格納",
+  "For another animal. Stored in shared weapon storage."
+ ],
+ [
+  "このガラクタは鑑定済みです。武器保管庫に保存されています",
+  "This salvage has already been identified and stored."
+ ],
+ [
+  "武器の装備状態を保存できませんでした",
+  "Could not save equipped weapon."
+ ],
+ [
+  "武器を外して保管庫に戻しました",
+  "Weapon unequipped and returned to storage."
+ ],
+ [
+  "保管庫を読み込めません。既存データは上書きしません",
+  "Cannot load storage. Existing data will not be overwritten."
+ ],
+ [
+  "右側のエリアでガラクタを探し、○で拾うと武器が鑑定されます。",
+  "Find salvage in the eastern area and press ○ to identify a weapon."
+ ],
+ [
+  "装備中",
+  "Equipped"
+ ],
+ [
+  "別キャラ専用",
+  "Other animal only"
+ ],
+ [
+  "装備する",
+  "Equip"
+ ],
+ [
+  "ガラクタ",
+  "Salvage"
+ ],
+ [
+  "○ 今だ・奪取",
+  "○ Grab now"
+ ],
+ [
+  "？ ガラクタ",
+  "? Salvage"
+ ],
+ [
+  "骨を拾った。もう一度攻撃で投げる",
+  "Bone collected. Attack again to throw."
+ ],
+ [
+  "丸まって防御！",
+  "Curl up to defend!"
+ ],
+ [
+  "針で防御！",
+  "Quill defense!"
+ ],
+ [
+  "地面を掻く爪撃！",
+  "Ground-raking claw strike!"
+ ],
+ [
+  "番人を全員撃破！ ガラクタを回収できる",
+  "All guardians defeated! Salvage is available."
+ ],
+ [
+  "どの巣でも備蓄可能",
+  "Can be stored at any den."
+ ],
+ [
+  "保存失敗。肉を戻した",
+  "Save failed. Meat restored."
+ ],
+ [
+  "供えた肉を受け取り、料理人が去った",
+  "The cook took the offered meat and left."
+ ],
+ [
+  "料理人が肉を鍋へ！ 8秒間、獣から鍋を守れ",
+  "The cook put meat in the pot! Guard it from wildlife for 8 seconds."
+ ],
+ [
+  "水面に着地・追跡を振り切る",
+  "Land on water and evade pursuit"
+ ],
+ [
+  "雨の跳躍！",
+  "Rain leap!"
+ ],
+ [
+  "野生の狩り：肉を回収できる",
+  "Wild hunt: meat available"
+ ],
+ [
+  "救助成功 DNA +8 / 持久力 +12",
+  "Rescue successful: DNA +8 / Stamina +12"
+ ],
+ [
+  "骨を投げる",
+  "Throw Bone"
+ ],
+ [
+  "装備武器なし",
+  "No weapon equipped"
+ ],
+ [
+  "水中探索",
+  "Underwater Exploration"
+ ],
+ [
+  "東部遠征",
+  "Eastern Expedition"
+ ],
+ [
+  "番人を倒す",
+  "Defeat guardian"
+ ],
+ [
+  "番人を誘い出す",
+  "Lure guardian"
+ ],
+ [
+  "ガラクタを拾う",
+  "Collect salvage"
+ ],
+ [
+  "長押し補給",
+  "Hold to resupply"
+ ],
+ [
+  "救助",
+  "Rescue"
+ ],
+ [
+  "遠目",
+  "Far"
+ ],
+ [
+  "広域",
+  "Wide"
+ ],
+ [
+  "水",
+  "Water"
+ ],
+ [
+  "食",
+  "Food"
+ ],
+ [
+  "操作練習完了。世界を探索しよう",
+  "Controls practice complete. Explore the world!"
+ ],
+ [
+  "BGMをオフにしました。",
+  "Music turned off."
+ ],
+ [
+  "BGM・環境音・効果音 ON",
+  "Music, ambience and SFX ON"
+ ],
+ [
+  "BGM・環境音・効果音 OFF",
+  "Music, ambience and SFX OFF"
+ ],
+ [
+  "現在地付近",
+  "Near current location"
+ ],
+ [
+  "飛びつき/回避",
+  "Pounce / Dodge"
+ ],
+ [
+  "全巣共通の武器保管庫",
+  "Shared Weapon Storage"
+ ],
+ [
+  "武器保管庫",
+  "Weapon Storage"
+ ],
+ [
+  "右側のエリア限定。落ちているガラクタは拾うまで中身が不明。強い武器ほど低確率。別の動物用も保管できます。",
+  "Salvage is found in the eastern area. Its contents are unknown until collected. Stronger weapons are rarer. Weapons for other animals can also be stored."
+ ],
+ [
+  "全巣共通の武器を確認中",
+  "Checking shared weapons"
+ ],
+ [
+  "武器一覧",
+  "Weapon List"
+ ],
+ [
+  "装備を外す",
+  "Unequip"
+ ],
+ [
+  "左スティックで少し歩く",
+  "Move a little with the left stick"
+ ],
+ [
+  "新規ゲームの操作動物：アカギツネ",
+  "New game animal: Red Fox"
+ ],
+ [
+  "明るい｜Carefree",
+  "Carefree"
+ ],
+ [
+  "音量設定",
+  "Volume Settings"
+ ],
+ [
+  "全体",
+  "Master"
+ ],
+ [
+  "環境音・風・木々",
+  "Ambience / Wind / Trees"
+ ],
+ [
+  "雨・雷・災害",
+  "Rain / Thunder / Disasters"
+ ],
+ [
+  "アクション効果音",
+  "Action SFX"
+ ],
+ [
+  "動物の声",
+  "Animal Calls"
+ ],
+ [
+  "足音",
+  "Footsteps"
+ ],
+ [
+  "メニュー操作音",
+  "Menu SFX"
+ ],
+ [
+  "楽曲クレジット",
+  "Music Credits"
+ ],
+ [
+  "。ゲーム用に音量調整・再エンコード。",
+  ". Volume adjusted and re-encoded for the game."
+ ],
+ [
+  "生存を再開する →",
+  "Resume Survival →"
+ ],
+ [
+  "編成画面を読み込めません。再読み込みしてください。",
+  "Could not load the roster. Please reload."
+ ],
+ [
+  "ゲームが起動できません。ページを再読み込みしてください。",
+  "Game failed to start. Please reload the page."
+ ],
+ [
+  "個体の採用に失敗しました。やり直してください",
+  "Recruitment failed. Please try again."
+ ],
+ [
+  "先にガチャ結果から個体を選択してください",
+  "Select an animal from the draw results first."
+ ],
+ [
+  "ガチャ権がありません。1体を野生に放つと1枚補充されます。",
+  "No draw tickets. Release an animal to earn one ticket."
+ ],
+ [
+  "＋か「ガチャで動物を選ぶ」を押して仲間を迎える。",
+  "Tap + or Draw Animals to recruit."
+ ],
+ [
+  "動物がいません。無料枠は使用済みです。上のボタンから新世界の開始を確認してください。",
+  "No animals left. Free draws have been used. Use the button above to confirm a new world."
+ ],
+ [
+  "動物を選択・ガチャ",
+  "Choose Animals / Draw"
+ ],
+ [
+  "ガチャで動物を選ぶ",
+  "Draw Animals"
+ ],
+ [
+  "ガチャ券なし・新世界の開始を確認",
+  "No tickets. Confirm a new world."
+ ],
+ [
+  "初期3体分は使用済み。放流券がなければ追加できません。「最初から」で新世界を開始できます。",
+  "The first three free draws are used. More animals require release tickets. Start a new game to begin a new world."
+ ],
+ [
+  "新しい世界でガチャ3体分を開始",
+  "Start a New World with Three Draws"
+ ],
+ [
+  "初期は合計3体のみ。以後の補充は野生へ1体放つごとに1枚。死亡では補充されません。",
+  "Only three initial draws. Release one animal to earn one more ticket. Death grants no tickets."
+ ],
+ [
+  "この個体を採用 →",
+  "Recruit This Animal →"
+ ],
+ [
+  "個体を保存しています…",
+  "Saving animal…"
+ ],
+ [
+  "ガチャ結果を保存できませんでした",
+  "Could not save draw results."
+ ],
+ [
+  "保存後に個体を確認できません。再試行してください",
+  "Could not verify saved animal. Please retry."
+ ],
+ [
+  "編成の保存を確認できません。端末の保存容量を確認してください",
+  "Could not verify roster save. Check device storage."
+ ],
+ [
+  "個体の保存に失敗しました",
+  "Could not save animal."
+ ],
+ [
+  "新世界でガチャ3体分を開始",
+  "Start New World with Three Draws"
+ ],
+ [
+  "ガチャ権が0枚です。最初の3体分が無料。追加分は野生に1体放つと1枚補充されます。死亡では補充されません。",
+  "No tickets remaining. The first three draws are free. Release an animal for one additional ticket; death grants none."
+ ],
+ [
+  "新世界初期化が完了していません",
+  "New world initialization is incomplete."
+ ],
+ [
+  "新世界の初期化を保存できませんでした",
+  "Could not save new world initialization."
+ ],
+ [
+  "旧式",
+  "Old"
+ ],
+ [
+  "改良",
+  "Improved"
+ ],
+ [
+  "極上",
+  "Superior"
+ ],
+ [
+  "伝説",
+  "Legendary"
+ ],
+ [
+  "所有済み・討伐0体",
+  "Owned · 0 defeated"
+ ],
+ [
+  "野生で発見・討伐0体",
+  "Sighted in the wild · 0 defeated"
+ ],
+ [
+  "未発見",
+  "Undiscovered"
+ ],
+ [
+  "食料庫を読み込めません。保存データを保護するため食料操作を控えてください",
+  "Cannot load the pantry. Avoid food transactions to protect your save."
+ ],
+ [
+  "食料庫を検証済みバックアップから復旧しました",
+  "Pantry recovered from a verified backup."
+ ],
+ [
+  "食料庫データが破損しています。上書きせずJSONバックアップを確認してください",
+  "Pantry data is corrupt. Check your JSON backup; do not overwrite it."
+ ],
+ [
+  "世界セーブと食料庫の数量が一致しません。JSONバックアップを保存して確認してください",
+  "World save and pantry amounts do not match. Export and check a JSON backup."
+ ],
+ [
+  "世界セーブと食料庫が不一致です。保存せずJSONバックアップを確認してください",
+  "World save and pantry disagree. Check the JSON backup before saving."
+ ],
+ [
+  "食料庫の数量が不正です。保存せずJSONバックアップを確認してください",
+  "Invalid pantry amount. Check the JSON backup before saving."
+ ],
+ [
+  "肉の取り出しを取り消しましたが食料庫の復元保存に失敗。JSONバックアップを確認してください",
+  "Meat withdrawal canceled, but pantry restoration could not be saved. Check your JSON backup."
+ ],
+ [
+  "世界セーブに失敗したため、肉の取り出しを取り消しました",
+  "World save failed; meat withdrawal canceled."
+ ],
+ [
+  "世界セーブ失敗のため食事を取り消しました。食料と体力を維持しました",
+  "World save failed. Meal canceled; food and HP preserved."
+ ],
+ [
+  "食料庫を保存できず、仲間の募集を中止しました",
+  "Could not save pantry; recruitment canceled."
+ ],
+ [
+  "食料庫の復元に失敗しました。JSONバックアップを確認してください",
+  "Pantry restoration failed. Check the JSON backup."
+ ],
+ [
+  "世界セーブに失敗したため、仲間と肉の消費を取り消しました",
+  "World save failed; recruitment and meat consumption canceled."
+ ],
+ [
+  "食事を取り消しましたが食料庫の復元保存に失敗。JSONバックアップを確認してください",
+  "Meal canceled, but pantry restoration failed. Check the JSON backup."
+ ],
+ [
+  "世界セーブに失敗したため食事を取り消しました。肉・満腹度・体力は維持しました",
+  "World save failed; meal canceled. Meat, hunger and HP preserved."
+ ],
+ [
+  "東部探索の保存に失敗。報酬を付与せず記録を維持しました",
+  "Eastern exploration save failed. Record preserved; no reward granted."
+ ],
+ [
+  "水中探索の保存に失敗。報酬を付与しません",
+  "Underwater exploration save failed; no reward granted."
+ ],
+ [
+  "渓谷の雨で足場が滑る。橋を越えて水源へ",
+  "Rain makes the gorge slippery. Cross the bridge to the spring."
+ ],
+ [
+  "雪山の冷気でスタミナ消耗。洞窟前に補給",
+  "Mountain cold drains stamina. Resupply before the cave."
+ ],
+ [
+  "水源の増水で持久力を消耗。周辺の獣にも注意",
+  "Rising headwaters drain stamina. Watch for nearby wildlife."
+ ],
+ [
+  "洞窟の強敵が接近。遮蔽物を使い、補給地点へ戻れる",
+  "A cave boss approaches. Use cover and retreat to the supply point."
+ ],
+ [
+  "記録を保存できませんでした。ブラウザの保存設定を確認してください。",
+  "Could not save records. Check your browser storage settings."
+ ],
+ [
+  "今回の記録は6位以下（TOP5は維持）",
+  "This run ranked below the top five. Best records retained."
+ ],
+ [
+  "生存開始",
+  "Survival begins"
+ ],
+ [
+  "未確認",
+  "Unconfirmed"
+ ],
+ [
+  "番人撃破：○でガラクタを鑑定",
+  "Guardian defeated: press ○ to identify salvage"
+ ],
+ [
+  "装備武器で強敵に挑む（ボス追加ダメージ）",
+  "Fight bosses with equipped weapons for bonus damage"
+ ],
+ [
+  "番人撃破済み：ガラクタを回収（○）",
+  "Guardian defeated: collect salvage (○)"
+ ],
+ [
+  "水路の安全な経路を探索",
+  "Find a safe route through the waterways"
+ ],
+ [
+  "獲物を追う / △・Jで攻撃",
+  "Chase prey / Attack with △ or J"
+ ],
+ [
+  "この世の終わり（最終ボス）",
+  "The End of the World (Final Boss)"
+ ],
+ [
+  "未解放。未踏地点を訪れると成長します",
+  "Locked. Discover new sites to progress."
+ ],
+ [
+  "左で移動・△/Y 連続攻撃　□/X 飛びつき・敵の予兆中は横回避・長押しダッシュ　×/A ジャンプ　×＋□ 同時押しで空中飛びつき（猫・狐・狼など11種）　ペンギン□で滑走頭突き＋高速くちばし連撃　○/B 食べる・くわえる（長押しで運搬）",
+  "Left stick: Move · △/Y: Combo · □/X: Pounce or dodge during enemy windup (hold to sprint) · ×/A: Jump · ×+□: Air pounce (11 species) · Penguin □: Slide headbutt and rapid peck · ○/B: Eat or pick up (hold to carry)"
+ ],
+ [
+  "□ 左：飛びつき。敵の予兆中は横回避。ジャンプ×と同時に押すと11種は空中飛びつき。ペンギンは滑走頭突きと高速くちばし連撃。長押しでダッシュ",
+  "□ Left: Pounce or dodge during enemy windup. Press with × for aerial pounce (11 species). Penguins slide and peck rapidly. Hold to sprint."
+ ],
+ [
+  "△ 上：連続攻撃。骨の近くで1回押すと拾い、もう一度で投げる。長押しでコンボ",
+  "△ Top: Combo attack. Press near a bone to pick it up; press again to throw. Hold for combos."
+ ],
+ [
+  "メニュー：十字キー・左スティックで選択、×/Aで決定、○/Bで戻る　｜　プレイ：△/Y 連続攻撃　□/X 飛びつき・敵の予兆中は横回避・長押しダッシュ　○/B 食べる/くわえる　×/A ジャンプ",
+  "Menu: D-pad or left stick to select, ×/A confirm, ○/B back. Play: △/Y combo, □/X pounce or dodge (hold to sprint), ○/B eat or carry, ×/A jump"
+ ]
+]);

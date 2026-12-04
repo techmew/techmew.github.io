@@ -340,7 +340,7 @@ function drawLightning(){
   ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.stroke();ctx.restore();
  }
  ctx.textAlign="center";ctx.font="bold 13px sans-serif";ctx.fillStyle="#fff4c7";
- ctx.fillText(e.countdown>0?"落雷予兆！ 逃げろ":"落雷！",p.x,p.y-radius-12);ctx.restore();
+ localizedCanvasText(ctx,"fillText",e.countdown>0?"落雷予兆！ 逃げろ":"落雷！",p.x,p.y-radius-12);ctx.restore();
 }
 // Presentation-only state: never stored in SAVE_SCHEMA=2.
 const DEATH_SEQUENCE_SECONDS=2.2;
@@ -909,9 +909,9 @@ function drawEastTrailScreenMarkers(){
  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign="center";ctx.textBaseline="middle";
  ctx.font="600 11px sans-serif";ctx.lineJoin="round";ctx.lineWidth=2.8;ctx.strokeStyle="#14221c";
  const caption=localizedCanvasLabel(nearest.name)+(arriving?"  +"+eastArrival.points:"");
- ctx.strokeText(caption,p.x,p.y-8);
+ localizedCanvasText(ctx,"strokeText",caption,p.x,p.y-8);
  ctx.fillStyle=known?"#c3ecd1":water?"#b6eaf3":"#ffe5a3";
- ctx.fillText(caption,p.x,p.y-8);
+ localizedCanvasText(ctx,"fillText",caption,p.x,p.y-8);
  if(arriving){
   const ground=projectGroundLabel(nearest.x,nearest.y);
   const t=age/1.8;
@@ -2790,7 +2790,7 @@ function drawBossThreats(entities){
   ctx.textAlign="center";ctx.textBaseline="bottom";
   ctx.font="900 12px sans-serif";ctx.lineWidth=3.2;ctx.strokeStyle="#1b1316";
   const name=STRONG_NAMES[m.type]||"強敵",by=m.y-m.r-58;
-  ctx.strokeText("強敵・"+name,m.x,by);ctx.fillStyle="#ffd0bd";ctx.fillText("強敵・"+name,m.x,by);
+  localizedCanvasText(ctx,"strokeText","強敵・"+name,m.x,by);ctx.fillStyle="#ffd0bd";localizedCanvasText(ctx,"fillText","強敵・"+name,m.x,by);
   const width=76;ctx.fillStyle="#301c22";ctx.fillRect(m.x-width/2,by+5,width,6);
   ctx.fillStyle=m.hp<m.maxHp*.45?"#ff876d":"#d6514c";
   ctx.fillRect(m.x-width/2,by+5,width*clamp(m.hp/Math.max(1,m.maxHp),0,1),6);
@@ -5658,7 +5658,7 @@ function drawWeaponScrapLabels(){
   }
   const caption=open?"○ 今だ・奪取":guarded?"！番人 残り"+Math.max(living,salvageRemaining(drop))+"体":
    locked?"！番人 残り"+salvageRemaining(drop)+"体":"？ ガラクタ";
-  ctx.strokeText(caption,pos.x,pos.y-11);ctx.fillText(caption,pos.x,pos.y-11);
+  localizedCanvasText(ctx,"strokeText",caption,pos.x,pos.y-11);localizedCanvasText(ctx,"fillText",caption,pos.x,pos.y-11);
   if(++count>=5)break;
  }
  // A living guardian, not an arbitrary nearby predator, carries the combat
@@ -5676,8 +5676,8 @@ function drawWeaponScrapLabels(){
   }
   const cue=opening?"反撃":"番人";
   ctx.font="700 11px sans-serif";ctx.strokeStyle="#1b201d";ctx.lineWidth=3;
-  ctx.strokeText(cue,pos.x,pos.y-12);ctx.fillStyle=opening?"#a7efd1":winding?"#ffbf91":"#f2e2c2";
-  ctx.fillText(cue,pos.x,pos.y-12);
+  localizedCanvasText(ctx,"strokeText",cue,pos.x,pos.y-12);ctx.fillStyle=opening?"#a7efd1":winding?"#ffbf91":"#f2e2c2";
+  localizedCanvasText(ctx,"fillText",cue,pos.x,pos.y-12);
   if(opening||winding){
    const fraction=opening?(guard.salvageOpeningUntil-elapsed)/1.6:1-guard.windup/(guard.windupTotal||guard.windup);
    ctx.fillStyle=opening?"#91eacb":"#ffcc8c";ctx.fillRect(pos.x-17,pos.y-4,34*Math.min(1,Math.max(0,fraction)),2);
@@ -9611,7 +9611,7 @@ function drawWorldMap(){
  for(const [x,y,w,h,name,color] of regions){
   bm.fillStyle=color;bm.fillRect(X(x),Y(y),X(w),Y(h));
   bm.fillStyle="#d2dfd5";bm.font="10px sans-serif";bm.textAlign="center";
-  bm.fillText(name,X(x+w/2),Y(y)+17);
+  localizedCanvasText(bm,"fillText",name,X(x+w/2),Y(y)+17);
  }
  if(MOUNTAIN){
   bm.fillStyle="#334d3b";bm.fillRect(X(MOUNTAIN.WEST),0,X(MOUNTAIN.EAST-MOUNTAIN.WEST),height);
@@ -9621,9 +9621,9 @@ function drawWorldMap(){
    if(x===MOUNTAIN.WEST)bm.moveTo(X(x),Y(y));else bm.lineTo(X(x),Y(y));
   }bm.stroke();
   bm.fillStyle="#e0eac9";bm.font="bold 12px sans-serif";bm.textAlign="center";
-  bm.fillText("山麓の森",X(9200),Y(3000));
-  if(MOUNTAIN.gorge){bm.fillStyle="#c4d2c5";bm.fillText("山腹・渓谷",X(10950),Y(2900));}
-  if(MOUNTAIN.SUMMIT_START){bm.fillText("山頂の岩場",X(12420),Y(2900));bm.fillText("山頂洞窟",X(13200),Y(3150));}
+  localizedCanvasText(bm,"fillText","山麓の森",X(9200),Y(3000));
+  if(MOUNTAIN.gorge){bm.fillStyle="#c4d2c5";localizedCanvasText(bm,"fillText","山腹・渓谷",X(10950),Y(2900));}
+  if(MOUNTAIN.SUMMIT_START){localizedCanvasText(bm,"fillText","山頂の岩場",X(12420),Y(2900));localizedCanvasText(bm,"fillText","山頂洞窟",X(13200),Y(3150));}
  }
   bm.fillStyle="#586666";
  for(const x of roadsX)bm.fillRect(X(x-75),0,Math.max(2,X(150)),height);
@@ -9647,7 +9647,7 @@ function drawWorldMap(){
   // The departure location can coincide exactly with a discovery point.
   if(dist(P,site)>65)mark(site.x,site.y,found?"#99e9c7":"#c0b9a2",found?5:4);
   bm.fillStyle=found?"#d5f8db":"#f6e1c6";bm.font="bold 10px sans-serif";bm.textAlign="left";
-  bm.fillText(found?site.name:"未踏の探索地点",clamp(X(site.x)+7,8,width-94),clamp(Y(site.y)-7,24,height-4));
+  localizedCanvasText(bm,"fillText",found?site.name:"未踏の探索地点",clamp(X(site.x)+7,8,width-94),clamp(Y(site.y)-7,24,height-4));
  }
  bm.fillStyle="rgba(139,226,168,.12)";bm.strokeStyle="#a0e7bc";bm.lineWidth=1.5;
  for(const site of denSites){
@@ -9659,11 +9659,11 @@ function drawWorldMap(){
   const p=TERRITORY_POSTS[i],owned=territoryClaims[i];
   mark(p.x,p.y,owned?"#8cf3ae":"#c7a476",5);
   bm.fillStyle=owned?"#b7f6c4":"#f4d5a4";bm.font="bold 10px sans-serif";
-  bm.fillText((owned?"確保 ":"未確保 ")+p.name,X(p.x)+7,Y(p.y)-8);
+  localizedCanvasText(bm,"fillText",(owned?"確保 ":"未確保 ")+p.name,X(p.x)+7,Y(p.y)-8);
  }
  bm.font="bold 12px sans-serif";bm.textAlign="left";bm.fillStyle="#e9f7e3";
- for(const site of denSites)bm.fillText(site.name+" LV"+denLevel,X(site.x)+12,Y(site.y)-10);
- bm.fillText("桜坂駅跡",X(STATION.x)+10,Y(STATION.y)+22);
+ for(const site of denSites)localizedCanvasText(bm,"fillText",site.name+" LV"+denLevel,X(site.x)+12,Y(site.y)-10);
+ localizedCanvasText(bm,"fillText","桜坂駅跡",X(STATION.x)+10,Y(STATION.y)+22);
  for(const q of carcasses)if(q.ttl>0&&edibleFood(q)&&dist(P,q)<650)mark(q.x,q.y,"#f9da7c",3);
  for(const m of mobs)if(m.hp>0&&dist(P,m)<650){
    if(species[m.type].prey){if(dist(P,m)<260)mark(m.x,m.y,"#e7dcb1",3)}
@@ -9887,8 +9887,8 @@ function drawBuilding(b){
   ctx.fillStyle="#596b60";for(const f of shelterFurniture(b))ctx.fillRect(f.x,f.y,f.w,f.h);
   const door=b.x+b.w*.5;
   ctx.fillStyle="#e3d08c";ctx.fillRect(door-55,b.y-3,110,5);
-  ctx.textAlign="center";ctx.font="800 16px sans-serif";ctx.fillStyle="#fff0ae";ctx.fillText("入口",door,b.y-20);
-  ctx.font="800 13px sans-serif";ctx.fillStyle="#c1d9c5";ctx.fillText("屋内避難所",door,b.y+b.h*.35);
+  ctx.textAlign="center";ctx.font="800 16px sans-serif";ctx.fillStyle="#fff0ae";localizedCanvasText(ctx,"fillText","入口",door,b.y-20);
+  ctx.font="800 13px sans-serif";ctx.fillStyle="#c1d9c5";localizedCanvasText(ctx,"fillText","屋内避難所",door,b.y+b.h*.35);
   return;
  }
  const gx=b.x,gy=b.y,w=b.w,h=b.h,rise=b.roofZ||85+(b.kind%4)*17;
@@ -9939,7 +9939,7 @@ function drawBuilding(b){
   ctx.fillStyle="#526e49";for(let k=0;k<8;k++){const tx=x+8+(k+.5)*w/9;
    ctx.beginPath();ctx.ellipse(tx,y+10,5+(k%3)*3,3+(k%2)*3,0,0,TWO);ctx.fill();}
  }
- if(b.sign){ctx.save();ctx.translate(x+w-19,y+32);ctx.rotate(Math.PI/2);ctx.fillStyle="#c18c5760";ctx.fillRect(0,0,95,19);ctx.fillStyle="#1e2626";ctx.font="700 11px monospace";ctx.fillText("EXIT •  TOKYO",6,13);ctx.restore()}
+ if(b.sign){ctx.save();ctx.translate(x+w-19,y+32);ctx.rotate(Math.PI/2);ctx.fillStyle="#c18c5760";ctx.fillRect(0,0,95,19);ctx.fillStyle="#1e2626";ctx.font="700 11px monospace";localizedCanvasText(ctx,"fillText","EXIT •  TOKYO",6,13);ctx.restore()}
  for(let i=0;i<3;i++){ctx.strokeStyle="#5a6657";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+18+i*31,y+h-1);ctx.lineTo(x+15+i*29,y+h+17);ctx.stroke()}
 }
 function drawLandmark2D(site){
@@ -9971,7 +9971,7 @@ function drawLandmark2D(site){
   ctx.strokeStyle="#9aa69c";ctx.lineWidth=5;for(let i=-52;i<62;i+=17){ctx.beginPath();ctx.moveTo(i,-40);ctx.lineTo(i,40);ctx.stroke();}
  }
  ctx.fillStyle="#f1e9c4";ctx.font="900 14px sans-serif";ctx.textAlign="center";
- ctx.fillText(site.name,0,-145);ctx.restore();
+ localizedCanvasText(ctx,"fillText",site.name,0,-145);ctx.restore();
 }
 function drawPlant(p){
  if(p.type===2&&window.WildSeasonClouds?.season?.index===0&&!p.denSite&&!p.trainingCover)return;
@@ -10958,7 +10958,7 @@ function drawShelterEntranceMarker(){
  const label=offscreen?"入口方向":"建物入口";
  ctx.save();ctx.font="900 13px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
  ctx.lineWidth=4;ctx.strokeStyle="#05202d";ctx.lineJoin="round";
- ctx.strokeText(label,px,py-34);ctx.fillStyle="#affaff";ctx.fillText(label,px,py-34);
+ localizedCanvasText(ctx,"strokeText",label,px,py-34);ctx.fillStyle="#affaff";localizedCanvasText(ctx,"fillText",label,px,py-34);
  ctx.restore();
 }
 // World-space labels need the SAME elevation as the visible WebGL/Canvas
@@ -10981,7 +10981,7 @@ function drawRemainsLabels(){
   if(p.x<27||p.x>vw-27||y<22||y>vh-24)continue;
   ctx.fillStyle=c.type==="bones"?"#263330e8":"#382c29e8";ctx.fillRect(p.x-24,y-11,48,22);
   ctx.strokeStyle=c.type==="bones"?"#f1ebd8":"#e8c2a1";ctx.lineWidth=1.5;ctx.strokeRect(p.x-24,y-11,48,22);
-  ctx.fillStyle=c.type==="bones"?"#fff8e8":"#ffe1c3";ctx.fillText(c.type==="bones"?"骨 ×"+(c.boneCount??3):"死骸",p.x,y+1);
+  ctx.fillStyle=c.type==="bones"?"#fff8e8":"#ffe1c3";localizedCanvasText(ctx,"fillText",c.type==="bones"?"骨 ×"+(c.boneCount??3):"死骸",p.x,y+1);
   if(++shown>=5)break;
  }ctx.restore();
 }
@@ -10996,9 +10996,9 @@ function drawThreatNames(use3D=false){
   const targetLevel=COMBAT_LEVELS?.level(m.type)||1,levelGap=Math.max(0,targetLevel-P.level);
   const threatName=(m.releasedIndividualId&&m.name?m.name+"（野生に帰還）":names[m.type]||STRONG_NAMES[m.type]||"危険")+(m.packId?"・群れ":"")+(m.damageScale>1.23&&!m.strongBoss?" 強化":"");
   ctx.globalAlpha=m.windup>0||m.alert>0?.95:.78;ctx.lineWidth=3;ctx.strokeStyle="#16201a";
-  ctx.fillStyle=m.type==="venomSnake"?"#e2e98a":m.windup>0?"#ffad9a":"#ecdfca";const caption=threatName+" Lv."+targetLevel;ctx.strokeText(caption,pos.x,y);
+  ctx.fillStyle=m.type==="venomSnake"?"#e2e98a":m.windup>0?"#ffad9a":"#ecdfca";const caption=threatName+" Lv."+targetLevel;localizedCanvasText(ctx,"strokeText",caption,pos.x,y);
   ctx.fillStyle=levelGap>=5?"#ffad91":levelGap>0?"#ffe19b":"#b6e8c7";
-  ctx.fillText(caption,pos.x,y);
+  localizedCanvasText(ctx,"fillText",caption,pos.x,y);
  }
  ctx.restore();
 }
@@ -11062,9 +11062,9 @@ function drawAligned3DActorStatus(){
     ctx.globalAlpha=m.windup>0||m.alert>0?.95:.87;
     ctx.lineWidth=3;ctx.strokeStyle="#16201a";
     ctx.font="700 10px sans-serif";ctx.fillStyle=m.windup>0?"#ffad9a":"#ecdfca";
-    const caption=name+" Lv."+lv;ctx.strokeText(caption,feet.x,y);
+    const caption=name+" Lv."+lv;localizedCanvasText(ctx,"strokeText",caption,feet.x,y);
     ctx.fillStyle=gap>=5?"#ffad91":gap>0?"#ffe19b":"#b6e8c7";
-    ctx.fillText(caption,feet.x,y);
+    localizedCanvasText(ctx,"fillText",caption,feet.x,y);
     ctx.globalAlpha=1;
    }
    cursor-=40;
@@ -11079,7 +11079,7 @@ function drawAligned3DActorStatus(){
     ctx.fillStyle=m.windup>0?"#ffbc9c":m.resting?"#c8e7ff":
      (m.drinkPose||0)>0?"#b5e8f1":symbol==="食"?"#d9f0b9":
      prey?"#ffe4a3":symbol==="?"?"#d6e8af":"#ffad8c";
-    ctx.strokeText(symbol,feet.x,y);ctx.fillText(symbol,feet.x,y);
+    localizedCanvasText(ctx,"strokeText",symbol,feet.x,y);localizedCanvasText(ctx,"fillText",symbol,feet.x,y);
    }
   }
  }
@@ -11101,7 +11101,7 @@ function drawAligned3DActorStatus(){
   if(p.x<15||p.x>vw-15||p.y<upper||p.y>vh-15)continue;
   ctx.globalAlpha=clamp(f.life,0,1);ctx.font="900 14px Barlow Condensed,sans-serif";
   ctx.shadowColor="#00100c";ctx.shadowBlur=7;ctx.fillStyle=f.color;
-  ctx.fillText(f.t,p.x,p.y);ctx.shadowBlur=0;
+  localizedCanvasText(ctx,"fillText",f.t,p.x,p.y);ctx.shadowBlur=0;
  }
  ctx.restore();
 }
@@ -11198,6 +11198,10 @@ function drawWorldSnow2D(snow,viewX,viewY){
   }
  }
  ctx.fill();ctx.restore();
+}
+function localizedCanvasText(context,method,value,...args){
+ const api=window.WildI18n;
+ return context[method](api?.locale==="en"?api.translate(String(value)):value,...args);
 }
 function drawScene(){
  // Earthquakes affect the world view only; never transform the app or HUD.
@@ -11303,8 +11307,8 @@ function drawScene(){
  else if(BOSS_PATTERNS)for(const m of entities)if(m!==P&&m.strongBoss&&m.hp>0&&m.signature)BOSS_PATTERNS.draw(ctx,m.signature,elapsed,P?.r*.55||0);
  if(!use3D)for(const m of entities)if(m.companion&&m.hp>0){
   ctx.save();ctx.textAlign="center";ctx.font="900 13px sans-serif";
-  ctx.lineWidth=3;ctx.strokeStyle="#123b37";ctx.strokeText("仲間",m.x,m.y-m.r-29);
-  ctx.fillStyle="#9af5e9";ctx.fillText(m.squadIndividualId?(m.squadName||"仲間"):"仲間",m.x,m.y-m.r-29);ctx.restore();
+  ctx.lineWidth=3;ctx.strokeStyle="#123b37";localizedCanvasText(ctx,"strokeText","仲間",m.x,m.y-m.r-29);
+  ctx.fillStyle="#9af5e9";localizedCanvasText(ctx,"fillText",m.squadIndividualId?(m.squadName||"仲間"):"仲間",m.x,m.y-m.r-29);ctx.restore();
  }
  if(!use3D)for(const m of entities)if(m.type==="dog"&&m.hp>0&&(m.foodTheftTell||0)>0){
   ctx.save();ctx.strokeStyle="#ffc38e";ctx.lineWidth=4;ctx.setLineDash([12,8]);
@@ -11328,19 +11332,19 @@ function drawScene(){
   ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillStyle=m.resting?"#c8e7ff":(m.drinkPose||0)>0?"#b5e8f1":(m.scavengePose||0)>0||(m.foragePose||0)>0?"#d9f0b9":m.sheltered?"#a5ddec":species[m.type].prey?"#ffe4a3":symbol==="?"?"#d6e8af":"#ffad8c";
   ctx.strokeStyle="#13201a";ctx.lineWidth=3;ctx.font="900 15px sans-serif";
-  const py=m.y-m.r-29;ctx.strokeText(symbol,m.x,py);ctx.fillText(symbol,m.x,py);ctx.restore();
+  const py=m.y-m.r-29;localizedCanvasText(ctx,"strokeText",symbol,m.x,py);localizedCanvasText(ctx,"fillText",symbol,m.x,py);ctx.restore();
  }
   if(!use3D)for(const m of entities){
    if(m===P||species[m.type].prey||m.windup<=0)continue;
    ctx.save();ctx.textAlign="center";ctx.font="900 15px sans-serif";
    ctx.fillStyle=m.windup<.22?"#fff0b4":"#ffbc9c";
-   ctx.fillText("!",m.x,m.y-m.r-24);ctx.restore();
+   localizedCanvasText(ctx,"fillText","!",m.x,m.y-m.r-24);ctx.restore();
   }
   if(!use3D&&P&&mode==="play"&&P.dashTime>0){ctx.strokeStyle="#b4f7d88b";ctx.lineWidth=4;ctx.beginPath();ctx.arc(P.x,P.y,P.r+14,0,TWO);ctx.stroke()}
  if(!use3D)for(const q of particles){if(!q.ring&&!visible(q.x,q.y,10))continue;const alpha=clamp(q.life/q.max,0,1);ctx.globalAlpha=alpha;
   if(q.ring){ctx.strokeStyle=q.color;ctx.lineWidth=4;ctx.beginPath();ctx.arc(q.x,q.y,(1-alpha)*390,0,TWO);ctx.stroke()}
   else{ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.size,0,TWO);ctx.fill()}}ctx.globalAlpha=1;
- if(!use3D)for(const f of popups){if(!visible(f.x,f.y,50))continue;ctx.globalAlpha=clamp(f.life,0,1);ctx.font="900 14px Barlow Condensed,sans-serif";ctx.textAlign="center";ctx.shadowColor="#00100c";ctx.shadowBlur=7;ctx.fillStyle=f.color;ctx.fillText(f.t,f.x,f.y);ctx.shadowBlur=0}ctx.globalAlpha=1;
+ if(!use3D)for(const f of popups){if(!visible(f.x,f.y,50))continue;ctx.globalAlpha=clamp(f.life,0,1);ctx.font="900 14px Barlow Condensed,sans-serif";ctx.textAlign="center";ctx.shadowColor="#00100c";ctx.shadowBlur=7;ctx.fillStyle=f.color;localizedCanvasText(ctx,"fillText",f.t,f.x,f.y);ctx.shadowBlur=0}ctx.globalAlpha=1;
  const light=dayLightProfile(elapsed),nightAlpha=clamp((1-light.brightness)*.80,0,.76);
  if(!use3D){
   // Darkness is composed in screen space after world drawing, then feathered by night vision.
@@ -11419,8 +11423,8 @@ function drawScene(){
   }
   const pos=projectGroundLabel(P.x,P.y,Math.max(0,P.groundZ||0,P.jumpHeight||0));
   ctx.save();ctx.textAlign="center";ctx.font="600 11px sans-serif";ctx.lineJoin="round";
-  ctx.lineWidth=2.5;ctx.strokeStyle="#152019";ctx.strokeText("潜伏中",pos.x,pos.y-62);
-  ctx.fillStyle="#e9f9d9";ctx.fillText("潜伏中",pos.x,pos.y-62);
+  ctx.lineWidth=2.5;ctx.strokeStyle="#152019";localizedCanvasText(ctx,"strokeText","潜伏中",pos.x,pos.y-62);
+  ctx.fillStyle="#e9f9d9";localizedCanvasText(ctx,"fillText","潜伏中",pos.x,pos.y-62);
   if(previewPrey&&previewPrey.hp>0&&!previewPrey.flee&&!previewPrey.alert){
    const foot=projectGroundLabel(previewPrey.x,previewPrey.y,previewPrey.groundZ||0);
    ctx.beginPath();ctx.ellipse(foot.x,foot.y,13,5,0,.12*Math.PI,.88*Math.PI);
