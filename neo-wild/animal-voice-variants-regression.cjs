@@ -1,0 +1,13 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const read=x=>fs.readFileSync(path.join(__dirname,x),"utf8"),a=read("audio.js");
+const start=a.indexOf("function voiceRate("),end=a.indexOf("let activeVoice=",start);
+const rate=new Function(a.slice(start,end)+";return voiceRate;")();
+assert.equal(rate("cat","attack",0),1);assert.equal(rate("cat","attack",1),1.30);assert(rate("cat","hurt",1)>1.4);
+const window={};new Function("window",read("recorded-dog-voice.js"))(window);
+const x=a.indexOf("function recordedCatBuffer("),y=a.indexOf("function preloadAnimal(",x);
+const buffer=new Function("window","voiceBuffers","atob",a.slice(x,y)+";return recordedCatBuffer;")(window,{},atob);
+const ac={createBuffer:(channels,n,sr)=>{const data=new Float32Array(n);return {duration:n/sr,sampleRate:sr,getChannelData:()=>data}}};
+const b=buffer(ac,"dog");assert(b&&b.duration>.2&&b.duration<.6);assert(b.getChannelData(0).every(Number.isFinite));
+assert(a.includes('wolf:"wolf-howl.ogg",crow:"crow-caw.mp3"'));assert(a.includes('if(recorded)return false;'));
+console.log("PASS high meow variants, dog WAV, local wolf/crow routes, recorded-only fallback");

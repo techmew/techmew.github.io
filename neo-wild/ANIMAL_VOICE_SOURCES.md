@@ -8,13 +8,13 @@
 |---|---|---|---|
 |fox|fox|fox-01 / yelp|可|
 |cat|cat|同梱CC0実録 / meow|可|
-|wolf|wolf|wolf-growl-01 / howl|可|
-|crow|crow|crow-caw-01 / caw|可|
+|wolf|wolf|同梱実録 / howl（PD）|可|
+|crow|crow|同梱実録 / caw（CC0）|可|
 |pigeon|pigeon|pigeon-coo-01 / coo|可|
 |tiger|tiger|short-tiger-roar-01 / roar|なし|
 |cheetah|cheetah|合成 / chirp|可|
 |hyena|hyena|hyena-laugh-10 / chatter|可|
-|dog|dog|animal-dog-bark-25 / bark|可|
+|dog|dog|同梱実録 / bark（CC BY-SA 3.0）|可|
 |deer|deer|deer-call-01 / whistle|可|
 |boar|boar|boar-grunt-02 / grunt|可|
 |tanuki|tanuki|合成 / yelp|なし|
@@ -43,12 +43,12 @@
 |pacmanFrog|pacmanFrog|合成 / croak|なし|
 |rat|rat|合成 / chirp|なし|
 |rabbit|rabbit|合成 / silent|なし|
-|alpha|wolf|wolf-growl-01 / howl|可|
+|alpha|wolf|同梱実録 / howl（PD）|可|
 |giantSnake|snake|snake-hiss-03 / hiss|なし|
 |oldBear|blackBear|bear-growl-01 / growl|なし|
 |giantBoar|boar|boar-grunt-02 / grunt|可|
 |blackPanther|blackPanther|合成 / roar|なし|
-|oneEyedWolf|wolf|wolf-growl-01 / howl|可|
+|oneEyedWolf|wolf|同梱実録 / howl（PD）|可|
 |whiteTiger|tiger|short-tiger-roar-01 / roar|なし|
 |giantHyena|hyena|hyena-laugh-10 / chatter|可|
 |giantLion|lion|lion-roar-02 / roar|なし|
@@ -60,7 +60,7 @@
 |giantLizard|giantLizard|合成 / hiss|なし|
 |giantGorilla|gorilla|合成 / grunt|なし|
 |giantElephant|elephant|elephant-trumpet-01 / trumpet|なし|
-|albinoWolf|wolf|wolf-growl-01 / howl|可|
+|albinoWolf|wolf|同梱実録 / howl（PD）|可|
 |giantEagle|giantEagle|合成 / whistle|なし|
 |mountainGoat|mountainGoat|合成 / bleat|可|
 |chimpanzee|chimpanzee|合成 / chatter|可|
@@ -86,3 +86,8 @@
 - 原録音: freemaster2, [Meow of a Siamese cat - freemaster2.wav](https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。加工済みの[cat.wav](https://github.com/CureJe/sedentary-reminder/blob/main/assets/audio/cat.wav)（[出典・ライセンス](https://github.com/CureJe/sedentary-reminder/blob/main/assets/audio/README.md)）を取得。元blob 05bc0ff5f1910944c50eaffe817df155315e62a1。モノラル16bit 22050Hz、約0.97秒。音源は変更せずbase64同梱。
 - 猫・野良猫のみ外部MP3・合成声の使用を廃止。初回からローカルPCMを同期復号し、通常攻撃・回避反撃・骨投擲・被弾・必殺に使用。被弾は1.10倍速、必殺0.96倍速。語尾まで切らず再生。既存の間隔・同時発声制限・音量設定を維持。
 - PCMヘッダ・波形・実コードの模擬再生を検証。耳での試聴・スマホ実機は未実施。全種実録化は未完了。
+
+## 2026-12-04 WR-07 高音・実録追加
+- 猫の同一実録を通常1.0/1.30/1.10/1.36倍速、被弾1.25/1.42/1.18倍速、必殺1.08/1.30倍速で順番に再生。高音は別個体の録音ではなく再生速度調整。
+- 犬はローカルWAV同期復号、狼・カラスはローカル音源起動時先読み。これらは合成音へ戻さない。犬の実録、狼の遠吠え、カラス（ズキンガラス）の鳴き声。出典・商用利用条件は voices/LICENSES.md。
+- その他の全登録音声の共通合成処理に非周期変動、息・倍音、粗い発声の変化を追加。外部生成音源と種別合成は残存。実機聴感・全動物実録化は未達。

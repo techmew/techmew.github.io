@@ -46,16 +46,27 @@ const voiceAlias=Object.freeze({strayCat:"cat",wildFox:"fox",alpha:"wolf",oneEye
  giantSnake:"snake",raccoonDog:"tanuki"});
 const VOCAL_SOURCE="https://sfxmint.com/dl/";
 const voiceBuffers=Object.create(null),voiceLoads=Object.create(null),voiceFailures=new Set(),synthBuffers=Object.create(null);
-const voicePlayedAt=Object.create(null);
+const voicePlayedAt=Object.create(null),voiceVariants=Object.create(null);
+const LOCAL_RECORDED_VOICES=Object.freeze({wolf:"wolf-howl.ogg",crow:"crow-caw.mp3"});
+function voiceRate(type,kind,variant){
+ const n=Math.max(0,Math.floor(variant||0));
+ if(type==="cat"){
+  const rates=kind==="hurt"?[1.25,1.42,1.18]:kind==="special"?[1.08,1.30]:[1,1.30,1.10,1.36];
+  return rates[n%rates.length];
+ }
+ const rates=kind==="hurt"?[1.08,1.16]:kind==="special"?[.96,1.03]:[1,.96,1.06];
+ return rates[n%rates.length];
+}
 let activeVoice=null,lastAmbientVoice=-100,lastNPCVoice=-100;
 const voiceType=type=>Object.hasOwn(voiceAlias,type)?voiceAlias[type]:type;
 // Decode the bundled mono PCM immediately, even on the first attack and offline.
-function recordedCatBuffer(ac){
- const key="recorded-cat-cc0";
+function recordedCatBuffer(ac,type="cat"){
+ const key=type==="dog"?"recorded-dog-cc-by-sa":"recorded-cat-cc0";
  if(voiceBuffers[key])return voiceBuffers[key];
- if(!ac||typeof window.WildRecordedCatWav!=="string")return null;
+ const wav=type==="dog"?window.WildRecordedDogWav:window.WildRecordedCatWav;
+ if(!ac||typeof wav!=="string")return null;
  try{
-  const raw=atob(window.WildRecordedCatWav),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),v=new DataView(bytes.buffer);
+  const raw=atob(wav),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),v=new DataView(bytes.buffer);
   const tag=i=>String.fromCharCode(...bytes.subarray(i,i+4));
   if(tag(0)!=="RIFF"||tag(8)!=="WAVE")return null;
   let sr=0,start=0,count=0;
@@ -74,11 +85,11 @@ function recordedCatBuffer(ac){
 }
 function preloadAnimal(type){
  type=voiceType(type);
- if(type==="cat")return !!recordedCatBuffer(enabled?ensure():null);
- const file=ANIMAL_VOCALS[type]?.[0];
- if(!enabled||!file||voiceBuffers[file]||voiceLoads[file]||voiceFailures.has(file)||Object.keys(voiceLoads).length>=2)return false;
+ if(type==="cat"||type==="dog")return !!recordedCatBuffer(enabled?ensure():null,type);
+ const local=LOCAL_RECORDED_VOICES[type],file=local||ANIMAL_VOCALS[type]?.[0];
+ if(!enabled||!file||voiceBuffers[file]||voiceLoads[file]||voiceFailures.has(file)||(!local&&Object.keys(voiceLoads).length>=2))return false;
  const ac=ensure();if(!ac||!started)return false;
- const url=VOCAL_SOURCE+file+".mp3";
+ const url=local?"./voices/"+local:VOCAL_SOURCE+file+".mp3";
  voiceLoads[file]=fetch(url,{mode:"cors",credentials:"omit"})
   .then(response=>{if(!response.ok)throw Error("animal vocal HTTP "+response.status);return response.arrayBuffer()})
   .then(bytes=>ac.decodeAudioData(bytes))
@@ -98,12 +109,13 @@ function synthAnimalVoice(type,hurt=false){
  const b=context.createBuffer(1,n,sr),out=b.getChannelData(0);
  let phase=0,low=0,mid=0;
  const noiseOnly=["hiss","snuffle","clatter"].includes(style);
+ let flutter=0;
  for(let i=0;i<n;i++){
   const t=i/sr,u=i/n,noise=rand()*2-1;
-  low=.975*low+.025*noise;mid=.72*mid+.28*noise;
+  low=.975*low+.025*noise;mid=.72*mid+.28*noise;flutter=.997*flutter+.003*noise;
   let contour=1,env=Math.min(1,t/.023)*Math.min(1,(length-t)/.045),v=0;
   switch(style){
-   case "chirp":contour=.85+.65*Math.sin(Math.PI*u);env*=Math.sin(Math.PI*u);break;
+   case "chirp":contour=.85+.65*Math.sin(Math.PI*u)+.045*Math.sin(t*89);env*=Math.sin(Math.PI*u);break;
    case "mew":contour=hurt?1.18+.52*Math.sin(Math.PI*u)-.36*u:.68+.56*Math.sin(Math.PI*u)-.12*u;env*=.65+.35*Math.sin(Math.PI*u);break;
    case "howl":contour=.92+.24*Math.sin(Math.PI*u);break;
    case "whistle":contour=.80+.46*Math.sin(Math.PI*u);break;
@@ -118,9 +130,11 @@ function synthAnimalVoice(type,hurt=false){
    case "clatter":{const q=(t*15)%1;v=(noise-mid)*Math.exp(-q*22)*.82+Math.sin(t*base*6.283)*Math.exp(-q*28)*.22;break;}
   }
   if(!noiseOnly){
-   phase+=2*Math.PI*base*contour/sr;
-   const rough=["growl","roar","grunt","caw","croak","bark","bray","trumpet"].includes(style);
-   v=Math.sin(phase)*.52+Math.sin(phase*2)*(rough?.26:.12)+Math.sin(phase*3)*(rough?.12:.04)+(rough?mid*.42+low*.55:mid*.07);
+   const rough=["growl","roar","grunt","caw","croak","bark","bray","trumpet","yelp","chatter"].includes(style);
+   phase+=2*Math.PI*base*contour*(1+flutter*(rough?.60:.25))/sr;
+   const breath=rough?.18:.035;
+   const texture=rough?(.84+.16*Math.sin(t*37+Math.sin(t*13)*1.8)):1;
+   v=(Math.sin(phase)*.44+Math.sin(phase*2)*(rough?.24:.12)+Math.sin(phase*3)*(rough?.14:.06)+Math.sin(phase*4)*(rough?.08:.015))*texture+mid*breath+low*(rough?.63:.06);
    if(style==="mew"){v+=Math.sin(phase*2)*.20+Math.sin(phase*3)*.12+Math.sin(phase*4)*.045;v*=.88+.12*Math.sin(t*42);}
   }
   out[i]=clamp(v*env,-.85,.85);
@@ -167,13 +181,15 @@ function playAnimal(type,options={}){
  if(level<.06)return false;
  // Keep the actual species sample for attacks. Injury uses the same species'
  // short, raised-pitch distress contour instead of another animal's sound.
- const sample=ANIMAL_VOCALS[type],recordedCat=type==="cat";
- let buffer=recordedCat?recordedCatBuffer(context):voiceBuffers[sample?.[0]];
- let rate=recordedCat?(hurt?1.10:special?.96:1):(sample?.[1]||1)*(hurt?1.20:1);
- // Never replace a cat's real meow with a synthetic squeak, including on decode failure.
- if(!buffer){if(recordedCat)return false;preloadAnimal(type);buffer=synthAnimalVoice(type,hurt);rate=1;}
- let segment=buffer&&voiceSegment(buffer,rate,recordedCat?1.20:hurt?.48:special?1.25:ambient?1.05:.85);
- if(!segment&&!recordedCat){buffer=synthAnimalVoice(type,hurt);rate=1;segment=buffer&&voiceSegment(buffer,rate,hurt?.48:.85);}
+ const sample=ANIMAL_VOCALS[type],recordedCat=type==="cat",pcm=recordedCat||type==="dog";
+ const local=LOCAL_RECORDED_VOICES[type],recorded=pcm||!!local;
+ const variation=voiceVariants[key]||0;
+ let buffer=pcm?recordedCatBuffer(context,type):voiceBuffers[local||sample?.[0]];
+ let rate=voiceRate(type,kind,variation)*(recorded?1:sample?.[1]||1);
+ // Never replace these real species recordings with an electronic imitation.
+ if(!buffer){preloadAnimal(type);if(recorded)return false;buffer=synthAnimalVoice(type,hurt);rate=1;}
+ let segment=buffer&&voiceSegment(buffer,rate,pcm?1.25:local?(type==="wolf"?2.2:1.15):hurt?.60:special?1.35:ambient?1.10:1.0);
+ if(!segment&&!recorded){buffer=synthAnimalVoice(type,hurt);rate=1;segment=buffer&&voiceSegment(buffer,rate,hurt?.60:1.0);}
  if(!segment)return false;
  const {offset,seconds,normalize}=segment;
  try{
@@ -187,12 +203,12 @@ function playAnimal(type,options={}){
   const peak=Math.min(.80,loudness*Math.max(player?.75:.45,p[4])*level*normalize);
   gain.gain.setValueAtTime(.0001,at);
   gain.gain.linearRampToValueAtTime(peak,at+Math.min(.018,seconds*.18));
-  gain.gain.setValueAtTime(peak,at+seconds*(recordedCat?.92:.72));
+  gain.gain.setValueAtTime(peak,at+seconds*(recorded?.90:.78));
   gain.gain.linearRampToValueAtTime(.0001,at+seconds);
   src.connect(gain);gain.connect(routes.voice);src.start(at,offset,seconds*rate);
   const v={src,gain,priority,until:at+seconds,player,hurt};activeVoice=v;
   src.onended=()=>{if(activeVoice===v)activeVoice=null;try{src.disconnect();gain.disconnect()}catch(_){}};
-  voicePlayedAt[key]=now;
+  voicePlayedAt[key]=now;voiceVariants[key]=variation+1;
   if(!player)lastNPCVoice=now;
   if(ambient)lastAmbientVoice=now;
   return true;
@@ -498,7 +514,10 @@ function unlock(){
  if(ac.state==="suspended")ac.resume().catch(()=>{});
  if(started)return true;
  try{
-  startAtmos();started=true;update(scene);
+  startAtmos();started=true;
+  // Local recordings are small and need no third-party network access.
+  for(const type of ["cat","dog","wolf","crow"])preloadAnimal(type);
+  update(scene);
   return true;
  }catch(e){console.warn("WILD RECLAIM audio init:",e);return false}
 }
