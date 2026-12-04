@@ -69,6 +69,35 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  const stats={seeds:100,stageCases:0,waves:0,units:0,terrains:0,warningSeconds:Infinity,
   types:new Set(),minUnits:Infinity,maxUnits:0,maxBullets:0,checks:0};
  const ok=(x,message)=>{stats.checks++;assert(x,message)};
+
+ // Exercise actual locale module with a small DOM mock (not physical layout).
+ if(localeSource){
+  const nodes=new Map(),values=new Map(),events=[];
+  const node=sel=>{
+   if(!nodes.has(sel)){
+    const attrs=new Map([['aria-label','元の説明'],['placeholder','元の入力'],['alt','元の画像']]);
+    nodes.set(sel,{textContent:'元の表示',innerHTML:'元のHTML',style:{},value:'',addEventListener(){},getAttribute:k=>attrs.get(k)??null,setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k)});
+   }
+   return nodes.get(sel);
+  };
+  const doc={documentElement:{lang:'ja'},querySelector:node};
+  const win={dispatchEvent:e=>events.push(e.type)};
+  const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+  const Event=function(type){this.type=type};
+  new Function('window','document','localStorage','Event',localeSource)(win,doc,storage,Event);
+  ok(win.StarFighterLocale.set('en')&&doc.documentElement.lang==='en','actual locale switches to English');
+  ok(node('#seedReplay').textContent==='Replay same seed ↻','English replay label');
+  ok(node('.run-result-line:nth-of-type(2) > b').textContent==='Equipment','English result equipment');
+  ok(node('#seedInput').getAttribute('placeholder')==='Random','English seed placeholder');
+  ok(node('#game').getAttribute('aria-label')==='Side-scrolling shooter','English canvas aria');
+  ok(node('#sidePulseBtn > span').textContent==='NOVA','English NOVA caption');
+  ok(node('.upgrade[data-up="5"] > small').textContent==='Barrier','English shield description');
+  ok(values.get('star_fighter_locale_v1')==='en','English preference persists');
+  ok(win.StarFighterLocale.set('ja')&&doc.documentElement.lang==='ja','actual locale switches back');
+  ok(node('#seedReplay').textContent==='元の表示'&&node('#seedInput').getAttribute('placeholder')==='元の入力','original Japanese text and attribute restored');
+  ok(events.length===2&&events.every(x=>x==='starfighter:locale'),'locale events dispatched');
+ }
+
  // English HUD must be rebuilt on every update and return to Japanese without changing the run.
  {
   let language='en';
@@ -88,11 +117,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261204-1'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261204-2'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-20261030-1'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261204-1'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261204-1'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261204-2'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261204-2'),'internationalization script loaded');
   ok(htmlSource.includes('id="sfLanguageSelect"'),'language selector in header');
   ok(gameSource.includes('starfighter:locale')&&gameSource.includes("StarFighterLocale?.get()==='en'"),'dynamic title and result translation');
   if(localeSource){
