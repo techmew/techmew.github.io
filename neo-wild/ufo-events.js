@@ -154,6 +154,19 @@ function addBoneBurst(x,y,z,destroyed,ground=false){
  boneBursts.push({x,y,z,age:0,destroyed,ground});
  if(boneBursts.length>12)boneBursts.shift();
 }
+const BONE_GROUND_SPEED=940,BONE_GROUND_LIFETIME=1.1;
+function boneEnemyValid(m,actor){
+ return !!m&&m!==actor&&m.hp>0&&!m.companion&&!m._ufoAbducted&&!m._ufoAbducting&&Number.isFinite(m.x)&&Number.isFinite(m.y);
+}
+function nearestBoneEnemy(origin,mobs,actor,range=BONE_RANGE){
+ let best=null,nearest=range+.001;
+ for(const m of mobs||[]){
+  if(!boneEnemyValid(m,actor))continue;
+  const gap=distance(origin,m);
+  if(gap<nearest){nearest=gap;best=m;}
+ }
+ return best;
+}
 function throwBone(actor,blocked,mobs=[]){
  if(boneFlights.length>=8)return false;
  const e=event;let target=null,pos=null,bestThreat=-1,nearest=381;
@@ -166,21 +179,14 @@ function throwBone(actor,blocked,mobs=[]){
    if(threat>bestThreat||threat===bestThreat&&gap<nearest){target=craft;pos=spot;nearest=gap;bestThreat=threat;}
   }
  }
- let enemy=null;
- if(!target){
-  nearest=BONE_RANGE+1;
-  for(const m of mobs){
-   if(!m||m===actor||m.hp<=0||m.companion||m._ufoAbducted||m._ufoAbducting)continue;
-   const gap=distance(actor,m);
-   if(gap>BONE_RANGE||gap>=nearest||blocked?.(actor,m))continue;
-   enemy=m;pos=m;nearest=gap;
-  }
- }
+ const enemy=target?null:nearestBoneEnemy(actor,mobs,actor);
+ if(enemy){pos=enemy;nearest=distance(actor,enemy);}
  const dir=pos&&nearest>1?Math.atan2(pos.y-actor.y,pos.x-actor.x):actor.dir||0;
  actor.dir=dir;
  boneFlights.push({owner:actor,event:e,target,enemy,x:actor.x,y:actor.y,z:Math.max(actor.groundZ||0,actor.jumpHeight||0)+(actor.r||16)*.8,
   endX:pos?.x??actor.x+Math.cos(dir)*195,endY:pos?.y??actor.y+Math.sin(dir)*195,age:0,
-  time:target||enemy ? .14+Math.min(nearest,BONE_RANGE)/1050:.45});
+  time:target||enemy ? .14+Math.min(nearest,BONE_RANGE)/1050:.45,
+  ground:!!enemy,flyX:actor.x,flyY:actor.y,prevX:actor.x,prevY:actor.y,flyProgress:0});
  return true;
 }
 function updateBones(dt,world){
@@ -190,16 +196,36 @@ function updateBones(dt,world){
   if(shot.owner!==world.P){boneFlights.splice(i,1);continue;}
   const live=craft&&shot.event===e&&e?.stage==="scan"&&(craft===e||e.wingmen?.includes(craft));
   if(live){const spot=craft===e?e:escortPosition(e,craft);shot.endX=spot.x;shot.endY=spot.y;}
-  const enemy=shot.enemy,enemyLive=enemy&&enemy.hp>0&&!enemy.companion&&!enemy._ufoAbducted&&!enemy._ufoAbducting&&world.mobs.includes(enemy);
-  if(enemyLive){shot.endX=enemy.x;shot.endY=enemy.y;}
-  if((shot.age+=dt)<shot.time)continue;
+  shot.age+=dt;
+  if(shot.ground){
+   // A lob travels towards the live body, not the original aim point.
+   // Ground throws arc above obstacles; only UFOs use the straight LOS gate.
+   let enemy=shot.enemy;
+   if(!boneEnemyValid(enemy,shot.owner)||!world.mobs.includes(enemy)){
+    enemy=nearestBoneEnemy({x:shot.flyX,y:shot.flyY},world.mobs,shot.owner,220);
+    shot.enemy=enemy;
+   }
+   if(!enemy||shot.age>BONE_GROUND_LIFETIME){boneFlights.splice(i,1);continue;}
+   shot.endX=enemy.x;shot.endY=enemy.y;
+   shot.prevX=shot.flyX;shot.prevY=shot.flyY;
+   const dx=enemy.x-shot.flyX,dy=enemy.y-shot.flyY,gap=Math.hypot(dx,dy);
+   const travel=Math.min(gap,BONE_GROUND_SPEED*Math.max(0,dt));
+   if(gap>0){shot.flyX+=dx/gap*travel;shot.flyY+=dy/gap*travel;}
+   shot.flyProgress=Math.min(1,shot.age/Math.max(.18,shot.time));
+   if(gap-travel>Math.max(5,(enemy.r||16)*.45)||shot.age<.12)continue;
+   boneFlights.splice(i,1);
+   const point={x:enemy.x,y:enemy.y};
+   if(world.onBoneEnemyHit?.(enemy,shot)>0){
+    addBoneBurst(point.x,point.y,(enemy.groundZ||0)+(enemy.r||16)*.65,enemy.hp<=0,true);
+    world.onBoneImpact?.(point,enemy.hp<=0,false);
+   }
+   continue;
+  }
+  if(shot.age<shot.time)continue;
   boneFlights.splice(i,1);
   const point={x:shot.endX,y:shot.endY};
-  if((!live&&!enemyLive)||safeBlocked(world,shot,point))continue;
-  if(live){hitCraft(e,craft,point,world,1);world.onBoneImpact?.(point,craft.hull===0,true);}
-  else if(enemyLive&&world.onBoneEnemyHit?.(enemy,shot)>0){
-   addBoneBurst(point.x,point.y,(enemy.groundZ||0)+(enemy.r||16)*.65,enemy.hp<=0,true);
-   world.onBoneImpact?.(point,enemy.hp<=0,false);
+  if(live&&!safeBlocked(world,shot,point)){
+   hitCraft(e,craft,point,world,1);world.onBoneImpact?.(point,craft.hull===0,true);
   }
  }
 }
@@ -248,6 +274,16 @@ function drawBones(ctx,project,world){
   drawBone(ctx,at.x,at.y,-.45);
  }
  for(const shot of boneFlights){
+  if(shot.ground){
+   const t=shot.flyProgress,enemy=shot.enemy;
+   const targetZ=(enemy?.groundZ||0)+(enemy?.r||16)*.65;
+   const height=shot.z+(targetZ-shot.z)*t+55*4*t*(1-t);
+   const at=world.projectGroundLabel?.(shot.flyX,shot.flyY,height)||project(shot.flyX,shot.flyY);
+   const tail=world.projectGroundLabel?.(shot.prevX,shot.prevY,height)||project(shot.prevX,shot.prevY);
+   ctx.save();ctx.globalAlpha=.8;ctx.strokeStyle="#ffe7a1";ctx.lineWidth=5;ctx.lineCap="round";
+   ctx.beginPath();ctx.moveTo(tail.x,tail.y);ctx.lineTo(at.x,at.y);ctx.stroke();ctx.restore();
+   drawBone(ctx,at.x,at.y,shot.age*26);continue;
+  }
   const t=Math.min(1,shot.age/shot.time),at=world.projectGroundLabel?.(shot.x,shot.y,shot.z)||project(shot.x,shot.y);
   const height=shot.target?(shot.target===shot.event?110:85):shot.enemy?(shot.enemy.groundZ||0)+(shot.enemy.r||16)*.65:0;
   const end=shot.enemy&&world.projectGroundLabel?world.projectGroundLabel(shot.endX,shot.endY,height):project(shot.endX,shot.endY);

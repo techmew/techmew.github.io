@@ -5846,7 +5846,7 @@ function handleBonePress(){
   resolveAttack(counter);bonePressConsumed=true;return true;
  }
  if(P.heldBone){
-  if(!window.WildUFO?.throwBone?.(P,lineBlocked,mobs))return true;
+  if(!window.WildUFO?.throwBone?.(P,lineBlocked,mobs.filter(m=>species[m.type])))return true;
   bonePressConsumed=true;P.heldBone=false;P.lastCombatAt=elapsed;P.hidden=false;P.revealTimer=1.15;
   playEffect("wing",{volume:.16});saveAuto();return true;
  }
