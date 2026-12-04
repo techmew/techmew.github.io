@@ -89,7 +89,7 @@
  const originals=new Map();
  const originalHtml=new Map();
  const originalAttrs=new Map();
- const staticAttrs=[["#debugPanel","aria-label","Hidden debug menu"],["#debugPlayMode","aria-label","Debug practice mode"],["#debugStage","aria-label","Starting sector"],["#debugRoute","aria-label","Starting route"],["#debugBoss","aria-label","Choose practice boss"],["#debugTrigger","aria-label","STAR FIGHTER logo"],["#trophyGallery","aria-label","Collection of 300 trophies"],["#trophyClose","aria-label","Close trophy collection"],["#trophySearch","aria-label","Search trophies"],["#trophySearch","placeholder","Name or condition"],["#difficultySelect","aria-label","Choose difficulty at any time"],["#touchPad","aria-label","Relative movement touchpad"],["#game","aria-label","Side-scrolling shooter"],["#seedInput","placeholder","Random"],["#seedInput","aria-label","Replay seed; leave blank for random"],["#medalBtn","aria-label","Cycle unlocked medals"],["#trophyBtn","aria-label","Open all 300 trophies"],["#runResult","aria-label","Run summary"],["#sfSharePanel","aria-label","Result screenshot and X sharing"],["#sfSharePreview","alt","Gameplay screenshot and score preview"],["#actionPanel","aria-label","Combat controls"]];
+ const staticAttrs=[["#debugPanel","aria-label","Hidden debug menu"],["#debugPlayMode","aria-label","Debug practice mode"],["#debugStage","aria-label","Starting sector"],["#debugRoute","aria-label","Starting route"],["#debugBoss","aria-label","Choose practice boss"],["#debugTrigger","aria-label","STAR FIGHTER logo"],["#trophyGallery","aria-label","Collection of 300 trophies"],["#trophyClose","aria-label","Close trophy collection"],["#trophySearch","aria-label","Search trophies"],["#trophySearch","placeholder","Name or condition"],["#difficultySelect","aria-label","Choose difficulty at any time"],["#touchPad","aria-label","Relative movement touchpad"],["#game","aria-label","Side-scrolling shooter"],["#seedInput","placeholder","Random"],["#seedInput","aria-label","Replay seed; leave blank for random"],["#medalBtn","aria-label","Cycle unlocked medals"],["#trophyBtn","aria-label","Open all 300 trophies"],["#runResult","aria-label","Run summary"],["#sfSharePanel","aria-label","Result screenshot and X sharing"],["#actionPanel","aria-label","Combat controls"]];
  const staticText=[
   ["#debugPanel label[for=\"debugPlayMode\"]","debugModeLabel"],
   ["#debugPanel label[for=\"debugStage\"]","debugStageLabel"],
@@ -137,7 +137,6 @@
   [".bottom-note > span:nth-child(4)","inputNote"],
   [".sf-share-heading","shareHeading"],
   [".sf-share-help","shareHelp"],
-  ["#sfShareX","shareX"],
   [".upgrade[data-up=\"0\"] > small","weapon0"],
   [".upgrade[data-up=\"1\"] > small","weapon1"],
   [".upgrade[data-up=\"2\"] > small","weapon2"],
