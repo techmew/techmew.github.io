@@ -4,12 +4,13 @@
 const GAME_URL='https://techmew.github.io/games/star-fighter/';
 const W=1200,H=675;
 const $=id=>document.getElementById(id);
+const localText=(ja,en)=>window.StarFighterLocale?.get()==='en'?en:ja;
 const titleMode=mode=>mode==='win'?'ALL CLEAR':'GAME OVER';
 const difficultyName=mode=>({easy:'イージー',normal:'ノーマル',hard:'ハード'})[mode]||'ノーマル';
 const int=(x,cap=1e12)=>Math.max(0,Math.min(cap,Math.floor(Number(x)||0)));
 const pad=(x,n=2)=>String(x).padStart(n,'0');
 const duration=t=>pad(Math.floor(int(t)/60))+':'+pad(int(t)%60);
-let imageBlob=null,previewUrl=null,current=null,generation=0;
+let imageBlob=null,previewUrl=null,current=null,generation=0,sourceFrame=null,sourceResult=null;
 function normalized(value){
  if(!value||!['win','over'].includes(value.mode))return null;
  return {mode:value.mode,score:int(value.score),best:int(value.best),
@@ -45,11 +46,12 @@ function postText(d=current){
 function status(value){const el=$('sfShareStatus');if(el)el.textContent=value}
 function revoke(){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}}
 function reset(){
- generation++;revoke();imageBlob=null;current=null;
+ generation++;revoke();imageBlob=null;current=null;sourceFrame=null;sourceResult=null;
  const img=$('sfSharePreview');if(img)img.removeAttribute('src');
  const panel=$('sfSharePanel');if(panel)panel.hidden=true;
  const demo=$('sfShareSampleBtn');if(demo)demo.hidden=false;
  for(const id of ['sfShareDownload','sfShareX','sfShareCopy','sfShareImageCopy']){const b=$(id);if(b)b.disabled=true}
+ if($('sfShareX'))$('sfShareX').textContent=localText('📸 画像＋文章をXで共有','📸 Share image + text on X');
  status('');
 }
 function fit(ctx,t,maxWidth){
@@ -114,32 +116,41 @@ function card(d,gameCanvas){
  ctx.fillText('techmew.github.io/games/star-fighter/',1152,662);
  return img;
 }
-function renderShare(value,gameCanvas){
+function freezeFrame(gameCanvas){
+ if(!gameCanvas?.width||!gameCanvas?.height)return null;
+ const frame=document.createElement('canvas');frame.width=gameCanvas.width;frame.height=gameCanvas.height;
+ try{const context=frame.getContext('2d');if(!context)return null;context.drawImage(gameCanvas,0,0);return frame}catch(_){return null}
+}
+function renderShare(value,gameCanvas,frozen=false){
  reset();
- const d=normalized(value);if(!d)return false;current=d;
+ const d=normalized(value);if(!d)return false;current=d;sourceResult={...value};sourceFrame=frozen?gameCanvas:freezeFrame(gameCanvas);
  const panel=$('sfSharePanel');if(panel)panel.hidden=false;
  const demo=$('sfShareSampleBtn');if(demo)demo.hidden=true;
  const caption=$('sfShareText');if(caption)caption.textContent=postText(d);
- const image=card(d,gameCanvas);
- if(!image){status('プレイ画面を取得できませんでした。');return false}
+ const image=card(d,sourceFrame);
+ if(!image){status(localText('プレイ画面を取得できませんでした。',"Could not capture the gameplay frame."));return false}
  const gen=generation;
- status('スクリーンショットを生成中…');
+ status(localText('スクリーンショットを生成中…',"Generating screenshot…"));
  image.toBlob(blob=>{
   if(gen!==generation||!current)return;
-  if(!blob){status('PNG画像を作成できませんでした。');return}
+  if(!blob){status(localText('PNG画像を作成できませんでした。',"Could not create PNG."));return}
   imageBlob=blob;previewUrl=URL.createObjectURL(blob);
-  const preview=$('sfSharePreview');if(preview){preview.src=previewUrl;preview.alt=d.demo?'X共有カードの見本':'実際の戦闘画面と戦績を合成した16対9の画像'}
+  const preview=$('sfSharePreview');if(preview){preview.src=previewUrl;preview.alt=d.demo?localText('X共有カードの見本',"Sample X sharing card"):localText('実際の戦闘画面と戦績を合成した16対9の画像',"16:9 screenshot of actual combat and results")}
   if($('sfShareDownload'))$('sfShareDownload').disabled=false;
   if($('sfShareCopy'))$('sfShareCopy').disabled=false;
   if($('sfShareImageCopy'))$('sfShareImageCopy').disabled=d.demo;
-  if($('sfShareX'))$('sfShareX').textContent=canNativeShareFile()?'📸 画像＋文章をXで共有':'📸 画像コピーしてXを開く';
+  if($('sfShareX'))$('sfShareX').textContent=canNativeShareFile()?localText('📸 画像＋文章をXで共有',"📸 Share image + text on X"):localText('📸 画像コピーしてXを開く',"📸 Copy image and open X");
   if($('sfShareX'))$('sfShareX').disabled=d.demo;
-  status(d.demo?'サンプル表示です。実際の結果ではありません。':'プレイ画面のPNGが完成しました。Xで共有できます。');
+  status(d.demo?localText('サンプル表示です。実際の結果ではありません。',"Sample only. This is not a real result."):localText('プレイ画面のPNGが完成しました。Xで共有できます。',"Gameplay PNG is ready to share on X."));
  },'image/png');
  return true;
 }
+function refreshLocale(){
+ if(!sourceResult)return false;
+ return renderShare(sourceResult,sourceFrame,true);
+}
 function prepare(result,gameCanvas){
- if(result?.debug){reset();status('デバッグの戦績は共有できません。');return false}
+ if(result?.debug){reset();status(localText('デバッグの戦績は共有できません。',"Debug results cannot be shared."));return false}
  return renderShare(result,gameCanvas);
 }
 function sample(gameCanvas){
@@ -153,14 +164,14 @@ function download(){
  const url=URL.createObjectURL(imageBlob),a=document.createElement('a');
  a.href=url;a.download=filename();document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),10000);
- status('スクリーンショットを保存しました。');
+ status(localText('スクリーンショットを保存しました。',"Screenshot download requested."));
  return true;
 }
 async function copyText(){
  if(!current)return false;
  const t=postText(current);
- try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(t);status('投稿文をコピーしました。');return true}
- catch(err){status('コピーできませんでした。表示中の投稿文を選択してコピーしてください。');return false}
+ try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(t);status(localText('投稿文をコピーしました。',"Post text copied."));return true}
+ catch(err){status(localText('コピーできませんでした。表示中の投稿文を選択してコピーしてください。',"Copy failed. Select and copy the displayed post text."));return false}
 }
 function makeShareFile(){
  if(!imageBlob||!current||typeof File!=='function')return null;
@@ -186,7 +197,7 @@ function writeImageClipboard(){
 async function copyImage(){
  if(!imageBlob||!current||current.demo)return false;
  const success=await writeImageClipboard();
- status(success?'📸 画像をコピーしました。Xの投稿欄で貼り付けてください。':'画像コピーには非対応です。「画像を保存」してXに添付してください。');
+ status(success?localText('📸 画像をコピーしました。Xの投稿欄で貼り付けてください。',"📸 Image copied. Paste it into your X post."):localText('画像コピーには非対応です。「画像を保存」してXに添付してください。',"Image copying is unavailable. Save the PNG and attach it on X."));
  return success;
 }
 function openXComposer(text){
@@ -201,11 +212,11 @@ async function share(){
  // The user chooses X as destination, confirms attachment and taps Post. No auto-post.
  if(canNativeShareFile()){
   try{
-   await navigator.share({files:[makeShareFile()],text,title:'STAR FIGHTER 撃墜／クリア記録'});
-   status('📸 共有先でXを選択し、画像と文章が付いているか確認して投稿してください。');
+   await navigator.share({files:[makeShareFile()],text,title:localText('STAR FIGHTER 撃墜／クリア記録',"STAR FIGHTER run result")});
+   status(localText('📸 共有先でXを選択し、画像と文章が付いているか確認して投稿してください。',"📸 Choose X and verify the image and text before posting."));
    return true;
   }catch(error){
-   if(error?.name==='AbortError'){status('共有をキャンセルしました。');return false}
+   if(error?.name==='AbortError'){status(localText('共有をキャンセルしました。',"Sharing cancelled."));return false}
    console.warn('STAR FIGHTER file share failed',error);
   }
  }
@@ -215,8 +226,8 @@ async function share(){
  openXComposer(text); // Synchronous while the click still has transient activation.
  const copied=await pending;
  status(copied?
-  '📸 X投稿画面を開き、画像をコピーしました。投稿欄でCtrl+V（スマホは貼り付け）して画像を追加してください。':
-  'X投稿画面を開きました。画像の自動添付はできない環境です。「画像を保存」からXに添付してください。');
+  localText('📸 X投稿画面を開き、画像をコピーしました。投稿欄でCtrl+V（スマホは貼り付け）して画像を追加してください。',"📸 X composer opened and image copied. Paste the image into the post."):
+  localText('X投稿画面を開きました。画像の自動添付はできない環境です。「画像を保存」からXに添付してください。',"X composer opened. Automatic attachment is unavailable. Save the PNG and attach it manually."));
  return true;
 }
 $('sfShareX')?.addEventListener('click',share);
@@ -224,5 +235,5 @@ $('sfShareDownload')?.addEventListener('click',download);
 $('sfShareCopy')?.addEventListener('click',copyText);
 $('sfShareImageCopy')?.addEventListener('click',copyImage);
 $('sfShareSampleBtn')?.addEventListener('click',()=>sample($('game')));
-window.StarFighterResultShare={prepare,reset,sample,postText,normalized,card,copyImage,share,canNativeShareFile};
+window.StarFighterResultShare={prepare,reset,sample,refreshLocale,postText,normalized,card,copyImage,share,canNativeShareFile};
 })();
