@@ -1,13 +1,13 @@
 # 動物鳴き声音源 / 監査（2026-12-04）
 対象: 66種・ボス形態（game.js / fauna.js の実登録から抽出）。未知IDの汎用声は廃止。コイ・ウサギは鳴き声なし。
-音源は実録ではなくCC0生成効果音（https://sfxmint.com/license）。異種サンプルの流用を廃止。外部取得失敗時は種別のローカルPCM合成、または無音。ボスの同種形態のみ共有。
+猫・野良猫はCC0実録（下記2026-12-04追記）。その他の外部音源はCC0生成効果音（https://sfxmint.com/license）。異種サンプルの流用を廃止。外部取得失敗時は種別のローカルPCM合成、または無音。ボスの同種形態のみ共有。
 参考: https://nationalzoo.si.edu/animals/cheetah （chirp）、https://animals.sandiegozoo.org/animals/shoebill （bill clattering）、https://www.clevelandzoosociety.org/z/2022/03/04/ask-the-expert-how-do-gorillas-communicate （grunt/grumble）。
 ワニ・ヘビ追加音源の掲載確認: https://sfxmint.com/sounds/crocodile-01 / https://sfxmint.com/sounds/snake-hiss （実MP3再生は未確認）。
 ## 割当台帳
 | ID | 解決先 | サンプルまたは合成 | 環境鳴き |
 |---|---|---|---|
 |fox|fox|fox-01 / yelp|可|
-|cat|cat|animal-cat-meow-34 / mew|可|
+|cat|cat|同梱CC0実録 / meow|可|
 |wolf|wolf|wolf-growl-01 / howl|可|
 |crow|crow|crow-caw-01 / caw|可|
 |pigeon|pigeon|pigeon-coo-01 / coo|可|
@@ -64,7 +64,7 @@
 |giantEagle|giantEagle|合成 / whistle|なし|
 |mountainGoat|mountainGoat|合成 / bleat|可|
 |chimpanzee|chimpanzee|合成 / chatter|可|
-|strayCat|cat|animal-cat-meow-34 / mew|可|
+|strayCat|cat|同梱CC0実録 / meow|可|
 |snake|snake|snake-hiss-03 / hiss|なし|
 |venomSnake|venomSnake|合成 / hiss|なし|
 |raccoonDog|tanuki|合成 / yelp|なし|
@@ -81,3 +81,8 @@
 - 全66登録種の攻撃・被弾PCM／無音を確認。通常攻撃・飛びつき・必殺技・被弾に音声を接続。操作動物優先、被弾優先、通常2.1秒／被弾1.45秒／必殺3.8秒の種別間隔。環境鳴きは既存の24–44秒試行。敵は距離減衰・遮蔽・3.8秒全体制限。鳴き声は原則1音で優先音に短いフェード切替。
 - 音声ミキサーはSFXバスの二重減衰を回避、既存音量設定を維持。サンプルの先頭無音を除き、ピーク正規化を制限。コイ・ウサギは引き続き無音。連続毒・出血・飢餓は声を反復しない。
 - 実コードから抽出した模擬テスト: {"types":66,"checked":128,"plays":6,"preemptions":2,"peak":0.49435620139185754}。実機聴感・外部音源の内容は未確認。
+
+## 2026-12-04 WR-07 猫の実録音源
+- 原録音: freemaster2, [Meow of a Siamese cat - freemaster2.wav](https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。加工済みの[cat.wav](https://github.com/CureJe/sedentary-reminder/blob/main/assets/audio/cat.wav)（[出典・ライセンス](https://github.com/CureJe/sedentary-reminder/blob/main/assets/audio/README.md)）を取得。元blob 05bc0ff5f1910944c50eaffe817df155315e62a1。モノラル16bit 22050Hz、約0.97秒。音源は変更せずbase64同梱。
+- 猫・野良猫のみ外部MP3・合成声の使用を廃止。初回からローカルPCMを同期復号し、通常攻撃・回避反撃・骨投擲・被弾・必殺に使用。被弾は1.10倍速、必殺0.96倍速。語尾まで切らず再生。既存の間隔・同時発声制限・音量設定を維持。
+- PCMヘッダ・波形・実コードの模擬再生を検証。耳での試聴・スマホ実機は未実施。全種実録化は未完了。

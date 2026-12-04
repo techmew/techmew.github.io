@@ -6,7 +6,7 @@
 // Species-specific sound design. Samples are CC0 generated effects, not field recordings.
 // Never use another species' recording as a substitute; rare/quiet species have no ambient calls.
 const ANIMAL_VOCALS=Object.freeze({
- cat:["animal-cat-meow-34",1],dog:["animal-dog-bark-25",1],fox:["fox-01",1],
+ dog:["animal-dog-bark-25",1],fox:["fox-01",1],
  wolf:["wolf-growl-01",1],deer:["deer-call-01",1],boar:["boar-grunt-02",1],
  crow:["crow-caw-01",1],pigeon:["pigeon-coo-01",1],macaque:["monkey-chatter-01",1],
  blackBear:["bear-growl-01",.97],lion:["lion-roar-02",1],tiger:["short-tiger-roar-01",1],
@@ -49,8 +49,32 @@ const voiceBuffers=Object.create(null),voiceLoads=Object.create(null),voiceFailu
 const voicePlayedAt=Object.create(null);
 let activeVoice=null,lastAmbientVoice=-100,lastNPCVoice=-100;
 const voiceType=type=>Object.hasOwn(voiceAlias,type)?voiceAlias[type]:type;
+// Decode the bundled mono PCM immediately, even on the first attack and offline.
+function recordedCatBuffer(ac){
+ const key="recorded-cat-cc0";
+ if(voiceBuffers[key])return voiceBuffers[key];
+ if(!ac||typeof window.WildRecordedCatWav!=="string")return null;
+ try{
+  const raw=atob(window.WildRecordedCatWav),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),v=new DataView(bytes.buffer);
+  const tag=i=>String.fromCharCode(...bytes.subarray(i,i+4));
+  if(tag(0)!=="RIFF"||tag(8)!=="WAVE")return null;
+  let sr=0,start=0,count=0;
+  for(let i=12;i+8<=bytes.length;){
+   const kind=tag(i),len=v.getUint32(i+4,true),pos=i+8;
+   if(pos+len>bytes.length)return null;
+   if(kind==="fmt "){if(len<16||v.getUint16(pos,true)!==1||v.getUint16(pos+2,true)!==1||v.getUint16(pos+14,true)!==16)return null;sr=v.getUint32(pos+4,true);}
+   if(kind==="data"){start=pos;count=Math.floor(len/2);}
+   i=pos+len+(len%2);
+  }
+  if(sr<8000||sr>48000||!count||count>sr*3)return null;
+  const buffer=ac.createBuffer(1,count,sr),out=buffer.getChannelData(0);
+  for(let i=0;i<count;i++)out[i]=v.getInt16(start+i*2,true)/32768;
+  voiceBuffers[key]=buffer;return buffer;
+ }catch(_){return null;}
+}
 function preloadAnimal(type){
  type=voiceType(type);
+ if(type==="cat")return !!recordedCatBuffer(enabled?ensure():null);
  const file=ANIMAL_VOCALS[type]?.[0];
  if(!enabled||!file||voiceBuffers[file]||voiceLoads[file]||voiceFailures.has(file)||Object.keys(voiceLoads).length>=2)return false;
  const ac=ensure();if(!ac||!started)return false;
@@ -143,11 +167,13 @@ function playAnimal(type,options={}){
  if(level<.06)return false;
  // Keep the actual species sample for attacks. Injury uses the same species'
  // short, raised-pitch distress contour instead of another animal's sound.
- const sample=ANIMAL_VOCALS[type];
- let buffer=voiceBuffers[sample?.[0]],rate=(sample?.[1]||1)*(hurt?1.20:1);
- if(!buffer){preloadAnimal(type);buffer=synthAnimalVoice(type,hurt);rate=1;}
- let segment=buffer&&voiceSegment(buffer,rate,hurt?.48:special?1.25:ambient?1.05:.85);
- if(!segment){buffer=synthAnimalVoice(type,hurt);rate=1;segment=buffer&&voiceSegment(buffer,rate,hurt?.48:.85);}
+ const sample=ANIMAL_VOCALS[type],recordedCat=type==="cat";
+ let buffer=recordedCat?recordedCatBuffer(context):voiceBuffers[sample?.[0]];
+ let rate=recordedCat?(hurt?1.10:special?.96:1):(sample?.[1]||1)*(hurt?1.20:1);
+ // Never replace a cat's real meow with a synthetic squeak, including on decode failure.
+ if(!buffer){if(recordedCat)return false;preloadAnimal(type);buffer=synthAnimalVoice(type,hurt);rate=1;}
+ let segment=buffer&&voiceSegment(buffer,rate,recordedCat?1.20:hurt?.48:special?1.25:ambient?1.05:.85);
+ if(!segment&&!recordedCat){buffer=synthAnimalVoice(type,hurt);rate=1;segment=buffer&&voiceSegment(buffer,rate,hurt?.48:.85);}
  if(!segment)return false;
  const {offset,seconds,normalize}=segment;
  try{
@@ -157,11 +183,11 @@ function playAnimal(type,options={}){
   if(interrupted)stopAnimalVoice(now);
   const at=now+(interrupted?.035:0);
   // Player voices are clearly audible at the unchanged default 50% mixer.
-  const loudness=player?(hurt?.56:special?.51:.46):ambient?.12:hurt?.22:.26;
+  const loudness=recordedCat&&player?(hurt?.66:.60):player?(hurt?.56:special?.51:.46):ambient?.12:hurt?.22:.26;
   const peak=Math.min(.80,loudness*Math.max(player?.75:.45,p[4])*level*normalize);
   gain.gain.setValueAtTime(.0001,at);
   gain.gain.linearRampToValueAtTime(peak,at+Math.min(.018,seconds*.18));
-  gain.gain.setValueAtTime(peak,at+seconds*.72);
+  gain.gain.setValueAtTime(peak,at+seconds*(recordedCat?.92:.72));
   gain.gain.linearRampToValueAtTime(.0001,at+seconds);
   src.connect(gain);gain.connect(routes.voice);src.start(at,offset,seconds*rate);
   const v={src,gain,priority,until:at+seconds,player,hurt};activeVoice=v;

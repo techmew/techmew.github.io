@@ -5886,12 +5886,12 @@ function handleBonePress(){
   move(P,Math.cos(angle)*travel,Math.sin(angle)*travel);
   P.dir=angle;P.pounceTime=0;P.pounceRemaining=0;P.evadingPounce=false;P.jumpHeight=P.groundZ||0;
   P.rushActiveStep=1;P.jumpDive=false;P.pendingStrike=true;P.attackAction=.38;P.atk=Math.max(.26,P.atk||0);
-  resolveAttack(counter);bonePressConsumed=true;return true;
+  animalVoice(P,"attack",1);resolveAttack(counter);bonePressConsumed=true;return true;
  }
  if(P.heldBone){
   if(!window.WildUFO?.throwBone?.(P,lineBlocked,mobs.filter(m=>species[m.type])))return true;
   bonePressConsumed=true;P.heldBone=false;P.lastCombatAt=elapsed;P.hidden=false;P.revealTimer=1.15;
-  playEffect("wing",{volume:.16});saveAuto();return true;
+  animalVoice(P,"attack",1);playEffect("wing",{volume:.16});saveAuto();return true;
  }
  if(P.flying||P.jumpTime>0||P.pounceTime>0||P.groundZ>12)return false;
  let closest=null,reach=P.r+34;
