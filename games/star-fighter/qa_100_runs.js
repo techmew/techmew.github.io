@@ -58,7 +58,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }));
  };
  let frame=null,clock=0;
- const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
+ const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
  assert(hooked!==gameSource,'cannot attach QA hooks');
  new Function('window','document','localStorage','performance','requestAnimationFrame','navigator',hooked)(
   window,document,storage,{now:()=>clock},fn=>{frame=fn},navigatorMock);
@@ -69,6 +69,31 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  const stats={seeds:100,stageCases:0,waves:0,units:0,terrains:0,warningSeconds:Infinity,
   types:new Set(),minUnits:Infinity,maxUnits:0,maxBullets:0,checks:0};
  const ok=(x,message)=>{stats.checks++;assert(x,message)};
+ {
+  const entries=Object.entries(q.BOSS_SPECIAL_MOVES);
+  window.StarFighterLocale={get:()=> 'en',apply(){}};
+  ok(entries.length===17,'17 localized bosses');
+  const attackNames=[];
+  for(const [name,moves] of entries){
+   ok(q.bossDisplayName(name)===name,'English canonical boss '+name);
+   for(const move of moves){
+    const translated=q.bossMoveText(move.label);attackNames.push(translated);
+    ok(translated!==move.label&&!/[ぁ-んァ-ン一-龯]/.test(translated),'English boss attack '+move.label);
+   }
+  }
+  ok(attackNames.length===68&&new Set(attackNames).size===68,'68 distinct English attack names');
+  ok(q.missionText('機械触手の予兆に注意')==='Watch the mechanical tentacle telegraphs','English warning');
+  el('debugPlayMode').value='boss';q.updateDebugModeControls();
+  ok(el('debugLaunch').textContent==='Fight selected boss','English debug duel');
+  delete window.StarFighterLocale;q.updateDebugModeControls();
+  ok(el('debugLaunch').textContent==='選んだボスと対決','Japanese debug duel restored');
+  el('debugPlayMode').value='stage';q.updateDebugModeControls();
+  for(const [name,moves] of entries){
+   ok(q.bossDisplayName(name).startsWith(name+' / '),'Japanese bilingual boss '+name);
+   ok(q.bossMoveText(moves[0].label)===moves[0].label,'Japanese attack unchanged');
+  }
+ }
+
  {
   const trophies=window.STAR_TROPHIES,before=JSON.stringify(trophies.state);
   const en=trophies.catalog.map(t=>trophies.localized(t,'en'));
@@ -153,11 +178,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261204-4'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261204-5'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261204-1'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261204-4'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261204-4'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261204-5'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261204-5'),'internationalization script loaded');
   ok(htmlSource.includes('id="sfLanguageSelect"'),'language selector in header');
   ok(gameSource.includes('starfighter:locale')&&gameSource.includes("StarFighterLocale?.get()==='en'"),'dynamic title and result translation');
   if(localeSource){
