@@ -20,6 +20,11 @@ function normalized(value){
 }
 function postText(d=current){
  if(!d)return '';
+ if(window.StarFighterLocale?.get()==='en'){
+  const score=d.score.toLocaleString('en-US');
+  if(d.mode==='win')return '🚀🌌 STAR FIGHTER | GALAXY CONQUERED!\n💥 FINAL BOSS DESTROYED. ALL 8 SECTORS CLEAR!\n🏆 SCORE '+score+' | '+d.difficulty+'\n🔥 '+d.kills+' KOs / '+d.combo+' MAX CHAIN / SHIP Lv.'+d.level+'\n😈 Think you can beat this score?\n🎮 Play FREE 👇\n'+GAME_URL+'\n#STARFIGHTER #ShootEmUp';
+  return '💀💥 STAR FIGHTER | SHIP DOWN!\n🚨 DESTROYED AT SECTOR '+pad(d.stage)+'/08!\n🏆 SCORE '+score+' | '+d.difficulty+'\n🔥 '+d.kills+' KOs / '+d.combo+' MAX CHAIN / SHIP Lv.'+d.level+'\n👾 Think YOU can survive this bullet hell?\n🎮 Play FREE 👇\n'+GAME_URL+'\n#STARFIGHTER #BulletHell';
+ }
  const score=d.score.toLocaleString('ja-JP');
  if(d.mode==='win'){
   return '🚀🌌【STAR FIGHTER｜銀河突破！】\n'+
