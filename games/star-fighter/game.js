@@ -3,6 +3,7 @@
 const W=1200,H=675,TAU=Math.PI*2,EXTRA=window.StarFighterEnemyExtras;
 const C=document.getElementById('game'),c=C.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
+const localText=(ja,en)=>window.StarFighterLocale?.get()==='en'?en:ja;
 const sideNovaButton=$('sidePulseBtn'),sideEquipButton=$('sideEquipBtn');
 const ui={overlay:$('overlay'),start:$('startBtn'),pause:$('sidePauseBtn'),sound:$('soundBtn'),score:$('score'),best:$('best'),mult:$('multiplier'),stage:$('stageLabel'),area:$('areaName'),progress:$('progressBar'),hp:$('hpRow'),lives:$('lives'),bombs:$('bombs'),boss:$('bossHud'),bossName:$('bossName'),bossBar:$('bossBar'),announce:$('announce'),small:$('announceSmall'),main:$('announceMain'),desc:$('announceDesc'),toast:$('toast'),meter:$('meterInfo'),upgrades:[...document.querySelectorAll('.upgrade')],equip:$('equipBtn'),pulse:$('pulseBtn')};
 const NAMES=['ORBITAL FIELD','IRON CORRIDOR','DEEP NEBULA','BURNING STRATUM','FROZEN GRAVE','RELIC BELT','ABYSSAL GATE','LAST HORIZON'],SUBS=['外縁軌道を突破せよ','機械要塞を突破せよ','星雲の深部を制圧せよ','灼熱惑星の熱波を突破せよ','氷結残骸帯を突破せよ','古代遺跡の封印を突破せよ','異界境界の位相嵐を突破せよ','収束する終端宙域を突破せよ'],BOSSES=['BATTLE CRUISER','FORTRESS CORE','ABYSS TITAN','MOLTEN CRAB','FROST MAMMOTH','RELIC CENTIPEDE','AETHER JELLYFISH','HORIZON ARK'];
@@ -613,8 +614,8 @@ function readCheckpoint(){
 }
 function updateContinueButton(){
  const d=readCheckpoint();continueBtn.hidden=!d;continueInfo.hidden=!d;
- if(d){continueBtn.textContent='続きから再開 · SECTOR 0'+(d.stage+1)+(d.mode==='route'?' / ROUTE':d.mode==='reward'?' / REWARD':'')+' ▶';
-  continueInfo.textContent='SEED '+seedHex(d.runSeed)+' · セクター開始地点から再開'}
+ if(d){continueBtn.textContent=localText('続きから再開 · SECTOR 0','CONTINUE · SECTOR 0')+(d.stage+1)+(d.mode==='route'?' / ROUTE':d.mode==='reward'?' / REWARD':'')+' ▶';
+  continueInfo.textContent='SEED '+seedHex(d.runSeed)+localText(' · セクター開始地点から再開',' · Resume from sector start')}
 }
 function saveCheckpoint(mode='sector'){
  if(G.debugMode||!['playing','route','reward'].includes(G.mode))return;
@@ -713,12 +714,12 @@ function updateRunResult(kind){
  const time=Math.max(0,Math.floor(G.total));
  set('resultScore',Math.floor(G.score).toLocaleString('ja-JP'));
  set('resultBest',Math.floor(Math.max(G.best,G.score)).toLocaleString('ja-JP'));
- set('resultSector',kind==='win'?'8 / 8 完走':(G.stage+1)+' / '+NAMES.length+' 到達');
- set('resultStats','撃破 '+G.killCount+' · 最大連続 '+G.maxCombo+' · GRAZE '+G.grazes+' · '+Math.floor(time/60)+':'+String(time%60).padStart(2,'0'));
+ set('resultSector',kind==='win'?localText('8 / 8 完走','8 / 8 CLEARED'):(G.stage+1)+' / '+NAMES.length +localText(' 到達',' REACHED'));
+ set('resultStats',localText('撃破 ','KILLS ')+G.killCount+localText(' · 最大連続 ',' · MAX CHAIN ')+G.maxCombo+' · GRAZE '+G.grazes+' · '+Math.floor(time/60)+':'+String(time%60).padStart(2,'0'));
  set('resultBuild',PNAMES.map((name,i)=>name+' '+G.levels[i]+'/'+MAX[i]).join(' · '));
- set('resultPassives',PASSIVES.map((item,i)=>G.passives[i]?item.name+' '+G.passives[i]:'').filter(Boolean).join(' · ')||'なし');
- set('resultRoutes',G.routeHistory.map(r=>'S'+String(r.stage).padStart(2,'0')+' '+(r.risk?'高危険':'補給')+' · '+r.route).join(' / ')||'分岐なし');
- set('resultRewards',G.rewardHistory.map(r=>'S'+String(r.stage+1).padStart(2,'0')+' '+r.name).join(' / ')||'獲得なし');
+ set('resultPassives',PASSIVES.map((item,i)=>G.passives[i]?item.name+' '+G.passives[i]:'').filter(Boolean).join(' · ')||localText('なし','None'));
+ set('resultRoutes',G.routeHistory.map(r=>'S'+String(r.stage).padStart(2,'0')+' '+(r.risk?'高危険':'補給')+' · '+r.route).join(' / ')||localText('分岐なし','No branches'));
+ set('resultRewards',G.rewardHistory.map(r=>'S'+String(r.stage+1).padStart(2,'0')+' '+r.name).join(' / ')||localText('獲得なし','No rewards'));
 }
 function showOverlay(kind){
  if(kind!=='win'&&kind!=='over')window.StarFighterResultShare?.reset();
@@ -729,7 +730,7 @@ function showOverlay(kind){
  ui.overlay.querySelector('.overlay-inner').scrollTop=0;
  ui.overlay.inert=false;
  ui.overlay.setAttribute('aria-hidden','false');
- ui.overlay.dataset.state=kind;$('debugPanel').hidden=!(debugUnlocked&&(kind==='title'||kind==='pause'));$('landscapeStartBtn').hidden=kind!=='title';updateMedalButton();$('medalBtn').hidden=kind!=='title';$('trophyBtn').hidden=kind!=='title'&&kind!=='pause';ui.overlay.classList.remove('hidden');continueBtn.hidden=kind!=='title';continueInfo.hidden=kind!=='title';if(kind==='title')updateContinueButton();if(quickHelp)quickHelp.open=false;seedLabel.textContent=kind==='title'?'SEED — 空欄ならランダム':'SEED '+seedHex(G.runSeed);seedReplay.hidden=kind!=='win'&&kind!=='over';const inner=ui.overlay.querySelector('.overlay-inner');const eyebrow=inner.querySelector('.eyebrow'),title=inner.querySelector('.title-mark'),subtitle=inner.querySelector('.subtitle'),intro=inner.querySelector('.intro');title.tabIndex=kind==='title'?0:-1;if(kind==='pause'){eyebrow.textContent='MISSION INTERRUPTED';title.innerHTML='<span>PAUSE</span><strong>MODE</strong>';subtitle.textContent='一時停止中';intro.innerHTML='準備ができたら戦闘に戻ろう。';ui.start.innerHTML='RESUME <span>▶</span>'}else if(kind==='win'){eyebrow.textContent='ALL SECTORS CLEAR';title.innerHTML='<span>MISSION</span><strong>CLEAR</strong>';subtitle.textContent='全'+NAMES.length+'ステージ突破';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 宇宙の平和を守り抜いた！';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else if(kind==='over'){eyebrow.textContent='SIGNAL LOST';title.innerHTML='<span>GAME</span><strong>OVER</strong>';subtitle.textContent='任務失敗';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 再出撃して記録を更新しよう。';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else{eyebrow.textContent='NEW ARCADE EXPERIENCE / 2026';title.innerHTML='<span>STAR</span><strong>FIGHTER</strong>';subtitle.textContent='横スクロール・シューティング';intro.innerHTML='高速戦闘。装備進化。巨大戦艦との決戦。<br>シンプル操作で、撃ち抜く快感を。';ui.start.innerHTML='縦画面で出撃 <span>▶</span>'}
+ ui.overlay.dataset.state=kind;$('debugPanel').hidden=!(debugUnlocked&&(kind==='title'||kind==='pause'));$('landscapeStartBtn').hidden=kind!=='title';updateMedalButton();$('medalBtn').hidden=kind!=='title';$('trophyBtn').hidden=kind!=='title'&&kind!=='pause';ui.overlay.classList.remove('hidden');continueBtn.hidden=kind!=='title';continueInfo.hidden=kind!=='title';if(kind==='title')updateContinueButton();if(quickHelp)quickHelp.open=false;seedLabel.textContent=kind==='title'?localText('SEED — 空欄ならランダム','SEED — Leave blank for random'):'SEED '+seedHex(G.runSeed);seedReplay.hidden=kind!=='win'&&kind!=='over';const inner=ui.overlay.querySelector('.overlay-inner');const eyebrow=inner.querySelector('.eyebrow'),title=inner.querySelector('.title-mark'),subtitle=inner.querySelector('.subtitle'),intro=inner.querySelector('.intro');title.tabIndex=kind==='title'?0:-1;if(kind==='pause'){eyebrow.textContent='MISSION INTERRUPTED';title.innerHTML='<span>PAUSE</span><strong>MODE</strong>';subtitle.textContent='一時停止中';intro.innerHTML='準備ができたら戦闘に戻ろう。';ui.start.innerHTML='RESUME <span>▶</span>'}else if(kind==='win'){eyebrow.textContent='ALL SECTORS CLEAR';title.innerHTML='<span>MISSION</span><strong>CLEAR</strong>';subtitle.textContent='全'+NAMES.length+'ステージ突破';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 宇宙の平和を守り抜いた！';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else if(kind==='over'){eyebrow.textContent='SIGNAL LOST';title.innerHTML='<span>GAME</span><strong>OVER</strong>';subtitle.textContent='任務失敗';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 再出撃して記録を更新しよう。';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else{eyebrow.textContent='NEW ARCADE EXPERIENCE / 2026';title.innerHTML='<span>STAR</span><strong>FIGHTER</strong>';subtitle.textContent='横スクロール・シューティング';intro.innerHTML='高速戦闘。装備進化。巨大戦艦との決戦。<br>シンプル操作で、撃ち抜く快感を。';ui.start.innerHTML='縦画面で出撃 <span>▶</span>'}
  if(window.StarFighterLocale?.get()==='en'){
    if(kind==='pause'){subtitle.textContent='Paused';intro.textContent='Resume when ready.';ui.start.innerHTML='RESUME <span>▶</span>'}
    else if(kind==='win'){subtitle.textContent='All '+NAMES.length+' sectors cleared';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · You saved the galaxy!';ui.start.innerHTML='DEPLOY AGAIN <span>▶</span>'}
@@ -742,6 +743,7 @@ function showOverlay(kind){
 window.addEventListener('starfighter:locale',()=>{
  if(G.mode==='title'||G.mode==='paused'||G.mode==='over'||G.mode==='win')showOverlay(G.mode==='paused'?'pause':G.mode);
  else window.StarFighterLocale?.apply();
+ updateHud();
 });
 
 /* Secret diagnostic: seven title-mark clicks without time limit, session-only.
@@ -826,7 +828,7 @@ function launchDebug(){
   G.debugMode=true;TROPHIES.setDebug(true);G.mode='playing';hideOverlay();
   last=performance.now();
   if(sound&&bgm){bgm.setEnabled(true);bgm.start()}
-  $('sidePauseBtn').innerHTML='Ⅱ <span>一時停止</span>';
+  $('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');
  }
  G.debugBossOnly=solo;G.debugBossClear=false;G.debugBossChoice=solo?bossSelection?.variant||null:null;
  const ok=solo?prepareDebugBoss(stage,risk):debugJumpTo(stage,risk);
@@ -835,7 +837,7 @@ function launchDebug(){
 }
 $('debugLaunch').addEventListener('click',launchDebug);
 function startFreshRun(){seedInput.value='';startGame()}
-function startGame(debugStart=false,resuming=false){const runSeed=chooseSeed();if(runSeed===null)return;cancelCombatPresses();G.mode='playing';G.debugMode=debugStart===true;G.debugBossOnly=false;G.debugBossClear=false;G.forcedBossVariant=null;G.debugBossChoice=null;screenPulse=0;$('sidePauseBtn').innerHTML='Ⅱ <span>一時停止</span>';stickX=stickY=0;resetStick();G.time=0;G.total=0;G.stage=0;G.stageTime=0;G.scroll=0;G.spawn=.42;G.ambientTimer=.6;G.eliteSpawned=false;G.routePatrolSpawned=false;G.score=0;G.combo=0;G.comboTime=0;G.lives=0;G.shipLevel=1;G.shipXP=0;G.pulses=1;G.pulseRecharge=0;G.energy=0;G.selected=0;G.levels=[0,0,0,0,0,0];G.pendingUpgrades=[0,0,0,0,0,0];G.shots=[];G.enemies=[];G.bullets=[];G.pickups=[];G.particles=[];G.rings=[];G.boss=null;G.bossDone=false;G.transition=0;G.transitioning=false;G.flowPhase=null;G.shake=0;G.fireTimer=0;G.missileTimer=0;G.beat=0;G.musicTime=0;G.firstInput=false;G.routeRisk=0;G.routeSelected=0;G.routeHistory=[];G.routeOffers=[];G.rewardOffers=[];G.rewardSelected=0;G.rewardHistory=[];G.passives=[0,0,0,0,0,0];G.activeEvent=null;G.eventTriggered=false;G.eventChain=false;G.eventCount=0;G.pendingWave=null;G.waveSerial=0;G.squadAttackCooldown=0;G.aiVolleys=0;G.directorGrace=0;G.directorWaveCount=0;G.runSeed=runSeed;seedStage();resetTerrain();seedLabel.textContent='SEED '+seedHex(G.runSeed);$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');G.driveCharge=0;G.overdrive=0;G.grazes=0;G.maxCombo=0;G.killCount=0;G.trail=[];G.player={x:215,y:337,targetX:215,targetY:337,angle:0,hp:HULL_BASE,maxHp:HULL_BASE,invul:1.6,shield:0,alive:true};p=G.player;for(let i=0;i<120;i++)G.trail.push({x:p.x-i*3.5,y:p.y});TROPHIES.begin(G.debugMode,resuming);showAnnounce('MISSION 01',NAMES[0],SUBS[0],3.5);hideOverlay();beginAudio();tone(440,.25,'sawtooth',.05,620);if(!G.debugMode)saveCheckpoint();updateHud()}
+function startGame(debugStart=false,resuming=false){const runSeed=chooseSeed();if(runSeed===null)return;cancelCombatPresses();G.mode='playing';G.debugMode=debugStart===true;G.debugBossOnly=false;G.debugBossClear=false;G.forcedBossVariant=null;G.debugBossChoice=null;screenPulse=0;$('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');stickX=stickY=0;resetStick();G.time=0;G.total=0;G.stage=0;G.stageTime=0;G.scroll=0;G.spawn=.42;G.ambientTimer=.6;G.eliteSpawned=false;G.routePatrolSpawned=false;G.score=0;G.combo=0;G.comboTime=0;G.lives=0;G.shipLevel=1;G.shipXP=0;G.pulses=1;G.pulseRecharge=0;G.energy=0;G.selected=0;G.levels=[0,0,0,0,0,0];G.pendingUpgrades=[0,0,0,0,0,0];G.shots=[];G.enemies=[];G.bullets=[];G.pickups=[];G.particles=[];G.rings=[];G.boss=null;G.bossDone=false;G.transition=0;G.transitioning=false;G.flowPhase=null;G.shake=0;G.fireTimer=0;G.missileTimer=0;G.beat=0;G.musicTime=0;G.firstInput=false;G.routeRisk=0;G.routeSelected=0;G.routeHistory=[];G.routeOffers=[];G.rewardOffers=[];G.rewardSelected=0;G.rewardHistory=[];G.passives=[0,0,0,0,0,0];G.activeEvent=null;G.eventTriggered=false;G.eventChain=false;G.eventCount=0;G.pendingWave=null;G.waveSerial=0;G.squadAttackCooldown=0;G.aiVolleys=0;G.directorGrace=0;G.directorWaveCount=0;G.runSeed=runSeed;seedStage();resetTerrain();seedLabel.textContent='SEED '+seedHex(G.runSeed);$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');G.driveCharge=0;G.overdrive=0;G.grazes=0;G.maxCombo=0;G.killCount=0;G.trail=[];G.player={x:215,y:337,targetX:215,targetY:337,angle:0,hp:HULL_BASE,maxHp:HULL_BASE,invul:1.6,shield:0,alive:true};p=G.player;for(let i=0;i<120;i++)G.trail.push({x:p.x-i*3.5,y:p.y});TROPHIES.begin(G.debugMode,resuming);showAnnounce('MISSION 01',NAMES[0],SUBS[0],3.5);hideOverlay();beginAudio();tone(440,.25,'sawtooth',.05,620);if(!G.debugMode)saveCheckpoint();updateHud()}
 function pause(){
  cancelCombatPresses();
  if(G.mode==='playing'){
@@ -844,7 +846,7 @@ function pause(){
   G.mode='playing';hideOverlay();last=performance.now();
   if(sound&&bgm){bgm.setEnabled(true);bgm.start()}
  }
- $('sidePauseBtn').innerHTML=G.mode==='paused'?'▶ <span>再開</span>':'Ⅱ <span>一時停止</span>';
+ $('sidePauseBtn').innerHTML=G.mode==='paused'?localText('▶ <span>再開</span>','▶ <span>RESUME</span>'):localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');
  updateHud();
 }
 function endGame(victory=false){
@@ -897,7 +899,7 @@ function bindCombatAction(button,act){
 }
 bindCombatAction(sideNovaButton,pulse);
 bindCombatAction(sideEquipButton,()=>equip(manualUpgradeToken));
-$('titleReturnBtn').addEventListener('click',()=>{if(G.mode==='title')return;TROPHIES.finish(false,{score:G.score,grazes:G.grazes,maxCombo:G.maxCombo});cancelCombatPresses();bgm?.stop();resetStick();G.mode='title';G.debugMode=false;G.debugBossOnly=false;G.debugBossClear=false;G.pulseRecharge=0;screenPulse=0;G.rings=[];$('sidePauseBtn').innerHTML='Ⅱ <span>一時停止</span>';$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');showOverlay('title');updateHud()});ui.sound.addEventListener('pointerdown',()=>{suppressMixClick=false;clearTimeout(mixHoldTimer);mixHoldTimer=setTimeout(()=>{mixHoldTimer=null;suppressMixClick=true;cycleSoundMix()},650)});
+$('titleReturnBtn').addEventListener('click',()=>{if(G.mode==='title')return;TROPHIES.finish(false,{score:G.score,grazes:G.grazes,maxCombo:G.maxCombo});cancelCombatPresses();bgm?.stop();resetStick();G.mode='title';G.debugMode=false;G.debugBossOnly=false;G.debugBossClear=false;G.pulseRecharge=0;screenPulse=0;G.rings=[];$('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');showOverlay('title');updateHud()});ui.sound.addEventListener('pointerdown',()=>{suppressMixClick=false;clearTimeout(mixHoldTimer);mixHoldTimer=setTimeout(()=>{mixHoldTimer=null;suppressMixClick=true;cycleSoundMix()},650)});
 for(const eventName of ['pointerup','pointercancel','pointerleave'])ui.sound.addEventListener(eventName,()=>{clearTimeout(mixHoldTimer);mixHoldTimer=null});
 ui.sound.addEventListener('contextmenu',e=>e.preventDefault());
 ui.sound.addEventListener('click',e=>{if(suppressMixClick){suppressMixClick=false;return}if(e.shiftKey){cycleSoundMix();return}sound=!sound;ui.sound.textContent=sound?'♫ BGM ON':'♫ BGM OFF';try{localStorage.setItem('star_fighter_sound',sound?'on':'off')}catch(e){}if(sound){if(!bgm)beginAudio();else{audio?.resume();applySoundMix();bgm.setEnabled(true);if(G.mode==='playing')bgm.start()}}else bgm?.setEnabled(false)});
@@ -944,7 +946,7 @@ function pollGamepad(){
  const buttons=Array.from({length:Math.max(17,pad.buttons?.length||0)},(_,i)=>gamepadButton(pad,i));
  if(!same){
   gpState.index=index;gpState.buttons=buttons;
-  gpStatus.textContent='GAMEPAD 接続中';gpStatus.hidden=false;
+  gpStatus.textContent=localText('GAMEPAD 接続中','GAMEPAD CONNECTED');gpStatus.hidden=false;
  }
  const vector=gamepadVector(pad);
  gpState.dx=G.mode==='playing'?vector.x:0;
@@ -1094,18 +1096,18 @@ function pulse(){
 }
 function updateHud(){ui.score.textContent=String(G.score).padStart(8,'0');ui.best.textContent=String(Math.max(G.best,G.score)).padStart(8,'0');ui.mult.textContent='×'+(1+Math.min(3,Math.floor(G.combo/8))*.5).toFixed(1);ui.stage.textContent='SECTOR 0'+(G.stage+1);ui.area.textContent=G.stage===0?NAMES[0]:(G.routeHistory[G.stage-1]?.route||NAMES[G.stage]);ui.area.title=NAMES[G.stage]+' / '+ui.area.textContent;ui.progress.style.width=(G.bossDone?100:Math.min(100,G.stageTime/STAGE_LENGTHS[G.stage]*100))+'%';$('durabilityFill').style.width=Math.max(0,Math.min(100,p.hp/Math.max(1,p.maxHp)*100))+'%';
  $('durabilityText').textContent=Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp;
- ui.hp.setAttribute('aria-label','機体耐久 '+Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp);
+ ui.hp.setAttribute('aria-label',localText('機体耐久 ','Hull ')+Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp);
  ui.lives.textContent='SHIP LV '+String(G.shipLevel).padStart(2,'0');ui.bombs.textContent='NOVA '+String(G.pulses).padStart(2,'0');const activeIndex=powerMeterIndex();
  G.selected=Math.max(0,activeIndex);
- ui.meter.textContent=G.energy>0?'POWER '+G.energy+'/6':activeIndex>=0?'無料強化券':'POWER 待機';$('debugStatus').hidden=!G.debugMode;$('debugStatus').textContent=G.debugMode?(G.debugBossOnly?'DEBUG · 双方無敵':'DEBUG · 無敵'):'';
- ui.meter.title=[passiveSummary(),synergySummary()].filter(Boolean).join(' / ')||'カプセルで点灯が1つ右へ進む';
+ ui.meter.textContent=G.energy>0?'POWER '+G.energy+'/6':activeIndex>=0?localText('無料強化券','FREE UPGRADE'):localText('POWER 待機','POWER EMPTY');$('debugStatus').hidden=!G.debugMode;$('debugStatus').textContent=G.debugMode?(G.debugBossOnly?localText('DEBUG · 双方無敵','DEBUG · BOTH INVINCIBLE'):localText('DEBUG · 無敵','DEBUG · INVINCIBLE')):'';
+ ui.meter.title=[passiveSummary(),synergySummary()].filter(Boolean).join(' / ')||localText('カプセルで点灯が1つ右へ進む','Collect a capsule to advance the meter');
  ui.upgrades.forEach((b,i)=>{
   const lit=i===activeIndex,ready=lit&&G.levels[i]<MAX[i];
   b.classList.toggle('selected',lit);
   b.classList.toggle('ready',ready);
   b.classList.toggle('maxed',G.levels[i]>=MAX[i]);
   b.setAttribute('aria-label',PNAMES[i]+(lit?'・現在点灯':'')+(G.pendingUpgrades[i]>0?'・無料強化券'+G.pendingUpgrades[i]+'回':'')+'・レベル'+G.levels[i]);
-  b.querySelector('.u-key').textContent=G.pendingUpgrades[i]>0?'無料×'+G.pendingUpgrades[i]:(G.levels[i]?'LV '+G.levels[i]:String(i+1).padStart(2,'0'));
+  b.querySelector('.u-key').textContent=G.pendingUpgrades[i]>0?localText('無料×','FREE×')+G.pendingUpgrades[i]:(G.levels[i]?'LV '+G.levels[i]:String(i+1).padStart(2,'0'));
  });
  ui.equip.disabled=G.mode!=='playing'||activeIndex<0||G.levels[activeIndex]>=MAX[activeIndex];
  ui.pulse.disabled=G.mode!=='playing'||G.pulses===0;
@@ -1115,15 +1117,15 @@ function updateHud(){ui.score.textContent=String(G.score).padStart(8,'0');ui.bes
  sideNovaButton.disabled=G.mode!=='playing';
  sideEquipButton.dataset.ready=activeIndex>=0&&G.levels[activeIndex]<MAX[activeIndex]?'yes':'no';sideEquipButton.dataset.target=String(activeIndex);
  sideNovaButton.dataset.ready=G.pulses>0?'yes':'no';
- const nextNova=G.mode==='over'||G.mode==='win'?'次の出撃で回復':G.mode==='title'?'出撃時に補充':G.pulses>0?'残り'+G.pulses+'回':'補充まで'+Math.max(1,Math.ceil(60-G.pulseRecharge))+'秒';
- const nextEquip=activeIndex<0?'カプセルを取る':G.levels[activeIndex]>=MAX[activeIndex]?'MAX・次のカプセル':G.pendingUpgrades[activeIndex]>0?'無料強化券 '+G.pendingUpgrades[activeIndex]+'回':'POWER '+G.energy+'/6・使用可';
- const target=sideEquipButton.querySelector('span'),name=activeIndex<0?'強化する':PNAMES[activeIndex]+' 強化';
+ const nextNova=G.mode==='over'||G.mode==='win'?localText('次の出撃で回復','Next run'):G.mode==='title'?localText('出撃時に補充','Ready on launch'):G.pulses>0?localText('残り'+G.pulses+'回',G.pulses+' left'):localText('補充まで'+Math.max(1,Math.ceil(60-G.pulseRecharge))+'秒','Ready in '+Math.max(1,Math.ceil(60-G.pulseRecharge))+'s');
+ const nextEquip=activeIndex<0?localText('カプセルを取る','Collect capsule'):G.levels[activeIndex]>=MAX[activeIndex]?localText('MAX・次のカプセル','MAX · Next capsule'):G.pendingUpgrades[activeIndex]>0?localText('無料強化券 '+G.pendingUpgrades[activeIndex]+'回','FREE ×'+G.pendingUpgrades[activeIndex]):'POWER '+G.energy+'/6'+localText('・使用可',' · READY');
+ const target=sideEquipButton.querySelector('span'),name=activeIndex<0?localText('強化する','UPGRADE'):PNAMES[activeIndex]+localText(' 強化',' UP');
  if(target.textContent!==name)target.textContent=name;
  const novaInfo=$('novaActionState'),equipInfo=$('equipActionState');
  if(novaInfo.textContent!==nextNova)novaInfo.textContent=nextNova;
  if(equipInfo.textContent!==nextEquip)equipInfo.textContent=nextEquip;
- sideNovaButton.setAttribute('aria-label','ノヴァ · '+nextNova);
- sideEquipButton.setAttribute('aria-label','強化 · '+(activeIndex<0?'カプセル待ち':PNAMES[activeIndex])+' · '+nextEquip);ui.boss.classList.toggle('active',!!G.boss);if(G.boss){ui.bossName.textContent=G.boss.name+(G.boss.phase?' · RAGE':'')+(invulnerablePracticeBoss()?' · ∞':'');ui.bossBar.style.width=invulnerablePracticeBoss()?'100%':cl(G.boss.hp/G.boss.maxHp*100,0,100)+'%'}}
+ sideNovaButton.setAttribute('aria-label',localText('ノヴァ · ','NOVA · ')+nextNova);
+ sideEquipButton.setAttribute('aria-label',localText('強化 · ','Upgrade · ')+(activeIndex<0?localText('カプセル待ち','Awaiting capsule'):PNAMES[activeIndex])+' · '+nextEquip);ui.boss.classList.toggle('active',!!G.boss);if(G.boss){ui.bossName.textContent=G.boss.name+(G.boss.phase?' · RAGE':'')+(invulnerablePracticeBoss()?' · ∞':'');ui.bossBar.style.width=invulnerablePracticeBoss()?'100%':cl(G.boss.hp/G.boss.maxHp*100,0,100)+'%'}}
 function ring(x,y,max,color,life=.6){G.rings.push({x,y,r:4,max,color,life,t:0})}
 function emit(x,y,num,color,power=160){for(let i=0;i<num;i++){const a=R(0,TAU),s=R(power*.15,power);G.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:R(.2,.85),maxLife:.85,size:R(1.2,4.4),color,glow:Math.random()>.55})}}
 function explosion(x,y,r=32){emit(x,y,Math.round(r*.85),'#ffb66c',r*7);emit(x,y,Math.round(r*.4),'#70dcff',r*4);ring(x,y,r*3,'#ffbd88');G.shake=Math.min(25,G.shake+r*.12);tone(R(70,115),.2,'sawtooth',.038,-50)}
