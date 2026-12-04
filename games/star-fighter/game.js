@@ -537,7 +537,7 @@ seedReplay.addEventListener('click',()=>{
 function chooseSeed(){
  const typed=seedInput.value.trim().replace(/^0x/i,'');
  if(typed&&!/^[0-9a-f]{1,8}$/i.test(typed)){
-  seedLabel.textContent='16進数 1〜8桁で入力';seedInput.focus();return null;
+  seedLabel.textContent=localText('16進数 1〜8桁で入力','Enter 1–8 hexadecimal digits');seedInput.focus();return null;
  }
  return typed?parseInt(typed,16)>>>0:Math.floor(Math.random()*4294967296)>>>0;
 }
@@ -566,8 +566,10 @@ let medalState=readMedals();
 function saveMedals(){try{localStorage.setItem(MEDAL_KEY,JSON.stringify(medalState))}catch(e){}}
 function updateMedalButton(){
  const b=$('medalBtn'),m=MEDALS.find(x=>x.id===medalState.active);
- b.textContent='記章 '+medalState.unlocked.length+'/'+MEDALS.length+' · '+(m?m.name:'未解禁')+' ↻';
- b.title='タップで切替。'+MEDALS.map(x=>x.name+'：'+x.hint).join(' / ');
+ const medalNames={first:'First Victory',risk:'Challenger',graze:'Evasion Ace',clear:'Conqueror'};
+ const medalHints={first:'Defeat a boss',risk:'Choose a dangerous route',graze:'Graze 20 times in one run',clear:'Clear all sectors'};
+ b.textContent=localText('記章 ','Medals ')+medalState.unlocked.length+'/'+MEDALS.length+' · '+(m?localText(m.name,medalNames[m.id]):localText('未解禁','Locked'))+' ↻';
+ b.title=localText('タップで切替。','Tap to cycle. ')+MEDALS.map(x=>localText(x.name+'：'+x.hint,medalNames[x.id]+': '+medalHints[x.id])).join(' / ');
 }
 function unlockMedal(id){
  if(G.debugMode)return false;
@@ -685,7 +687,7 @@ const SOUND_MIXES=[{name:'標準',music:1,effects:1},{name:'BGM重視',music:1.2
 let soundMix=0,mixHoldTimer=null,suppressMixClick=false;
 try{const saved=Number(localStorage.getItem('star_fighter_mix'));if(Number.isInteger(saved)&&saved>=0&&saved<SOUND_MIXES.length)soundMix=saved}catch(e){}
 ui.sound.textContent=sound?'♫ BGM ON':'♫ BGM OFF';
-function applySoundMix(){const m=SOUND_MIXES[soundMix];bgm?.setMix?.(m.music,m.effects);ui.sound.title='音量バランス：'+m.name+'（長押しで変更）';ui.sound.setAttribute('aria-label','サウンド切替、長押しで音量バランス変更：'+m.name)}
+function applySoundMix(){const m=SOUND_MIXES[soundMix];bgm?.setMix?.(m.music,m.effects);const mix=localText(m.name,['Balanced','Music focus','Effects focus'][soundMix]);ui.sound.title=localText('音量バランス：','Audio mix: ')+mix+localText('（長押しで変更）',' (hold to change)');ui.sound.setAttribute('aria-label',localText('サウンド切替、長押しで音量バランス変更：','Toggle sound; hold to change mix: ')+mix)}
 function cycleSoundMix(){soundMix=(soundMix+1)%SOUND_MIXES.length;try{localStorage.setItem('star_fighter_mix',String(soundMix))}catch(e){}applySoundMix();showToast('音量バランス：'+SOUND_MIXES[soundMix].name)}
 applySoundMix();
 for(let i=0;i<170;i++)G.stars.push({x:R(0,W),y:R(0,H),z:R(.25,2.6),tw:R(0,TAU),size:R(.4,1.9)});
@@ -718,7 +720,7 @@ function updateRunResult(kind){
  set('resultStats',localText('撃破 ','KILLS ')+G.killCount+localText(' · 最大連続 ',' · MAX CHAIN ')+G.maxCombo+' · GRAZE '+G.grazes+' · '+Math.floor(time/60)+':'+String(time%60).padStart(2,'0'));
  set('resultBuild',PNAMES.map((name,i)=>name+' '+G.levels[i]+'/'+MAX[i]).join(' · '));
  set('resultPassives',PASSIVES.map((item,i)=>G.passives[i]?item.name+' '+G.passives[i]:'').filter(Boolean).join(' · ')||localText('なし','None'));
- set('resultRoutes',G.routeHistory.map(r=>'S'+String(r.stage).padStart(2,'0')+' '+(r.risk?'高危険':'補給')+' · '+r.route).join(' / ')||localText('分岐なし','No branches'));
+ set('resultRoutes',G.routeHistory.map(r=>'S'+String(r.stage).padStart(2,'0')+' '+(r.risk?localText('高危険','HIGH RISK'):localText('補給','SUPPLY'))+' · '+r.route).join(' / ')||localText('分岐なし','No branches'));
  set('resultRewards',G.rewardHistory.map(r=>'S'+String(r.stage+1).padStart(2,'0')+' '+r.name).join(' / ')||localText('獲得なし','No rewards'));
 }
 function showOverlay(kind){
@@ -743,7 +745,9 @@ function showOverlay(kind){
 window.addEventListener('starfighter:locale',()=>{
  if(G.mode==='title'||G.mode==='paused'||G.mode==='over'||G.mode==='win')showOverlay(G.mode==='paused'?'pause':G.mode);
  else window.StarFighterLocale?.apply();
- updateHud();
+ $('sidePauseBtn').innerHTML=G.mode==='paused'?localText('▶ <span>再開</span>','▶ <span>RESUME</span>'):localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');
+ if(!gpStatus.hidden)gpStatus.textContent=localText('GAMEPAD 接続中','GAMEPAD CONNECTED');
+ applySoundMix();updateHud();
 });
 
 /* Secret diagnostic: seven title-mark clicks without time limit, session-only.
@@ -1106,7 +1110,7 @@ function updateHud(){ui.score.textContent=String(G.score).padStart(8,'0');ui.bes
   b.classList.toggle('selected',lit);
   b.classList.toggle('ready',ready);
   b.classList.toggle('maxed',G.levels[i]>=MAX[i]);
-  b.setAttribute('aria-label',PNAMES[i]+(lit?'・現在点灯':'')+(G.pendingUpgrades[i]>0?'・無料強化券'+G.pendingUpgrades[i]+'回':'')+'・レベル'+G.levels[i]);
+  b.setAttribute('aria-label',PNAMES[i]+(lit?localText('・現在点灯',' · Selected'):'')+(G.pendingUpgrades[i]>0?localText('・無料強化券',' · Free upgrades ')+G.pendingUpgrades[i]+localText('回',''):'')+localText('・レベル',' · Level ')+G.levels[i]);
   b.querySelector('.u-key').textContent=G.pendingUpgrades[i]>0?localText('無料×','FREE×')+G.pendingUpgrades[i]:(G.levels[i]?'LV '+G.levels[i]:String(i+1).padStart(2,'0'));
  });
  ui.equip.disabled=G.mode!=='playing'||activeIndex<0||G.levels[activeIndex]>=MAX[activeIndex];
@@ -2768,5 +2772,5 @@ drawTacticalMeter();
 if(screenPulse>0){c.fillStyle='rgba(197,244,255,'+(screenPulse*.25)+')';c.fillRect(0,0,W,H)}
 c.restore()}
 function render(ms){const dt=Math.min((ms-last)/1000||0,.034);last=ms;pollGamepad();if(G.mode==='playing')update(dt);else{G.time+=dt;G.scroll+=30*dt}drawScene();requestAnimationFrame(render)}
-const dpr=window.matchMedia?.('(pointer: coarse)').matches?1:Math.min(1.5,window.devicePixelRatio||1);C.width=W*dpr;C.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);showOverlay('title');syncOrientation();updateHud();requestAnimationFrame(render);
+const dpr=window.matchMedia?.('(pointer: coarse)').matches?1:Math.min(1.5,window.devicePixelRatio||1);C.width=W*dpr;C.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);showOverlay('title');$('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');applySoundMix();syncOrientation();updateHud();requestAnimationFrame(render);
 })();
