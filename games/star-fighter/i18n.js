@@ -25,6 +25,16 @@
    weapon3:"Homing missile",
    weapon4:"Wingman",
    weapon5:"Barrier",
+   trophyTitle:"Trophy collection",
+   trophyClose:"Close ×",
+   trophyCategoryLabel:"Category",
+   trophyStatusLabel:"Status",
+   trophySearchLabel:"Search",
+   trophyAllGroups:"All 30 categories",
+   trophyAll:"All",
+   trophyEarned:"Earned",
+   trophyLocked:"Locked",
+   trophyExplain:"30 categories × 10 tiers. Unlock automatically through normal play. Invincible debug mode does not count. Trophies are cosmetic only.",
    lang:'English',
    localeLabel:'Language',difficulty:'Difficulty',easy:'Easy',normal:'Normal',hard:'Hard',
    title:'⌂ Title',help:'Controls ?',swipe:'Swipe to maneuver precisely',
@@ -53,8 +63,18 @@
  const originals=new Map();
  const originalHtml=new Map();
  const originalAttrs=new Map();
- const staticAttrs=[["#difficultySelect","aria-label","Choose difficulty at any time"],["#touchPad","aria-label","Relative movement touchpad"],["#game","aria-label","Side-scrolling shooter"],["#seedInput","placeholder","Random"],["#seedInput","aria-label","Replay seed; leave blank for random"],["#medalBtn","aria-label","Cycle unlocked medals"],["#trophyBtn","aria-label","Open all 300 trophies"],["#runResult","aria-label","Run summary"],["#sfSharePanel","aria-label","Result screenshot and X sharing"],["#sfSharePreview","alt","Gameplay screenshot and score preview"],["#actionPanel","aria-label","Combat controls"]];
+ const staticAttrs=[["#trophyGallery","aria-label","Collection of 300 trophies"],["#trophyClose","aria-label","Close trophy collection"],["#trophySearch","aria-label","Search trophies"],["#trophySearch","placeholder","Name or condition"],["#difficultySelect","aria-label","Choose difficulty at any time"],["#touchPad","aria-label","Relative movement touchpad"],["#game","aria-label","Side-scrolling shooter"],["#seedInput","placeholder","Random"],["#seedInput","aria-label","Replay seed; leave blank for random"],["#medalBtn","aria-label","Cycle unlocked medals"],["#trophyBtn","aria-label","Open all 300 trophies"],["#runResult","aria-label","Run summary"],["#sfSharePanel","aria-label","Result screenshot and X sharing"],["#sfSharePreview","alt","Gameplay screenshot and score preview"],["#actionPanel","aria-label","Combat controls"]];
  const staticText=[
+  ["#trophyTitle","trophyTitle"],
+  ["#trophyClose","trophyClose"],
+  ["#trophyCategoryLabel","trophyCategoryLabel"],
+  ["#trophyStatusLabel","trophyStatusLabel"],
+  ["#trophySearchLabel","trophySearchLabel"],
+  ["#trophyCategory option[value=\"all\"]","trophyAllGroups"],
+  ["#trophyStatus option[value=\"all\"]","trophyAll"],
+  ["#trophyStatus option[value=\"earned\"]","trophyEarned"],
+  ["#trophyStatus option[value=\"locked\"]","trophyLocked"],
+  [".trophy-explain","trophyExplain"],
   [".run-result-line:nth-of-type(2) > b","resultEquipment"],
   [".run-result-line:nth-of-type(3) > b","resultAbilities"],
   [".run-result-line:nth-of-type(4) > b","resultRoute"],
