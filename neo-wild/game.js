@@ -303,12 +303,12 @@ function updateLightning(dt){
   if(e.kind==="tree"&&Math.random()<.75){window.WildStormCover?.ignite(e.x,e.y);notify("落雷で木が燃えた！");}
   const radius=65;
   if(P&&P.hp>0&&Math.hypot(P.x-e.x,P.y-e.y)<radius&&!insideShelter(P)){
-   P.hp=Math.max(0,P.hp-38);P.stun=Math.max(P.stun||0,1.1);
+   P.hp=Math.max(0,P.hp-38);hurtVoice(P,38);P.stun=Math.max(P.stun||0,1.1);
    P.sp=Math.max(0,P.sp-22);notify("落雷！ ダメージと麻痺");
   }
   for(const m of mobs){
    if(m.hp<=0||Math.hypot(m.x-e.x,m.y-e.y)>=radius)continue;
-   m.hp=Math.max(0,m.hp-45);m.stun=Math.max(m.stun||0,1.8);
+   m.hp=Math.max(0,m.hp-45);hurtVoice(m,45);m.stun=Math.max(m.stun||0,1.8);
    m.flee=Math.max(m.flee||0,3.5);m.fleeThreatX=e.x;m.fleeThreatY=e.y;
    if(m.hp===0&&species[m.type]&&!m.lightningCorpseMade){
     carcasses.push(animalRemains(m));m.lightningCorpseMade=true;
@@ -2752,7 +2752,7 @@ function updateBossSignature(m,dt,d){
   if(!cover&&!jumping&&!nearDodge&&P.inv<=0&&inStrike){
    const raw=Math.round(species[m.type].damage*active.power*bossStrikePower(m)*(COMBAT_LEVELS?.incoming(m.type,P.level)||1));
    const amount=strongDamageTaken(raw);
-   P.hp=Math.max(0,P.hp-amount);P.lastCombatAt=elapsed;
+   P.hp=Math.max(0,P.hp-amount);hurtVoice(P,amount);P.lastCombatAt=elapsed;
    interruptRush();P.inv=.58;shake=Math.max(shake,10);flash=Math.max(flash,.22);
    blood(P.x,P.y,"#ec7966",13,115);playEffect("damage");
    applyBossSignatureEffect(m,active);
@@ -2845,7 +2845,7 @@ function aquaticBankHunt(m,s,dt,playerDistance){
  m.swing=Math.max(m.swing||0,.26);
  m.dir=Math.atan2(prey.y-m.y,prey.x-m.x);
  const bite=Math.max(4,Math.round(s.damage*(m.type==="giantHippo"?.26:m.type==="giantCrocodile"?.32:.27)));
- prey.hp=Math.max(0,prey.hp-bite);prey.flash=Math.max(prey.flash||0,.2);
+ prey.hp=Math.max(0,prey.hp-bite);hurtVoice(prey,bite);prey.flash=Math.max(prey.flash||0,.2);
  if(prey.hp>0){
   if(!startlePrey(prey,m,"hit")){prey.flee=Math.max(prey.flee||0,1.8);prey.fleeThreatX=m.x;prey.fleeThreatY=m.y;}
  }else{
@@ -2908,7 +2908,7 @@ function updateGorillaRock(m,dt){
  const dx=r.x-ox,dy=r.y-oy,len=dx*dx+dy*dy,t=len>0?clamp(((P.x-ox)*dx+(P.y-oy)*dy)/len,0,1):0;
  if(P.inv<=0&&(P.jumpHeight||0)<25&&Math.hypot(P.x-ox-dx*t,P.y-oy-dy*t)<P.r+13){
   const damage=strongDamageTaken(Math.round(species.giantGorilla.damage*.77*bossStrikePower(m)*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)));
-  P.hp-=damage;P.lastCombatAt=elapsed;P.inv=.42;interruptRush();shake=7;flash=.2;P.sp=clamp(P.sp-9,0,100);
+  P.hp-=damage;hurtVoice(P,damage);P.lastCombatAt=elapsed;P.inv=.42;interruptRush();shake=7;flash=.2;P.sp=clamp(P.sp-9,0,100);
   label(P.x,P.y-35,"投石 -"+damage,"#ffaaa0");blood(P.x,P.y,"#a79c8d",8,70);playEffect("damage");m.rock=null;return;
  }
  if(r.ttl<=0)m.rock=null;
@@ -2960,7 +2960,7 @@ function updateMacaque(m,dt,d){
   const trace=traceMacaqueStone(stone,dt,P);
   if(trace.hit&&P.inv<=0&&P.hp>0&&!insideShelter(P)){
    const damage=Math.max(3,Math.round(spec.damage*(m.damageScale||enemyDamageFactor())*.8*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)));
-   P.hp=Math.max(0,P.hp-damage);P.inv=.43;P.lastCombatAt=elapsed;
+   P.hp=Math.max(0,P.hp-damage);hurtVoice(P,damage);P.inv=.43;P.lastCombatAt=elapsed;
    interruptRush();shake=Math.max(shake,5);flash=Math.max(flash,.13);
    label(P.x,P.y-34,"投石 -"+damage,"#ffc1a4");playEffect("damage");
   }
@@ -3116,7 +3116,7 @@ function updateChimpanzee(m,dt,d){
   const trace=traceMacaqueStone(m.chimpStone,dt,P);
   if(trace.hit&&P.inv<=0&&P.hp>0&&!insideShelter(P)){
    const amount=Math.max(4,Math.round(spec.damage*(m.damageScale||enemyDamageFactor())*.78*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)));
-   P.hp=Math.max(0,P.hp-amount);P.inv=.47;P.lastCombatAt=elapsed;
+   P.hp=Math.max(0,P.hp-amount);hurtVoice(P,amount);P.inv=.47;P.lastCombatAt=elapsed;
    interruptRush();shake=Math.max(shake,6);flash=Math.max(flash,.16);
    label(P.x,P.y-35,"道具の投石 -"+amount,"#ffd0aa");playEffect("damage");
   }
@@ -3132,7 +3132,7 @@ function updateChimpanzee(m,dt,d){
     // A visible .52-second swing is avoidable by moving out of reach.
     if(d<m.r+P.r+48&&!lineBlocked(m,P)&&P.inv<=0&&P.hp>0&&m.treeHeight<8){
      const amount=Math.max(5,Math.round(spec.damage*(m.damageScale||enemyDamageFactor())*1.20*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)));
-     P.hp=Math.max(0,P.hp-amount);P.inv=.52;P.lastCombatAt=elapsed;
+     P.hp=Math.max(0,P.hp-amount);hurtVoice(P,amount);P.inv=.52;P.lastCombatAt=elapsed;
      interruptRush();shake=Math.max(shake,7);flash=Math.max(flash,.17);
      label(P.x,P.y-36,"枝の一撃 -"+amount,"#ffc8a1");playEffect("damage");
     }
@@ -3247,7 +3247,7 @@ function updateFlyingEagle(m,dt){
    if(m.airTarget==="player"&&P.inv<=0&&P.hp>0&&(P.jumpHeight||0)<24&&
       !insideShelter(P)&&!lineBlocked(m,P)&&dist(P,m)<P.r+m.r+28){
     const damage=strongDamageTaken(Math.round(s.damage*1.08*bossStrikePower(m)*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)));
-    P.hp-=damage;P.lastCombatAt=elapsed;P.inv=.46;interruptRush();shake=8;flash=.22;
+    P.hp-=damage;hurtVoice(P,damage);P.lastCombatAt=elapsed;P.inv=.46;interruptRush();shake=8;flash=.22;
     label(P.x,P.y-37,"大鷲の爪 -"+damage,"#ffada0");blood(P.x,P.y,"#eaa17b",9,80);
     applyStrongStrikeEffect(m,angle,false);playEffect("damage");m.airHit=true;
    }else if(m.airTarget==="prey"){
@@ -4282,6 +4282,14 @@ function label(x,y,t,color="#ffffff"){popups.push({x,y,t,color,life:1.1})}
 function notify(t,duration=2.1){toastMessage=t;toastTime=duration;$("toast").textContent=t;$("toast").classList.add("show")}
 function startAmbient(){window.WildAudio?.unlock();}
 function playEffect(kind,options){if(soundEnabled)window.WildAudio?.play(kind,options||{});}
+function animalVoice(actor,kind,level=1){
+ if(!soundEnabled||mode!=="play"||!actor?.type)return false;
+ const player=actor===P;
+ if(!player){if(!P||dist(P,actor)>320||lineBlocked(actor,P))return false;level*=clamp(1-dist(P,actor)/450,.2,1);}
+ return window.WildAudio?.playAnimal?.(actor.type,{kind,player,level})||false;
+}
+function hurtVoice(actor,amount){if(Number.isFinite(amount)&&amount>0)animalVoice(actor,"hurt",actor===P?1:.76);}
+
 
 
 /* ANATOMICAL_COMBAT_FX_V3
@@ -4820,7 +4828,7 @@ function specialHit(m,power,stun,knock,description){
  if(!m||m.hp<=0||!species[m.type])return 0;
  const gapScale=COMBAT_LEVELS?.outgoing?.(m.type,P.level)||1;
  const hit=weaponHitDamage(m,Math.max(1,Math.round(P.damage*power*gapScale*(m.strongBoss?.72:1))));
- m.hp=Math.max(0,m.hp-hit);
+ m.hp=Math.max(0,m.hp-hit);hurtVoice(m,hit);
  m.flash=.26;m.alert=Math.max(m.alert||0,3.2);m.lastX=P.x;m.lastY=P.y;
  m.reactiveUntil=Math.max(m.reactiveUntil||0,elapsed+2.6);m.search=0;
  const broken=m.strongBoss?bossPoiseBreak(m,hit,true):false;
@@ -4966,7 +4974,7 @@ function instinct(){
  P.specialAmbush=!!P.hidden&&P.revealTimer<=0;
  P.specialKind=spec.kind;P.attackAction=.9;
  emitCombatFX("charge",P.type,spec.kind,P.x,P.y,P.dir,1.12,0,P.r);
- window.WildAudio?.playAnimal?.(P.type,{ultimate:true});
+ animalVoice(P,"special",1);
  P.specialPending=P.type;P.specialWindup=spec.kind==="pierce"?.28:P.type==="elephant"?.43:P.type==="gorilla"?.41:P.type==="lion"?.28:P.type==="crocodile"?.28:P.type==="macaque"?.25:P.type==="rhino"?.24:spec.kind==="slam"?.34:.16;
  P.specialVisual=.50;
  if(P.type==="pacmanFrog"){
@@ -5865,7 +5873,7 @@ function attack(){
   if(prey){
    crowSwoopState.set(P,{prey,expires:elapsed+3.3,struck:false});
    P.flightLanding=true;P.flightLandingWarned=false;
-   notify("獲物へ急降下！ 進路を合わせて捕食");
+   animalVoice(P,"attack",1);notify("獲物へ急降下！ 進路を合わせて捕食");
    return;
   }
  }
@@ -5893,7 +5901,7 @@ function attack(){
  if(P.type==="rhino")P.hornCharge=step===5?.47:.23;
  if(P.type==="badger"&&step===5)P.badgerDigPose=.65;
  emitCombatFX("ready",P.type,"melee",P.x,P.y,P.dir,1,step,P.r);
- if(step===1)window.WildAudio?.playAnimal?.(P.type,{kind:"combat",level:.66});P.rushActiveStep=step;P.rushQueued=false;
+ animalVoice(P,"attack",1);P.rushActiveStep=step;P.rushQueued=false;
   P.atk=(P.type==="penguin"?.26:P.rate)*(step===5?1.15:step===4?1.08:1);P.rushWindow=P.atk+.45;
  P.windup=Math.min(step===5?.20:.15,P.rate*(step===5?.46:.38));P.pendingStrike=true;
  // Shoebill's pre-aimed bill strike is fast only after waiting without moving.
@@ -5948,7 +5956,7 @@ function resolveBoarDashImpact(x0,y0,x1,y1,isCharging){
   m.boarRamNextAt=elapsed+1.1;
   const levelFactor=COMBAT_LEVELS?.outgoing(m.type,P.level)||1;
   const damage=weaponHitDamage(m,Math.max(1,Math.round(P.damage*1.25*levelFactor*(m.strongBoss?.72:1)*rnd(.9,1.1))));
-  m.hp=Math.max(0,m.hp-damage);
+  m.hp=Math.max(0,m.hp-damage);hurtVoice(m,damage);
   m.flash=.24;m.alert=Math.max(m.alert||0,3);
   m.lastX=P.x;m.lastY=P.y;m.search=0;
   m.reactiveUntil=Math.max(m.reactiveUntil||0,elapsed+2.5);
@@ -6024,7 +6032,7 @@ function resolveAttack(aerialContact=null){
    const armored=m.type==="rhino"&&!silentHit&&!dive&&!wolfCharge&&Math.cos(theta-(m.dir||0))<-.2;
    const bossHide=(m.strongBoss&&!silentHit&&!dive&&!wolfCharge)?0.84:1;
    const damage=weaponHitDamage(m,Math.max(1,Math.round(rawDamage*(armored?.48:1)*(shellGuard?.36:1)*(quillGuard?.52:1)*bossHide*(COMBAT_LEVELS?.outgoing(m.type,P.level)||1))));
-   m.hp-=damage;if(P.type==="penguin"&&m.hp>0)queuePenguinBeak(m,.17,4);
+   m.hp-=damage;hurtVoice(m,damage);if(P.type==="penguin"&&m.hp>0)queuePenguinBeak(m,.17,4);
    if(armored)label(m.x,m.y-m.r-44,"正面の厚い皮で軽減","#dfd6c5");
    if(shellGuard)label(m.x,m.y-m.r-40,"丸まって防御！","#d9c7a5");
    if(quillGuard)label(m.x,m.y-m.r-40,"針で防御！","#f5e3ad");
@@ -6033,7 +6041,7 @@ function resolveAttack(aerialContact=null){
     m.quillPose=1;
     if(!silentHit&&!dive&&dist(P,m)<P.r+m.r+25&&P.inv<=0&&(P.jumpHeight||0)<22&&!lineBlocked(P,m)){
      const thorns=Math.max(2,Math.round(4*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)));
-     P.hp=Math.max(0,P.hp-thorns);P.inv=.38;P.lastCombatAt=elapsed;
+     P.hp=Math.max(0,P.hp-thorns);hurtVoice(P,thorns);P.inv=.38;P.lastCombatAt=elapsed;
      m.swing=Math.max(m.swing||0,.27);
      label(P.x,P.y-30,"接触した針の反撃 -"+thorns,"#ffdbab");playEffect("damage");
     }
@@ -6429,7 +6437,7 @@ function dash(){
   startPhysicalRush("penguin",{power:SPECIES_SPECIALS.penguin.power*.84},target);
   P.bellySlide=.79;P.flipperStrike=.33;P.beakVisual=.14;
   P.noiseBurst=Math.max(P.noiseBurst||0,.95);
-  emitCombatFX("special","penguin","body",P.x,P.y,P.dir,.72,0,P.r);
+  emitCombatFX("special","penguin","body",P.x,P.y,P.dir,.72,0,P.r);animalVoice(P,"attack",1);
   playEffect("impact",{volume:.21});
   notify("滑走頭突き → くちばし高速連撃！");
   return true;
@@ -6452,7 +6460,7 @@ function dash(){
  P.pendingStrike=P.type!=="boar";P.jumpDive=P.type!=="boar";
  P.ambushStrike=P.type!=="boar"&&!!ambushTarget; // No phantom follow-up hit after a boar ram.
  P.hidden=false;P.revealTimer=1.1;
- P.noiseBurst=Math.max(P.noiseBurst,1.2);playEffect(P.type==="wolf"?"impact":"attack");
+ P.noiseBurst=Math.max(P.noiseBurst,1.2);animalVoice(P,"attack",1);playEffect(P.type==="wolf"?"impact":"attack");
  return true;
 }
 function upgradeDen(){
@@ -7161,7 +7169,7 @@ function applyWildHit(enemy,damage,charge=false){
   const name=STRONG_NAMES[enemy.type]||ENEMY_LABEL_NAMES[enemy.type]||animals[enemy.type]?.name||"野生動物";
   P.deathReason=name+(charge?"の突進":"の攻撃");
  }
- P.hp-=damage;
+ P.hp-=damage;hurtVoice(P,damage);
 }
 function survivalReport(reason){
  if(reason==="starvation")return "餓死。空腹ゲージが減ったら、地図の食料目印へ。食べ物のそばで○／E。";
@@ -7368,7 +7376,7 @@ function updateWoundedPreyDefense(m,sp,dt,d,spotted,angle){
   if(m.shellCounterReady&&(m.shellUntil||0)>elapsed&&d<P.r+m.r+18&&
      P.inv<=0&&(P.jumpHeight||0)<22&&!lineBlocked(m,P)){
    const damage=Math.max(2,Math.round(5*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)));
-   P.hp=Math.max(0,P.hp-damage);P.inv=.45;P.lastCombatAt=elapsed;
+   P.hp=Math.max(0,P.hp-damage);hurtVoice(P,damage);P.inv=.45;P.lastCombatAt=elapsed;
    m.shellCounterReady=false;m.swing=Math.max(m.swing||0,.3);
    label(P.x,P.y-35,"甲羅の回転反撃 -"+damage,"#ffdbab");playEffect("damage");
   }
@@ -7385,7 +7393,7 @@ function updateWoundedPreyDefense(m,sp,dt,d,spotted,angle){
    if(nearby&&inWater&&P.inv<=0&&(P.jumpHeight||0)<22&&!lineBlocked(m,P)){
     const base=m.type==="hedgehog"?4:m.type==="armadillo"?3:m.type==="carp"?2:Math.max(2,Math.round((sp.damage||2)*.46));
     const damage=Math.max(1,Math.round(base*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)));
-    P.hp=Math.max(0,P.hp-damage);P.inv=.34;P.lastCombatAt=elapsed;
+    P.hp=Math.max(0,P.hp-damage);hurtVoice(P,damage);P.inv=.34;P.lastCombatAt=elapsed;
     shake=Math.max(shake,3);playEffect("damage");
     label(P.x,P.y-30,(m.type==="hedgehog"?"針の反撃":m.type==="armadillo"?"体当たり":m.type==="carp"?"尾びれの反撃":"逃走中の反撃")+" -"+damage,"#ffdbab");
    }else if(d<190)label(m.x,m.y-m.r-22,"反撃をかわした","#c4edcc");
@@ -7681,14 +7689,14 @@ function huntWildPrey(m,sp,spotted,playerDistance){
    Math.max(6,Math.round(sp.damage*(m.type==="albinoWolf"?.42:m.type==="oldBear"?.32:m.type==="giantSnake"?.35:.38)));
   const swallow=m.apexHunter&&prey.r<=Math.min(35,m.r*.45);
   const strike=m.apexHunter?(swallow?prey.hp:Math.max(5,Math.ceil((prey.maxHp||prey.hp)/3))):bite;
-  prey.hp=Math.max(0,prey.hp-strike);
+  prey.hp=Math.max(0,prey.hp-strike);hurtVoice(prey,strike);
   // A cornered larger grazer can counter a predator. Damage is real and cooldown-limited.
   if(prey.hp>0&&(["boar","deer","zebra","serow","mountainGoat"].includes(prey.type)||
      (["frog","giantTreeFrog","pacmanFrog"].includes(prey.type)&&waterDepth(prey.x,prey.y)>.04))&&
      (prey.attack||0)<=0&&!lineBlocked(prey,m)){
    const aquaticFrog=["frog","giantTreeFrog","pacmanFrog"].includes(prey.type);
    const guard=aquaticFrog?Math.max(2,Math.round((species[prey.type]?.damage||5)*.42)):prey.type==="boar"?18:prey.type==="zebra"?15:prey.type==="mountainGoat"?13:prey.type==="serow"?11:8;
-   m.hp=Math.max(0,m.hp-guard);prey.attack=aquaticFrog?3.6:2.8;prey.swing=aquaticFrog?.38:.26;
+   m.hp=Math.max(0,m.hp-guard);hurtVoice(m,guard);prey.attack=aquaticFrog?3.6:2.8;prey.swing=aquaticFrog?.38:.26;
    m.stun=Math.max(m.stun||0,aquaticFrog?.48:.21);m.flee=Math.max(m.flee||0,aquaticFrog?.52:.24);
    if(aquaticFrog){
     const angle=Math.atan2(m.y-prey.y,m.x-prey.x);
@@ -8393,7 +8401,7 @@ function updateCompanion(m,dt){
    (q.alert||0)>0&&dist(q,m)<(q.r||20)+m.r+25&&!lineBlocked(q,m));
   if(attacker){
    const damage=Math.max(2,Math.min(18,Math.round((species[attacker.type]?.damage||10)*.24)));
-   m.hp=Math.max(0,m.hp-damage);m.flash=.26;m.companionHurtCD=1.8;
+   m.hp=Math.max(0,m.hp-damage);hurtVoice(m,damage);m.flash=.26;m.companionHurtCD=1.8;
    if(dist(P,m)<350)label(m.x,m.y-m.r-30,"仲間 -"+damage,"#f9c6a7");
   }
  }
@@ -8511,7 +8519,7 @@ function update(dt){
    onImpact:(boss,impact)=>{
     if(P.hp<=0||P.inv>0||Math.hypot(P.x-impact.x,P.y-impact.y)>impact.radius+P.r)return;
     const damage=strongDamageTaken(impact.damage);
-    P.hp=Math.max(0,P.hp-damage);P.inv=Math.max(P.inv,1.25);
+    P.hp=Math.max(0,P.hp-damage);hurtVoice(P,damage);P.inv=Math.max(P.inv,1.25);
     P.stun=Math.max(P.stun||0,.36);shake=Math.max(shake,3);
     label(P.x,P.y-P.r-24,"巨大触手 -"+damage,"#ffb0a0");playEffect("impact",{volume:.48});
    }
@@ -8960,7 +8968,7 @@ function update(dt){
      m.headbuttArmed=false;m.swing=.28;
      if(d<P.r+m.r+36*(m.attackVariation?.reach||1)&&P.inv<=0&&(P.jumpHeight||0)<22&&!lineBlocked(m,P)){
       const damage=Math.max(3,Math.round(s.damage*enemyDamageFactor()*.78*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)*(m.attackVariation?.power||1)));
-      P.hp=Math.max(0,P.hp-damage);P.inv=.48;P.lastCombatAt=elapsed;
+      P.hp=Math.max(0,P.hp-damage);hurtVoice(P,damage);P.inv=.48;P.lastCombatAt=elapsed;
       interruptRush();shake=Math.max(shake,6);applyOrdinaryStrikeEffect(m,angle);
       label(P.x,P.y-35,"角突き -"+damage,"#ffd0a1");playEffect("damage");
      }else if(d<230)label(m.x,m.y-m.r-24,"角突きを回避！","#b4e6c2");
@@ -8985,7 +8993,7 @@ function update(dt){
      if(d<biteRange&&P.inv<=0&&(P.jumpHeight||0)<22&&!lineBlocked(m,P)&&Math.abs(aimDelta)<1.2){
       const base=m.type==="rat"?2:m.type==="rabbit"?4:m.type==="pigeon"?2:m.type==="crow"?4:m.type==="frog"?1:4;
       const damage=Math.max(1,Math.round(base*rainStrength(m.type)*(m.attackVariation?.power||1)*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)));
-      P.hp=Math.max(0,P.hp-damage);P.inv=.28;P.lastCombatAt=elapsed;
+      P.hp=Math.max(0,P.hp-damage);hurtVoice(P,damage);P.inv=.28;P.lastCombatAt=elapsed;
       if(m.type==="crow")P.strongWound=Math.max(P.strongWound||0,.45);
       if(m.type==="rabbit")move(P,Math.cos(angle)*9,Math.sin(angle)*9);
       if(m.type==="pigeon")P.sp=Math.max(0,P.sp-4);
@@ -9011,7 +9019,7 @@ function update(dt){
      const reach=(m.type==="zebra"?62:m.type==="deer"?57:54)*Math.min(1.32,m.attackVariation?.reach||1);
      if(d<P.r+m.r+reach&&P.inv<=0&&(P.jumpHeight||0)<22&&!lineBlocked(m,P)){
       const damage=Math.max(4,Math.round(s.damage*enemyDamageFactor()*(m.type==="zebra"?.92:m.type==="deer"?.96:.96)*(COMBAT_LEVELS?.incoming(m.type,P.level)||1)*(m.attackVariation?.power||1)));
-      P.hp=Math.max(0,P.hp-damage);P.inv=.46;P.lastCombatAt=elapsed;
+      P.hp=Math.max(0,P.hp-damage);hurtVoice(P,damage);P.inv=.46;P.lastCombatAt=elapsed;
       interruptRush();shake=Math.max(shake,5);applyOrdinaryStrikeEffect(m,angle);
       label(P.x,P.y-38,(m.type==="zebra"?"後ろ蹴り":m.type==="deer"?(m.attackVariation?"角の突き上げ":"後脚の蹴り"):"角突き")+" -"+damage,"#ffd2a5");playEffect("damage");
      }else if(d<230)label(m.x,m.y-m.r-25,"反撃を回避！","#b4e6c2");
@@ -9299,7 +9307,7 @@ function update(dt){
       if(m.type==="penguin")m.flipperStrike=.42;
       if(m.type==="shoebill"){m.beakVisual=.34;m.shoebillSwingTime=.36;}
       const hit=Math.max(1,Math.round(s.damage*(m.type==="shoebill"?1.15:1)));
-      prey.hp=Math.max(0,prey.hp-hit);
+      prey.hp=Math.max(0,prey.hp-hit);hurtVoice(prey,hit);
       prey.flee=Math.max(Number(prey.flee)||0,2.8);
       prey.alert=Math.max(Number(prey.alert)||0,2.8);
       prey.lastX=m.x;prey.lastY=m.y;
@@ -9419,7 +9427,7 @@ function update(dt){
     m.dir=angle;
     if(!window.WildDodgeCounter?.begin(P,m,elapsed,ordinaryMeleeReach(m)))label(m.x,m.y-m.r-24,variant?.name||(STRONG_ATTACK_PROFILES[m.type]?.tell??(m.type==="boar"?"突進予兆！":m.type==="alpha"?"跳躍予兆！":"危険！")),"#ffb76d");
     playEffect("warning",{volume:.16});
-    window.WildAudio?.playAnimal?.(m.type,{kind:"combat",level:clamp(.50-d/1600,.18,.50)});
+    animalVoice(m,"attack",.82);
    }
  }
  // Flood rescue is resolved AFTER wildlife AI, so the escorted animal really follows

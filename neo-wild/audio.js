@@ -47,7 +47,7 @@ const voiceAlias=Object.freeze({strayCat:"cat",wildFox:"fox",alpha:"wolf",oneEye
 const VOCAL_SOURCE="https://sfxmint.com/dl/";
 const voiceBuffers=Object.create(null),voiceLoads=Object.create(null),voiceFailures=new Set(),synthBuffers=Object.create(null);
 const voicePlayedAt=Object.create(null);
-let voiceBusyUntil=-100,lastAmbientVoice=-100;
+let activeVoice=null,lastAmbientVoice=-100,lastNPCVoice=-100;
 const voiceType=type=>Object.hasOwn(voiceAlias,type)?voiceAlias[type]:type;
 function preloadAnimal(type){
  type=voiceType(type);
@@ -65,10 +65,12 @@ function preloadAnimal(type){
 }
 // Cache bounded PCM cues. Noise-dominant hisses, bill clicks and grunts avoid
 // the old uniform sawtooth/electronic pitch sweep across unrelated animals.
-function synthAnimalVoice(type){
- if(synthBuffers[type])return synthBuffers[type];
+function synthAnimalVoice(type,hurt=false){
+ const key=type+(hurt?":hurt":"");
+ if(synthBuffers[key])return synthBuffers[key];
  const profile=localCalls[type];if(!profile||profile[2]==="silent")return null;
- const [base,length,style]=profile,sr=22050,n=Math.ceil(sr*length);
+ const [fundamental,duration,style]=profile,sr=22050;
+ const base=fundamental*(hurt?1.16:1),length=duration*(hurt?.76:1),n=Math.ceil(sr*length);
  const b=context.createBuffer(1,n,sr),out=b.getChannelData(0);
  let phase=0,low=0,mid=0;
  const noiseOnly=["hiss","snuffle","clatter"].includes(style);
@@ -78,7 +80,7 @@ function synthAnimalVoice(type){
   let contour=1,env=Math.min(1,t/.023)*Math.min(1,(length-t)/.045),v=0;
   switch(style){
    case "chirp":contour=.85+.65*Math.sin(Math.PI*u);env*=Math.sin(Math.PI*u);break;
-   case "mew":contour=.78+.38*Math.sin(Math.PI*u);break;
+   case "mew":contour=hurt?1.18+.52*Math.sin(Math.PI*u)-.36*u:.68+.56*Math.sin(Math.PI*u)-.12*u;env*=.65+.35*Math.sin(Math.PI*u);break;
    case "howl":contour=.92+.24*Math.sin(Math.PI*u);break;
    case "whistle":contour=.80+.46*Math.sin(Math.PI*u);break;
    case "bark":case "yelp":contour=1.45-.55*u;env*=Math.exp(-2.2*u);break;
@@ -94,41 +96,79 @@ function synthAnimalVoice(type){
   if(!noiseOnly){
    phase+=2*Math.PI*base*contour/sr;
    const rough=["growl","roar","grunt","caw","croak","bark","bray","trumpet"].includes(style);
-   v=Math.sin(phase)*.52+Math.sin(phase*2)* (rough?.26:.12)+Math.sin(phase*3)*(rough?.12:.04)+(rough?mid*.42+low*.55:mid*.07);
+   v=Math.sin(phase)*.52+Math.sin(phase*2)*(rough?.26:.12)+Math.sin(phase*3)*(rough?.12:.04)+(rough?mid*.42+low*.55:mid*.07);
+   if(style==="mew"){v+=Math.sin(phase*2)*.20+Math.sin(phase*3)*.12+Math.sin(phase*4)*.045;v*=.88+.12*Math.sin(t*42);}
   }
   out[i]=clamp(v*env,-.85,.85);
  }
- synthBuffers[type]=b;return b;
+ synthBuffers[key]=b;return b;
+}
+// Voice priorities: a player injury must not be swallowed by an enemy or ambient call.
+const voiceStats=new WeakMap();
+function voiceSegment(buffer,rate,limit){
+ let info=voiceStats.get(buffer);
+ if(!info){
+  const a=buffer.getChannelData(0),sr=buffer.sampleRate||a.length/buffer.duration;
+  let peak=0;for(let i=0;i<a.length;i++)peak=Math.max(peak,Math.abs(a[i]));
+  if(!Number.isFinite(peak)||peak<.008)return null;
+  const threshold=Math.max(.008,peak*.045);let first=0,last=a.length-1;
+  while(first<last&&Math.abs(a[first])<threshold)first++;
+  while(last>first&&Math.abs(a[last])<threshold)last--;
+  const offset=Math.max(0,first/sr-.025),end=Math.min(buffer.duration,last/sr+.035);
+  info={offset,end,peak};voiceStats.set(buffer,info);
+ }
+ const seconds=Math.min((info.end-info.offset)/rate,limit);
+ return seconds>.045?{offset:info.offset,seconds,normalize:Math.min(2.5,.86/info.peak)}:null;
+}
+function stopAnimalVoice(now,fade=.035){
+ const v=activeVoice;if(!v)return;
+ activeVoice=null;
+ try{v.gain.gain.cancelScheduledValues(now);v.gain.gain.setTargetAtTime(.0001,now,.008);v.src.stop(now+fade);}catch(_){}
 }
 function playAnimal(type,options={}){
  type=voiceType(type);
- const p=localCalls[type],kind=options.ultimate?"special":options.kind||"combat";
+ const p=localCalls[type],kind=options.ultimate?"special":options.kind||"attack",player=options.player===true;
  if(!p||p[2]==="silent"||!enabled||levels.voice<=0||levels.master<=0||deathFade)return false;
  if(kind==="ambient"&&(!p[3]||scene.mode!=="play"||scene.danger||scene.indoors))return false;
  if(scene.mode!=="play"||!unlock()||!context||!sfxBus)return false;
- const current=context.currentTime;
- // One voice at a time, including combat, ambient and special abilities.
- if(current<voiceBusyUntil||current-lastCallAt<(kind==="ambient"?6:3.2))return false;
- if(current-(voicePlayedAt[type]??-100)<(kind==="ambient"?32:kind==="special"?7:12))return false;
- if(kind==="ambient"&&current-lastAmbientVoice<22)return false;
+ const now=context.currentTime,hurt=kind==="hurt",ambient=kind==="ambient",special=kind==="special";
+ const priority=player?(hurt?5:special?4:3):ambient?0:hurt?1:2;
+ const key=(player?"player:":"npc:")+type+":"+kind;
+ const interval=player?(hurt?1.45:special?3.8:2.1):ambient?32:hurt?5:8;
+ if(now-(voicePlayedAt[key]??-100)<interval)return false;
+ if(!player&&now-lastNPCVoice<(ambient?8:3.8))return false;
+ if(ambient&&now-lastAmbientVoice<22)return false;
+ if(activeVoice&&activeVoice.until>now&&priority<=activeVoice.priority)return false;
  const level=clamp(Number.isFinite(options.level)?options.level:1,0,1);
  if(level<.06)return false;
- let buffer=voiceBuffers[ANIMAL_VOCALS[type]?.[0]],rate=ANIMAL_VOCALS[type]?.[1]||1;
- if(!buffer){preloadAnimal(type);buffer=synthAnimalVoice(type);rate=1;}
- if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0)return false;
+ // Keep the actual species sample for attacks. Injury uses the same species'
+ // short, raised-pitch distress contour instead of another animal's sound.
+ const sample=ANIMAL_VOCALS[type];
+ let buffer=voiceBuffers[sample?.[0]],rate=(sample?.[1]||1)*(hurt?1.20:1);
+ if(!buffer){preloadAnimal(type);buffer=synthAnimalVoice(type,hurt);rate=1;}
+ let segment=buffer&&voiceSegment(buffer,rate,hurt?.48:special?1.25:ambient?1.05:.85);
+ if(!segment){buffer=synthAnimalVoice(type,hurt);rate=1;segment=buffer&&voiceSegment(buffer,rate,hurt?.48:.85);}
+ if(!segment)return false;
+ const {offset,seconds,normalize}=segment;
  try{
   const src=context.createBufferSource(),gain=context.createGain();
   src.buffer=buffer;src.playbackRate.value=rate;
-  const seconds=Math.min(buffer.duration/rate,kind==="special"?1.35:kind==="ambient"?1.05:.78);
-  const peak=(kind==="special"?.17:kind==="ambient"?.075:.115)*p[4]*level;
-  gain.gain.setValueAtTime(.0001,current);
-  gain.gain.linearRampToValueAtTime(peak,current+Math.min(.025,seconds*.20));
-  gain.gain.setValueAtTime(peak,current+seconds*.68);
-  gain.gain.linearRampToValueAtTime(.0001,current+seconds);
-  src.connect(gain);gain.connect(routes.voice);src.start(0,0,seconds*rate);
-  src.onended=()=>{try{src.disconnect();gain.disconnect()}catch(_){}};
-  voicePlayedAt[type]=current;lastCallAt=current;voiceBusyUntil=current+seconds+.12;
-  if(kind==="ambient")lastAmbientVoice=current;
+  const interrupted=!!activeVoice&&activeVoice.until>now;
+  if(interrupted)stopAnimalVoice(now);
+  const at=now+(interrupted?.035:0);
+  // Player voices are clearly audible at the unchanged default 50% mixer.
+  const loudness=player?(hurt?.56:special?.51:.46):ambient?.12:hurt?.22:.26;
+  const peak=Math.min(.80,loudness*Math.max(player?.75:.45,p[4])*level*normalize);
+  gain.gain.setValueAtTime(.0001,at);
+  gain.gain.linearRampToValueAtTime(peak,at+Math.min(.018,seconds*.18));
+  gain.gain.setValueAtTime(peak,at+seconds*.72);
+  gain.gain.linearRampToValueAtTime(.0001,at+seconds);
+  src.connect(gain);gain.connect(routes.voice);src.start(at,offset,seconds*rate);
+  const v={src,gain,priority,until:at+seconds,player,hurt};activeVoice=v;
+  src.onended=()=>{if(activeVoice===v)activeVoice=null;try{src.disconnect();gain.disconnect()}catch(_){}};
+  voicePlayedAt[key]=now;
+  if(!player)lastNPCVoice=now;
+  if(ambient)lastAmbientVoice=now;
   return true;
  }catch(_){return false;}
 }
@@ -193,7 +233,8 @@ function ensure(){
   musicBus=context.createGain();musicBus.gain.value=.73;musicFocus=context.createGain();musicBus.connect(mixerInput("music",musicFocus));musicFocus.connect(master);
   atmosBus=context.createGain();atmosBus.gain.value=.23;atmosBus.connect(musicFocus);
   sfxBus=context.createGain();sfxBus.gain.value=.48;sfxBus.connect(master);
-  for(const id of ["sfx","weather","voice","steps","ufo","ui","ambience"])routes[id]=mixerInput(id,sfxBus);
+  for(const id of ["sfx","weather","steps","ufo","ui","ambience"])routes[id]=mixerInput(id,sfxBus);
+  const voiceBus=context.createGain();voiceBus.gain.value=.78;voiceBus.connect(master);routes.voice=mixerInput("voice",voiceBus);
   for(const id of ["weather","ambience","ufo"])routes[id+"Bed"]=mixerInput(id,atmosBus);
   return context;
  }catch(_){context=null;return null}
@@ -477,6 +518,7 @@ function syncRecording(id,mode){
 function update(conditions){
  const previous=scene;scene=conditions||scene;
  if(!started||!context||!enabled)return;
+ if(scene.mode!=="play"&&scene.mode!=="dying"&&activeVoice)stopAnimalVoice(context.currentTime);
  const area=Number(scene.area||0),danger=!!scene.danger,storm=scene.weather==="THUNDER",rain=scene.weather==="RAIN"||storm;
  const forest=area===5||area===2||area===4,clock=context.currentTime;
  const paused=scene.mode&&scene.mode!=="play";
@@ -522,6 +564,7 @@ function play(name,options={}){
  if(!enabled||!unlock())return;
  try{
   const now=context.currentTime,priority=important.has(name);
+  if((name==="howl"||name==="snarl")&&activeVoice&&activeVoice.until>now)return;
   if(now-(effectTime[name]??-100)<(priority?.09:.055)||activeEffects.size>=(priority?12:8))return;
   effectTime[name]=now;
   const buf=effectBuffers[name]||(effectBuffers[name]=sample(name));
@@ -565,6 +608,9 @@ function fadeForDeath(){
  sfxBus?.gain.setTargetAtTime(.015,t+1.65,.18);
 }
 function resetDeathFade(){
+ if(context)stopAnimalVoice(context.currentTime);
+ for(const key of Object.keys(voicePlayedAt))delete voicePlayedAt[key];
+ lastNPCVoice=-100;lastAmbientVoice=-100;
  if(!deathFade)return;
  deathFade=false;
  if(!context||!started)return;
@@ -580,6 +626,7 @@ function resetDeathFade(){
 function setEnabled(on){
  enabled=!!on;
  if(!enabled&&recordingId){++playAttempt;recording.pause();recordingMode="";}
+ if(!enabled&&context)stopAnimalVoice(context.currentTime);
  if(!enabled&&context&&master)master.gain.setTargetAtTime(0,context.currentTime,.1);
  if(enabled){unlock();if(context&&master)master.gain.setTargetAtTime(.82,context.currentTime,.18);update(scene)}
  return enabled;

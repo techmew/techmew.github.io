@@ -359,7 +359,7 @@ function tick(dt,world){
    P.sp=Math.max(0,(Number(P.sp)||0)-dt*2.6);
    if(site.scoutCharge>=3){
     site.scoutCharge=0;
-    P.hp=Math.max(0,(Number(P.hp)||0)-Math.max(2,Math.ceil((Number(P.maxHp)||30)*.065)));
+    P.hp=Math.max(0,(Number(P.hp)||0)-Math.max(2,Math.ceil((Number(P.maxHp)||30)*.065)));window.WildAudio?.playAnimal?.(P.type,{kind:"hurt",player:true,level:1});
     world.notify?.("異星の偵察機が攻撃！ 遮蔽物に隠れろ");
     world.onEvent?.("alien-scout-attack",{year,x:scout.x,y:scout.y});
     if(P.hp<=0)world.beginDeath?.();
@@ -424,7 +424,7 @@ function tick(dt,world){
   if(d<145&&visible){
    if(disposition==="hostile"){
     P.sp=Math.max(0,(Number(P.sp)||0)-dt*1.8);
-    if(d<75&&site.pulse>=2.5){site.pulse=0;P.hp=Math.max(0,(Number(P.hp)||0)-Math.max(1,Math.ceil((Number(P.maxHp)||30)*.045)));world.notify?.("異星の観測光線を浴びた！");if(P.hp<=0)world.beginDeath?.()}
+    if(d<75&&site.pulse>=2.5){site.pulse=0;P.hp=Math.max(0,(Number(P.hp)||0)-Math.max(1,Math.ceil((Number(P.maxHp)||30)*.045)));window.WildAudio?.playAnimal?.(P.type,{kind:"hurt",player:true,level:1});world.notify?.("異星の観測光線を浴びた！");if(P.hp<=0)world.beginDeath?.()}
     if(!site.warned){world.notify?.("危険な異星基地だ！ 身を隠すか離れろ");site.warned=true}
    }else if(disposition==="friendly"){
     if(d<95&&site.pulse>=5){site.pulse=0;const cap=Math.max(Number(P.maxHp)||0,Number(P.hp)||0);P.hp=Math.min(cap,(Number(P.hp)||0)+Math.max(2,Math.round(cap*.06)));world.notify?.("友好的な異星基地が傷を癒した")}
