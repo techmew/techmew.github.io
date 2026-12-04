@@ -5881,11 +5881,14 @@ function resolveBoneEnemyHit(m,shot){
  else if(!species[m.type].prey)m.flee=0;
  emitCombatFX("hit",P.type,"melee",m.x,m.y,theta,1.6,5,m.r,m.groundZ||0);
  blood(m.x,m.y,"#ffe0a0",12,145);label(m.x,m.y-m.r-20,"-"+damage,"#ffe5b4");
- if(m.hp<=0)kill(m);
+ if(m.hp<=0)kill(m,true);
+ else awardBoneXp(1,m);
  return damage;
 }
 function boneImpactFeedback(point,destroyed,isUfo){
- if(!P||dist(P,point)>700)return;
+ if(!P)return;
+ if(isUfo)awardBoneXp(destroyed?5:2,point);
+ if(dist(P,point)>700)return;
  shake=Math.max(shake,destroyed?10:isUfo?8:7);
  playEffect("impact",{volume:destroyed?.30:.24,rate:isUfo?.76:.9});
 }
@@ -6190,7 +6193,48 @@ function recordWeaponScrapGuardianDefeat(m){
  notify("番人討伐の保存に失敗。ガラクタは保護し、再挑戦可能にします",3);
  return false;
 }
-function kill(m){
+function checkCombatLevelUp(){
+ if(!P||mode!=="play"||P.xp<P.nextXp)return false;
+ P.xp-=P.nextXp;P.level++;P.nextXp=Math.round(P.nextXp*1.5+2);
+ mode="upgrade";show("upgrade");playEffect("level");return true;
+}
+function awardCombatXp(amount){
+ if(!P||P.hp<=0||!Number.isFinite(amount)||amount<=0)return false;
+  P.xp+=amount;
+  if(P.squadIndividualId&&window.WildSquad?.addXp){
+   // One hunt awards XP to all living individuals. Apply each individual's earned
+   // levels to real actors immediately, not just the saved roster or gacha screen.
+   const roster=window.WildSquad.addXp(amount);
+   for(const member of roster?.members||[]){
+    const actor=member.id===P.squadIndividualId?P:mobs.find(q=>q.squadIndividualId===member.id&&q.hp>0);
+    if(!actor)continue;
+    const previous=Math.max(1,Math.floor(actor.squadGrowthLevel||1));
+    const next=Math.max(previous,Math.floor(member.level||1));
+    const gained=next-previous;
+    if(gained>0){
+     const ratio=actor.hp/Math.max(1,actor.maxHp);
+     actor.maxHp=Math.round(actor.maxHp*(1+.045*gained));
+     actor.hp=Math.max(1,Math.min(actor.maxHp,Math.round(actor.maxHp*ratio)));
+     if(actor===P){
+      actor.damage=Math.round(actor.damage*(1+.025*gained)*100)/100;
+      actor.speed=Math.round(actor.speed*(1+.012*gained)*100)/100;
+     }else{
+      actor.squadAttackIV=(member.iv?.attack||1)*(1+.025*(next-1));
+      actor.squadSpeedIV=(member.iv?.speed||1)*(1+.012*(next-1));
+     }
+    }
+    actor.squadGrowthLevel=next;
+    actor.squadLevel=next;
+   }
+  }
+ return true;
+}
+function awardBoneXp(amount,point){
+ if(!awardCombatXp(amount))return;
+ label(point.x,point.y-50,"BONE +"+amount+" DNA","#ffd28a");
+ checkCombatLevelUp();saveAuto();
+}
+function kill(m,boneKill=false){
  // A defeated entity grants exactly one carcass, trophy, XP reward and bestiary entry.
  if(!m||m.hp>0||m._killRegistered)return;
  m._killRegistered=true;
@@ -6224,36 +6268,12 @@ function kill(m){
   notify("強敵を討伐："+material+"の希少素材を獲得");
  }
  const windDNA=m.windStalkReward?Math.max(1,Math.round(species[m.type].xp*.25)):0;
-  const earnedDNA=species[m.type].xp+windDNA;
-  P.xp+=earnedDNA;
-  if(P.squadIndividualId&&window.WildSquad?.addXp){
-   // One hunt awards XP to all living individuals. Apply each individual's earned
-   // levels to real actors immediately, not just the saved roster or gacha screen.
-   const roster=window.WildSquad.addXp(earnedDNA);
-   for(const member of roster?.members||[]){
-    const actor=member.id===P.squadIndividualId?P:mobs.find(q=>q.squadIndividualId===member.id&&q.hp>0);
-    if(!actor)continue;
-    const previous=Math.max(1,Math.floor(actor.squadGrowthLevel||1));
-    const next=Math.max(previous,Math.floor(member.level||1));
-    const gained=next-previous;
-    if(gained>0){
-     const ratio=actor.hp/Math.max(1,actor.maxHp);
-     actor.maxHp=Math.round(actor.maxHp*(1+.045*gained));
-     actor.hp=Math.max(1,Math.min(actor.maxHp,Math.round(actor.maxHp*ratio)));
-     if(actor===P){
-      actor.damage=Math.round(actor.damage*(1+.025*gained)*100)/100;
-      actor.speed=Math.round(actor.speed*(1+.012*gained)*100)/100;
-     }else{
-      actor.squadAttackIV=(member.iv?.attack||1)*(1+.025*(next-1));
-      actor.squadSpeedIV=(member.iv?.speed||1)*(1+.012*(next-1));
-     }
-    }
-    actor.squadGrowthLevel=next;
-    actor.squadLevel=next;
-   }
-  }
-  label(m.x,m.y-50,"+"+earnedDNA+" DNA"+(windDNA?"（風下狩猟）":""),"#9aeac7");
- if(P.xp>=P.nextXp){P.xp-=P.nextXp;P.level++;P.nextXp=Math.round(P.nextXp*1.5+2);mode="upgrade";show("upgrade");playEffect("level")}
+  const baseDNA=species[m.type].xp;
+  const boneDNA=boneKill?Math.max(1,Math.round(baseDNA)):0;
+  const earnedDNA=baseDNA+windDNA+boneDNA;
+  awardCombatXp(earnedDNA);
+  label(m.x,m.y-50,(boneKill?"BONE ":"")+"+"+earnedDNA+" DNA"+(windDNA?"（風下狩猟）":""),boneKill?"#ffd28a":"#9aeac7");
+ checkCombatLevelUp();
  if(kills===3||kills===9)notify("狩猟成功 / 食物連鎖が変化する");
  checkMission();
  if(m.strongBoss&&!debugTutorialSession&&window.WildBossRoster?.LABELS?.[m.type]){
@@ -6264,6 +6284,7 @@ function kill(m){
   saveAuto();
   window.WildBossRoster?.queueOffer?.(pendingBossRecruit);
  }
+ if(boneKill)saveAuto();
 }
 let pendingBossRecruit=null;
 function presentQueuedBossRecruit(){
@@ -12355,7 +12376,9 @@ $("map-close").addEventListener("click",toggleWorldMap);
 function adjustZoom(delta){if(mode!=="play"||!Number.isFinite(delta))return;cameraZoom=clamp(Math.round((cameraZoom+delta)*100)/100,CAMERA_ZOOM_MIN,CAMERA_ZOOM_MAX);updateCameraView();}
 document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>{if(mode!=="upgrade")return;const up=b.dataset.upgrade;
  if(up==="fang")P.damage=Math.round(P.damage*1.25);else if(up==="fleet")P.speed=Math.round(P.speed*1.15);else{P.maxHp+=30;P.hp=Math.min(P.maxHp,P.hp+65)}
- mode="play";show("");notify("適応完了 / "+b.querySelector("b").textContent);playEffect("level")
+ mode="play";show("");notify("適応完了 / "+b.querySelector("b").textContent);playEffect("level");
+ // Preserve overflow XP and allow another upgrade when a large reward crosses two thresholds.
+ checkCombatLevelUp();saveAuto();
 }));
 const stick=$("joystick"),knob=$("joy-knob");
 function updateStick(e){
