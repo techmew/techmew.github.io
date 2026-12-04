@@ -3,51 +3,58 @@
  */
 (()=>{"use strict";
 
-// Individual animal vocals for existing and future gacha species.
-// SFXMint files are AI-generated CC0 sound effects (NOT zoological field recordings),
-// immutable, browser hotlinkable, CORS-enabled, and usable in commercial games.
-// Unavailable species use unique locally synthesized cues rather than a wrong animal's call.
+// Species-specific sound design. Samples are CC0 generated effects, not field recordings.
+// Never use another species' recording as a substitute; rare/quiet species have no ambient calls.
 const ANIMAL_VOCALS=Object.freeze({
- cat:["animal-cat-meow-34",1.0],dog:["animal-dog-bark-25",1],fox:["fox-01",1],
+ cat:["animal-cat-meow-34",1],dog:["animal-dog-bark-25",1],fox:["fox-01",1],
  wolf:["wolf-growl-01",1],deer:["deer-call-01",1],boar:["boar-grunt-02",1],
- crow:["crow-caw-01",1],pigeon:["pigeon-coo-01",1],
- macaque:["monkey-chatter-01",1],blackBear:["bear-growl-01",.97],
- serow:["goat-bleat-01",.92],manul:["animal-cat-meow-34",.78],
- tibetanFox:["fox-01",1.17],
- lion:["lion-roar-02",1],tiger:["short-tiger-roar-01",1],
- cheetah:["animal-cat-meow-34",1.25],elephant:["elephant-trumpet-01",1],
- hippo:["hippo-04",1],gorilla:["monkey-chatter-01",.72],
- zebra:["zebra-02",1],hyena:["hyena-laugh-10",1],
- wildDog:["animal-dog-bark-25",1.22],hedgehog:["hedgehog-07",1],
- armadillo:["hedgehog-07",.77]
+ crow:["crow-caw-01",1],pigeon:["pigeon-coo-01",1],macaque:["monkey-chatter-01",1],
+ blackBear:["bear-growl-01",.97],lion:["lion-roar-02",1],tiger:["short-tiger-roar-01",1],
+ elephant:["elephant-trumpet-01",1],hippo:["hippo-04",1],zebra:["zebra-02",1],
+ hyena:["hyena-laugh-10",1],hedgehog:["hedgehog-07",1],
+ crocodile:["crocodile-01",1],snake:["snake-hiss-03",1]
 });
-const SYNTH_VOICE_SHAPES=Object.freeze({
- otter:[580,.25,"squeak"],carp:[210,.18,"bubble"],tanuki:[290,.35,"yip"],
- badger:[155,.28,"grumble"],shoebill:[740,.32,"clatter"],
- giraffe:[84,.56,"hum"],crocodile:[105,.40,"grumble"],penguin:[560,.24,"squeak"],rhino:[115,.56,"grumble"]
+// [fundamental Hz, seconds, contour, ambient eligibility, relative loudness]
+// These are stylized fallback cues, not claims of verified zoological recordings.
+const localCalls=Object.freeze({
+ cat:[540,.48,"mew",true,.85],dog:[180,.27,"bark",true,.9],fox:[690,.34,"yelp",true,.65],
+ wolf:[185,.95,"howl",true,.85],deer:[690,.58,"whistle",true,.55],boar:[95,.40,"grunt",true,.8],
+ crow:[330,.45,"caw",true,.72],pigeon:[235,.64,"coo",true,.60],
+ macaque:[660,.42,"chatter",true,.65],blackBear:[86,.55,"growl",false,.85],
+ serow:[300,.38,"bleat",false,.48],manul:[240,.35,"growl",false,.62],
+ tibetanFox:[510,.31,"yelp",false,.55],lion:[62,.86,"roar",false,.9],tiger:[86,.72,"roar",false,.88],
+ cheetah:[1120,.22,"chirp",true,.55],elephant:[320,.73,"trumpet",false,.78],
+ hippo:[67,.68,"grunt",false,.8],gorilla:[83,.45,"grunt",false,.7],zebra:[270,.48,"bray",true,.65],
+ hyena:[430,.54,"chatter",true,.65],wildDog:[880,.25,"chirp",true,.52],
+ hedgehog:[225,.18,"snuffle",false,.45],armadillo:[125,.21,"snuffle",false,.42],
+ otter:[900,.25,"chirp",true,.55],carp:[0,0,"silent",false,0],
+ tanuki:[310,.28,"yelp",false,.55],badger:[115,.32,"growl",false,.55],
+ shoebill:[780,.40,"clatter",false,.58],giraffe:[82,.35,"snuffle",false,.42],
+ crocodile:[65,.55,"growl",false,.75],penguin:[370,.54,"bray",true,.60],rhino:[95,.39,"snuffle",false,.65],
+ frog:[165,.28,"croak",true,.52],giantTreeFrog:[260,.37,"croak",true,.58],pacmanFrog:[102,.30,"croak",false,.55],
+ snake:[2200,.29,"hiss",false,.5],venomSnake:[2700,.32,"hiss",false,.55],
+ giantAnaconda:[1500,.46,"hiss",false,.66],giantLizard:[1800,.32,"hiss",false,.55],
+ mountainGoat:[410,.48,"bleat",true,.60],chimpanzee:[480,.49,"chatter",true,.68],
+ blackPanther:[78,.64,"roar",false,.82],giantMoose:[120,.72,"grunt",false,.68],
+ giantBuffalo:[83,.55,"grunt",false,.7],giantEagle:[1450,.38,"whistle",false,.6],
+ rat:[1600,.13,"chirp",false,.35],rabbit:[0,0,"silent",false,0],weasel:[1250,.21,"chatter",false,.45],
+ worldEnd:[48,.72,"roar",false,.75]
 });
-const voiceAlias={strayCat:"cat",wildFox:"fox",alpha:"wolf",oneEyedWolf:"wolf",albinoWolf:"wolf",whiteTiger:"tiger",oldBear:"blackBear",giantBoar:"boar",giantLion:"lion",giantHyena:"hyena",giantElephant:"elephant",giantHippo:"hippo",giantGorilla:"gorilla",giantCrocodile:"crocodile",giantSnake:"snake",giantAnaconda:"snake",venomSnake:"snake",giantLizard:"crocodile",raccoonDog:"tanuki",mountainGoat:"serow",chimpanzee:"macaque",blackPanther:"tiger",giantMoose:"deer"};
-const localCalls={
- cat:[510,.40,"yowl"],manul:[265,.28,"grumble"],dog:[194,.23,"bark"],wildDog:[320,.18,"bark"],wolf:[190,.78,"yowl"],
- fox:[610,.27,"yip"],tibetanFox:[450,.28,"yip"],crow:[340,.33,"bark"],pigeon:[310,.52,"hum"],
- elephant:[295,.65,"yowl"],zebra:[270,.36,"yip"],hyena:[405,.38,"chatter"],macaque:[620,.32,"chatter"],
- frog:[185,.26,"croak"],giantTreeFrog:[145,.36,"croak"],pacmanFrog:[93,.33,"croak"],snake:[820,.37,"hiss"],
- lion:[88,.70,"grumble"],tiger:[108,.60,"grumble"],gorilla:[92,.48,"grumble"],blackBear:[98,.51,"grumble"],
- deer:[455,.49,"yowl"],serow:[290,.39,"chatter"],boar:[105,.30,"croak"],hippo:[76,.54,"croak"],
- armadillo:[190,.22,"grumble"],hedgehog:[370,.15,"hiss"],cheetah:[700,.18,"squeak"],giantEagle:[810,.48,"yowl"],
- giantBuffalo:[103,.58,"hum"],rat:[960,.12,"squeak"],rabbit:[690,.14,"squeak"],weasel:[760,.21,"chatter"],worldEnd:[58,.78,"grumble"]
-};
+const voiceAlias=Object.freeze({strayCat:"cat",wildFox:"fox",alpha:"wolf",oneEyedWolf:"wolf",albinoWolf:"wolf",
+ whiteTiger:"tiger",oldBear:"blackBear",giantBoar:"boar",giantLion:"lion",giantHyena:"hyena",
+ giantElephant:"elephant",giantHippo:"hippo",giantGorilla:"gorilla",giantCrocodile:"crocodile",
+ giantSnake:"snake",raccoonDog:"tanuki"});
 const VOCAL_SOURCE="https://sfxmint.com/dl/";
-const voiceBuffers=Object.create(null),voiceLoads=Object.create(null),voiceFailures=new Set();
+const voiceBuffers=Object.create(null),voiceLoads=Object.create(null),voiceFailures=new Set(),synthBuffers=Object.create(null);
 const voicePlayedAt=Object.create(null);
+let voiceBusyUntil=-100,lastAmbientVoice=-100;
+const voiceType=type=>Object.hasOwn(voiceAlias,type)?voiceAlias[type]:type;
 function preloadAnimal(type){
- type=voiceAlias[type]||type;
+ type=voiceType(type);
  const file=ANIMAL_VOCALS[type]?.[0];
  if(!enabled||!file||voiceBuffers[file]||voiceLoads[file]||voiceFailures.has(file)||Object.keys(voiceLoads).length>=2)return false;
- const ac=ensure();if(!ac)return false;
+ const ac=ensure();if(!ac||!started)return false;
  const url=VOCAL_SOURCE+file+".mp3";
- // No remote fetch before the first user gesture; never block gameplay for audio.
- if(!started)return false;
  voiceLoads[file]=fetch(url,{mode:"cors",credentials:"omit"})
   .then(response=>{if(!response.ok)throw Error("animal vocal HTTP "+response.status);return response.arrayBuffer()})
   .then(bytes=>ac.decodeAudioData(bytes))
@@ -56,67 +63,75 @@ function preloadAnimal(type){
   .finally(()=>{delete voiceLoads[file]});
  return true;
 }
-function synthAnimalVoice(type,intensity){
- if(!context||!sfxBus)return;
- const [base,length,style]=SYNTH_VOICE_SHAPES[type]||localCalls[type]||[165+(type.length*31)%260,.31,"grumble"];
- const start=context.currentTime,osc=context.createOscillator(),gain=context.createGain();
- const filter=context.createBiquadFilter();filter.type=style==="hiss"?"highpass":"lowpass";
- filter.frequency.value=style==="hiss"?1800:style==="clatter"?2400:style==="yowl"?1500:960;
- osc.type=style==="hum"?"sine":style==="bubble"?"sine":style==="clatter"?"square":"sawtooth";
- osc.frequency.setValueAtTime(base,start);
- for(let i=1;i<=5;i++){
-  const t=start+length*i/5;
-  const mult=style==="yowl"?1+.48*Math.sin(i*Math.PI/5):style==="bark"?1.55-i*.21:style==="clatter"?(i%2?.76:1.75):style==="bubble"?(1+i*.09):style==="squeak"?(1.15-.09*i):1+Math.sin(i*2.4)*.16;
-  osc.frequency.exponentialRampToValueAtTime(base*mult,t);
- }
- gain.gain.setValueAtTime(.0001,start);
- gain.gain.linearRampToValueAtTime(.12*Math.min(1.4,intensity),start+.025);
- if(["clatter","croak","chatter"].includes(style)){
-  for(let k=1;k<5;k++){
-   const t=start+length*k/5;
-   gain.gain.linearRampToValueAtTime(.002,t);
-   gain.gain.linearRampToValueAtTime(.115*intensity,t+.009);
+// Cache bounded PCM cues. Noise-dominant hisses, bill clicks and grunts avoid
+// the old uniform sawtooth/electronic pitch sweep across unrelated animals.
+function synthAnimalVoice(type){
+ if(synthBuffers[type])return synthBuffers[type];
+ const profile=localCalls[type];if(!profile||profile[2]==="silent")return null;
+ const [base,length,style]=profile,sr=22050,n=Math.ceil(sr*length);
+ const b=context.createBuffer(1,n,sr),out=b.getChannelData(0);
+ let phase=0,low=0,mid=0;
+ const noiseOnly=["hiss","snuffle","clatter"].includes(style);
+ for(let i=0;i<n;i++){
+  const t=i/sr,u=i/n,noise=rand()*2-1;
+  low=.975*low+.025*noise;mid=.72*mid+.28*noise;
+  let contour=1,env=Math.min(1,t/.023)*Math.min(1,(length-t)/.045),v=0;
+  switch(style){
+   case "chirp":contour=.85+.65*Math.sin(Math.PI*u);env*=Math.sin(Math.PI*u);break;
+   case "mew":contour=.78+.38*Math.sin(Math.PI*u);break;
+   case "howl":contour=.92+.24*Math.sin(Math.PI*u);break;
+   case "whistle":contour=.80+.46*Math.sin(Math.PI*u);break;
+   case "bark":case "yelp":contour=1.45-.55*u;env*=Math.exp(-2.2*u);break;
+   case "coo":contour=1+.06*Math.sin(t*23);env*=.3+.7*Math.sin(Math.PI*u*2.5)**2;break;
+   case "caw":case "chatter":case "croak":case "bray":env*=.20+.80*Math.sin(Math.PI*u*(style==="bray"?2.5:3.5))**2;contour=1-.15*u+.09*Math.sin(t*25);break;
+   case "bleat":contour=1+.13*Math.sin(t*42)-.12*u;break;
+   case "trumpet":contour=.8+.5*Math.sin(Math.PI*u);break;
+   case "growl":case "roar":case "grunt":contour=1-.26*u+.12*Math.sin(t*38);env*=.5+.5*Math.sin(t*22)**2;break;
+   case "hiss":v=(noise-mid)*.65;break;
+   case "snuffle":v=mid*.7+low*1.8;env*=Math.exp(-2*u);break;
+   case "clatter":{const q=(t*15)%1;v=(noise-mid)*Math.exp(-q*22)*.82+Math.sin(t*base*6.283)*Math.exp(-q*28)*.22;break;}
   }
+  if(!noiseOnly){
+   phase+=2*Math.PI*base*contour/sr;
+   const rough=["growl","roar","grunt","caw","croak","bark","bray","trumpet"].includes(style);
+   v=Math.sin(phase)*.52+Math.sin(phase*2)* (rough?.26:.12)+Math.sin(phase*3)*(rough?.12:.04)+(rough?mid*.42+low*.55:mid*.07);
+  }
+  out[i]=clamp(v*env,-.85,.85);
  }
- gain.gain.exponentialRampToValueAtTime(.0001,start+length);
- let source=osc;
- if(style==="hiss"){
-  source=context.createBufferSource();source.buffer=loopSources.wind.buffer;
-  source.playbackRate.value=.8+rand()*.4;
- }
- source.connect(filter);filter.connect(gain);gain.connect(routes.voice);
- source.start(start);source.stop(start+length+.015);
- source.onended=()=>{try{source.disconnect();filter.disconnect();gain.disconnect()}catch(_){}};
-
+ synthBuffers[type]=b;return b;
 }
 function playAnimal(type,options={}){
- if(!enabled||!type||!unlock()||!context||!sfxBus)return false;
- type=voiceAlias[type]||type;
- const current=context.currentTime,isUltimate=!!options.ultimate;
- if(current-lastCallAt<(isUltimate?.18:.38))return false;
- const level=clamp(options.level??1,.05,1);
- if(current-(voicePlayedAt[type]??-100)<(isUltimate?.4:.9))return false;
- voicePlayedAt[type]=current;lastCallAt=current;
- const buffer=voiceBuffers[ANIMAL_VOCALS[type]?.[0]];
- if(!buffer){preloadAnimal(type);synthAnimalVoice(type,(isUltimate?1.0:.70)*level);return true;}
+ type=voiceType(type);
+ const p=localCalls[type],kind=options.ultimate?"special":options.kind||"combat";
+ if(!p||p[2]==="silent"||!enabled||levels.voice<=0||levels.master<=0||deathFade)return false;
+ if(kind==="ambient"&&(!p[3]||scene.mode!=="play"||scene.danger||scene.indoors))return false;
+ if(scene.mode!=="play"||!unlock()||!context||!sfxBus)return false;
+ const current=context.currentTime;
+ // One voice at a time, including combat, ambient and special abilities.
+ if(current<voiceBusyUntil||current-lastCallAt<(kind==="ambient"?6:3.2))return false;
+ if(current-(voicePlayedAt[type]??-100)<(kind==="ambient"?32:kind==="special"?7:12))return false;
+ if(kind==="ambient"&&current-lastAmbientVoice<22)return false;
+ const level=clamp(Number.isFinite(options.level)?options.level:1,0,1);
+ if(level<.06)return false;
+ let buffer=voiceBuffers[ANIMAL_VOCALS[type]?.[0]],rate=ANIMAL_VOCALS[type]?.[1]||1;
+ if(!buffer){preloadAnimal(type);buffer=synthAnimalVoice(type);rate=1;}
+ if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0)return false;
  try{
   const src=context.createBufferSource(),gain=context.createGain();
-  src.buffer=buffer;
-  const rate=(ANIMAL_VOCALS[type]?.[1]||1)*(isUltimate?.97:1.03);
-  src.playbackRate.value=rate;
-  const duration=Math.min(buffer.duration,isUltimate?2:1.1)/rate;
-  const peak=(isUltimate?.36:.24)*level;
+  src.buffer=buffer;src.playbackRate.value=rate;
+  const seconds=Math.min(buffer.duration/rate,kind==="special"?1.35:kind==="ambient"?1.05:.78);
+  const peak=(kind==="special"?.17:kind==="ambient"?.075:.115)*p[4]*level;
   gain.gain.setValueAtTime(.0001,current);
-  gain.gain.linearRampToValueAtTime(peak,current+Math.min(.012,duration*.2));
-  gain.gain.setValueAtTime(peak,current+duration*.78);
-  gain.gain.linearRampToValueAtTime(.0001,current+duration);
-  src.connect(gain);gain.connect(routes.voice);
-  src.start(0,0,Math.min(buffer.duration,isUltimate?2.0:1.10));
+  gain.gain.linearRampToValueAtTime(peak,current+Math.min(.025,seconds*.20));
+  gain.gain.setValueAtTime(peak,current+seconds*.68);
+  gain.gain.linearRampToValueAtTime(.0001,current+seconds);
+  src.connect(gain);gain.connect(routes.voice);src.start(0,0,seconds*rate);
   src.onended=()=>{try{src.disconnect();gain.disconnect()}catch(_){}};
+  voicePlayedAt[type]=current;lastCallAt=current;voiceBusyUntil=current+seconds+.12;
+  if(kind==="ambient")lastAmbientVoice=current;
   return true;
- }catch(_){synthAnimalVoice(type,isUltimate?1:.55);return false;}
+ }catch(_){return false;}
 }
-
 
 const RECORDINGS={carefree:"Carefree",feather:"Feather Waltz",heroic:"Heroic Age",bossa:"Bossa Antigua"};
 const TRACKS=[
@@ -165,7 +180,7 @@ const getMusicVolume=()=>getVolume("music"),setMusicVolume=value=>setVolume("mus
 let routes={},recording=null,recordingGain=null,recordingId="",recordingMode="",playAttempt=0;
 let context=null,master=null,musicBus=null,atmosBus=null,sfxBus=null,loopSources={},loopGains={},effectBuffers={};
 let enabled=true,started=false,scene={weather:"CLEAR",area:0,danger:false,mode:"menu"},lastAmbient=-1,deathFade=false;
-let lastCallAt=-100,lastThemeChange=-100,musicFocus=null;
+let lastCallAt=-100,lastThemeChange=-100,musicFocus=null,nextWildlifeAt=18;
 let rngState=1289431;
 function rand(){rngState=(Math.imul(rngState,1664525)+1013904223)>>>0;return rngState/4294967296;}
 function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
@@ -495,7 +510,10 @@ function update(conditions){
  if(!paused&&clock-lastAmbient>6){
   lastAmbient=clock+rand()*4;
   if(scene.fire>.15)play("firePop",{volume:.14*scene.fire});
-  else if(scene.wildlife&&!danger&&!storm)playAnimal(scene.wildlife.type,{level:scene.wildlife.level});
+ }
+ if(!paused&&!danger&&!storm&&!scene.indoors&&scene.wildlife&&clock>=nextWildlifeAt){
+  nextWildlifeAt=clock+24+rand()*20;
+  playAnimal(scene.wildlife.type,{kind:"ambient",level:scene.wildlife.level});
  }
 }
 const activeEffects=new Set(),effectTime=Object.create(null);

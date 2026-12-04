@@ -5893,7 +5893,7 @@ function attack(){
  if(P.type==="rhino")P.hornCharge=step===5?.47:.23;
  if(P.type==="badger"&&step===5)P.badgerDigPose=.65;
  emitCombatFX("ready",P.type,"melee",P.x,P.y,P.dir,1,step,P.r);
- window.WildAudio?.playAnimal?.(P.type,{ultimate:false});P.rushActiveStep=step;P.rushQueued=false;
+ if(step===1)window.WildAudio?.playAnimal?.(P.type,{kind:"combat",level:.66});P.rushActiveStep=step;P.rushQueued=false;
   P.atk=(P.type==="penguin"?.26:P.rate)*(step===5?1.15:step===4?1.08:1);P.rushWindow=P.atk+.45;
  P.windup=Math.min(step===5?.20:.15,P.rate*(step===5?.46:.38));P.pendingStrike=true;
  // Shoebill's pre-aimed bill strike is fast only after waiting without moving.
@@ -8444,13 +8444,13 @@ function updateWorldSound(){
   if(m.hp<=0||m.companion)continue;
   const distance=dist(P,m);
   if(!species[m.type]?.prey&&distance<(m.strongBoss?515:290))danger=true;
-  if(distance<range){range=distance;nearest=m;}
+  if(distance<range&&!lineBlocked(m,P)){range=distance;nearest=m;}
  }
  let craftRange=ufo?dist(P,ufo):Infinity;
  for(const wing of ufo?.wingmen||[])if(Number.isFinite(wing.x)&&Number.isFinite(wing.y)&&!(wing.disabled>0))craftRange=Math.min(craftRange,dist(P,wing));
  window.WildAudio.update({weather,area,mode:"play",danger,indoors:insideShelter(P),
   trees:Math.max(land.trees,area===5?.65:0),fire:Math.max(land.fire,window.WildDisaster?.fireIntensity?.(P.x,P.y,elapsed/120)||0),
-  wildlife:nearest?{type:nearest.type,level:.22+.40*(1-range/320)}:null,
+  wildlife:nearest?{type:nearest.type,level:.12+.28*(1-range/320)}:null,
   ufoNear:clamp(1-craftRange/950,0,1),ufoStage:ufo?.stage,ufoLock:!!ufo?.playerBeamCount,
   quake:(window.WildDisaster?.quakeShake?.(elapsed)?.strength||0)>0,...waterSoundAt(P.x,P.y)});
 }
@@ -9419,7 +9419,7 @@ function update(dt){
     m.dir=angle;
     if(!window.WildDodgeCounter?.begin(P,m,elapsed,ordinaryMeleeReach(m)))label(m.x,m.y-m.r-24,variant?.name||(STRONG_ATTACK_PROFILES[m.type]?.tell??(m.type==="boar"?"突進予兆！":m.type==="alpha"?"跳躍予兆！":"危険！")),"#ffb76d");
     playEffect("warning",{volume:.16});
-    window.WildAudio?.playAnimal?.(m.type,{level:.92});
+    window.WildAudio?.playAnimal?.(m.type,{kind:"combat",level:clamp(.50-d/1600,.18,.50)});
    }
  }
  // Flood rescue is resolved AFTER wildlife AI, so the escorted animal really follows
