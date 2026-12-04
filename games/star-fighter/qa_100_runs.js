@@ -70,6 +70,27 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   types:new Set(),minUnits:Infinity,maxUnits:0,maxBullets:0,checks:0};
  const ok=(x,message)=>{stats.checks++;assert(x,message)};
  {
+  const trophies=window.STAR_TROPHIES,before=JSON.stringify(trophies.state);
+  const en=trophies.catalog.map(t=>trophies.localized(t,'en'));
+  ok(new Set(en.map(t=>t.name)).size===300,'300 unique English titles');
+  for(let i=0;i<300;i++){
+   const item=en[i],original=trophies.catalog[i];
+   ok(item.id===original.id&&item.goal===original.goal&&item.group===original.group&&item.rank===original.rank,'English trophy preserves canonical identity and goal '+item.id);
+   ok(!/[ぁ-んァ-ン一-龯]/.test(item.name+item.description+item.category+item.unit)&&item.description.includes(item.goal.toLocaleString('en-US')),'complete English name and condition '+item.id);
+  }
+  window.StarFighterLocale={get:()=> 'en',apply(){}};
+  trophies.show();
+  ok(el('trophyShown').textContent==='300 shown'&&!/[ぁ-んァ-ン一-龯]/.test(el('trophyGrid').innerHTML),'all 300 English gallery cards');
+  el('trophySearch').value='LASER Flash';ev('trophySearch','input');
+  ok(el('trophyShown').textContent==='10 shown','English trophy search');
+  trophies.hide();delete window.StarFighterLocale;
+  trophies.show();
+  ok(el('trophyShown').textContent==='300件を表示'&&el('trophyGrid').innerHTML.includes('初灯'),'Japanese gallery restored');
+  trophies.hide();
+  ok(JSON.stringify(trophies.state)===before,'locale changes never alter trophy progress');
+ }
+
+ {
   const names=[],before=JSON.stringify(G.routeHistory);
   for(let stage=0;stage<7;stage++)for(let risk=0;risk<2;risk++)names.push(q.routeOffer(stage,risk));
   window.StarFighterLocale={get:()=> 'en',apply(){}};
@@ -132,11 +153,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261204-3'),'cache-bust game JS');
-  ok(htmlSource.includes('trophies.js?v=trophies-20261030-1'),'trophies loaded before game');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261204-4'),'cache-bust game JS');
+  ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261204-1'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261204-3'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261204-3'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261204-4'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261204-4'),'internationalization script loaded');
   ok(htmlSource.includes('id="sfLanguageSelect"'),'language selector in header');
   ok(gameSource.includes('starfighter:locale')&&gameSource.includes("StarFighterLocale?.get()==='en'"),'dynamic title and result translation');
   if(localeSource){
