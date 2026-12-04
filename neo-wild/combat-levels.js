@@ -44,8 +44,30 @@ const variants=Object.freeze({
 });
 function level(type){return levels[type]||1;}
 function gap(type,playerLevel){return Math.max(0,level(type)-Math.max(1,Math.floor(Number(playerLevel)||1)));}
-function outgoing(type,playerLevel){return Math.max(.24,1/(1+gap(type,playerLevel)*.11));}
-function incoming(type,playerLevel){return 1+Math.min(1.03,gap(type,playerLevel)*.065);}
+function outgoing(type,playerLevel){return Math.max(.32,1/(1+gap(type,playerLevel)*.075));}
+function incoming(type,playerLevel){return 1+Math.min(.78,gap(type,playerLevel)*.048);}
+// Quadratic, not exponential. LV1 stays at 5 DNA; late game remains playable.
+function xpThreshold(level){
+ const n=Math.max(0,Math.min(999,Math.floor(Number(level)||1)-1));
+ return Math.round(5+3*n+.16*n*n);
+}
+function migrateXp(level,xp,oldThreshold){
+ const nextXp=xpThreshold(level),old=Number(oldThreshold);
+ const amount=Math.max(0,Number(xp)||0);
+ // Preserve the earned fraction including overflow, rather than resetting progress.
+ const migrated=old>0&&old!==nextXp?Math.round(amount/old*nextXp):Math.round(amount);
+ return {xp:Math.min(1000000000,Math.max(0,migrated)),nextXp};
+}
+function huntXp(type,playerLevel,base,boss=false){
+ const n=Math.max(1,Math.round(Number(base)||1)),recommended=level(type);
+ const bonus=1+Math.min(.65,gap(type,playerLevel)*.06);
+ const threshold=xpThreshold(playerLevel);
+ if(boss)return Math.max(Math.round(n*2*bonus),Math.ceil(threshold*.15));
+ // Reward meaningful rivals, not farming low-level prey at high levels.
+ const rival=recommended>=Math.max(3,playerLevel-2);
+ return Math.max(Math.round(n*bonus),rival?Math.ceil(threshold*.04):1);
+}
+function explorationXp(playerLevel){return Math.max(2,Math.ceil(xpThreshold(playerLevel)*.10));}
 // High-tier wildlife cannot be stagger-locked by light attack spam.
 // Stealth, aerial finishers, wolf charge and the fifth rush hit still reward timing.
 function canInterrupt(type,playerLevel,heavy,guardReady,prey=false){
@@ -69,5 +91,5 @@ function nextAttack(m){
   {...variants.giraffe,name:"キリンの頭突き",windup:.82,reach:1.20,power:1.10,cooldown:1.05,knock:22,arc:1.05,neckStrike:true};
  return m.styleCount===0?{...variants[m.type]}:null;
 }
-window.WildCombatLevels=Object.freeze({levels,variants,level,gap,outgoing,incoming,canInterrupt,knockback,retaliationWindow,nextAttack});
+window.WildCombatLevels=Object.freeze({levels,variants,level,gap,outgoing,incoming,xpThreshold,migrateXp,huntXp,explorationXp,canInterrupt,knockback,retaliationWindow,nextAttack});
 })();

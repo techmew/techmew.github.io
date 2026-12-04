@@ -667,7 +667,11 @@ function awardDiscovery(id,quiet=false){
  if(id==="headwater")P.headwaterPerk=true;
  if(id==="summit")P.speed=Math.round(P.speed*1.04);
  if(id==="deepcave"){P.maxHp+=14;P.hp=Math.min(P.maxHp,P.hp+14)}
- if(!quiet)notify("発見報酬："+DISCOVERY_PERKS[id].name+"（"+DISCOVERY_PERKS[id].description+"）");
+ if(!quiet){
+  notify("発見報酬："+DISCOVERY_PERKS[id].name+"（"+DISCOVERY_PERKS[id].description+"）");
+  const xp=COMBAT_LEVELS.explorationXp(P.level);
+  if(awardCombatXp(xp))label(P.x,P.y-62,"+"+xp+" DNA","#9aeac7");
+ }
  return true;
 }
 
@@ -2091,10 +2095,15 @@ function sanitizeSavedWorld(s){
   }));
  return {mobs,carcasses,plants:s.plants.filter(point),debris:s.debris.filter(point)};
 }
-function normalizeSavedPlayerStats(p,base){
- const level=clamp(Math.floor(p.level),1,1000);
+function legacyCombatXpThreshold(level){
  let threshold=5;
  for(let i=1;i<level&&threshold<1000000000;i++)threshold=Math.min(1000000000,Math.round(threshold*1.5+2));
+ return threshold;
+}
+function normalizeSavedPlayerStats(p,base){
+ const level=clamp(Math.floor(p.level),1,1000);
+ const oldThreshold=Number.isFinite(p.nextXp)&&p.nextXp>=1?p.nextXp:legacyCombatXpThreshold(level);
+ const growth=COMBAT_LEVELS.migrateXp(level,p.xp,oldThreshold);
  const maxHp=Number.isFinite(p.maxHp)&&p.maxHp>=base.hp?
   clamp(p.maxHp,base.hp,1000000):Math.max(base.hp,p.hp);
  return {
@@ -2103,8 +2112,7 @@ function normalizeSavedPlayerStats(p,base){
   speed:Number.isFinite(p.speed)&&p.speed>0?clamp(p.speed,base.speed*.5,base.speed*20):base.speed,
   damage:Number.isFinite(p.damage)&&p.damage>0?clamp(p.damage,1,1000000):base.damage,
   dir:Number.isFinite(p.dir)?p.dir:0,
-  xp:Number.isFinite(p.xp)&&p.xp>=0?clamp(p.xp,0,1000000000):0,
-  nextXp:Number.isFinite(p.nextXp)&&p.nextXp>=1?clamp(p.nextXp,1,1000000000):threshold,
+  xp:growth.xp,nextXp:growth.nextXp,combatXpVersion:2,
   inv:Number.isFinite(p.inv)?clamp(p.inv,0,10):0
  };
 }
@@ -5797,7 +5805,7 @@ function contextAction(longPress=false){
  if(nearbyFood()&&P.eatCD<=0){P.eatCD=.34;eat();return}
  notify("食草・肉の近くで○を押す");
 }
-const RUSH_COST=[0,5,5,8,10,14],RUSH_POWER=[0,.65,.75,1,.9,1.45];
+const RUSH_COST=[0,4,4,6,8,11],RUSH_POWER=[0,.75,.85,1,.95,1.45];
 function nextRushStep(step,window){return step>=1&&step<5&&window>0?step+1:1}
 function resetRush(){P.rushStep=0;P.rushWindow=0;P.rushQueued=false}
 function interruptRush(){resetRush();P.chargeStrike=false;P.pendingStrike=false;P.ambushStrike=false;P.windup=0;P.rushActiveStep=0;P.atk=Math.max(P.atk,.2)}
@@ -6227,8 +6235,8 @@ function recordWeaponScrapGuardianDefeat(m){
  return false;
 }
 function checkCombatLevelUp(){
- if(!P||mode!=="play"||P.xp<P.nextXp)return false;
- P.xp-=P.nextXp;P.level++;P.nextXp=Math.round(P.nextXp*1.5+2);
+ if(!P||P.hp<=0||mode!=="play"||P.level>=1000||P.xp<P.nextXp)return false;
+ P.xp-=P.nextXp;P.level++;P.nextXp=COMBAT_LEVELS.xpThreshold(P.level);P.combatXpVersion=2;
  mode="upgrade";show("upgrade");playEffect("level");return true;
 }
 function awardCombatXp(amount){
@@ -6296,7 +6304,7 @@ function kill(m){
   notify("強敵を討伐："+material+"の希少素材を獲得");
  }
  const windDNA=m.windStalkReward?Math.max(1,Math.round(species[m.type].xp*.25)):0;
-  const earnedDNA=species[m.type].xp+windDNA;
+  const earnedDNA=COMBAT_LEVELS.huntXp(m.type,P.level,species[m.type].xp,!!(m.strongBoss||m.worldEndBoss))+windDNA;
   awardCombatXp(earnedDNA);
   label(m.x,m.y-50,"+"+earnedDNA+" DNA"+(windDNA?"（風下狩猟）":""),"#9aeac7");
  checkCombatLevelUp();
@@ -9552,6 +9560,7 @@ function update(dt){
  }
  window.WildFirstSteps?.tick?.(P,dt);
  uiTimer+=dt;if(uiTimer>(coarseDisplay ? .24 : .14)){uiTimer=0;syncHUD(hr);drawMini()}
+ if(checkCombatLevelUp()){saveAuto();return;}
  autosaveClock+=dt;if(autosaveClock>=1){autosaveClock=0;saveAuto();}
  // First rendered game frame, after squad/boss leader placement, with all
  // original saves untouched. No popups on Continue/checkpoint restore.
@@ -9612,6 +9621,7 @@ function syncHUD(hour){
   "青い「建物入口」から歩いて入れます（ボタン不要）");
 
  $("level").textContent="LV "+String(P.level).padStart(2,"0");setBar("xp-bar",P.xp/P.nextXp*100);
+ const xpHelp=$("level-help");if(xpHelp)xpHelp.textContent="DNA "+Math.floor(P.xp)+" / "+P.nextXp;
  const zone=regionAt(P.x,P.y);$("district-tag").textContent="AREA "+String(zone+1).padStart(2,"0")+" / 08";const waterLabel=nearbyWaterLabel(P);
  const track=window.WildEastExpedition?.readTrack?.(P,elapsed);
  const trackLabel=track?(species[track.type]?.prey?"獲物の足跡":"危険な動物の足跡"):
@@ -9675,7 +9685,8 @@ function syncHUD(hour){
   const cache=nearestWeaponScrap(95);
   const cacheAction=cache?.guardState==="engaged"?(scrapOpening(cache,scrapLivingGuardian(cache))?"今だ・奪取":cache.siegeTotal===1?"空振りを誘う":"番人を倒す"):
    cache?.guardState==="pending"?"番人を誘い出す":cache?"ガラクタを拾う":null;
-  contextLabel.textContent=nearestGrowthBone()?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(nearestGrowthBone())])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearestTerritoryPost()?"縄張り":"行動";}
+  const growthBone=nearestGrowthBone();
+  contextLabel.textContent=growthBone?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(growthBone)])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearestTerritoryPost()?"縄張り":"行動";}
   $("kill-line").textContent="HUNT "+String(kills).padStart(2,"0");
  $("score-line").textContent="SCORE "+String(Math.floor(elapsed*4+kills*88+(P.level-1)*110+totalScore)).padStart(6,"0");
  $("combo-line").textContent=P.comboTimer>0&&P.combo>1?"COMBO ×"+P.combo:"";
@@ -11798,7 +11809,7 @@ function persistSquadVitals(){
   const actor=m.id===P.squadIndividualId?P:mobs.find(q=>q.squadIndividualId===m.id&&q.hp>0);
   if(actor){
    m.hpRatio=Math.max(0,Math.min(1,actor.hp/Math.max(1,actor.maxHp)));
-   if(actor===P){m.level=Math.max(1,actor.level||m.level||1);m.xp=Math.max(0,Number(actor.xp)||0);}
+   if(actor===P){m.level=Math.max(1,actor.level||m.level||1);m.xp=Math.max(0,Number(actor.xp)||0);m.combatNextXp=actor.nextXp;}
   }
  }
  core.save(r);
@@ -11812,7 +11823,7 @@ function rollbackOutgoingSquadVitals(actor,baseline){
  const old=baseline.members?.find(m=>m.id===actor.squadIndividualId);
  const live=roster.members.find(m=>m.id===actor.squadIndividualId);
  if(!old||!live||live.alive===false)return false;
- live.hpRatio=old.hpRatio;live.level=old.level;live.xp=old.xp;
+ live.hpRatio=old.hpRatio;live.level=old.level;live.xp=old.xp;live.combatNextXp=old.combatNextXp;
  try{return core.save(roster)!==false;}catch(error){
   console.error("Outgoing squad vitals rollback failed",error);return false;
  }
@@ -11993,7 +12004,7 @@ function applyBossLeader(writeSnapshot=true){
  P.flying=false;P.flightAltitude=0;P.flightLanding=false;
  P.jumpTime=0;P.pounceTime=0;P.dashTime=0;P.fallTime=0;
  P.pendingStrike=false;P.strongWound=0;P.poisonTime=0;
- P.xp=0;P.nextXp=Math.max(5,Number(P.nextXp)||5);
+ P.xp=0;P.nextXp=COMBAT_LEVELS.xpThreshold(P.level);P.combatXpVersion=2;
  initializeLife(P,elapsed,false);
  if(!ensureOwnedAnimalHabitat()){
   P=old;choice=oldChoice;notify("このボスの操作可能地点が見つかりません");return false;
@@ -12053,7 +12064,11 @@ function applySquadLeader(writeSnapshot=true){
  P.maxHp=Math.max(1,Math.round(a.hp*(member.iv?.hp||1)*Math.pow(1.045,Math.max(0,(member.level||1)-1))));P.hp=Math.max(1,Math.round(P.maxHp*(member.hpRatio??1)));
  P.damage=a.damage*(member.iv?.attack||1)*(1+.025*Math.max(0,(member.level||1)-1));P.speed=a.speed*(member.iv?.speed||1)*(1+.012*Math.max(0,(member.level||1)-1));
  P.maxSp=100*(member.iv?.stamina||1);P.sp=Math.min(P.maxSp,100);
- P.level=member.level||1;P.xp=member.xp||0;
+ P.level=member.level||1;
+ const memberThreshold=Number(member.combatNextXp)||P.level*100;
+ const memberGrowth=COMBAT_LEVELS.migrateXp(P.level,member.xp||0,memberThreshold);
+ P.xp=memberGrowth.xp;P.nextXp=memberGrowth.nextXp;P.combatXpVersion=2;
+ P.squadGrowthLevel=P.level;P.squadLevel=P.level;
  // Exploration perks belong to the continuing world; rebuild after leader base stats.
  const perks=new Set(earnedDiscoveries);
  if(perks.has("zoo")){P.maxHp+=12;P.hp=Math.min(P.maxHp,P.hp+12);}
@@ -12400,7 +12415,9 @@ miniControl.addEventListener("keydown",e=>{
 $("map-close").addEventListener("click",toggleWorldMap);
 function adjustZoom(delta){if(mode!=="play"||!Number.isFinite(delta))return;cameraZoom=clamp(Math.round((cameraZoom+delta)*100)/100,CAMERA_ZOOM_MIN,CAMERA_ZOOM_MAX);updateCameraView();}
 document.querySelectorAll("[data-upgrade]").forEach(b=>b.addEventListener("click",()=>{if(mode!=="upgrade")return;const up=b.dataset.upgrade;
- if(up==="fang")P.damage=Math.round(P.damage*1.25);else if(up==="fleet")P.speed=Math.round(P.speed*1.15);else{P.maxHp+=30;P.hp=Math.min(P.maxHp,P.hp+65)}
+ if(up==="fang")P.damage=Math.min(1000000,Math.round(P.damage*1.25));else if(up==="fleet")P.speed=Math.min(P.base.speed*20,Math.round(P.speed*1.15));else{P.maxHp=Math.min(1000000,P.maxHp+30);P.hp=Math.min(P.maxHp,P.hp+65)}
+ // Keep upgrades responsive, but never exceed the existing save-validation bounds.
+ P.sp=Math.min(P.maxSp||100,P.sp+20);
  mode="play";show("");notify("適応完了 / "+b.querySelector("b").textContent);playEffect("level");
  // Preserve overflow XP and allow another upgrade when a large reward crosses two thresholds.
  checkCombatLevelUp();saveAuto();
@@ -12759,7 +12776,7 @@ function debugSetActorLevel(level){
  P.debugLevelBase=base;P.squadIndividualId=null;P.bossIndividualId=null;P.squadName=null;
  P.maxHp=Math.max(1,Math.round(base.hp*next.hp));P.hp=Math.max(1,Math.round(P.maxHp*ratio));
  P.damage=Math.round(base.attack*next.attack*100)/100;P.speed=Math.round(base.speed*next.speed*100)/100;
- P.level=level;P.xp=0;let xp=5;for(let n=1;n<level;n++)xp=Math.min(1e9,Math.round(xp*1.5+2));P.nextXp=xp;
+ P.level=level;P.xp=0;P.nextXp=COMBAT_LEVELS.xpThreshold(level);P.combatXpVersion=2;
  syncStrongBossChallenge();syncHUD(Math.floor(dayLightProfile(elapsed).hour));
  if(!saveAuto()){P=prior;debugActorOrigin=priorOrigin;syncHUD();return {ok:false,message:"テスト保存失敗。レベルを戻しました"};}
  return {ok:true,message:"LV"+level+"へ設定。HP・攻撃力・移動速度も反映"};
