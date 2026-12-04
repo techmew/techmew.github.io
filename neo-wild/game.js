@@ -12393,24 +12393,37 @@ for(const [id,action] of [["action-touch","context"],["dash-touch","dash"],["jum
 }
 const gameSurface=$("app"),orbitPointers=new Map();
 let lastPinchDistance=0;
+function cameraPointerGap(){
+ if(orbitPointers.size!==2)return 0;
+ const [a,b]=orbitPointers.values();
+ return Math.hypot(a.x-b.x,a.y-b.y);
+}
 gameSurface.addEventListener("pointerdown",e=>{
- if(mode!=="play"||e.target!==gameSurface)return;
+ if(mode!=="play"||e.button>0||![gameSurface,$("scene"),$("scene3d")].includes(e.target))return;
+ if(orbitPointers.size>=2||orbitPointers.has(e.pointerId))return;
  e.preventDefault();gameSurface.setPointerCapture(e.pointerId);
- orbitPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPinchDistance=0;
+ orbitPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ lastPinchDistance=cameraPointerGap();
 });
-gameSurface.addEventListener("wheel",e=>{if(mode!=="play")return;e.preventDefault();adjustZoom(e.deltaY>0?-.09:.09)},{passive:false});
+gameSurface.addEventListener("wheel",e=>{
+ if(mode!=="play"||!e.deltaY)return;
+ e.preventDefault();adjustZoom(e.deltaY>0?-.09:.09);
+},{passive:false});
 gameSurface.addEventListener("pointermove",e=>{
  if(mode!=="play"||!orbitPointers.has(e.pointerId))return;
  const previous=orbitPointers.get(e.pointerId),dx=e.clientX-previous.x;
  orbitPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(orbitPointers.size===1){cameraYaw+=dx*.008;updateCameraView();}
  else if(orbitPointers.size===2){
-  const [a,b]=[...orbitPointers.values()],gap=Math.hypot(a.x-b.x,a.y-b.y);
-  if(lastPinchDistance>12&&gap>12){cameraZoom=clamp(cameraZoom*gap/lastPinchDistance,.47,1.6);updateCameraView();$("zoom-level").textContent=Math.round(cameraZoom*100)+"%";}
+  const gap=cameraPointerGap();
+  if(lastPinchDistance>12&&gap>12){
+   cameraZoom=clamp(cameraZoom*gap/lastPinchDistance,.47,1.6);
+   updateCameraView();$("zoom-level").textContent=Math.round(cameraZoom*100)+"%";
+  }
   lastPinchDistance=gap;
  }
 });
-function stopCameraPointer(e){orbitPointers.delete(e.pointerId);lastPinchDistance=0;}
+function stopCameraPointer(e){if(orbitPointers.delete(e.pointerId))lastPinchDistance=cameraPointerGap();}
 gameSurface.addEventListener("pointerup",stopCameraPointer);
 gameSurface.addEventListener("pointercancel",stopCameraPointer);
 gameSurface.addEventListener("lostpointercapture",stopCameraPointer);

@@ -118,6 +118,8 @@ function open(){
  $("world-history-open")?.setAttribute("aria-expanded","true");$("world-history-close")?.focus();
 }
 function setup(){
+ // The yearbook UI was removed; keep the read-only API and saved world data intact.
+ if(!$("world-history-open")||!$("world-history-view"))return;
  $("world-history-open")?.addEventListener("click",open);
  $("world-history-close")?.addEventListener("click",close);
  $("world-history-view")?.addEventListener("click",e=>{if(e.target===$("world-history-view"))close()});

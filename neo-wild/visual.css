@@ -702,8 +702,8 @@
 #hud #mini-map-control:focus-visible{outline:2px solid #9ee8ff;outline-offset:2px;}
 #hud #mini-map-control #mini-map-scale{display:block!important;position:absolute;bottom:4px;left:5px;padding:2px 5px;
  background:rgba(5,20,22,.86);color:#e9fff5;border-radius:5px;font:700 10px/1.25 "Noto Sans JP",sans-serif;letter-spacing:0;pointer-events:none;}
-/* The old detached camera zoom panel is removed on touch devices; pinch and gamepad shoulders remain. */
-@media (pointer:coarse),(max-width:850px){#zoom-controls{display:none!important;}}
+/* Restore the independent camera zoom controls on touch devices. */
+@media (pointer:coarse),(max-width:850px){#zoom-controls{display:flex;touch-action:none;}#zoom-controls button{width:44px;height:44px;min-width:44px;min-height:44px;}}
 @media (orientation:portrait) and (max-width:600px){
  #hud .hud-right #mini-map-control{top:calc(120px + env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));width:96px;height:96px;}
  #status{top:calc(230px + env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));font-size:10px;}
@@ -1853,3 +1853,8 @@
 #pause .audio-mixer input{grid-column:1/-1;width:100%;margin:0;height:24px;accent-color:#e6c777}
 #pause .music-credit{font-size:11px;color:#c9dcca}
 #pause .music-credit a{color:#ffdf95}
+
+/* Camera controls remain outside the stick and action-button hit areas. */
+@media (orientation:portrait) and (pointer:coarse),(orientation:portrait) and (max-width:600px){#zoom-controls{top:auto;right:max(8px,env(safe-area-inset-right));left:auto;bottom:calc(210px + env(safe-area-inset-bottom));transform:none;opacity:1;}}
+@media (orientation:landscape) and (max-height:760px) and (pointer:coarse),(orientation:landscape) and (max-height:520px) and (max-width:1024px){#zoom-controls{top:auto;right:auto;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);opacity:1;}}
+#menu #squad-menu-extras .squad-collection-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:calc(66.6667% - 2.6667px);}

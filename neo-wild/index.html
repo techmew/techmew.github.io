@@ -6,7 +6,7 @@
 <meta name="description" content="人の消えた架空の日本の町で、野生として生き抜く。狩猟・空腹・縄張り・進化を楽しむサバイバルアクション。">
 <title>WILD RECLAIM | 廃都生存記</title>
 <link rel="stylesheet" href="./style.css?rev=9bb25a4e11a9-surface2-notice">
-<link rel="stylesheet" href="./visual.css?rev=compact-hud-1-mixer">
+<link rel="stylesheet" href="./visual.css?rev=compact-hud-1-mixer-zoom-yearbook1">
 <link rel="stylesheet" href="./bestiary.css?rev=72a9c18ef666">
 <link rel="stylesheet" href="./i18n.css?rev=35b6d2398767-notice">
 <link rel="stylesheet" href="./title-ui-restore.css?rev=p0-roster-gacha-20261122">
@@ -141,7 +141,6 @@
 <section id="squad-menu-extras" class="squad-menu-extras" aria-label="画面設定と探索記録">
 <div class="squad-collection-tiles">
 <button id="bestiary-open" type="button" aria-controls="bestiary" aria-expanded="false">図鑑</button>
-<button id="world-history-open" type="button" class="trophies-menu-btn" aria-controls="world-history-view" aria-expanded="false">年表</button>
 <button id="trophies-open" type="button" class="trophies-menu-btn" aria-controls="trophy-view" aria-expanded="false">トロフィー</button>
 </div>
 <section id="new-game-options" aria-label="新規ゲームの設定"><div class="new-game-config">
@@ -209,7 +208,6 @@
 </div><button id="resume-btn" class="big-btn">生存を再開する →</button><button id="checkpoint-save-btn" class="save-choice" type="button">チェックポイントを記録</button><p id="checkpoint-save-status" role="status" class="checkpoint-status"></p><button id="quit-btn" class="flat-btn">タイトルに戻る（自動保存）</button><button id="rotate-btn" type="button">縦画面に戻す</button><p id="rotate-help" role="status"></p></div></div>
 <div id="upgrade" class="overlay hidden"><div class="modal wide"><small>ADAPTATION AVAILABLE</small><h2>進化の時</h2><p>本能が変異する。ひとつ選べ。</p><div class="upgrades"><button data-upgrade="fang"><span>⚔</span><b>鋭利な牙</b><small>攻撃力 +25%</small></button><button data-upgrade="fleet"><span>➤</span><b>野生の脚</b><small>移動速度 +15%</small></button><button data-upgrade="life"><span>♥</span><b>強靭な肉体</b><small>最大生命 +30 / 回復</small></button></div></div></div>
 <div id="result" class="overlay hidden"><div class="modal result-box"><small id="result-kicker">SURVIVAL REPORT</small><h2 id="result-title">死んでしまった</h2><p id="result-reason"></p><p id="result-highscore" class="result-highscore hidden" role="status" aria-live="polite">ハイスコア！</p><div class="result-score"><label>FINAL SCORE</label><strong id="result-score">000000</strong></div><div class="result-stats" id="result-stats"></div><section id="death-share-panel" hidden aria-label="死亡スクショとX共有" style="width:100%;max-width:100%;margin:12px auto;text-align:center"><img id="death-share-preview" alt="死亡スクショ" style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border:1px solid #587768;border-radius:8px;background:#14201c"><div style="display:flex;gap:8px;margin:9px 0"><button id="death-share-download" class="flat-btn" type="button" disabled style="flex:1;min-width:0">画像を保存</button><button id="death-share-x" class="big-btn" type="button" disabled style="flex:1;min-width:0">Xで共有</button></div><p id="death-share-status" role="status" aria-live="polite" style="font-size:11px;line-height:1.5;color:#d2e5d6;margin:7px 0"></p></section><section class="result-top5" aria-label="保存された上位5件の記録"><h3>歴代TOP5 <small>この端末</small></h3><ol id="result-top5-list"></ol><p id="result-top5-status" role="status"></p></section><div id="squad-death-choice" class="squad-death-choice hidden" role="group" aria-label="残った仲間からリーダーを選ぶ"></div><button id="retry-btn" class="big-btn">リトライ</button><button id="menu-btn" class="flat-btn">最初から（動物を選ぶ）</button><button id="death-title-btn" type="button" class="flat-btn">タイトルに戻る</button></div></div>
-<div id="world-history-view" class="trophy-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="world-history-title"><section class="trophy-shell"><header class="trophy-head"><div><h2 id="world-history-title">世界年表</h2><p id="world-history-summary" aria-live="polite">世界の記録</p></div><button id="world-history-close" type="button">閉じる</button></header><ol id="world-history-list" class="trophy-list" aria-label="年代・地域変動・災害の履歴"></ol></section></div>
 <div id="trophy-view" class="trophy-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="trophy-view-title">
  <section class="trophy-shell"><header class="trophy-head"><div><h2 id="trophy-view-title">トロフィー</h2><p id="trophy-count" aria-live="polite">獲得 0</p></div><button id="trophies-close" type="button">閉じる</button></header>
  <p class="trophy-legend"><span class="legend-bronze">ブロンズ</span><span class="legend-silver">シルバー</span><span class="legend-gold">ゴールド</span></p>
@@ -281,8 +279,8 @@
 <script src="./first-steps.js?rev=field-practice-2" defer></script>
 <script src="./storm-cover.js?rev=possession-seven-1" defer></script>
 <script src="./dodge-counter.js?rev=counter-flare-3-storm1-audio2-surface2-bones1-duel1" defer></script>
-<script src="./game.js?rev=debug-end-snow-lod-20261127-possession-seven-1-duel1-quake2-rupture1" defer></script>
-<script src="./world-history.js?rev=3c285da9bcd8" defer></script>
+<script src="./game.js?rev=debug-end-snow-lod-20261127-possession-seven-1-duel1-quake2-rupture1-zoom-yearbook1" defer></script>
+<script src="./world-history.js?rev=3c285da9bcd8-zoom-yearbook1" defer></script>
 <script src="./save-backup.js?rev=51e57500c1ce" defer></script>
 <script src="./trophy-view.js?rev=d6fa96931ff5" defer></script>
 <script src="./gamepad.js?rev=d586884101c5" defer></script>
