@@ -168,6 +168,14 @@ function poll(dt=.016){
  const now=buttons(p),prev=old.get(p.index)||[];
  const down=i=>!!now[i]&&!prev[i],up=i=>!now[i]&&!!prev[i];
  const t=performance.now();status(p,mode);
+ if(window.WildOpening?.isOpen?.()){
+  b.setMove(0,0);mx=my=0;
+  if(down(1)||down(9))window.WildOpening.finish();
+  else if(down(14))window.WildOpening.move(-1);
+  else if(down(15)||down(0)||down(3))window.WildOpening.move(1);
+  for(const candidate of list)old.set(candidate.index,buttons(candidate));
+  return;
+ }
  // The encyclopedia is a modal above the title; never activate title controls behind it.
  if(window.WildBestiary?.isOpen()){
   b.setMove(0,0);mx=my=0;

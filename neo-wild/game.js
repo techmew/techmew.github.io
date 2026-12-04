@@ -1991,7 +1991,7 @@ function start(newWorld=false){
  previouslyOnboardedAtRunStart=automaticTutorialShown;
  bossPresenceUntil=0;lastBossPresenceAt=-1e9;deathSequenceTime=0;window.WildAudio?.resetDeathFade?.();$("hud").style.opacity="";autosaveClock=0;audioTick=0;mode="play";show("");cameraYaw=0;cameraZoom=.8;guideWisp=null;guideGoal=null;updateCameraView();$("world-map").classList.add("hidden");elapsed=newWorld?NEW_WORLD_START_ELAPSED:loadWorldChronicle().elapsed;day=1+Math.floor(elapsed/85);kills=0;meals=0;hiddenHold=0;tutorialHuntBase=0;tutorialStashBase=0;expedition=1;freeStep=0;freeTarget=0;questReady=false;mission=debugTutorialSession?0:7;missionComplete=!debugTutorialSession;
  // New games start in free survival, never require 4 popup quests to unlock exploration.
- gameIntroPending=!!newWorld&&!gameIntroSeen&&!debugTutorialSession;
+ gameIntroPending=!!newWorld&&(!gameIntroSeen||!!window.WildOpening?.shouldShow?.())&&!debugTutorialSession;
  firstStepsPending=!!newWorld&&!debugTutorialSession&&!window.WildFirstSteps?.done?.();
  window.WildFirstSteps?.reset?.();scoreTimer=0;spawnTimer=0;lastPackSpawnAt=-WILDLIFE.packCooldown;lastPopulatedRegion=-1;ecology=initialEcology();ecologyClock=0;ecologyNews="生態系は変化し続けている";worldEventJournal=newWorld?[]:loadWorldChronicle().worldEventJournal;trophySurveyClock=0;discoveredSites=newWorld?[]:[...new Set([...loadWorldChronicle().discoveredSites,...loadWorldChronicle().earnedDiscoveries])].filter(id=>EXPLORE_SITES.some(site=>site.id===id));earnedDiscoveries=[];eastTrailMask=0;eastTrailSupplyYears=Array(8).fill(-99);eastWaterMask=0;eastWaterSupplyYears=Array(4).fill(-99);eastTrailClock=0;eastTrailHazardNoticeAt=-100;debugWeatherOverride=null;weather=tokyoWeatherAt(elapsed);weatherTimer=85-(elapsed%85);nextWeather=null;thunderFlash=0;thunderTimer=10;lightningStrike=null;window.WildStormCover?.restore([]);lightningHistory=newWorld?[]:loadWorldChronicle().lightningHistory;windDirection=rnd(0,TWO);shake=0;flash=0;particles=[];popups=[];mobs=[];carcasses=[];weaponScraps=[];weaponScrapSerial=0;weaponScrapClock=0;weaponGuardianClock=0;strongRolls={};strongTrophies={};strongRegionCurrent=-1;resetControls();guideCache=null;huntTarget=null;
  objectiveBannerTime=0;$("objective-banner").classList.remove("visible");tutorialSeen.clear();for(const stage of tutorialLessonsSeenEver)tutorialSeen.add(stage);guideNeedsFrame=false;milestoneUntil=0;$("mission-milestone").classList.add("hidden");$("mission-milestone").classList.remove("show");$("app").classList.remove("tutorial-paused");$("tutorial-dialog").classList.add("hidden");$("den-inventory").classList.add("hidden");ambushTarget=null;huntSlowUntil=0;pounceStreaks.length=0;$("hunt-cinematic").classList.remove("show");
@@ -6860,7 +6860,7 @@ function renderTutorial(){
   // The existing compact popup is repurposed into an actual game overview.
   $("tutorial-stage").textContent="ゲームの目的";
   $("tutorial-title").textContent="100年後の終末に備えて生き残れ";
-  $("tutorial-what").textContent="人間が消えた世界で動物として生き延び、100年後に現れる巨大ボス「この世の終わり」を倒そう。";
+  $("tutorial-what").textContent="直接干渉できないパラレルワールドで動物アバターとして生き延び、100年後に現れる巨大ボス「セカイノオワリ」（この世の終わり）を倒し、世界の崩壊を防ごう。";
   $("tutorial-how").textContent="食事・狩猟・探索で成長。右側の危険地帯でガラクタを拾い、巣で武器を装備してボス戦に備えよう。";
   $("tutorial-permadeath").textContent="操作：○で食事・拾う、○長押しで運搬。死亡した動物は永久に失われます。";
   $("tutorial-permadeath")?.classList.remove("hidden");
@@ -9474,7 +9474,9 @@ function update(dt){
  // original saves untouched. No popups on Continue/checkpoint restore.
  if(gameIntroPending&&mode==="play"&&P?.hp>0){
   gameIntroPending=false;
-  openTutorial(0,false);
+  if(openTutorial(0,false)&&window.WildOpening?.shouldShow?.()){
+   window.WildOpening.open({automatic:true,onFinish:closeTutorial});
+  }
  }else if(firstStepsPending&&mode==="play"&&P?.hp>0){
   // A player who saw the introductory briefing but has not practiced can
   // try controls on a later NEW GAME without seeing the modal again.

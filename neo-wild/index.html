@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="./i18n.css?rev=35b6d2398767-notice">
 <link rel="stylesheet" href="./title-ui-restore.css?rev=p0-roster-gacha-20261122">
 <script src="./debug-storage.js?rev=d59a4b8dce83"></script>
+<link rel="stylesheet" href="./opening-slides.css?rev=1">
 </head>
 <body>
 <div id="app">
@@ -142,6 +143,7 @@
 <button id="bestiary-open" type="button" aria-controls="bestiary" aria-expanded="false">図鑑</button>
 <button id="trophies-open" type="button" class="trophies-menu-btn" aria-controls="trophy-view" aria-expanded="false">トロフィー</button>
 </div>
+<button id="opening-replay" type="button" aria-haspopup="dialog">世界の物語を見る</button>
 <section id="new-game-options" aria-label="新規ゲームの設定"><div class="new-game-config">
 <div class="pick-head" hidden aria-hidden="true"><span>01</span> 生き延びる個体を選択（旧方式・非表示）</div>
 <div class="animals" id="legacy-animal-picker" hidden aria-hidden="true">
@@ -278,11 +280,18 @@
 <script src="./first-steps.js?rev=field-practice-2" defer></script>
 <script src="./storm-cover.js?rev=possession-seven-1" defer></script>
 <script src="./dodge-counter.js?rev=counter-flare-3-storm1-audio2-surface2-bones1-duel1" defer></script>
-<script src="./game.js?rev=debug-end-snow-lod-20261127-possession-seven-1-duel1-quake2-rupture1-zoom-yearbook1-pinch-wide2" defer></script>
+<section id="opening-slides" role="dialog" aria-modal="true" aria-labelledby="opening-title" hidden>
+ <header class="opening-head"><strong>WILD RECLAIM</strong><button id="opening-skip" type="button">スキップ</button></header>
+ <div class="opening-picture"><img id="opening-art" alt="" draggable="false"></div>
+ <div class="opening-copy" aria-live="polite"><h2 id="opening-title"></h2><p id="opening-caption"></p></div>
+ <footer class="opening-controls"><button id="opening-prev" type="button">戻る</button><span id="opening-count"></span><button id="opening-next" type="button">次へ</button></footer>
+</section>
+<script src="./opening-slides.js?rev=1" defer></script>
+<script src="./game.js?rev=debug-end-snow-lod-20261127-possession-seven-1-duel1-quake2-rupture1-zoom-yearbook1-pinch-wide2-opening1" defer></script>
 <script src="./world-history.js?rev=3c285da9bcd8-zoom-yearbook1" defer></script>
 <script src="./save-backup.js?rev=51e57500c1ce" defer></script>
 <script src="./trophy-view.js?rev=d6fa96931ff5" defer></script>
-<script src="./gamepad.js?rev=d586884101c5" defer></script>
+<script src="./gamepad.js?rev=d586884101c5-opening1" defer></script>
 <script src="./season-clouds.js?rev=inactive-overlay-1" defer></script>
 <script src="./debug-mode.js?rev=debug-end-snow-lod-20261127" defer></script>
  <script src="./debug-actor-panel.js?rev=ccaeaf66cd55" defer></script>
