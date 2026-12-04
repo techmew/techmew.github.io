@@ -16,6 +16,12 @@ function displayText(value){
  if(points)return 'Bonus '+points[1]+' pts';
  return value;
 }
+const BOSS_JA=Object.freeze({"BATTLE CRUISER":"戦闘巡洋艦","KRAKEN ENGINE":"クラーケン・エンジン","FORTRESS CORE":"要塞中枢","ABYSS TITAN":"深淵の巨神","IRON TYRANT":"鋼鉄の暴君","MOLTEN CRAB":"溶岩蟹","SCORPION DREAD":"スコーピオン・ドレッド","SOLAR WYRM":"太陽竜","FROST MAMMOTH":"氷結マンモス","TURTLE BULWARK":"タートル・ブルワーク","GLACIAL LEVIATHAN":"氷海竜","RELIC CENTIPEDE":"遺跡の機械ムカデ","OBSIDIAN WARDEN":"黒曜の守護者","AETHER JELLYFISH":"宇宙クラゲ","RIFT MEDUSA":"裂界メデューサ","HORIZON ARK":"ホライゾン・アーク","SINGULARITY EMPEROR":"特異点の皇帝"});
+const BOSS_MOVE_EN=Object.freeze({"主砲レール伸長":"Main Rail Extension","可動副砲旋回":"Swiveling Turrets","格納庫デコイ":"Hangar Decoys","艦体防御シャッター":"Hull Defense Shutters","八腕触手伸縮":"Eight-arm Extension","交差触手拘束":"Crossing Tentacle Trap","吸引渦":"Suction Vortex","触手砲台旋回":"Tentacle Turret Sweep","防護壁閉鎖":"Protective Wall Closure","中央貫通レール":"Central Piercing Rail","分離砲台旋回":"Detached Turret Sweep","左右砲塔挟撃":"Twin Turret Pincer","空間圧縮渦":"Space Compression Vortex","次元跳躍":"Dimensional Leap","衝撃環":"Shock Ring","深淵裂け目":"Abyssal Rift","顎の伸縮砲":"Extending Jaw Cannon","装甲尾撃":"Armored Tail Strike","重装甲防御":"Heavy Armor Guard","脚部突進":"Leg Charge","溶融ハサミ挟撃":"Molten Claw Pincer","甲殻防御":"Shell Guard","熱噴出口壁":"Heat Vent Wall","多脚横滑り":"Multi-leg Slide","プラズマ尾針":"Plasma Stinger","両ハサミ捕獲":"Twin Claw Capture","地中潜行":"Burrow","連続刺突":"Repeated Stabs","竜首伸長":"Dragon Neck Extension","翼の爆炎":"Blazing Wings","恒星フレア":"Solar Flare","火炎急降下":"Flame Dive","油圧式の長首突進":"Hydraulic Neck Charge","亀甲全閉装甲":"Full Shell Armor","甲羅の旋回砲台":"Rotating Shell Turret","四脚重装突進":"Heavy Four-leg Charge","氷牙伸長":"Ice Tusk Extension","氷壁形成":"Ice Wall","氷晶機雷":"Crystal Mines","重量踏み潰し":"Heavy Stomp","長首伸縮":"Long Neck Extension","流氷圧縮波":"Compressed Ice Wave","冷却ブレス":"Freezing Breath","翼ひれ挟撃":"Fin Pincer","多節胴体締め付け":"Segmented Body Coil","節砲掃射":"Segment Cannon Barrage","多脚壁走り":"Multi-leg Wall Run","機械輪列":"Mechanical Ring","四腕封鎖":"Four-arm Blockade","石装甲封印":"Stone Armor Seal","封印光線":"Sealing Beam","石腕の振り下ろし":"Stone Arm Slam","透過触手伸縮":"Phase Tentacle Extension","電磁浮遊環":"Electromagnetic Ring","発光機雷":"Luminous Mines","傘膜収縮":"Bell Contraction","位相転移":"Phase Shift","鏡像交差":"Mirror Cross","次元裂け目壁":"Dimensional Rift Wall","石化光線":"Petrifying Beam","格納庫放出":"Hangar Deployment","艦体防護モジュール":"Hull Defense Modules","衛星アーム旋回":"Satellite Arm Sweep","航路レーザー":"Route Laser","重力井戸":"Gravity Well","黒点ワープ":"Dark Spot Warp","事象環回転":"Event Horizon Rotation","終末光格子":"Doomsday Light Grid"});
+const MISSION_EN=Object.freeze({"機械触手の予兆に注意":"Watch the mechanical tentacle telegraphs","顎部の砲門と尾の装甲に注意":"Watch the jaw cannon and armored tail","長首の伸縮と閉じる甲羅に注意":"Watch the extending neck and closing shell","尾砲とハサミの弾幕を回避":"Dodge tail cannon fire and claw barrages","巨大鋏の熱弾を回避":"Dodge heated shots from the giant claws","炎翼と熱線を回避":"Dodge flaming wings and heat rays","氷の牙と予兆ビームに注意":"Watch ice tusks and beam telegraphs","氷晶の散弾と予兆ビームに注意":"Watch crystal spreads and beam telegraphs","節ごとの砲門を見て回避":"Dodge fire from each body segment","封印光線と弾幕の隙間を回避":"Dodge sealing beams through gaps in fire","触手の間を抜け、予兆ビームを回避":"Slip between tentacles and dodge telegraphed beams","位相弾の隙間を抜けて回避":"Dodge through gaps in phase bullets","重力収束の予兆を見て回避":"Watch gravity convergence telegraphs","光輪の隙間を通り抜けよ":"Fly through gaps in the light rings","大型反応接近　総攻撃開始":"Large threat approaching. Attack now.","外縁軌道を突破せよ":"Break through the outer orbit","機械要塞を突破せよ":"Break through the mechanical fortress","星雲の深部を制圧せよ":"Conquer the deep nebula","灼熱惑星の熱波を突破せよ":"Cross the planet's heat waves","氷結残骸帯を突破せよ":"Cross the frozen debris field","古代遺跡の封印を突破せよ":"Break the ancient seal","異界境界の位相嵐を突破せよ":"Cross the phase storm","収束する終端宙域を突破せよ":"Cross the collapsing final sector","セクター開始地点から再開":"Resume from sector start"});
+const bossDisplayName=name=>localText(BOSS_JA[name]?name+' / '+BOSS_JA[name]:name,name);
+const bossMoveText=label=>localText(label,BOSS_MOVE_EN[label]||label);
+const missionText=label=>localText(label,MISSION_EN[label]||label);
 const sideNovaButton=$('sidePulseBtn'),sideEquipButton=$('sideEquipBtn');
 const ui={overlay:$('overlay'),start:$('startBtn'),pause:$('sidePauseBtn'),sound:$('soundBtn'),score:$('score'),best:$('best'),mult:$('multiplier'),stage:$('stageLabel'),area:$('areaName'),progress:$('progressBar'),hp:$('hpRow'),lives:$('lives'),bombs:$('bombs'),boss:$('bossHud'),bossName:$('bossName'),bossBar:$('bossBar'),announce:$('announce'),small:$('announceSmall'),main:$('announceMain'),desc:$('announceDesc'),toast:$('toast'),meter:$('meterInfo'),upgrades:[...document.querySelectorAll('.upgrade')],equip:$('equipBtn'),pulse:$('pulseBtn')};
 const NAMES=['ORBITAL FIELD','IRON CORRIDOR','DEEP NEBULA','BURNING STRATUM','FROZEN GRAVE','RELIC BELT','ABYSSAL GATE','LAST HORIZON'],SUBS=['外縁軌道を突破せよ','機械要塞を突破せよ','星雲の深部を制圧せよ','灼熱惑星の熱波を突破せよ','氷結残骸帯を突破せよ','古代遺跡の封印を突破せよ','異界境界の位相嵐を突破せよ','収束する終端宙域を突破せよ'],BOSSES=['BATTLE CRUISER','FORTRESS CORE','ABYSS TITAN','MOLTEN CRAB','FROST MAMMOTH','RELIC CENTIPEDE','AETHER JELLYFISH','HORIZON ARK'];
@@ -722,7 +728,7 @@ function showToast(txt){
  const important=/カプセル不足|最大強化済み|LEVEL|SYNERGY|NOVA再充填|NOVA BURST|無料強化券|セーブデータがありません|音量バランス/.test(txt);
  ui.toast.textContent=localText(txt,translateNotice(txt));ui.toast.classList.toggle('show',important);G.toastTime=important?1.15:0;
 }
-function showAnnounce(head,title,sub,duration=3){ui.announce.classList.remove('show');G.announceTime=0;}
+function showAnnounce(head,title,sub,duration=3){ui.small.textContent=head;ui.main.textContent=title;ui.desc.textContent=missionText(sub);ui.announce.classList.remove('show');G.announceTime=0;}
 function hideOverlay(){
  ui.overlay.classList.add('hidden');
  // Invisible menus must not remain keyboard-focusable during gameplay.
@@ -770,7 +776,7 @@ window.addEventListener('starfighter:locale',()=>{
  else window.StarFighterLocale?.apply();
  $('sidePauseBtn').innerHTML=G.mode==='paused'?localText('▶ <span>再開</span>','▶ <span>RESUME</span>'):localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');
  if(!gpStatus.hidden)gpStatus.textContent=localText('GAMEPAD 接続中','GAMEPAD CONNECTED');
- applySoundMix();updateHud();
+ applySoundMix();updateDebugModeControls();updateHud();
 });
 
 /* Secret diagnostic: seven title-mark clicks without time limit, session-only.
@@ -790,9 +796,9 @@ const DEBUG_BOSS_ROSTER=[
 function updateDebugModeControls(){
  const solo=debugPlayMode.value==='boss';
  $('debugStageControls').hidden=solo;$('debugBossControls').hidden=!solo;
- $('debugLaunch').textContent=solo?'選んだボスと対決':'無敵で開始／ステージ移動';
+ $('debugLaunch').textContent=solo?localText('選んだボスと対決','Fight selected boss'):localText('無敵で開始／ステージ移動','Invincible start / jump sector');
 }
-debugPlayMode.addEventListener('change',updateDebugModeControls);
+debugPlayMode.addEventListener('change',updateDebugModeControls);updateDebugModeControls();
 const debugTrigger=$('debugTrigger');
 function unlockDebugTap(){
  if(G.mode!=='title'||debugUnlocked)return;
@@ -1152,7 +1158,7 @@ function updateHud(){ui.score.textContent=String(G.score).padStart(8,'0');ui.bes
  if(novaInfo.textContent!==nextNova)novaInfo.textContent=nextNova;
  if(equipInfo.textContent!==nextEquip)equipInfo.textContent=nextEquip;
  sideNovaButton.setAttribute('aria-label',localText('ノヴァ · ','NOVA · ')+nextNova);
- sideEquipButton.setAttribute('aria-label',localText('強化 · ','Upgrade · ')+(activeIndex<0?localText('カプセル待ち','Awaiting capsule'):PNAMES[activeIndex])+' · '+nextEquip);ui.boss.classList.toggle('active',!!G.boss);if(G.boss){ui.bossName.textContent=G.boss.name+(G.boss.phase?' · RAGE':'')+(invulnerablePracticeBoss()?' · ∞':'');ui.bossBar.style.width=invulnerablePracticeBoss()?'100%':cl(G.boss.hp/G.boss.maxHp*100,0,100)+'%'}}
+ sideEquipButton.setAttribute('aria-label',localText('強化 · ','Upgrade · ')+(activeIndex<0?localText('カプセル待ち','Awaiting capsule'):PNAMES[activeIndex])+' · '+nextEquip);ui.boss.classList.toggle('active',!!G.boss);if(G.boss){ui.bossName.textContent=G.boss.name+(G.boss.phase?' · RAGE':'')+(invulnerablePracticeBoss()?' · ∞':'');ui.bossName.title=bossDisplayName(G.boss.name)+(G.boss.specialMove?' · '+bossMoveText(G.boss.specialMove.label):'');ui.bossName.setAttribute('aria-label',ui.bossName.title);ui.bossBar.style.width=invulnerablePracticeBoss()?'100%':cl(G.boss.hp/G.boss.maxHp*100,0,100)+'%'}}
 function ring(x,y,max,color,life=.6){G.rings.push({x,y,r:4,max,color,life,t:0})}
 function emit(x,y,num,color,power=160){for(let i=0;i<num;i++){const a=R(0,TAU),s=R(power*.15,power);G.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:R(.2,.85),maxLife:.85,size:R(1.2,4.4),color,glow:Math.random()>.55})}}
 function explosion(x,y,r=32){emit(x,y,Math.round(r*.85),'#ffb66c',r*7);emit(x,y,Math.round(r*.4),'#70dcff',r*4);ring(x,y,r*3,'#ffbd88');G.shake=Math.min(25,G.shake+r*.12);tone(R(70,115),.2,'sawtooth',.038,-50)}
