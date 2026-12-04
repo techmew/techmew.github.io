@@ -149,7 +149,12 @@ function record(kind,year,x,y){history.push({kind,year,x:Math.round(x),y:Math.ro
 let lastPlayerCapture=null;
 // Bone flights live only for the current player and encounter. Hull damage is saved with the craft.
 const boneFlights=[],boneBursts=[];
-function throwBone(actor,blocked){
+const BONE_RANGE=380,BONE_BURST_LIFE=.52;
+function addBoneBurst(x,y,z,destroyed,ground=false){
+ boneBursts.push({x,y,z,age:0,destroyed,ground});
+ if(boneBursts.length>12)boneBursts.shift();
+}
+function throwBone(actor,blocked,mobs=[]){
  if(boneFlights.length>=8)return false;
  const e=event;let target=null,pos=null,bestThreat=-1,nearest=381;
  if(e?.stage==="scan"){
@@ -161,24 +166,41 @@ function throwBone(actor,blocked){
    if(threat>bestThreat||threat===bestThreat&&gap<nearest){target=craft;pos=spot;nearest=gap;bestThreat=threat;}
   }
  }
+ let enemy=null;
+ if(!target){
+  nearest=BONE_RANGE+1;
+  for(const m of mobs){
+   if(!m||m===actor||m.hp<=0||m.companion||m._ufoAbducted||m._ufoAbducting)continue;
+   const gap=distance(actor,m);
+   if(gap>BONE_RANGE||gap>=nearest||blocked?.(actor,m))continue;
+   enemy=m;pos=m;nearest=gap;
+  }
+ }
  const dir=pos&&nearest>1?Math.atan2(pos.y-actor.y,pos.x-actor.x):actor.dir||0;
  actor.dir=dir;
- boneFlights.push({owner:actor,event:e,target,x:actor.x,y:actor.y,z:Math.max(actor.groundZ||0,actor.jumpHeight||0)+(actor.r||16)*.8,
+ boneFlights.push({owner:actor,event:e,target,enemy,x:actor.x,y:actor.y,z:Math.max(actor.groundZ||0,actor.jumpHeight||0)+(actor.r||16)*.8,
   endX:pos?.x??actor.x+Math.cos(dir)*195,endY:pos?.y??actor.y+Math.sin(dir)*195,age:0,
-  time:target ? .14+Math.min(nearest,380)/1050:.45});
+  time:target||enemy ? .14+Math.min(nearest,BONE_RANGE)/1050:.45});
  return true;
 }
 function updateBones(dt,world){
- for(let i=boneBursts.length-1;i>=0;i--)if((boneBursts[i].age+=dt)>.48)boneBursts.splice(i,1);
+ for(let i=boneBursts.length-1;i>=0;i--)if((boneBursts[i].age+=dt)>BONE_BURST_LIFE)boneBursts.splice(i,1);
  for(let i=boneFlights.length-1;i>=0;i--){
   const shot=boneFlights[i],e=event,craft=shot.target;
   if(shot.owner!==world.P){boneFlights.splice(i,1);continue;}
   const live=craft&&shot.event===e&&e?.stage==="scan"&&(craft===e||e.wingmen?.includes(craft));
   if(live){const spot=craft===e?e:escortPosition(e,craft);shot.endX=spot.x;shot.endY=spot.y;}
+  const enemy=shot.enemy,enemyLive=enemy&&enemy.hp>0&&!enemy.companion&&!enemy._ufoAbducted&&!enemy._ufoAbducting&&world.mobs.includes(enemy);
+  if(enemyLive){shot.endX=enemy.x;shot.endY=enemy.y;}
   if((shot.age+=dt)<shot.time)continue;
   boneFlights.splice(i,1);
-  if(!live||safeBlocked(world,shot,{x:shot.endX,y:shot.endY}))continue;
-  hitCraft(e,craft,{x:shot.endX,y:shot.endY},world,1);
+  const point={x:shot.endX,y:shot.endY};
+  if((!live&&!enemyLive)||safeBlocked(world,shot,point))continue;
+  if(live){hitCraft(e,craft,point,world,1);world.onBoneImpact?.(point,craft.hull===0,true);}
+  else if(enemyLive&&world.onBoneEnemyHit?.(enemy,shot)>0){
+   addBoneBurst(point.x,point.y,(enemy.groundZ||0)+(enemy.r||16)*.65,enemy.hp<=0,true);
+   world.onBoneImpact?.(point,enemy.hp<=0,false);
+  }
  }
 }
 function slashCraft(world,front){
@@ -194,7 +216,7 @@ function hitCraft(e,craft,spot,world,damage){
   const mother=craft===e,maxHull=mother?(e.formation?6:4):3;
   craft.hull=Math.max(0,(craft.hull??maxHull)-damage);
   const destroyed=craft.hull===0;
-  boneBursts.push({x:spot.x,y:spot.y,z:mother?110:85,age:0,destroyed});
+  addBoneBurst(spot.x,spot.y,mother?110:85,destroyed);
   const name=mother?(e.formation?"母船":"単独UFO"):"子機";
   if(mother){
    e.beam=0;e.npcBeam=0;e.jammed=1.6;e.npcCooldown=1.6;
@@ -227,13 +249,36 @@ function drawBones(ctx,project,world){
  }
  for(const shot of boneFlights){
   const t=Math.min(1,shot.age/shot.time),at=world.projectGroundLabel?.(shot.x,shot.y,shot.z)||project(shot.x,shot.y);
-  const end=project(shot.endX,shot.endY),height=shot.target?(shot.target===shot.event?110:85):0;
-  drawBone(ctx,at.x+(end.x-at.x)*t,at.y+(end.y-height-at.y)*t-42*4*t*(1-t),t*12);
+  const height=shot.target?(shot.target===shot.event?110:85):shot.enemy?(shot.enemy.groundZ||0)+(shot.enemy.r||16)*.65:0;
+  const end=shot.enemy&&world.projectGroundLabel?world.projectGroundLabel(shot.endX,shot.endY,height):project(shot.endX,shot.endY);
+  const endY=shot.enemy&&world.projectGroundLabel?end.y:end.y-height;
+  const position=q=>({x:at.x+(end.x-at.x)*q,y:at.y+(endY-at.y)*q-42*4*q*(1-q)});
+  const now=position(t),tail=position(Math.max(0,t-.16));
+  ctx.save();ctx.globalAlpha=.65;ctx.strokeStyle="#ffe7a1";ctx.lineWidth=4;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(tail.x,tail.y);ctx.lineTo(now.x,now.y);ctx.stroke();ctx.restore();
+  drawBone(ctx,now.x,now.y,t*12);
  }
+}
+function drawBoneBursts(ctx,project,world){
  for(const burst of boneBursts){
-  const t=burst.age/.48,at=project(burst.x,burst.y),r=(burst.destroyed?52:23)*t;
-  ctx.save();ctx.translate(at.x,at.y-burst.z);ctx.globalAlpha=1-t;ctx.strokeStyle=burst.destroyed?"#ffb454":"#fff29b";ctx.lineWidth=3;
-  ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.moveTo(Math.cos(a)*r*.56,Math.sin(a)*r*.56);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.stroke();ctx.restore();
+  const t=Math.min(1,burst.age/BONE_BURST_LIFE),fade=1-t,ease=1-fade*fade;
+  const at=burst.ground&&world.projectGroundLabel?world.projectGroundLabel(burst.x,burst.y,burst.z):project(burst.x,burst.y);
+  if(!at||!Number.isFinite(at.x)||!Number.isFinite(at.y))continue;
+  const radius=(burst.destroyed?105:72)*ease+8;
+  ctx.save();ctx.translate(at.x,at.y-(burst.ground&&world.projectGroundLabel?0:burst.z));
+  ctx.globalAlpha=fade*fade*.8;ctx.fillStyle="#fff5d1";
+  ctx.beginPath();ctx.arc(0,0,18+radius*.24,0,Math.PI*2);ctx.fill();
+  for(let j=0;j<2;j++){
+   ctx.globalAlpha=fade*(j?.48:.85);ctx.lineWidth=(j?2:5)*fade+1;
+   ctx.strokeStyle=j?"#ffae58":burst.ground?"#fff3c5":"#a8f4ff";
+   ctx.beginPath();ctx.ellipse(0,0,radius*(j?.65:1),radius*(j?.48:.73),0,0,Math.PI*2);ctx.stroke();
+  }
+  const count=burst.destroyed?20:14;
+  ctx.globalAlpha=fade;ctx.lineWidth=2.5;ctx.lineCap="round";ctx.strokeStyle=burst.ground?"#ffdb80":"#ffbd64";ctx.beginPath();
+  for(let i=0;i<count;i++){
+   const a=i*Math.PI*2/count+(i%3)*.11,d=radius*(.68+(i%4)*.19);
+   ctx.moveTo(Math.cos(a)*d*.52,Math.sin(a)*d*.43);ctx.lineTo(Math.cos(a)*d,Math.sin(a)*d*.83);
+  }
+  ctx.stroke();ctx.restore();
  }
 }
 function resetTransient(){boneFlights.length=boneBursts.length=0;event=null;lastPlayerCapture=null;cooldown=80/3;persist()}
@@ -854,7 +899,7 @@ function renderWarp(ctx,x,y,r,t,stage,variant){
  ctx.fillStyle=g;ctx.fillRect(x-44,y-85,88,170);
  ctx.restore();
 }
-function draw(ctx,project,world){
+function drawScene(ctx,project,world){
  if(!world||world.mode!=="play")return;
  drawBones(ctx,project,world);
  // Recorded abductions remain in history; do not render colored circled X street marks.
@@ -978,6 +1023,10 @@ function draw(ctx,project,world){
   }
  }
  ctx.restore();
+}
+function draw(ctx,project,world){
+ if(!world||world.mode!=="play")return;
+ drawScene(ctx,project,world);drawBoneBursts(ctx,project,world);
 }
 // Death-card evidence: reproduce the saucers that really participated in this
 // abduction using the identical game renderer, rather than relying on a distant

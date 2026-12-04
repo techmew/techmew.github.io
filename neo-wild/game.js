@@ -5838,7 +5838,7 @@ function handleBonePress(){
  bonePressConsumed=false;
  if(!P||P.hp<=0||P.stun>0||P._ufoAbducting||P.pendingStrike||P.specialWindup>0)return false;
  const counter=window.WildDodgeCounter?.counterTarget?.(P,elapsed);
- if(counter&&dist(P,counter)<=P.r+counter.r+92&&!lineBlocked(P,counter)&&Math.abs((P.groundZ||0)-(counter.groundZ||0))<22){
+ if(!P.heldBone&&counter&&dist(P,counter)<=P.r+counter.r+92&&!lineBlocked(P,counter)&&Math.abs((P.groundZ||0)-(counter.groundZ||0))<22){
   const angle=Math.atan2(counter.y-P.y,counter.x-P.x),travel=Math.min(55,Math.max(0,dist(P,counter)-P.r-counter.r-12));
   move(P,Math.cos(angle)*travel,Math.sin(angle)*travel);
   P.dir=angle;P.pounceTime=0;P.pounceRemaining=0;P.evadingPounce=false;P.jumpHeight=P.groundZ||0;
@@ -5846,8 +5846,9 @@ function handleBonePress(){
   resolveAttack(counter);bonePressConsumed=true;return true;
  }
  if(P.heldBone){
-  if(!window.WildUFO?.throwBone?.(P,lineBlocked))return true;
-  bonePressConsumed=true;P.heldBone=false;playEffect("wing",{volume:.1});saveAuto();return true;
+  if(!window.WildUFO?.throwBone?.(P,lineBlocked,mobs))return true;
+  bonePressConsumed=true;P.heldBone=false;P.lastCombatAt=elapsed;P.hidden=false;P.revealTimer=1.15;
+  playEffect("wing",{volume:.16});saveAuto();return true;
  }
  if(P.flying||P.jumpTime>0||P.pounceTime>0||P.groundZ>12)return false;
  let closest=null,reach=P.r+34;
@@ -5860,6 +5861,33 @@ function handleBonePress(){
  closest.boneCount=(closest.boneCount??3)-1;
  if(closest.boneCount<=0)carcasses.splice(carcasses.indexOf(closest),1);
  bonePressConsumed=true;P.heldBone=true;playEffect("collect",{volume:.12});notify("骨を拾った。もう一度攻撃で投げる");saveAuto();return true;
+}
+// Bone damage is 1.5x the ordinary first rush hit, excluding random and combo bonuses.
+function resolveBoneEnemyHit(m,shot){
+ if(!P||P!==shot.owner||m.hp<=0||m.companion||!species[m.type])return 0;
+ const theta=Math.atan2(m.y-shot.y,m.x-shot.x);
+ const shellGuard=m.type==="armadillo"&&(m.shellUntil||0)>elapsed;
+ const quillGuard=m.type==="hedgehog"&&(m.quillUntil||0)>elapsed;
+ const armored=m.type==="rhino"&&Math.cos(theta-(m.dir||0))<-.2;
+ const normalRaw=Math.max(1,Math.round(P.damage*rainStrength(P.type)*RUSH_POWER[1]));
+ const normal=weaponHitDamage(m,Math.max(1,Math.round(normalRaw*(armored?.48:1)*(shellGuard?.36:1)*(quillGuard?.52:1)*(m.strongBoss?.84:1)*(COMBAT_LEVELS?.outgoing(m.type,P.level)||1))));
+ const damage=Math.max(1,Math.round(normal*1.5));
+ m.hp-=damage;hurtVoice(m,damage);m.flash=.24;
+ m.alert=Math.max(3,m.alert||0);m.lastX=P.x;m.lastY=P.y;m.search=0;
+ m.reactiveUntil=Math.max(m.reactiveUntil||0,elapsed+2.3);
+ m.hitBearing=theta;m.hitRecoilUntil=elapsed+.21;
+ if(m.strongBoss)bossPoiseBreak(m,damage,true);
+ if(species[m.type].prey&&m.hp>0)provokePreyAfterPlayerHit(m);
+ else if(!species[m.type].prey)m.flee=0;
+ emitCombatFX("hit",P.type,"melee",m.x,m.y,theta,1.6,5,m.r,m.groundZ||0);
+ blood(m.x,m.y,"#ffe0a0",12,145);label(m.x,m.y-m.r-20,"-"+damage,"#ffe5b4");
+ if(m.hp<=0)kill(m);
+ return damage;
+}
+function boneImpactFeedback(point,destroyed,isUfo){
+ if(!P||dist(P,point)>700)return;
+ shake=Math.max(shake,destroyed?10:isUfo?8:7);
+ playEffect("impact",{volume:destroyed?.30:.24,rate:isUfo?.76:.9});
 }
 function attack(){
  if(mode!=="play"||!P||P.heldBone||isControlBlocked())return;
@@ -8536,6 +8564,7 @@ function update(dt){
   onAnimalDeath:(m,cause)=>{if(species[m.type])carcasses.push(animalRemains(m));}});
  recordDisasterEncounters();
  window.WildUFO?.tick?.(dt,{P,mobs,elapsed,mode,notify,lineBlocked,beginDeath,WORLD,supplyEncounterBones,
+  onBoneEnemyHit:resolveBoneEnemyHit,onBoneImpact:boneImpactFeedback,
   onAnimalDeath:(m,cause)=>{
    if(!m||!species[m.type]||m._ufoDeathProcessed)return;
    m._ufoDeathProcessed=true;m._killRegistered=true;
