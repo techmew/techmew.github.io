@@ -2,7 +2,7 @@
  * Run from games/star-fighter/: node qa_100_runs.js
  * Deterministic headless tests; not a replacement for physical-device QA. */
 'use strict';
-function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,readmeSource,trophySource,shareSource){
+function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,readmeSource,trophySource,shareSource,localeSource){
  const assert=(condition,message)=>{if(!condition)throw Error(message)};
  const elements=new Map();
  function el(id){
@@ -70,10 +70,18 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   types:new Set(),minUnits:Infinity,maxUnits:0,maxBullets:0,checks:0};
  const ok=(x,message)=>{stats.checks++;assert(x,message)};
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=x-results-screenshot-20261111-1'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261204-1'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-20261030-1'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=x-image-share-hype-20261111-2'),'result share module before game');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261204-1'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261204-1'),'internationalization script loaded');
+  ok(htmlSource.includes('id="sfLanguageSelect"'),'language selector in header');
+  ok(gameSource.includes('starfighter:locale')&&gameSource.includes("StarFighterLocale?.get()==='en'"),'dynamic title and result translation');
+  if(localeSource){
+   ok(localeSource.includes("star_fighter_locale_v1"),'locale saved separately from player progress');
+   ok(localeSource.includes("window.StarFighterLocale={"),'locale public API');
+   ok(localeSource.includes('guide8'),'English help translation exists');
+  }
   for(const id of ['sfSharePanel','sfSharePreview','sfShareX','sfShareDownload','sfShareCopy','sfShareImageCopy','sfShareSampleBtn'])
    ok(htmlSource.includes('id="'+id+'"'),'share interface '+id);
   ok(gameSource.includes('StarFighterResultShare?.prepare')&&gameSource.includes('StarFighterResultShare?.reset'),
@@ -84,6 +92,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
    ok(shareSource.includes('navigator.canShare({files:[file]})'),'native PNG share');
    ok(shareSource.includes('new ClipboardItem')&&shareSource.includes('navigator.clipboard.write'),'PNG clipboard fallback');
    ok(shareSource.includes('銀河突破')&&shareSource.includes('撃墜！'),'result-specific X copy');
+   ok(shareSource.includes('GALAXY CONQUERED!')&&shareSource.includes('SHIP DOWN!'),'English X post content');
    ok(shareSource.includes('twitter.com/intent/tweet?text='),'X text intent fallback');
    ok(shareSource.includes("current.demo)return false"),'sample cannot be posted');
   }
@@ -2223,7 +2232,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
 if(typeof module!=='undefined'&&require.main===module){
  const fs=require('node:fs');
  try{
-  const result=runHarness(fs.readFileSync(__dirname+'/game.js','utf8'),fs.readFileSync(__dirname+'/music.js','utf8'),fs.readFileSync(__dirname+'/enemies_plus.js','utf8'),fs.readFileSync(__dirname+'/index.html','utf8'),fs.readFileSync(__dirname+'/style.css','utf8'),fs.readFileSync(__dirname+'/README.md','utf8'),fs.readFileSync(__dirname+'/trophies.js','utf8'),fs.readFileSync(__dirname+'/share-result.js','utf8'));
+  const result=runHarness(fs.readFileSync(__dirname+'/game.js','utf8'),fs.readFileSync(__dirname+'/music.js','utf8'),fs.readFileSync(__dirname+'/enemies_plus.js','utf8'),fs.readFileSync(__dirname+'/index.html','utf8'),fs.readFileSync(__dirname+'/style.css','utf8'),fs.readFileSync(__dirname+'/README.md','utf8'),fs.readFileSync(__dirname+'/trophies.js','utf8'),fs.readFileSync(__dirname+'/share-result.js','utf8'),fs.readFileSync(__dirname+'/i18n.js','utf8'));
   process.stdout.write(JSON.stringify(result,null,2)+'\n');
  }catch(e){process.stderr.write('FAIL '+(e.stack||e)+'\n');process.exitCode=1}
 }
