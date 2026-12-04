@@ -529,17 +529,18 @@ function drawStrongAnimal3D(m,clock){
    orb(-r*(1.25+i*.29),swish,r*(.73+i*.055),r*.32,r*(.23-i*.015),r*.20,i%2?"#314547":"#263637");
   }
  }else if(t==="giantEagle"){
+  const eaglePart=(id,fn)=>{const prev=actorDetail;if(prev)actorDetail={...prev,id};try{return fn()}finally{actorDetail=prev;}};
   // Owned eagles accumulate `steps`, while wild eagles accumulate `step`.
    // Use the shared stride and attack pose so both forms flap visibly.
    const flap=Math.sin(bossStride*2.4+clock*.8)+bossStrike*.45,spread=1+.22*flap;
   orb(-r*.17,0,r*.42,r*.89,r*.42,r*.31,fur);orb(r*.65,0,r*.46,r*.44,r*.33,r*.32,belly);
   for(const side of [-1,1]){
    for(let k=0;k<7;k++){const along=-.67+k*.22;orb(r*along,side*r*(.79+k*.10)*spread,r*(.44+flap*.13),r*.39,r*.36,r*.10,k%2?"#493a2c":"#8e6c46");}
-   orb(r*.9,side*r*.19,r*.65,r*.09,r*.08,r*.09,"#f3d78e");
-   for(let k=0;k<3;k++)spike(r*.38+k*r*.08,side*r*.20,r*.18,r*.07,r*.06,r*.22,"#dfc27b");
+   eaglePart(-1,()=>orb(r*.9,side*r*.19,r*.65,r*.09,r*.08,r*.09,"#f3d78e"));
+   for(let k=0;k<3;k++)eaglePart(-1,()=>spike(r*.38+k*r*.08,side*r*.20,r*.18,r*.07,r*.06,r*.22,"#dfc27b"));
   }
   for(let k=-2;k<=2;k++)orb(-r*1.14,k*r*.18,r*.35,r*.63,r*.15,r*.09,"#a18b6a");
-  spike(r*1.18,0,r*.42,r*.18,r*.15,r*.36,"#e4bb66");
+  eaglePart(-1,()=>spike(r*1.18,0,r*.42,r*.18,r*.15,r*.36,"#e4bb66"));
  }else if(t==="giantGorilla"){
   for(const side of [-1,1]){orb(-r*.2,side*r*.83,r*.52+pace,r*.43,r*.39,r*.62,"#30332f");orb(r*.72,side*r*.8,r*.48+pace,r*.45,r*.39,r*.52,fur);}
   orb(-r*.25,0,r*1.16,r*1.25,r*.92,r*1.03,fur);orb(r*.53,0,r*1.25,r*.88,r*.78,r*.82,belly);
