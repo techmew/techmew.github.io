@@ -69,6 +69,24 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  const stats={seeds:100,stageCases:0,waves:0,units:0,terrains:0,warningSeconds:Infinity,
   types:new Set(),minUnits:Infinity,maxUnits:0,maxBullets:0,checks:0};
  const ok=(x,message)=>{stats.checks++;assert(x,message)};
+ // English HUD must be rebuilt on every update and return to Japanese without changing the run.
+ {
+  let language='en';
+  const before=[G.score,G.energy,G.pulses,G.player.hp,G.stage].join(',');
+  window.StarFighterLocale={get:()=>language,apply(){}};
+  q.updateHud();
+  ok(el('meterInfo').textContent==='POWER EMPTY','English empty power meter');
+  ok(el('equipActionState').textContent==='Collect capsule','English capsule prompt');
+  ok(el('novaActionState').textContent===G.pulses+' left','English NOVA count');
+  ok(el('sideEquipBtn span').textContent==='UPGRADE','English upgrade action');
+  language='ja';q.updateHud();
+  ok(el('meterInfo').textContent==='POWER 待機','Japanese meter restored');
+  ok(el('equipActionState').textContent==='カプセルを取る','Japanese capsule prompt restored');
+  ok(el('novaActionState').textContent==='残り'+G.pulses+'回','Japanese NOVA count restored');
+  ok([G.score,G.energy,G.pulses,G.player.hp,G.stage].join(',')===before,'locale does not change combat state');
+  delete window.StarFighterLocale;
+ }
+
  if(htmlSource&&cssSource){
   ok(htmlSource.includes('game.js?v=international-ja-en-20261204-1'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-20261030-1'),'trophies loaded before game');
