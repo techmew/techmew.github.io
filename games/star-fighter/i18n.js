@@ -1,0 +1,93 @@
+/* STAR FIGHTER — locale groundwork for international distribution.
+   Preserve the existing Japanese game by default. */
+(()=>{
+ 'use strict';
+ const KEY='star_fighter_locale_v1';
+ const root=document.documentElement;
+ const $=selector=>document.querySelector(selector);
+ const dictionary={
+  'ja':{},
+  'en':{
+   lang:'English',
+   difficulty:'Difficulty',easy:'Easy',normal:'Normal',hard:'Hard',
+   title:'⌂ Title',help:'Controls ?',swipe:'Swipe to maneuver precisely',
+   quickHint:'Move with left pad; weapons auto-fire. NOVA and upgrade buttons are on the right.\nChoose rewards and routes mid-flight by moving vertically.\nChange Easy / Normal / Hard at any time above.',
+   firstStart:'Launch in portrait',landscapeStart:'Launch in landscape',
+   paused:'Paused',resume:'Resume',clear:'All 8 sectors cleared',over:'Mission failed',
+   playAgain:'Deploy again',introWin:'You saved the galaxy!',
+   introOver:'Suit up and beat your previous record.',
+   titleSubtitle:'Side-scrolling arcade shooter',
+   titleIntro:'Fast-paced battles, evolving weapons, giant mechanical bosses.\nPilot your fighter to victory.',
+   sharing:'X share example',copyText:'Copy text',copyImage:'Copy image',saveImage:'Save PNG',
+   trophy:'Trophy collection',medals:'Medals',gameTips:'How to play',
+   debug:'DEBUG MODE — Invincible; scores not saved',
+   guide1:'Move: left touchpad, or WASD / arrow keys. Weapons fire automatically.',
+   guide2:'Upgrade: Collect capsules to advance the six-color power meter. Press Upgrade to activate the highlighted item.',
+   guide3:'NOVA: Right button or Space on PC. Recharges once every 60 seconds.',
+   guide4:'After each boss: Choose one of three rewards and one of two routes by moving your fighter vertically.',
+   guide5:'PC: Press Z to upgrade, P to pause. No manual slot selection.',
+   guide6:'Your fighter starts at 120 hull. At 0 hull, the run ends. Destroy enemies to level up and increase maximum hull.',
+   guide7:'Gamepad: Left stick / D-pad to move, A to upgrade, B for NOVA, START to pause or resume.',
+   guide8:'Difficulty: Switch Easy / Normal / Hard at any time, including boss battles.'
+  }
+ };
+ let locale='ja';
+ try{if(localStorage.getItem(KEY)==='en')locale='en'}catch(_){}
+ const originals=new Map();
+ const staticText=[
+  ['.difficulty-choice > span','difficulty'],
+  ['#difficultySelect option[value="easy"]','easy'],
+  ['#difficultySelect option[value="normal"]','normal'],
+  ['#difficultySelect option[value="hard"]','hard'],
+  ['#titleReturnBtn','title'],
+  ['#helpBtn','help'],
+  ['.touch-pad-center small','swipe'],
+  ['.quick-hint','quickHint'],
+  ['#sfShareSampleBtn','sharing'],
+  ['#sfShareDownload','saveImage'],
+  ['#sfShareImageCopy','copyImage'],
+  ['#sfShareCopy','copyText'],
+  ['#debugPanel > strong','debug'],
+  ['.quick-help summary','gameTips'],
+  ['.quick-help-body p:nth-child(1)','guide1'],
+  ['.quick-help-body p:nth-child(2)','guide2'],
+  ['.quick-help-body p:nth-child(3)','guide3'],
+  ['.quick-help-body p:nth-child(4)','guide4'],
+  ['.quick-help-body p:nth-child(5)','guide5'],
+  ['.quick-help-body p:nth-child(6)','guide6'],
+  ['.quick-help-body p:nth-child(7)','guide7'],
+  ['.quick-help-body p:nth-child(8)','guide8']
+ ];
+ function t(key){return dictionary[locale]?.[key]||dictionary.en[key]||key}
+ function apply(){
+  root.lang=locale;
+  const select=$('#sfLanguageSelect');
+  if(select)select.value=locale;
+  for(const [selector,key] of staticText){
+   const node=$(selector);if(!node)continue;
+   if(!originals.has(node))originals.set(node,node.textContent);
+   const result=locale==='en'?t(key):originals.get(node);
+   if(node.textContent!==result)node.textContent=result;
+  }
+  const hint=$('.quick-hint');if(hint)hint.style.whiteSpace='pre-line';
+  const start=$('#landscapeStartBtn');
+  if(start){
+   if(!originals.has(start))originals.set(start,start.innerHTML);
+   if(locale==='en')start.innerHTML='Launch in landscape <span>▶</span>';
+   else start.innerHTML=originals.get(start);
+  }
+  return locale;
+ }
+ function set(value){
+  if(value!=='ja'&&value!=='en')return false;
+  locale=value;
+  try{localStorage.setItem(KEY,value)}catch(_){}
+  apply();
+  window.dispatchEvent(new Event('starfighter:locale'));
+  return true;
+ }
+ const picker=$('#sfLanguageSelect');
+ if(picker)picker.addEventListener('change',event=>set(event.target.value));
+ apply();
+ window.StarFighterLocale={get:()=>locale,set,t,apply};
+})();
