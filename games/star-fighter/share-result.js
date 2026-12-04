@@ -22,8 +22,9 @@ function postText(d=current){
  if(!d)return '';
  if(window.StarFighterLocale?.get()==='en'){
   const score=d.score.toLocaleString('en-US');
-  if(d.mode==='win')return '🚀🌌 STAR FIGHTER | GALAXY CONQUERED!\n💥 FINAL BOSS DESTROYED. ALL 8 SECTORS CLEAR!\n🏆 SCORE '+score+' | '+d.difficulty+'\n🔥 '+d.kills+' KOs / '+d.combo+' MAX CHAIN / SHIP Lv.'+d.level+'\n😈 Think you can beat this score?\n🎮 Play FREE 👇\n'+GAME_URL+'\n#STARFIGHTER #ShootEmUp';
-  return '💀💥 STAR FIGHTER | SHIP DOWN!\n🚨 DESTROYED AT SECTOR '+pad(d.stage)+'/08!\n🏆 SCORE '+score+' | '+d.difficulty+'\n🔥 '+d.kills+' KOs / '+d.combo+' MAX CHAIN / SHIP Lv.'+d.level+'\n👾 Think YOU can survive this bullet hell?\n🎮 Play FREE 👇\n'+GAME_URL+'\n#STARFIGHTER #BulletHell';
+  const difficulty=({'イージー':'EASY','ノーマル':'NORMAL','ハード':'HARD'})[d.difficulty]||d.difficulty;
+  if(d.mode==='win')return '🚀🌌 STAR FIGHTER | GALAXY CONQUERED!\n💥 FINAL BOSS DESTROYED. ALL 8 SECTORS CLEAR!\n🏆 SCORE '+score+' | '+difficulty+'\n🔥 '+d.kills+' KOs / '+d.combo+' MAX CHAIN / SHIP Lv.'+d.level+'\n😈 Think you can beat this score?\n🎮 Play FREE 👇\n'+GAME_URL+'\n#STARFIGHTER #ShootEmUp';
+  return '💀💥 STAR FIGHTER | SHIP DOWN!\n🚨 DESTROYED AT SECTOR '+pad(d.stage)+'/08!\n🏆 SCORE '+score+' | '+difficulty+'\n🔥 '+d.kills+' KOs / '+d.combo+' MAX CHAIN / SHIP Lv.'+d.level+'\n👾 Think YOU can survive this bullet hell?\n🎮 Play FREE 👇\n'+GAME_URL+'\n#STARFIGHTER #BulletHell';
  }
  const score=d.score.toLocaleString('ja-JP');
  if(d.mode==='win'){
@@ -79,12 +80,12 @@ function card(d,gameCanvas){
  ctx.fillText(titleMode(d.mode),44,352);ctx.shadowBlur=0;
  if(d.demo){
   ctx.fillStyle='rgba(255,217,112,.96)';ctx.font='900 22px system-ui,sans-serif';
-  ctx.textAlign='right';ctx.fillText('SAMPLE / 実際の記録ではありません',1150,385);ctx.textAlign='left';
+  ctx.textAlign='right';ctx.fillText(window.StarFighterLocale?.get()==='en'?'SAMPLE / NOT A REAL RUN':'SAMPLE / 実際の記録ではありません',1150,385);ctx.textAlign='left';
  }
  ctx.fillStyle='#091d31';ctx.fillRect(0,430,W,245);
  ctx.fillStyle=accent;ctx.fillRect(44,453,96,5);
  ctx.font='800 24px system-ui,sans-serif';ctx.fillStyle='#9dc5dc';
- ctx.fillText(d.mode==='win'?'全8ステージクリア':'到達ステージ',44,483);
+ ctx.fillText(window.StarFighterLocale?.get()==='en'?(d.mode==='win'?'ALL 8 SECTORS CLEARED':'SECTOR REACHED'):(d.mode==='win'?'全8ステージクリア':'到達ステージ'),44,483);
  ctx.font='900 35px system-ui,sans-serif';ctx.fillStyle='#fff';
  ctx.fillText(d.mode==='win'?'SECTOR 08 / 08':'SECTOR '+pad(d.stage)+' / 08',44,529);
  ctx.textAlign='right';ctx.fillStyle='#9dc5dc';ctx.font='800 20px system-ui,sans-serif';
@@ -93,7 +94,11 @@ function card(d,gameCanvas){
  ctx.fillText(d.score.toLocaleString('ja-JP'),1152,530);
  ctx.textAlign='left';ctx.strokeStyle='#31526b';ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(44,554);ctx.lineTo(1152,554);ctx.stroke();
- const metrics=[
+ const en=window.StarFighterLocale?.get()==='en';
+ const metrics=en?[
+  ['DIFFICULTY',({'イージー':'EASY','ノーマル':'NORMAL','ハード':'HARD'})[d.difficulty]||d.difficulty],
+  ['KILLS',d.kills],['MAX CHAIN',d.combo],['GRAZE',d.grazes],['SHIP LV',String(d.level)],['TIME',duration(d.seconds)]
+ ]:[
   ['難易度',d.difficulty],['撃破',d.kills+'体'],['最大連続',d.combo],
   ['GRAZE',d.grazes],['SHIP LEVEL',String(d.level)],['TIME',duration(d.seconds)]
  ];
@@ -104,7 +109,7 @@ function card(d,gameCanvas){
  });
  ctx.fillStyle='#132f46';ctx.fillRect(0,645,W,30);
  ctx.fillStyle='#e2f5ff';ctx.font='700 17px system-ui,sans-serif';
- ctx.fillText('君はどこまで進める？',44,662);
+ ctx.fillText(en?'CAN YOU BEAT THIS RUN?':'君はどこまで進める？',44,662);
  ctx.textAlign='right';ctx.fillStyle=accent;
  ctx.fillText('techmew.github.io/games/star-fighter/',1152,662);
  return img;
