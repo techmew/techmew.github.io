@@ -823,3 +823,8 @@ html,body{overscroll-behavior:none}
 #shell .sf-share-actions button{min-height:42px;font-size:clamp(10px,1.15vw,13px);line-height:1.35;overflow-wrap:anywhere}
 #shell .sf-share-actions button:first-child{background:linear-gradient(135deg,#0877bc,#0e9ac2);border-color:#68dbf2}
 #shell .sf-share-text{font-size:clamp(10px,1.15vw,13px);line-height:1.65}
+
+/* First international-language release: header switch stays usable on mobile. */
+#shell .language-choice{display:flex;align-items:center;gap:4px;font-weight:700;white-space:nowrap;font-size:clamp(9px,1vw,12px)}
+#shell .language-choice select{border:1px solid #4f8eae;border-radius:6px;background:#0b2942;color:#eefaff;font:inherit;padding:4px 5px;max-width:95px;min-height:30px}
+@media(max-width:480px){#shell .language-choice>span{display:none}#shell .language-choice select{max-width:74px;font-size:10px;padding:3px}}
