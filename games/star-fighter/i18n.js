@@ -8,6 +8,23 @@
  const dictionary={
   'ja':{},
   'en':{
+   resultEquipment:"Equipment",
+   resultAbilities:"Abilities",
+   resultRoute:"Route",
+   resultReward:"Rewards",
+   seedReplay:"Replay same seed ↻",
+   novaButton:"NOVA",
+   deviceNote:"PC / MOBILE · Portrait & landscape",
+   inputNote:"Auto-fire · Left touchpad",
+   shareHeading:"X post preview",
+   shareHelp:"On mobile, choose X in the share menu. On PC, copy the image and paste it into your post, or save and attach it. You confirm the post yourself.",
+   shareX:"📸 Share image + text on X",
+   weapon0:"Movement speed",
+   weapon1:"Spread shot",
+   weapon2:"Piercing laser",
+   weapon3:"Homing missile",
+   weapon4:"Wingman",
+   weapon5:"Barrier",
    lang:'English',
    localeLabel:'Language',difficulty:'Difficulty',easy:'Easy',normal:'Normal',hard:'Hard',
    title:'⌂ Title',help:'Controls ?',swipe:'Swipe to maneuver precisely',
@@ -35,7 +52,26 @@
  try{if(localStorage.getItem(KEY)==='en')locale='en'}catch(_){}
  const originals=new Map();
  const originalHtml=new Map();
+ const originalAttrs=new Map();
+ const staticAttrs=[["#difficultySelect","aria-label","Choose difficulty at any time"],["#touchPad","aria-label","Relative movement touchpad"],["#game","aria-label","Side-scrolling shooter"],["#seedInput","placeholder","Random"],["#seedInput","aria-label","Replay seed; leave blank for random"],["#medalBtn","aria-label","Cycle unlocked medals"],["#trophyBtn","aria-label","Open all 300 trophies"],["#runResult","aria-label","Run summary"],["#sfSharePanel","aria-label","Result screenshot and X sharing"],["#sfSharePreview","alt","Gameplay screenshot and score preview"],["#actionPanel","aria-label","Combat controls"]];
  const staticText=[
+  [".run-result-line:nth-of-type(2) > b","resultEquipment"],
+  [".run-result-line:nth-of-type(3) > b","resultAbilities"],
+  [".run-result-line:nth-of-type(4) > b","resultRoute"],
+  [".run-result-line:nth-of-type(5) > b","resultReward"],
+  ["#seedReplay","seedReplay"],
+  ["#sidePulseBtn > span","novaButton"],
+  [".bottom-note > span:nth-child(2)","deviceNote"],
+  [".bottom-note > span:nth-child(4)","inputNote"],
+  [".sf-share-heading","shareHeading"],
+  [".sf-share-help","shareHelp"],
+  ["#sfShareX","shareX"],
+  [".upgrade[data-up=\"0\"] > small","weapon0"],
+  [".upgrade[data-up=\"1\"] > small","weapon1"],
+  [".upgrade[data-up=\"2\"] > small","weapon2"],
+  [".upgrade[data-up=\"3\"] > small","weapon3"],
+  [".upgrade[data-up=\"4\"] > small","weapon4"],
+  [".upgrade[data-up=\"5\"] > small","weapon5"],
   ['.difficulty-choice > span','difficulty'],
   ['.language-choice > span','localeLabel'],
   ['#difficultySelect option[value="easy"]','easy'],
@@ -69,6 +105,14 @@
    if(!originals.has(node))originals.set(node,node.textContent);
    const result=locale==='en'?t(key):originals.get(node);
    if(node.textContent!==result)node.textContent=result;
+  }
+  for(const [selector,attribute,english] of staticAttrs){
+   const node=$(selector);if(!node)continue;
+   if(!originalAttrs.has(node))originalAttrs.set(node,new Map());
+   const values=originalAttrs.get(node);
+   if(!values.has(attribute))values.set(attribute,node.getAttribute(attribute));
+   const value=locale==='en'?english:values.get(attribute);
+   if(value===null)node.removeAttribute(attribute);else if(node.getAttribute(attribute)!==value)node.setAttribute(attribute,value);
   }
   const hint=$('.quick-hint');if(hint){
    if(!originalHtml.has(hint))originalHtml.set(hint,hint.innerHTML);
