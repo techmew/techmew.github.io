@@ -4,6 +4,18 @@ const W=1200,H=675,TAU=Math.PI*2,EXTRA=window.StarFighterEnemyExtras;
 const C=document.getElementById('game'),c=C.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
 const localText=(ja,en)=>window.StarFighterLocale?.get()==='en'?en:ja;
+// Translate display strings only. Canonical route/reward names in saved runs remain unchanged.
+const DISPLAY_EN=Object.freeze({"漂流船の回廊":"Derelict Corridor","青い残響":"Blue Echo","補給航路":"Supply Lane","プラズマ急流":"Plasma Rapids","赤い追跡線":"Red Pursuit","雷光の峡谷":"Lightning Canyon","星雲の静域":"Quiet Nebula","蒼光の水路":"Azure Channel","星屑の避難帯":"Stardust Refuge","紅色の裂け目":"Crimson Rift","雷雲の回廊":"Thunder Corridor","深紅の追撃路":"Scarlet Pursuit","火山灰の補給路":"Ash Supply Lane","冷却管の峡谷":"Coolant Canyon","溶岩の迂回路":"Lava Detour","恒星フレア回廊":"Solar Flare Corridor","赤い突破線":"Red Breakthrough","熱圏の追撃路":"Thermal Pursuit","氷結整備回廊":"Frozen Service Lane","青氷の補給線":"Blue Ice Supply","凍土の避難路":"Frozen Refuge","白夜の追撃帯":"White Night Pursuit","氷嵐の裂け目":"Ice Storm Rift","白い危険宙域":"White Hazard Zone","古代の記録庫":"Ancient Archive","青銅の回廊":"Bronze Corridor","静かな碑文帯":"Silent Inscription","封印中枢":"Sealed Core","黒曜の狭間":"Obsidian Passage","守護者の門":"Guardian Gate","位相の避難帯":"Phase Refuge","透過する海":"Transparent Sea","薄明の宙道":"Twilight Passage","裂界の追撃路":"Rift Pursuit","異界の傷跡":"Otherworld Scar","歪曲する門":"Distorted Gate","光の帰還航路":"Lightbound Return","最後の灯火":"Last Beacon","終端の補給線":"Terminal Supply","特異点の突入路":"Singularity Approach","収束する闇":"Converging Dark","決戦の深層":"Final Depths","漂流物資":"Drifting Supplies","補給ポッド×1":"1 supply pod","修復ビーコン":"Repair Beacon","バリア +1":"Barrier +1","旧式補給庫":"Old Supply Cache","青い共鳴":"Blue Resonance","ドライブ +30":"Drive +30","追撃隊の影":"Pursuit Squadron","精鋭撃破で補給":"Defeat elite for supplies","プラズマ嵐":"Plasma Storm","武装貨物船":"Armed Freighter","貨物船撃破で補給":"Defeat freighter for supplies","重力の裂け目":"Gravity Rift","最終迎撃隊":"Final Interceptors","撃破で補給1個":"Defeat for 1 supply","終端の灯台":"Terminal Beacon","バリア+1 / ドライブ+15":"Barrier +1 / Drive +15","異界迎撃隊":"Rift Interceptors","撃破補給1個":"1 supply on defeat","位相共鳴":"Phase Resonance","ドライブ+18":"Drive +18","封印守護隊":"Seal Guardians","精鋭撃破で補給1個":"Elite defeat: 1 supply","古代記録庫":"Ancient Records","バリア+1 / ドライブ+12":"Barrier +1 / Drive +12","低密度偵察・輸送船":"Light scouts / freighters","高速迎撃・重装隊":"Fast interceptors / heavies","低密度偵察・補給船":"Light scouts / supply ships","精鋭編隊・機雷":"Elite formations / mines","熱噴出口・低密度編隊":"Heat vents / light formations","熱噴出口・高速迎撃":"Heat vents / fast interceptors","破壊できる氷片・偵察":"Breakable ice / scouts","吹雪障害・精鋭部隊":"Blizzard / elite forces","破壊できるルーン柱・偵察":"Breakable rune pillars / scouts","封印格子・守護隊":"Seal grid / guardians","破壊できる位相膜・偵察":"Breakable phase film / scouts","空間裂傷・迎撃隊":"Space tears / interceptors","破壊できる光晶・偵察":"Breakable crystals / scouts","重力断層・最終迎撃隊":"Gravity faults / final interceptors","ノヴァ +1 / 物資抽選↑":"NOVA +1 / more supply drops","カプセル +1 / 撃破得点 +25%":"Capsule +1 / kill score +25%","ノヴァ +1 / 古代装甲の修復":"NOVA +1 / ancient armor repair","カプセル +1 / 希少報酬抽選↑":"Capsule +1 / better rare odds","ドライブ充填 / 低密度編隊":"Drive charge / light formations","撃破補給1個 / 希少報酬抽選↑":"1 supply on defeat / better rare odds","バリア補給 / 低密度編隊":"Barrier supply / light formations","撃破補給1個 / 精鋭・高得点":"1 supply on defeat / elites & score","高速給弾":"Rapid Feed","回収磁場":"Salvage Magnet","蓄電回路":"Charge Circuit","再生装甲":"Regenerative Armor","衝撃増幅":"Shock Amplifier","回収解析":"Salvage Analysis","連射散弾":"Rapid Spread","光電変換":"Photon Conversion","破砕弾頭":"Fragmentation Warhead","磁気追尾":"Magnetic Tracking","反応障壁":"Reactive Barrier","加速回収":"Accelerated Salvage","カプセル +1":"Capsule +1","ノヴァ +1":"NOVA +1","装甲を修復":"Repair Hull","ドライブ +35":"Drive +35","武装の無料強化":"Free Weapon Upgrade","無料強化券":"Free Upgrade","スコア獲得":"Score Bonus","追加スコア":"Extra Score","大量スコア":"Major Score","武装オーバークロック":"Weapon Overclock","高出力リアクター":"High-output Reactor","緊急再生キット":"Emergency Repair Kit","適応コア":"Adaptive Core","危険宙域の戦利品":"Hazard Loot","決死の武装換装":"Risky Refit","補給基地で再整備":"Supply Station Refit","航路補給パック":"Route Supply Pack","装備の強化を早める":"Advance the power meter","ピンチを切り抜ける":"Escape a tight spot","被弾を1回防ぐ":"Block one hit","耐久を36回復":"Restore 36 hull","OVERDRIVEに近づく":"Charge OVERDRIVE","対象の装備を選び「強化」で確定":"Activate the lit upgrade with Upgrade","自動射撃の間隔を12%短縮":"Auto-fire interval -12%","アイテム吸引範囲 +70":"Pickup radius +70","ドライブ充填量 +22%":"Drive charge +22%","バリア+1、次の面でも+1":"Barrier +1 now and next sector","ノヴァの威力 +30%":"NOVA damage +30%","敵の補給品ドロップ率 +2.5%":"Supply drop rate +2.5%","無料強化券×2（手動） / バリア-1":"2 manual upgrades / Barrier -1","ドライブ+45・ノヴァ+1 / バリア-1":"Drive +45 / NOVA +1 / Barrier -1","耐久を60回復 / カプセル-2":"Hull +60 / Capsules -2","パッシブ+1・ドライブ+15 / ノヴァ-1":"Passive +1 / Drive +15 / NOVA -1","カプセル+3・ドライブ+25 / バリア-1":"Capsules +3 / Drive +25 / Barrier -1","無料強化券×1・ドライブ+25 / 耐久-22":"1 free upgrade / Drive +25 / Hull -22","耐久+27・バリア+1":"Hull +27 / Barrier +1","カプセル+1・ノヴァ+1":"Capsule +1 / NOVA +1"});
+function displayText(value){
+ if(window.StarFighterLocale?.get()!=='en'||typeof value!=='string')return value;
+ if(Object.prototype.hasOwnProperty.call(DISPLAY_EN,value))return DISPLAY_EN[value];
+ const rank=value.match(/^(.*)( Lv\d+)$/);
+ if(rank&&DISPLAY_EN[rank[1]])return DISPLAY_EN[rank[1]]+rank[2];
+ if(value.endsWith(' 無料強化券'))return value.replace(' 無料強化券',' Free Upgrade');
+ const points=value.match(/^ボーナス ([\d,]+)点$/);
+ if(points)return 'Bonus '+points[1]+' pts';
+ return value;
+}
 const sideNovaButton=$('sidePulseBtn'),sideEquipButton=$('sideEquipBtn');
 const ui={overlay:$('overlay'),start:$('startBtn'),pause:$('sidePauseBtn'),sound:$('soundBtn'),score:$('score'),best:$('best'),mult:$('multiplier'),stage:$('stageLabel'),area:$('areaName'),progress:$('progressBar'),hp:$('hpRow'),lives:$('lives'),bombs:$('bombs'),boss:$('bossHud'),bossName:$('bossName'),bossBar:$('bossBar'),announce:$('announce'),small:$('announceSmall'),main:$('announceMain'),desc:$('announceDesc'),toast:$('toast'),meter:$('meterInfo'),upgrades:[...document.querySelectorAll('.upgrade')],equip:$('equipBtn'),pulse:$('pulseBtn')};
 const NAMES=['ORBITAL FIELD','IRON CORRIDOR','DEEP NEBULA','BURNING STRATUM','FROZEN GRAVE','RELIC BELT','ABYSSAL GATE','LAST HORIZON'],SUBS=['外縁軌道を突破せよ','機械要塞を突破せよ','星雲の深部を制圧せよ','灼熱惑星の熱波を突破せよ','氷結残骸帯を突破せよ','古代遺跡の封印を突破せよ','異界境界の位相嵐を突破せよ','収束する終端宙域を突破せよ'],BOSSES=['BATTLE CRUISER','FORTRESS CORE','ABYSS TITAN','MOLTEN CRAB','FROST MAMMOTH','RELIC CENTIPEDE','AETHER JELLYFISH','HORIZON ARK'];
@@ -138,7 +150,7 @@ const passiveRank=i=>G.passives[i]||0;
 const pickupMagnetRadius=()=>routeProfile().magnet+70*passiveRank(1);
 const pickupPullSpeed=()=>250+65*passiveRank(1);
 const salvageRate=()=>Math.min(.25,routeProfile().pickupRate+.025*passiveRank(5)+(synergyActive(5)?.02*passiveRank(5):0));
-const passiveSummary=()=>PASSIVES.map((a,i)=>passiveRank(i)?a.name+' '+passiveRank(i):'').filter(Boolean).join(' / ');
+const passiveSummary=()=>PASSIVES.map((a,i)=>passiveRank(i)?displayText(a.name)+' '+passiveRank(i):'').filter(Boolean).join(' / ');
 /* Run-only synergies: derived from existing weapons and passives, no save format change. */
 const SYNERGIES=[
  {weapon:1,passive:0,name:'連射散弾',desc:'SPREADに中央補助弾を追加'},
@@ -149,7 +161,7 @@ const SYNERGIES=[
  {weapon:0,passive:5,name:'加速回収',desc:'BOOST中の補給ドロップ率が上昇'}
 ];
 const synergyActive=i=>G.levels[SYNERGIES[i].weapon]>0&&passiveRank(SYNERGIES[i].passive)>0;
-const synergySummary=()=>SYNERGIES.filter((s,i)=>synergyActive(i)).map(s=>s.name).join(' / ');
+const synergySummary=()=>SYNERGIES.filter((s,i)=>synergyActive(i)) .map(s=>displayText(s.name)).join(' / ');
 /* Attack damage sets the primary threat. Ship level makes a small contribution
    so the encounter director reacts to overall progress as well as upgrades.
    Higher levels never secretly change a boss already in combat. */
@@ -695,9 +707,20 @@ let p={x:215,y:337,targetX:215,targetY:337,angle:0,hp:HULL_BASE,maxHp:HULL_BASE,
 function beginAudio(){if(!sound)return;try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();if(!bgm&&window.CyberBGM)bgm=new window.CyberBGM(audio);if(bgm){applySoundMix();bgm.setEnabled(true);bgm.start()}}catch(e){audio=null}}
 function tone(freq,dur=.08,type='sine',volume=.045,slide=0){if(!audio||!sound)return;try{const now=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(30,freq),now);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),now+dur);g.gain.setValueAtTime(volume,now);g.gain.exponentialRampToValueAtTime(.0001,now+dur);o.connect(g);g.connect(bgm?.sfxInput||audio.destination);o.start(now);o.stop(now+dur+.01);o.onended=()=>{o.disconnect();g.disconnect()}}catch(e){}}
 function melody(dt){if(sound&&bgm)bgm.update(G.stage,!!G.boss)}
+function translateNotice(txt){
+ const direct={'カプセル不足・拾うとメーターが進みます':'Collect capsules to advance the power meter','セーブデータがありません':'No saved game','ボスを倒すと記章が解禁':'Defeat a boss to unlock a medal','上下移動で報酬選択':'Move vertically to select reward','上下移動で進路選択':'Move vertically to select route'};
+ if(direct[txt])return direct[txt];
+ if(txt.includes('は最大強化済み・次のカプセルで進みます'))return txt.replace('は最大強化済み・次のカプセルで進みます',' MAX · Collect next capsule');
+ if(txt.startsWith('NOVA再充填まで '))return txt.replace('NOVA再充填まで ','NOVA ready in ').replace('秒','s');
+ if(txt.startsWith('無料強化券'))return txt.replace('無料強化券','FREE UPGRADE').replace('右の強化ボタン','Press Upgrade');
+ if(txt.startsWith('難易度 '))return 'Difficulty · '+({easy:'Easy',normal:'Normal',hard:'Hard'}[G.difficulty]||'Normal');
+ if(txt.startsWith('音量バランス：'))return 'Audio mix: '+['Balanced','Music focus','Effects focus'][soundMix];
+ if(txt.startsWith('記章解禁 · '))return 'Medal unlocked · '+({'初撃破':'First Victory','挑戦者':'Challenger','回避名人':'Evasion Ace','踏破者':'Conqueror'}[txt.slice(7)]||'New medal');
+ return txt;
+}
 function showToast(txt){
  const important=/カプセル不足|最大強化済み|LEVEL|SYNERGY|NOVA再充填|NOVA BURST|無料強化券|セーブデータがありません|音量バランス/.test(txt);
- ui.toast.textContent=txt;ui.toast.classList.toggle('show',important);G.toastTime=important?1.15:0;
+ ui.toast.textContent=localText(txt,translateNotice(txt));ui.toast.classList.toggle('show',important);G.toastTime=important?1.15:0;
 }
 function showAnnounce(head,title,sub,duration=3){ui.announce.classList.remove('show');G.announceTime=0;}
 function hideOverlay(){
@@ -719,9 +742,9 @@ function updateRunResult(kind){
  set('resultSector',kind==='win'?localText('8 / 8 完走','8 / 8 CLEARED'):(G.stage+1)+' / '+NAMES.length +localText(' 到達',' REACHED'));
  set('resultStats',localText('撃破 ','KILLS ')+G.killCount+localText(' · 最大連続 ',' · MAX CHAIN ')+G.maxCombo+' · GRAZE '+G.grazes+' · '+Math.floor(time/60)+':'+String(time%60).padStart(2,'0'));
  set('resultBuild',PNAMES.map((name,i)=>name+' '+G.levels[i]+'/'+MAX[i]).join(' · '));
- set('resultPassives',PASSIVES.map((item,i)=>G.passives[i]?item.name+' '+G.passives[i]:'').filter(Boolean).join(' · ')||localText('なし','None'));
- set('resultRoutes',G.routeHistory.map(r=>'S'+String(r.stage).padStart(2,'0')+' '+(r.risk?localText('高危険','HIGH RISK'):localText('補給','SUPPLY'))+' · '+r.route).join(' / ')||localText('分岐なし','No branches'));
- set('resultRewards',G.rewardHistory.map(r=>'S'+String(r.stage+1).padStart(2,'0')+' '+r.name).join(' / ')||localText('獲得なし','No rewards'));
+ set('resultPassives',PASSIVES.map((item,i)=>G.passives[i]?displayText(item.name)+' '+G.passives[i]:'').filter(Boolean).join(' · ')||localText('なし','None'));
+ set('resultRoutes',G.routeHistory.map(r=>'S'+String(r.stage).padStart(2,'0')+' '+(r.risk?localText('高危険','HIGH RISK'):localText('補給','SUPPLY'))+' · '+displayText(r.route)).join(' / ')||localText('分岐なし','No branches'));
+ set('resultRewards',G.rewardHistory.map(r=>'S'+String(r.stage+1).padStart(2,'0')+' '+displayText(r.name)).join(' / ')||localText('獲得なし','No rewards'));
 }
 function showOverlay(kind){
  if(kind!=='win'&&kind!=='over')window.StarFighterResultShare?.reset();
@@ -1082,7 +1105,7 @@ function equip(intent){
  ring(p.x,p.y,115,'#64eaff',.65);emit(p.x,p.y,36,'#7df8ff',260);
  tone(430,.25,'sawtooth',.09,780);
  const synergy=SYNERGIES.find(s=>s.weapon===i&&passiveRank(s.passive)>0);
- showToast(synergy?'SYNERGY · '+synergy.name:name+' LEVEL '+G.levels[i]);updateHud();
+ showToast(synergy?'SYNERGY · '+displayText(synergy.name):name+' LEVEL '+G.levels[i]);updateHud();
 }
 function pulse(){
  if(G.mode!=='playing')return;
@@ -1098,7 +1121,7 @@ function pulse(){
  if(G.boss)damageBoss(G.boss,Math.round(110*(1+.30*passiveRank(4))));
  tone(120,.8,'sawtooth',.14,800);showToast('NOVA BURST');updateHud();
 }
-function updateHud(){ui.score.textContent=String(G.score).padStart(8,'0');ui.best.textContent=String(Math.max(G.best,G.score)).padStart(8,'0');ui.mult.textContent='×'+(1+Math.min(3,Math.floor(G.combo/8))*.5).toFixed(1);ui.stage.textContent='SECTOR 0'+(G.stage+1);ui.area.textContent=G.stage===0?NAMES[0]:(G.routeHistory[G.stage-1]?.route||NAMES[G.stage]);ui.area.title=NAMES[G.stage]+' / '+ui.area.textContent;ui.progress.style.width=(G.bossDone?100:Math.min(100,G.stageTime/STAGE_LENGTHS[G.stage]*100))+'%';$('durabilityFill').style.width=Math.max(0,Math.min(100,p.hp/Math.max(1,p.maxHp)*100))+'%';
+function updateHud(){ui.score.textContent=String(G.score).padStart(8,'0');ui.best.textContent=String(Math.max(G.best,G.score)).padStart(8,'0');ui.mult.textContent='×'+(1+Math.min(3,Math.floor(G.combo/8))*.5).toFixed(1);ui.stage.textContent='SECTOR 0'+(G.stage+1);ui.area.textContent=G.stage===0?NAMES[0]:displayText(G.routeHistory[G.stage-1]?.route||NAMES[G.stage]);ui.area.title=NAMES[G.stage]+' / '+ui.area.textContent;ui.progress.style.width=(G.bossDone?100:Math.min(100,G.stageTime/STAGE_LENGTHS[G.stage]*100))+'%';$('durabilityFill').style.width=Math.max(0,Math.min(100,p.hp/Math.max(1,p.maxHp)*100))+'%';
  $('durabilityText').textContent=Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp;
  ui.hp.setAttribute('aria-label',localText('機体耐久 ','Hull ')+Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp);
  ui.lives.textContent='SHIP LV '+String(G.shipLevel).padStart(2,'0');ui.bombs.textContent='NOVA '+String(G.pulses).padStart(2,'0');const activeIndex=powerMeterIndex();
@@ -1761,9 +1784,9 @@ function openReward(){
   b.classList.toggle('route-special',o.rarity==='route');
   b.classList.toggle('risk',o.risk==='storm');
   b.querySelector('.reward-tag').textContent=o.tag;
-  b.querySelector('.reward-name').textContent=o.name;
-  b.querySelector('.reward-desc').textContent=o.desc;
-  b.setAttribute('aria-label',(i+1)+'番 '+o.name+' '+o.desc);
+  b.querySelector('.reward-name').textContent=displayText(o.name);
+  b.querySelector('.reward-desc').textContent=displayText(o.desc);
+  b.setAttribute('aria-label',(i+1)+localText('番 ',' · ')+displayText(o.name)+' '+displayText(o.desc));
  }
  $('rewardPanel').classList.add('open');selectRewardCard(0);
  saveCheckpoint('reward');updateHud();tone(550,.2,'triangle',.04,250);
@@ -1807,7 +1830,7 @@ function chooseReward(index){
   G.flowPhase='route';G.transition=2.4;G.routeOffers=[routeOffer(G.stage,0),routeOffer(G.stage,1)];
   saveCheckpoint('route');
  }else openRoute();
- updateHud();showToast(['module','rare_arsenal','storm_gamble'].includes(o.id)?'無料強化券'+(o.id==='rare_arsenal'?'×2':'×1')+' · 右の強化ボタン':'REWARD · '+o.name+(synergy?' · '+synergy.name:''));
+ updateHud();showToast(['module','rare_arsenal','storm_gamble'].includes(o.id)?'無料強化券'+(o.id==='rare_arsenal'?'×2':'×1')+' · 右の強化ボタン':'REWARD · '+displayText(o.name)+(synergy?' · '+displayText(synergy.name):''));
 }
 for(let i=0;i<3;i++){
  const b=$('rewardCard'+i);
@@ -1822,12 +1845,12 @@ function openRoute(){
  const options=G.routeOffers=[routeOffer(G.stage,0),routeOffer(G.stage,1)],panel=$('routePanel');
  $('routeHeading').textContent='次の航路を選択';
  $('routeNextSector').textContent='SECTOR 0'+(G.stage+2);$('routeSeed').textContent='SEED '+seedHex(G.runSeed);
- $('routeSafeName').textContent=options[0].name;
+ $('routeSafeName').textContent=displayText(options[0].name);
  $('routeSafeDesc').textContent='NEXT · '+NAMES[G.stage+1]+' / '+options[0].desc+' / EVENT · '+options[0].event.name+(options[0].chain?' · 連続航路':'');
- $('routeSafeBonus').textContent=options[0].bonus+' · '+options[0].event.short;
- $('routeRiskName').textContent=options[1].name;
+ $('routeSafeBonus').textContent=displayText(options[0].bonus)+' · '+displayText(options[0].event.short);
+ $('routeRiskName').textContent=displayText(options[1].name);
  $('routeRiskDesc').textContent='NEXT · '+NAMES[G.stage+1]+' / '+options[1].desc+' / EVENT · '+options[1].event.name+(options[1].chain?' · 連続航路':'');
- $('routeRiskBonus').textContent=options[1].bonus+' · '+options[1].event.short;
+ $('routeRiskBonus').textContent=displayText(options[1].bonus)+' · '+displayText(options[1].event.short);
  $('routeSafe').title=options[0].event.desc;$('routeRisk').title=options[1].event.desc;
  G.routeSelected=0;panel.classList.add('open');selectRouteCard(0);saveCheckpoint('route');tone(440,.2,'triangle',.04,210);
 }
@@ -1844,7 +1867,7 @@ function chooseRoute(index){
  if(opt.chain){if(opt.risk)chargeDrive(20);else p.shield=Math.min(5,p.shield+1)}
  saveCheckpoint();updateHud();
  if(!inline){if(sound&&bgm){bgm.setEnabled(true);bgm.start()}syncOrientation()}
- showToast((opt.chain?'ROUTE CHAIN · ':'')+opt.name+' · '+opt.event.name);
+ showToast((opt.chain?'ROUTE CHAIN · ':'')+displayText(opt.name)+' · '+displayText(opt.event.name));
 }
 $('routeSafe').addEventListener('click',()=>chooseRoute(0));
 $('routeRisk').addEventListener('click',()=>chooseRoute(1));
@@ -1892,7 +1915,7 @@ function triggerRouteEvent(){
   enemy('interceptor',W+285,500,{lockY:null});
  }
  if(risk&&G.eventChain)enemy('dart',W+400,175);
- showToast('ROUTE EVENT · '+ev.name);
+ showToast('ROUTE EVENT · '+displayText(ev.name));
  tone(risk?220:590,.25,'triangle',.04,risk?-90:280);
 }
 
@@ -2691,7 +2714,7 @@ function drawFlightGate(){
  const laneY=rewards?[165,337,509]:[218,460],focus=rewards?flightRewardIndex():flightRouteIndex();
  c.save();c.textAlign='right';c.textBaseline='middle';c.font='bold 19px system-ui,sans-serif';
  c.globalAlpha=.94;c.fillStyle='#e6f9ff';
- c.fillText(rewards?'報酬：上下移動で選択':'進路：上下移動で選択',W-57,87);
+ c.fillText(rewards?localText('報酬：上下移動で選択','REWARD: MOVE UP / DOWN'):localText('進路：上下移動で選択','ROUTE: MOVE UP / DOWN'),W-57,87);
  for(let i=0;i<items.length;i++){
   const y=laneY[i],current=i===focus;
   c.globalAlpha=current?.95:.57;
@@ -2702,19 +2725,19 @@ function drawFlightGate(){
   c.fillStyle=current?'#f2ffff':'#bdd9e6';
   if(rewards){
    c.textAlign='right';c.font='bold 19px system-ui,sans-serif';
-   c.fillText((current?'◆ ':'◇ ')+(items[i].name||'NEXT'),W-71,y-4);
+   c.fillText((current?'◆ ':'◇ ')+displayText(items[i].name||'NEXT'),W-71,y-4,305);
    c.font='13px system-ui,sans-serif';c.fillStyle='#accddd';
    c.fillText(items[i].tag||'MODULE',W-71,y+21);
   }else{
    const o=items[i],left=x+15;
    c.textAlign='left';c.font='bold 17px system-ui,sans-serif';
-   c.fillText((current?'◆ ':'◇ ')+(o.name||'NEXT'),left,y-43);
+   c.fillText((current?'◆ ':'◇ ')+displayText(o.name||'NEXT'),left,y-43,378);
    c.font='12px system-ui,sans-serif';c.fillStyle='#b5e5f1';
-   c.fillText('敵・地形：'+(o.threat||o.desc||''),left,y-19);
-   c.fillText('ボス：'+(o.bossName||''),left,y+1);
-   c.fillText('イベント：'+(o.event?.short||''),left,y+21);
+   c.fillText(localText('敵・地形：','Threat: ')+displayText(o.threat||o.desc||''),left,y-19,378);
+   c.fillText(localText('ボス：','Boss: ')+(o.bossName||''),left,y+1,378);
+   c.fillText(localText('イベント：','Event: ')+displayText(o.event?.short||''),left,y+21,378);
    c.fillStyle=current?'#b6ffe7':'#b6d5df';
-   c.fillText('選択特典：'+(o.bonus||''),left,y+42);
+   c.fillText(localText('選択特典：','Bonus: ')+displayText(o.bonus||''),left,y+42,378);
   }
  }
  c.restore()
