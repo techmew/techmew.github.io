@@ -68,7 +68,7 @@ function makeCard(sources){
  c.fillStyle="#111f1b";c.fillRect(0,402,1200,273);
  const fit=(text,max,limit=30)=>{let t=String(text).slice(0,limit);while(t.length>2&&c.measureText(t).width>max)t=t.slice(0,-2)+"…";return t};
  c.font='800 34px "Noto Sans JP",sans-serif';c.fillStyle="#fff";
- c.fillText(fit(info.name===info.speciesName?tr(info.name):info.name+(en?" | ":"｜")+tr(info.speciesName),730),44,452);
+ c.fillText(fit(info.name===info.speciesName?tr(info.name):(en?window.WildI18n?.displayAnimalName(info.name)||info.name:info.name)+(en?" | ":"｜")+tr(info.speciesName),730),44,452);
  c.font='700 24px "Noto Sans JP",sans-serif';c.fillStyle="#bccdc0";c.fillText((en?"Grade ":"評価 ")+(info.grade||"—")+" · Lv."+info.level,44,495);
  c.font='600 20px "Noto Sans JP",sans-serif';c.textAlign="right";c.fillText(en?"Cause":"死因",1154,430);
  c.font='800 23px "Noto Sans JP",sans-serif';c.fillStyle="#edc58f";c.fillText(fit(tr(reason(info.cause)),360),1154,474);c.textAlign="left";

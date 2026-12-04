@@ -198,11 +198,47 @@ const extendedFormats=[
  [/^(.+)｜(.+)$/,m=>`${translate(m[1])} | ${translate(m[2])}`]
 ];
 
+const preciseFormats=[
+ [/^(旧式|改良|希少|極上|伝説)・(.+)の(爪具|牙具|角具|嘴具|鰭具|腕具|脚具|甲具|棘具|顎具|舌具)$/,m=>translate(m[1])+" "+translate(m[2])+" "+translate(m[3])],
+ [/^(.+)の(爪具|牙具|角具|嘴具|鰭具|腕具|脚具|甲具|棘具|顎具|舌具)$/,m=>translate(m[1])+" "+translate(m[2])],
+ [/^(.+)｜(旧式|改良|希少|極上|伝説)｜通常\+([\d.]+)%・ボス\+([\d.]+)%$/,m=>translate(m[1])+" | "+translate(m[2])+" | Attack +"+m[3]+"% · Boss +"+m[4]+"%"],
+ [/^全巣共通 (\d+)\/(\d+)本｜現在の動物：(.+)｜使用可能 (\d+)本｜装備 (.+)。別の動物用も保管。武器は失われません。$/,m=>"Shared weapons "+m[1]+"/"+m[2]+" | Animal: "+translate(m[3])+" | Usable: "+m[4]+" | Equipped: "+translate(m[5])+". Other animals' weapons remain stored."],
+ [/^(.+)[　 ]討伐\s*(\d+)体$/,m=>translate(m[1])+" · Defeated: "+m[2]],
+ [/^(.+)・(現在操作中|ストック)$/,m=>displayAnimalName(m[1])+" · "+translate(m[2])],
+ [/^▼ 操作中[　 ]+(.+)$/,m=>"▼ Active: "+displayAnimalName(m[1])],
+ [/^(.+)（野生に帰還）$/,m=>displayAnimalName(m[1])+" (Returned to the Wild)"],
+ [/^(.+) 強化$/,m=>"Enhanced "+translate(m[1])],
+ [/^(.+)・群れ$/,m=>translate(m[1])+" Pack"],
+ [/^野生の(.+)$/,m=>"Wild "+translate(m[1])],
+ [/^(.+)の(肉|死骸)$/,m=>translate(m[1])+" "+(m[2]==="肉"?"Meat":"Carcass")],
+ [/^(.+)（今回）$/,m=>translate(m[1])+" (Current Run)"],
+ [/^残りHP\s*([\d.]+)%$/,m=>"HP remaining "+m[1]+"%"],
+ [/^新規ゲームの操作動物：(.+)$/,m=>"New game animal: "+translate(m[1])],
+ [/^(.+)・(オス|メス)・(若い|成体)$/,m=>translate(m[1])+" · "+translate(m[2])+" · "+translate(m[3])],
+ [/^(.+)\s*／\s*(オス|メス)\s*／\s*(若い|成体)\s*／\s*(.+)$/,m=>[m[1],m[2],m[3],m[4]].map(translate).join(" | ")],
+ [/^([^\n]+)を野生に放ちますか？ この個体は所有に戻せません。ガチャ券を1枚補充します。野生では強化個体として再登場します。(.*)$/,m=>"Release "+displayAnimalName(m[1])+"? This animal cannot return to your roster. Gain one draw ticket. It may return stronger in the wild."+(m[2]?" "+translate(m[2].trim()):"")],
+ [/^(.+)を野生に放つ$/,m=>"Release "+displayAnimalName(m[1])],
+ [/^(.+)の名前$/,m=>translate(m[1])+"'s name"],
+ [/^(.+)\s*[　 ]([A-D]|SS|S\+?)評価$/,m=>displayAnimalName(m[1].trim())+" | Grade "+m[2]],
+ [/^東部踏破：(.+)$/,m=>"Eastern trail completed: "+translate(m[1])],
+ [/^補給再訪：(.+)$/,m=>"Supply revisit: "+translate(m[1])],
+ [/^水中補給再訪：(.+)$/,m=>"Underwater supply revisit: "+translate(m[1])],
+ [/^水域発見：(.+)$/,m=>"Waterway discovered: "+translate(m[1])],
+ [/^(.+)に肉を奪われた！ 地面の肉は拾い直せる$/,m=>translate(m[1])+" stole the meat! You can recover meat on the ground."],
+ [/^(.+)を発見。食料を回収し奥へ進め$/,m=>"Discovered "+translate(m[1])+". Collect food and proceed deeper."],
+ [/^(.+)が獲物を奪われて追いかけてきた！$/,m=>translate(m[1])+" is chasing you after losing its prey!"],
+ [/^番人「(.+)」が生存中。倒すまでガラクタを回収できない$/,m=>"Guardian "+translate(m[1])+" is alive. Defeat it to collect salvage."],
+ [/^(.+)に命中！ 残り\s*(\d+)$/,m=>"Hit "+translate(m[1])+"! "+m[2]+" remaining"],
+ [/^読み込み失敗：(.+)$/,m=>"Import failed: "+translate(m[1])],
+ [/^現在の保存状態を確認できません：(.+)$/,m=>"Cannot verify current save state: "+translate(m[1])],
+ [/^(.+)\n([\s\S]+)$/,m=>m[0].split("\n").map(translate).join("\n")]
+];
+
 function translate(text){
  const raw=String(text),value=raw.trim();
  if(!/[\u3040-\u30ff\u3400-\u9fff]/.test(raw))return raw;
  // Complete formatted text wins over an exact short string or glossary term.
- for(const [regex,format] of [...formatters,...moreFormats,...additionalFormats]){
+ for(const [regex,format] of [...preciseFormats,...formatters,...moreFormats,...additionalFormats]){
   const match=value.match(regex);
   if(match)return raw.replace(value,format(match));
  }
@@ -243,7 +279,7 @@ const kana={
 function displayAnimalName(v){
  const s=String(v||"");
  if(dict.has(s))return dict.get(s);
- if(!/^[ァ-ヶー]{2,24}$/.test(s))return s;
+ if(!/^[ァ-ヶー]{1,24}$/.test(s))return s;
  let result="",small=false;
  for(let i=0;i<s.length;i++){
   const ch=s[i],digraph=s.slice(i,i+2);

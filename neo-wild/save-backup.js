@@ -237,7 +237,8 @@ async function importBackup(file,baseline=null){
   const jsonText=typeof file.text==="function"?await file.text():await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||Error("ファイルを読み取れません"));reader.readAsText(file,"UTF-8");});
   const data=validate(JSON.parse(jsonText));
   if(!document.getElementById("menu")||document.getElementById("menu").classList.contains("hidden"))throw Error("読み込みはタイトル画面でのみ実行できます");
-  const confirmed=window.confirm("バックアップを読み込むと現在のゲーム進行を置き換えます。\n現在のデータを先にバックアップしましたか？\n死亡・野生放流した個体の永久離脱は維持されます。");
+  const prompt="バックアップを読み込むと現在のゲーム進行を置き換えます。\n現在のデータを先にバックアップしましたか？\n死亡・野生放流した個体の永久離脱は維持されます。";
+ const confirmed=window.confirm(window.WildI18n?.locale==="en"?window.WildI18n.translate(prompt):prompt);
   if(!confirmed){status("読み込みをキャンセルしました。");return}
   const before=baseline||snapshot(),merged=Object.assign(Object.create(null),data);
   // Never treat a corrupt local permanent-ID journal as an empty list.

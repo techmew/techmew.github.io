@@ -4834,3 +4834,831 @@ window.WildI18nPhrases.push(...[
   "Menu: D-pad or left stick to select, ×/A confirm, ○/B back. Play: △/Y combo, □/X pounce or dodge (hold to sprint), ○/B eat or carry, ×/A jump"
  ]
 ]);
+
+// Reviewed species vocabulary and player-facing message coverage.
+window.WildI18nPhrases.push(...[
+ [
+  "猫",
+  "Cat"
+ ],
+ [
+  "犬",
+  "Dog"
+ ],
+ [
+  "狐",
+  "Fox"
+ ],
+ [
+  "狼",
+  "Wolf"
+ ],
+ [
+  "鹿",
+  "Deer"
+ ],
+ [
+  "猪",
+  "Wild Boar"
+ ],
+ [
+  "ノラネコ",
+  "Stray Cat"
+ ],
+ [
+  "野良猫",
+  "Stray Cat"
+ ],
+ [
+  "野犬",
+  "Feral Dog"
+ ],
+ [
+  "アカギツネ",
+  "Red Fox"
+ ],
+ [
+  "野生のキツネ",
+  "Wild Fox"
+ ],
+ [
+  "オオカミ",
+  "Wolf"
+ ],
+ [
+  "ニホンジカ",
+  "Sika Deer"
+ ],
+ [
+  "イノシシ",
+  "Wild Boar"
+ ],
+ [
+  "シカ",
+  "Deer"
+ ],
+ [
+  "カラス",
+  "Crow"
+ ],
+ [
+  "ハト",
+  "Pigeon"
+ ],
+ [
+  "コイ",
+  "Carp"
+ ],
+ [
+  "カワウソ",
+  "Otter"
+ ],
+ [
+  "タヌキ",
+  "Raccoon Dog"
+ ],
+ [
+  "アナグマ",
+  "Badger"
+ ],
+ [
+  "ニホンザル",
+  "Japanese Macaque"
+ ],
+ [
+  "ツキノワグマ",
+  "Asian Black Bear"
+ ],
+ [
+  "ニホンカモシカ",
+  "Japanese Serow"
+ ],
+ [
+  "マヌルネコ",
+  "Pallas's Cat"
+ ],
+ [
+  "チベットスナギツネ",
+  "Tibetan Fox"
+ ],
+ [
+  "ハシビロコウ",
+  "Shoebill"
+ ],
+ [
+  "ライオン",
+  "Lion"
+ ],
+ [
+  "トラ",
+  "Tiger"
+ ],
+ [
+  "チーター",
+  "Cheetah"
+ ],
+ [
+  "ゾウ",
+  "Elephant"
+ ],
+ [
+  "カバ",
+  "Hippopotamus"
+ ],
+ [
+  "ゴリラ",
+  "Gorilla"
+ ],
+ [
+  "キリン",
+  "Giraffe"
+ ],
+ [
+  "シマウマ",
+  "Zebra"
+ ],
+ [
+  "ハイエナ",
+  "Hyena"
+ ],
+ [
+  "リカオン",
+  "African Wild Dog"
+ ],
+ [
+  "アルマジロ",
+  "Armadillo"
+ ],
+ [
+  "ハリネズミ",
+  "Hedgehog"
+ ],
+ [
+  "ワニ",
+  "Crocodile"
+ ],
+ [
+  "ペンギン",
+  "Penguin"
+ ],
+ [
+  "サイ",
+  "Rhinoceros"
+ ],
+ [
+  "巨大アマガエル",
+  "Giant Tree Frog"
+ ],
+ [
+  "ベルツノガエル",
+  "Argentine Horned Frog"
+ ],
+ [
+  "ヤギ",
+  "Goat"
+ ],
+ [
+  "チンパンジー",
+  "Chimpanzee"
+ ],
+ [
+  "ネズミ",
+  "Rat"
+ ],
+ [
+  "ウサギ",
+  "Rabbit"
+ ],
+ [
+  "ヘビ",
+  "Snake"
+ ],
+ [
+  "毒ヘビ",
+  "Venomous Snake"
+ ],
+ [
+  "イタチ",
+  "Weasel"
+ ],
+ [
+  "カエル",
+  "Frog"
+ ],
+ [
+  "アルファウルフ",
+  "Alpha Wolf"
+ ],
+ [
+  "大蛇",
+  "Giant Snake"
+ ],
+ [
+  "老熊",
+  "Old Bear"
+ ],
+ [
+  "巨大イノシシ",
+  "Giant Boar"
+ ],
+ [
+  "黒豹",
+  "Black Panther"
+ ],
+ [
+  "隻眼の狼",
+  "One-Eyed Wolf"
+ ],
+ [
+  "白虎",
+  "White Tiger"
+ ],
+ [
+  "巨大ハイエナ",
+  "Giant Hyena"
+ ],
+ [
+  "巨大ライオン",
+  "Giant Lion"
+ ],
+ [
+  "巨大ヘラジカ",
+  "Giant Moose"
+ ],
+ [
+  "巨大バッファロー",
+  "Giant Buffalo"
+ ],
+ [
+  "巨大ワニ",
+  "Giant Crocodile"
+ ],
+ [
+  "巨大カバ",
+  "Giant Hippo"
+ ],
+ [
+  "巨大アナコンダ",
+  "Giant Anaconda"
+ ],
+ [
+  "巨大オオトカゲ",
+  "Giant Lizard"
+ ],
+ [
+  "巨大ゴリラ",
+  "Giant Gorilla"
+ ],
+ [
+  "巨大ゾウ",
+  "Giant Elephant"
+ ],
+ [
+  "アルビノの狼",
+  "Albino Wolf"
+ ],
+ [
+  "大鷲",
+  "Giant Eagle"
+ ],
+ [
+  "この世の終わり",
+  "The End of the World"
+ ],
+ [
+  "セカイノオワリ",
+  "The End of the World"
+ ],
+ [
+  "爪具",
+  "Claw Gear"
+ ],
+ [
+  "牙具",
+  "Fang Gear"
+ ],
+ [
+  "角具",
+  "Horn Gear"
+ ],
+ [
+  "嘴具",
+  "Beak Gear"
+ ],
+ [
+  "鰭具",
+  "Fin Gear"
+ ],
+ [
+  "腕具",
+  "Arm Gear"
+ ],
+ [
+  "脚具",
+  "Leg Gear"
+ ],
+ [
+  "甲具",
+  "Shell Gear"
+ ],
+ [
+  "棘具",
+  "Spine Gear"
+ ],
+ [
+  "顎具",
+  "Jaw Gear"
+ ],
+ [
+  "舌具",
+  "Tongue Gear"
+ ],
+ [
+  "旧式",
+  "Worn"
+ ],
+ [
+  "改良",
+  "Improved"
+ ],
+ [
+  "希少",
+  "Rare"
+ ],
+ [
+  "極上",
+  "Superior"
+ ],
+ [
+  "伝説",
+  "Legendary"
+ ],
+ [
+  "基本",
+  "Common"
+ ],
+ [
+  "伝説級",
+  "Legendary"
+ ],
+ [
+  "強化",
+  "Enhanced"
+ ],
+ [
+  "群れ",
+  "Pack"
+ ],
+ [
+  "現在操作中",
+  "Active"
+ ],
+ [
+  "操作対象",
+  "Active"
+ ],
+ [
+  "野生に帰還",
+  "Returned to the Wild"
+ ],
+ [
+  "今回",
+  "Current Run"
+ ],
+ [
+  "未発見の動物",
+  "Undiscovered Animal"
+ ],
+ [
+  "最初の3体分を使い切りました。放流券が必要です",
+  "The first three free draws are used. A release ticket is required."
+ ],
+ [
+  "初期3体分を使い切りました。放流券が必要です",
+  "The first three free draws are used. A release ticket is required."
+ ],
+ [
+  "初期3体分は使用済み。放流券が必要です",
+  "The first three free draws are used. A release ticket is required."
+ ],
+ [
+  "放流済みですがガチャ券保存が失敗。端末容量を確認してください",
+  "Animal released, but the ticket could not be saved. Check device storage."
+ ],
+ [
+  "所有情報の読込エラー",
+  "Could not load ownership data"
+ ],
+ [
+  "討伐結果の保存に失敗しました。",
+  "Could not save the defeat result."
+ ],
+ [
+  "ブラウザの保存領域を確認し、この画面を閉じずに再試行してください。",
+  "Check browser storage and retry without closing this screen."
+ ],
+ [
+  "保存を再試行",
+  "Retry Save"
+ ],
+ [
+  "✓ 操作対象",
+  "✓ Active"
+ ],
+ [
+  "東部水路：増水で流れが速い。水中補給地点へ進み、水棲の敵を警戒",
+  "Eastern waterway: rising water has accelerated the current. Head to underwater supplies and watch for aquatic enemies."
+ ],
+ [
+  "肉を運搬中：空腹が危険域です。巣に運ぶか食事を優先",
+  "Carrying meat: hunger is critical. Return to a den or eat first."
+ ],
+ [
+  "保存できなかったため肉の横取りを取り消した",
+  "Save failed; meat theft canceled."
+ ],
+ [
+  "洞窟の探索記録を保存できず、報酬を保留",
+  "Could not save cave exploration. Reward withheld."
+ ],
+ [
+  "番人が出現するまで待機。討伐しないとガラクタは回収できない",
+  "Wait for the guardian to appear. Defeat it to collect salvage."
+ ],
+ [
+  "武器は保管庫に保存済み。ワールド保存に失敗したため、再開時は重複を除去します",
+  "Weapon stored. World save failed; duplicates will be removed on resume."
+ ],
+ [
+  "番人撃破の保存に失敗。討伐記録は保留",
+  "Could not save guardian defeat. Record withheld."
+ ],
+ [
+  "番人討伐の保存に失敗。ガラクタは保護し、再挑戦可能にします",
+  "Guardian defeat could not be saved. Salvage protected; retry available."
+ ],
+ [
+  "世界セーブ失敗。肉の備蓄を取り消しましたが食料庫の復元保存にも失敗。JSONバックアップを確認してください",
+  "World save failed. Meat storage canceled, but pantry restoration also failed. Check the JSON backup."
+ ],
+ [
+  "世界セーブに失敗したため、肉の備蓄を取り消しました",
+  "World save failed; meat storage canceled."
+ ],
+ [
+  "保存に失敗したため、肉・食草の持ち上げを取り消しました",
+  "Save failed; picking up meat or plants was canceled."
+ ],
+ [
+  "敵に向くと居合",
+  "Face the enemy to strike"
+ ],
+ [
+  "走って木の火を消す",
+  "Run to extinguish burning trees"
+ ],
+ [
+  "獲物は金の足跡・危険は赤",
+  "Gold tracks mark prey; red marks danger"
+ ],
+ [
+  "UFOの吸引を一度肩代わり",
+  "Intercept a UFO tractor beam once"
+ ],
+ [
+  "隠れて静止すると退散",
+  "Hide and remain still to dismiss it"
+ ],
+ [
+  "張った髪を□飛びつきで切る",
+  "Pounce with □ to cut the stretched hair"
+ ],
+ [
+  "肉のそばで○ 調理／長押し お供え",
+  "Near meat: tap ○ to cook; hold to offer"
+ ],
+ [
+  "落ち武者の居合が命中",
+  "Fallen warrior's strike hit"
+ ],
+ [
+  "逆さ女の髪を断ち切った！",
+  "The inverted woman's hair was cut!"
+ ],
+ [
+  "太鼓の音が止み、祭囃子が去った",
+  "The drums stopped and the festival spirit departed."
+ ],
+ [
+  "鍋を離れたため、料理人が鍋を持ち去った",
+  "You left the pot, so the cook took it away."
+ ],
+ [
+  "獣に鍋を食べられた！",
+  "Wildlife ate the food in the pot!"
+ ],
+ [
+  "鍋が完成！ 群れ全員が満腹",
+  "Meal ready! The whole party is full."
+ ],
+ [
+  "霊を追い払った",
+  "Spirit driven away"
+ ],
+ [
+  "地割れに落ちた！",
+  "Fell into a fissure!"
+ ],
+ [
+  "崩れた街道を抜け、森の入口へ",
+  "Follow the ruined road to the forest entrance"
+ ],
+ [
+  "低：周辺の野犬に注意",
+  "Low: watch for nearby feral dogs"
+ ],
+ [
+  "廃車と草地の先が原生林",
+  "The primeval forest lies beyond the wrecks and grassland"
+ ],
+ [
+  "低：隠れ場所が多い",
+  "Low: plenty of hiding places"
+ ],
+ [
+  "獣道と森の動物をたどって峠へ",
+  "Follow animal trails through the forest to the pass"
+ ],
+ [
+  "中：獣に気づかれやすい",
+  "Medium: wildlife can spot you easily"
+ ],
+ [
+  "峠から渓谷の橋を目指す",
+  "Head from the pass to the gorge bridge"
+ ],
+ [
+  "中：崖際は足場が狭い",
+  "Medium: narrow footing near cliffs"
+ ],
+ [
+  "急流を越え、上流の水源を探索",
+  "Cross the rapids to explore the headwaters"
+ ],
+ [
+  "高：雨天は足を取られる",
+  "High: rain makes footing slippery"
+ ],
+ [
+  "上流の浅瀬を抜け、雪山へ",
+  "Follow the upstream shallows to the snowy mountain"
+ ],
+ [
+  "中：深い水と岩場に注意",
+  "Medium: beware deep water and rocky terrain"
+ ],
+ [
+  "凍った稜線の先が山頂洞窟",
+  "The summit cave lies beyond the frozen ridge"
+ ],
+ [
+  "高：雪で体力・スタミナを消耗",
+  "High: snow drains HP and stamina"
+ ],
+ [
+  "洞窟奥の物資・強敵・封印を探索",
+  "Explore supplies, bosses and seals deep in the cave"
+ ],
+ [
+  "高：洞窟の強敵は年を経て目覚める",
+  "High: cave bosses awaken over the years"
+ ],
+ [
+  "朝霧川の水中補給",
+  "Asagiri River underwater supplies"
+ ],
+ [
+  "潮見水路の補給",
+  "Shiomi Canal supplies"
+ ],
+ [
+  "東部の合流水域",
+  "Eastern Confluence"
+ ],
+ [
+  "高地の源流水域",
+  "Highland Headwaters"
+ ],
+ [
+  "郊外・森の入口",
+  "Suburbs and Forest Entrance"
+ ],
+ [
+  "水域の補給地点を探索。陸地へは上がれない",
+  "Explore underwater supply points. You cannot go ashore."
+ ],
+ [
+  "水路から水源へ。陸地の道標は到達不可",
+  "Follow waterways to the source. Land markers are inaccessible."
+ ],
+ [
+  "危険地帯。遮蔽物と補給を確保",
+  "Danger zone. Secure cover and supplies."
+ ],
+ [
+  "固有技でUFO子機を長時間停止！",
+  "Special ability disabled the UFO drone for longer!"
+ ],
+ [
+  "UFO子機を撃退！ 今のうちに逃げろ",
+  "UFO drone repelled! Escape now!"
+ ],
+ [
+  "身代わり！ 地蔵が代わりに吸い上げられた",
+  "Decoy! The Jizo statue was abducted instead."
+ ],
+ [
+  "上空にUFO編隊！ 光のワープが始まる",
+  "UFO formation overhead! A light warp is starting."
+ ],
+ [
+  "上空にUFO出現！ 光に包まれてワープを開始",
+  "UFO overhead! It begins warping in a beam of light."
+ ],
+ [
+  "UFOが光の中から近くに出現した！",
+  "A UFO appeared nearby from the light!"
+ ],
+ [
+  "UFOが光に包まれ、近くへワープしてきた！",
+  "A UFO warped nearby in a beam of light!"
+ ],
+ [
+  "UFOが動物を探している！ 見つかると自キャラも吸い上げられる",
+  "UFO is searching for animals! You may be abducted if spotted."
+ ],
+ [
+  "UFOがこちらを狙って追ってくる！ 隠れて視線を切れ",
+  "The UFO is pursuing you! Hide and break line of sight."
+ ],
+ [
+  "身代わり地蔵を乗せ、UFOが去った",
+  "The UFO departed with the Jizo decoy."
+ ],
+ [
+  "UFOに発見された！ 木・大岩・建物に隠れろ",
+  "UFO spotted you! Hide behind trees, boulders or buildings."
+ ],
+ [
+  "UFO子機の吸引光線に捕まった！ 遮蔽物へ逃げろ",
+  "Caught in a UFO drone's tractor beam! Run to cover."
+ ],
+ [
+  "UFOの重力光線！ 逃げないと吸い上げられる！",
+  "UFO tractor beam! Escape before you are abducted!"
+ ],
+ [
+  "UFOに捕獲された！ 光に吸い上げられている！",
+  "Captured by a UFO! Being lifted into the beam!"
+ ],
+ [
+  "巨大触手の叩きつけ！ 円から離れろ",
+  "Giant tentacle slam! Leave the circle!"
+ ],
+ [
+  "二本の触手が落ちる！ 二つの円を避けろ",
+  "Two tentacles incoming! Avoid both circles!"
+ ],
+ [
+  "八触手の三連衝撃！ 着弾地点から逃げろ",
+  "Eight-tentacle triple shockwave! Flee the impact zones!"
+ ],
+ [
+  "武器保管庫のJSONが破損しています",
+  "Weapon vault JSON is corrupt."
+ ],
+ [
+  "武器保管庫の形式が不正です。武器を保護するため復元を中止",
+  "Invalid weapon vault format. Restore stopped to protect weapons."
+ ],
+ [
+  "武器保管庫の上限超過。武器を削除せずインポートを中止しました",
+  "Weapon vault capacity exceeded. Import canceled without deleting weapons."
+ ],
+ [
+  "武器保管庫の統合に失敗しました",
+  "Could not merge weapon vault."
+ ],
+ [
+  "ファイルを読み取れません",
+  "Cannot read the file."
+ ],
+ [
+  "読み込みはタイトル画面でのみ実行できます",
+  "Import is available only from the title screen."
+ ],
+ [
+  "バックアップを読み込むと現在のゲーム進行を置き換えます。",
+  "Importing a backup replaces current game progress."
+ ],
+ [
+  "現在のデータを先にバックアップしましたか？",
+  "Have you backed up your current data first?"
+ ],
+ [
+  "死亡・野生放流した個体の永久離脱は維持されます。",
+  "Dead and released animals remain permanently removed."
+ ],
+ [
+  "読み込みをキャンセルしました。",
+  "Import canceled."
+ ],
+ [
+  "最終保存検証に失敗：古いデータの残存または保存内容の不一致",
+  "Final save verification failed: stale data or mismatched content."
+ ],
+ [
+  "重大：復元失敗後に元データとの不一致を検出しました。ページを閉じずデータを保全してください",
+  "Critical: data mismatch after failed restore. Keep the page open and preserve your data."
+ ],
+ [
+  "バックアップを読み込みました。ページを再起動します。",
+  "Backup imported. Reloading the page."
+ ],
+ [
+  "JSONファイルを確認してください",
+  "Check the JSON file."
+ ],
+ [
+  "このブラウザでは保存領域にアクセスできません。通常モードで開いてください。",
+  "Cannot access browser storage. Open in normal browsing mode."
+ ],
+ [
+  "死亡時の画像を作成中…",
+  "Creating death record image…"
+ ],
+ [
+  "実際の死亡シーンを取得できませんでした。",
+  "Could not capture the actual death scene."
+ ],
+ [
+  "PNGを生成できませんでした。",
+  "Could not generate PNG."
+ ],
+ [
+  "死亡直前の3Dゲーム画面と生存記録",
+  "3D scene before death and survival record"
+ ],
+ [
+  "記録画像を作成しました。",
+  "Record image created."
+ ],
+ [
+  "画像を保存しました。Xに添付できます。",
+  "Image saved. You can attach it on X."
+ ],
+ [
+  "共有先でXを選び、画像と本文を確認して投稿してください。",
+  "Choose X, review the image and text, then post."
+ ],
+ [
+  "共有をキャンセルしました。",
+  "Sharing canceled."
+ ],
+ [
+  "X投稿画面を開きました。画像を保存してXに添付してください。",
+  "X composer opened. Save and attach the image."
+ ],
+ [
+  "読み込み失敗：",
+  "Import failed:"
+ ],
+ [
+  "現在の保存状態を確認できません：",
+  "Cannot verify current save state:"
+ ],
+ [
+  "東部掃討・武器発掘：",
+  "Eastern sweep and weapon discovery:"
+ ],
+ [
+  "東部踏破：",
+  "Eastern trail completed:"
+ ],
+ [
+  "補給再訪：",
+  "Supply revisit:"
+ ],
+ [
+  "水中補給再訪：",
+  "Underwater supply revisit:"
+ ],
+ [
+  "水域発見：",
+  "Waterway discovered:"
+ ],
+ [
+  "名前なし",
+  "Unnamed"
+ ]
+]);
