@@ -69,6 +69,38 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  const stats={seeds:100,stageCases:0,waves:0,units:0,terrains:0,warningSeconds:Infinity,
   types:new Set(),minUnits:Infinity,maxUnits:0,maxBullets:0,checks:0};
  const ok=(x,message)=>{stats.checks++;assert(x,message)};
+ // Actual share module, mocked canvas/PNG pipeline: no external share or posting.
+ if(shareSource){
+  let locale='ja',serial=0;
+  const nodes=new Map(),pending=[],revoked=[],canvases=[];
+  const node=id=>{if(!nodes.has(id))nodes.set(id,{hidden:false,textContent:'',disabled:false,addEventListener(){},removeAttribute(k){delete this[k]}});return nodes.get(id)};
+  const canvas=()=>{const draws=[],texts=[];const ctx=new Proxy({drawImage(...args){draws.push(args)},fillText(v){texts.push(String(v))},measureText(v){return {width:String(v).length*8}},createLinearGradient(){return {addColorStop(){}}}},{get(o,k){return k in o?o[k]:()=>{}}});const c={width:1200,height:675,draws,texts,getContext:()=>ctx,toBlob(fn){pending.push(fn)}};canvases.push(c);return c};
+  const doc={getElementById:node,createElement:tag=>{if(tag!=='canvas')throw Error('unexpected element');return canvas()}};
+  const win={StarFighterLocale:{get:()=>locale}};
+  const url={createObjectURL:()=> 'blob:qa-'+(++serial),revokeObjectURL:u=>revoked.push(u)};
+  new Function('window','document','navigator','URL',shareSource)(win,doc,{},url);
+  const sf=win.StarFighterResultShare,frame=canvas(),result={mode:'over',score:54321,stage:4,difficulty:'hard',kills:21};
+  ok(sf.prepare(result,frame),'share result generated');
+  const frozen=canvases[1];
+  ok(frozen.draws[0][0]===frame&&canvases[2].draws[0][0]===frozen,'original combat frame is frozen');
+  ok(node('sfShareText').textContent.includes('撃墜！'),'Japanese loss caption');
+  locale='en';ok(sf.refreshLocale(),'result rerenders after locale switch');
+  ok(canvases[3].draws[0][0]===frozen,'rerender uses same original frame');
+  pending.shift()({});ok(!node('sfSharePreview').src,'obsolete PNG callback ignored');
+  pending.shift()({});ok(node('sfShareText').textContent.includes('SHIP DOWN!')&&node('sfShareStatus').textContent==='Gameplay PNG is ready to share on X.','English result status and caption');
+  ok(node('sfShareX').textContent==='📸 Copy image and open X'&&!node('sfShareX').disabled,'English X fallback label');
+  ok(!/[ぁ-んァ-ン一-龯]/.test(canvases[3].texts.join(' ')),'English result card canvas text');
+  locale='ja';sf.refreshLocale();pending.shift()({});
+  ok(node('sfShareText').textContent.includes('撃墜！')&&node('sfShareStatus').textContent.includes('PNGが完成'),'Japanese result restored');
+  ok(revoked.length===1,'previous PNG URL revoked');
+  sf.sample(frame);locale='en';sf.refreshLocale();pending.shift()({});pending.shift()({});
+  ok(node('sfShareX').disabled&&node('sfShareImageCopy').disabled&&node('sfShareStatus').textContent.includes('not a real result'),'sample remains non-postable after locale switch');
+  sf.reset();ok(!sf.refreshLocale()&&node('sfSharePanel').hidden,'reset discards prior snapshot');
+  ok(!sf.prepare({...result,debug:true},frame)&&node('sfShareX').disabled,'debug results cannot be shared');
+  ok(sf.prepare({...result,mode:'win',stage:8},frame),'English victory share');
+  pending.shift()({});ok(node('sfShareText').textContent.includes('GALAXY CONQUERED!'),'English victory caption');
+ }
+
  {
   const entries=Object.entries(q.BOSS_SPECIAL_MOVES);
   window.StarFighterLocale={get:()=> 'en',apply(){}};
@@ -178,11 +210,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261204-5'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261204-6'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261204-1'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261204-5'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261204-5'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261204-6'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261204-6'),'internationalization script loaded');
   ok(htmlSource.includes('id="sfLanguageSelect"'),'language selector in header');
   ok(gameSource.includes('starfighter:locale')&&gameSource.includes("StarFighterLocale?.get()==='en'"),'dynamic title and result translation');
   if(localeSource){
