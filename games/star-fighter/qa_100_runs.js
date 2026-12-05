@@ -234,7 +234,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-28'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-29'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
   ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-18'),'result share module before game');
@@ -911,7 +911,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  {
   const raw=JSON.stringify(q.snapshotSave()),parsed=JSON.parse(raw);
   ok(q.validateTransfer(raw)['star_fighter_checkpoint_v1']===JSON.stringify(saved),'portable checkpoint validates');
-  ok(parsed.version===2&&Object.keys(parsed.data).length===10,'all ten save keys included');
+  ok(parsed.version===3&&Object.keys(parsed.data).length===11,'all eleven save keys included');
   const mkStore=()=>{const data=new Map([['unrelated','keep'],['star_fighter_best','42']]);return {data,getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}};
   const dest=mkStore();q.applyTransfer(raw,dest);
   ok(JSON.stringify(q.snapshotSave(dest))===raw,'portable round trip');
@@ -922,18 +922,18 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   const bonus={...parsed,data:{...parsed.data,[q.RUSH_RECORD_KEY]:rush,[q.ATTACK_RECORD_KEY]:attack}};
   q.applyTransfer(JSON.stringify(bonus),dest);
   ok(dest.getItem(q.RUSH_RECORD_KEY)===rush&&dest.getItem(q.ATTACK_RECORD_KEY)===attack,'bonus records round trip');
-  const old={...parsed,version:1,data:{...parsed.data}};delete old.data[q.RUSH_RECORD_KEY];delete old.data[q.ATTACK_RECORD_KEY];
+  const old={...parsed,version:1,data:{...parsed.data}};delete old.data[q.RUSH_RECORD_KEY];delete old.data[q.ATTACK_RECORD_KEY];delete old.data[q.RUSH_CHECKPOINT_KEY];
   q.applyTransfer(JSON.stringify(old),dest);
   ok(dest.getItem(q.RUSH_RECORD_KEY)===rush&&dest.getItem(q.ATTACK_RECORD_KEY)===attack,'legacy transfer preserves bonus records');
   const backup=JSON.parse(dest.getItem(q.TRANSFER_BACKUP));
-  ok(backup.version===2&&backup.data[q.RUSH_RECORD_KEY]===rush&&backup.data[q.ATTACK_RECORD_KEY]===attack,'backup retains bonus modes');
+  ok(backup.version===3&&backup.data[q.RUSH_RECORD_KEY]===rush&&backup.data[q.ATTACK_RECORD_KEY]===attack,'backup retains bonus modes');
   for(const [key,bad] of [[q.RUSH_RECORD_KEY,{cleared:18,score:1,clearMs:null}],[q.RUSH_RECORD_KEY,{cleared:1,score:1,clearMs:9}],[q.ATTACK_RECORD_KEY,{score:-1,sector:1}],[q.ATTACK_RECORD_KEY,{score:1,sector:9}]]){
    const before=JSON.stringify([...dest.data]);let failed=false;
    try{q.applyTransfer(JSON.stringify({...bonus,data:{...bonus.data,[key]:JSON.stringify({v:1,records:{normal:bad}})}}),dest)}catch(_){failed=true}
    ok(failed&&JSON.stringify([...dest.data])===before,'invalid bonus transfer never mutates storage');
   }
   
-  const rejects=[{...parsed,version:3},{...parsed,data:{...parsed.data,evil:'x'}},{...parsed,data:{...parsed.data,star_fighter_best:'NaN'}},{...parsed,data:{...parsed.data,star_fighter_trophies_v1:'{}'}},{...parsed,data:{...parsed.data,star_fighter_checkpoint_v1:'{}'}},{...parsed,data:{...parsed.data,star_fighter_locale_v1:'xx'}}];
+  const rejects=[{...parsed,version:4},{...parsed,data:{...parsed.data,evil:'x'}},{...parsed,data:{...parsed.data,star_fighter_best:'NaN'}},{...parsed,data:{...parsed.data,star_fighter_trophies_v1:'{}'}},{...parsed,data:{...parsed.data,star_fighter_checkpoint_v1:'{}'}},{...parsed,data:{...parsed.data,star_fighter_locale_v1:'xx'}}];
   for(const invalid of rejects){const before=JSON.stringify([...dest.data]);let failed=false;try{q.applyTransfer(JSON.stringify(invalid),dest)}catch(_){failed=true}ok(failed&&JSON.stringify([...dest.data])===before,'invalid import never mutates storage')}
   const broken=mkStore(),set=broken.setItem;let once=true;broken.setItem=(k,v)=>{if(k==='star_fighter_medals_v1'&&once){once=false;throw Error('quota')}set(k,v)};
   const before=JSON.stringify(q.snapshotSave(broken));let failed=false;try{q.applyTransfer(JSON.stringify({...parsed,data:{...parsed.data,star_fighter_medals_v1:JSON.stringify({unlocked:[],active:''})}}),broken)}catch(_){failed=true}
@@ -2739,7 +2739,13 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok(q.startRush('random'),'random mode starts');const order=G.rush.order.slice();
   ok(G.boss.name===q.RUSH_ROSTER[order[0]].name,'random first boss');
   for(let i=0;i<3;i++){G.boss.hp=0;q.update(.016);const saved=q.readRushCheckpoint();ok(saved.index===i+1&&JSON.stringify(saved.order)===JSON.stringify(order),'saved next boss '+i);G.transition=.001;q.update(.016);ok(G.boss.name===q.RUSH_ROSTER[order[i+1]].name,'random next boss '+i)}
-  const expected=q.readRushCheckpoint();G.player.hp=1;G.player.shield=0;G.player.invul=0;q.hitPlayer(1);ok(G.mode==='over','boss mode can lose');
+  const expected=q.readRushCheckpoint();
+  const bundle=q.snapshotSave();ok(bundle.version===3&&JSON.parse(bundle.data[q.RUSH_CHECKPOINT_KEY]).index===3,'boss checkpoint included in portable transfer');
+  const imported=new Map(),dest={getItem:k=>imported.get(k)??null,setItem:(k,v)=>imported.set(k,v),removeItem:k=>imported.delete(k)};
+  q.applyTransfer(JSON.stringify(bundle),dest);ok(q.readRushCheckpoint(dest)?.index===3,'portable boss checkpoint restores');
+  const legacy={...bundle,version:2,data:{...bundle.data}};delete legacy.data[q.RUSH_CHECKPOINT_KEY];q.applyTransfer(JSON.stringify(legacy),dest);ok(q.readRushCheckpoint(dest)?.index===3,'v2 import preserves boss checkpoint');
+  let rejected=false;try{q.validateTransfer(JSON.stringify({...bundle,data:{...bundle.data,[q.RUSH_CHECKPOINT_KEY]:JSON.stringify({...expected,order:Array(17).fill(0)})}}))}catch(_){rejected=true}ok(rejected,'malformed transferred boss checkpoint rejected');
+  G.player.hp=1;G.player.shield=0;G.player.invul=0;q.hitPlayer(1);ok(G.mode==='over','boss mode can lose');
   ev('startBtn','click');ok(G.mode==='playing'&&G.rush.index===3&&G.player.hp===expected.hp&&G.boss.name===q.RUSH_ROSTER[order[3]].name,'retry saved boss not first');
   ev('titleReturnBtn','click');ok(!el('bossContinueBtn').disabled&&q.padMenuItems('title').includes('bossContinueBtn'),'continue available on title and controller');
   ev('bossContinueBtn','click');ok(G.mode==='playing'&&G.rush.resumed&&G.rush.index===3&&JSON.stringify(G.rush.order)===JSON.stringify(order),'continue restores exact random sequence');
@@ -2748,6 +2754,13 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok(G.mode==='win'&&G.rush.cleared===17&&!q.readRushCheckpoint(),'all defeated clears continue');
   ok(storageData.get('star_fighter_checkpoint_v1')===campaign&&storageData.get(q.RUSH_RECORD_KEY)===records,'random and continued run preserve campaign and ranked records');
   ev('titleReturnBtn','click');ok(el('bossContinueBtn').disabled,'continue disabled after clear');
+ }
+ // Armor status must never make an integer checkpoint invalid.
+ {
+  ev('titleReturnBtn','click');ev('startBtn','click');G.player.invul=0;G.player.shield=0;
+  const previous=G.player.hp;ok(q.applyBossStatus('armor'),'armor status applied in campaign');q.hitPlayer(1);
+  ok(Number.isInteger(G.player.hp)&&G.player.hp<previous,'armor damage preserves integer hull');
+  q.saveCheckpoint();ok(q.readCheckpoint()?.player.hp===G.player.hp,'armor damage checkpoint restores');
  }
  assert(stats.types.size>=13,'too few wave variants');
  return {...stats,types:stats.types.size,uniqueSeeds:seeds.length,audioStarts:audioStats.starts,
