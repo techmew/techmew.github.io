@@ -25,11 +25,11 @@ function powershell(command,env){
  cp.execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',command],{stdio:'inherit',env:{...process.env,...env}});
 }
 function extract(archive,destination){
- if(process.platform==='win32')powershell('Expand-Archive -LiteralPath $env:SF_ZIP -DestinationPath $env:SF_STAGE -ErrorAction Stop',{SF_ZIP:archive,SF_STAGE:destination});
+ if(process.platform==='win32')powershell('$ErrorActionPreference=\'Stop\'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory($env:SF_ZIP,$env:SF_STAGE)',{SF_ZIP:archive,SF_STAGE:destination});
  else cp.execFileSync('unzip',['-q',archive,'-d',destination],{stdio:'inherit'});
 }
 function compress(parent,name,zip){
- if(process.platform==='win32')powershell('Compress-Archive -LiteralPath $env:SF_STAGE -DestinationPath $env:SF_ZIP -CompressionLevel Optimal -ErrorAction Stop',{SF_STAGE:path.join(parent,name),SF_ZIP:zip});
+ if(process.platform==='win32')powershell('$ErrorActionPreference=\'Stop\'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory($env:SF_STAGE,$env:SF_ZIP,[System.IO.Compression.CompressionLevel]::Optimal,$true)',{SF_STAGE:path.join(parent,name),SF_ZIP:zip});
  else cp.execFileSync('zip',['-q','-r',zip,name],{cwd:parent,stdio:'inherit'});
 }
 function fileList(root,relative=''){
