@@ -58,7 +58,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }));
  };
  let frame=null,clock=0;
- const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={bossOrder,validateRushCheckpoint,readRushCheckpoint,RUSH_CHECKPOINT_KEY,interceptTacticShot,BOSS_STATUS,BOSS_TACTICS,applyBossStatus,clearBossStatus,updateBossStatus,statusControls,beginBossTactic,bossTacticStep,drawBossTactic,evolveTacticBullet,startBossBattle,updateBossBattleMenu,rushAvailable,BOSS_CHOREOGRAPHY,bossAggressionTier,beginBossChoreography,bossChoreographyStep,bossChoreographyDraw,dispatchBossAttack,startAttack,readAttackRecords,ATTACK_RECORD_KEY,ATTACK_SEED,readRushRecords,recordRush,RUSH_RECORD_KEY,startRush,prepareRushBoss,RUSH_ROSTER,gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
+ const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={showAnnounce,transferStatus,bossOrder,validateRushCheckpoint,readRushCheckpoint,RUSH_CHECKPOINT_KEY,interceptTacticShot,BOSS_STATUS,BOSS_TACTICS,applyBossStatus,clearBossStatus,updateBossStatus,statusControls,beginBossTactic,bossTacticStep,drawBossTactic,evolveTacticBullet,startBossBattle,updateBossBattleMenu,rushAvailable,BOSS_CHOREOGRAPHY,bossAggressionTier,beginBossChoreography,bossChoreographyStep,bossChoreographyDraw,dispatchBossAttack,startAttack,readAttackRecords,ATTACK_RECORD_KEY,ATTACK_SEED,readRushRecords,recordRush,RUSH_RECORD_KEY,startRush,prepareRushBoss,RUSH_ROSTER,gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
  assert(hooked!==gameSource,'cannot attach QA hooks');
  new Function('window','document','localStorage','performance','requestAnimationFrame','navigator','Event',hooked)(
   window,document,storage,{now:()=>clock},fn=>{frame=fn},navigatorMock,class{constructor(type){this.type=type}});
@@ -234,11 +234,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-29'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-30'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
   ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-18'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-18'),'internationalization script loaded');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-19'),'internationalization script loaded');
   ok(['resultEquipmentLabel','resultAbilitiesLabel','resultRouteLabel','resultRewardLabel','saveHelp'].every(id=>htmlSource.includes('id="'+id+'"')),'real HTML includes explicit localization targets');
   ok(htmlSource.includes('id="lang-ja"')&&htmlSource.includes('id="lang-en"')&&!htmlSource.includes('sfLanguageSelect'),'two direct language buttons replace dropdown');
   ok(cssSource.includes('.language-choice button[aria-pressed="true"]'),'active language visually highlighted');
@@ -2761,6 +2761,34 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   const previous=G.player.hp;ok(q.applyBossStatus('armor'),'armor status applied in campaign');q.hitPlayer(1);
   ok(Number.isInteger(G.player.hp)&&G.player.hp<previous,'armor damage preserves integer hull');
   q.saveCheckpoint();ok(q.readCheckpoint()?.player.hp===G.player.hp,'armor damage checkpoint restores');
+ }
+ // International release sweep: every available reward from many builds,
+ // boss status/attack captions, all public mode labels and localized recovery.
+ {
+  ev('titleReturnBtn','click');let lang='en';window.StarFighterLocale={get:()=>lang};
+  const clean=(value,label)=>ok(!/[\u3040-\u30ff\u3400-\u9fff]/.test(String(value)),label+' '+value);
+  q.updateBossBattleMenu();
+  for(const id of ['bossBattleLabel','bossRushBtn','bossRandomBtn','bossContinueBtn','bossContinueInfo','bossBattleHelp'])clean(el(id).textContent,'English boss mode '+id);
+  q.startGame();G.player.invul=0;
+  for(const spec of Object.values(q.BOSS_STATUS)){
+   q.showToast(spec[0]);clean(el('toast').textContent,'English status');
+   ok(el('toast').textContent===spec[1],'status translation exact '+spec[1]);
+   lang='ja';q.refreshToastLocale();ok(el('toast').textContent===spec[0],'status Japanese restored');lang='en';q.refreshToastLocale();
+  }
+  const kinds=new Set();
+  for(let stage=0;stage<8;stage++)for(let risk=0;risk<2;risk++){
+   G.stage=stage;G.routeRisk=risk;G.player.hp=60;G.player.shield=2;G.energy=2;G.pulses=2;G.driveCharge=25;
+   G.levels=[0,0,0,0,0,0];G.pendingUpgrades=[0,0,0,0,0,0];G.passives=[0,0,0,0,0,0];
+   for(let seed=1;seed<=100;seed++){
+    G.runSeed=seed;for(const o of q.rewardOptions()){kinds.add(o.id);clean(q.displayText(o.name),'English reward name');clean(q.displayText(o.desc),'English reward description')}
+   }
+  }
+  ok(kinds.size>=17,'reward variants exercised '+kinds.size);
+  q.showToast('REWARD · 高速給弾 Lv2');clean(el('toast').textContent,'English reward feedback');
+  q.updateHud();ok(el('equipBtn').innerHTML.includes('UPGRADE'),'English secondary upgrade button');
+  q.showAnnounce('WARNING','BOSS','機械触手の予兆に注意');clean(el('announceDesc').textContent,'English warning');
+  delete window.StarFighterLocale;ev('titleReturnBtn','click');
+  stats.englishReleaseQA={rewardVariants:kinds.size,seedCases:1600,statusTypes:15,bossMenu:true};
  }
  assert(stats.types.size>=13,'too few wave variants');
  return {...stats,types:stats.types.size,uniqueSeeds:seeds.length,audioStarts:audioStats.starts,
