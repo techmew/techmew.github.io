@@ -868,3 +868,8 @@ html,body{overscroll-behavior:none}
  #shell .game-frame>.overlay[data-state="title"] .quick-help{margin-top:5px}
  #shell .game-frame>.overlay[data-state="title"] .credit{margin-top:8px}
 }
+
+/* Controller-only menu cursor; independent of mouse/keyboard focus. */
+#shell .pad-menu-selected{outline:3px solid #fff18c!important;outline-offset:-2px;box-shadow:0 0 0 1px #302809,0 0 12px #ffe68099!important}
+#shell .pad-menu-hint{color:#ffeaa4;font-size:clamp(9px,1.3vw,12px);line-height:1.35;margin:3px 0 6px;font-weight:700}
+#shell .pad-menu-hint[hidden]{display:none!important}
