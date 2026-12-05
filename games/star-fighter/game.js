@@ -1094,7 +1094,9 @@ function readCheckpoint(importRaw){
 /* Portable save transfer. Title-only, explicit confirmation; no network. */
 const RUSH_RECORD_KEY='star_fighter_rush_records_v1',ATTACK_RECORD_KEY='star_fighter_attack_records_v1';
 const TRANSFER_V1_KEYS=Object.freeze([CHECKPOINT_KEY,MEDAL_KEY,'star_fighter_trophies_v1','star_fighter_best','star_fighter_sound','star_fighter_mix',DIFFICULTY_KEY,'star_fighter_locale_v1']);
-const TRANSFER_KEYS=Object.freeze([...TRANSFER_V1_KEYS,RUSH_RECORD_KEY,ATTACK_RECORD_KEY]);
+const RUSH_CHECKPOINT_KEY='star_fighter_boss_mode_checkpoint_v1';
+const TRANSFER_V2_KEYS=Object.freeze([...TRANSFER_V1_KEYS,RUSH_RECORD_KEY,ATTACK_RECORD_KEY]);
+const TRANSFER_KEYS=Object.freeze([...TRANSFER_V2_KEYS,RUSH_CHECKPOINT_KEY]);
 function validateBonusTransfer(raw,rush){
  const file=JSON.parse(raw),records=file?.records;
  if(file?.v!==1||!records||typeof records!=='object'||Array.isArray(records))throw Error('bonus records');
@@ -1107,12 +1109,12 @@ function validateBonusTransfer(raw,rush){
 }
 const TRANSFER_BACKUP='star_fighter_preimport_backup_v1',TRANSFER_LIMIT=262144;
 function snapshotSave(store=localStorage){
- return {format:'star-fighter-save',version:2,data:Object.fromEntries(TRANSFER_KEYS.map(k=>[k,store.getItem(k)]))};
+ return {format:'star-fighter-save',version:3,data:Object.fromEntries(TRANSFER_KEYS.map(k=>[k,store.getItem(k)]))};
 }
 function validateTransfer(raw){
  if(typeof raw!=='string'||raw.length>TRANSFER_LIMIT)throw Error('size');
  const file=JSON.parse(raw),data=file?.data;
- const keys=file?.version===1?TRANSFER_V1_KEYS:file?.version===2?TRANSFER_KEYS:null;
+ const keys=file?.version===1?TRANSFER_V1_KEYS:file?.version===2?TRANSFER_V2_KEYS:file?.version===3?TRANSFER_KEYS:null;
  if(file?.format!=='star-fighter-save'||!keys||!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==keys.length||!keys.every(k=>Object.hasOwn(data,k)))throw Error('format');
  for(const k of keys){
   const v=data[k];if(v===null)continue;
@@ -1136,6 +1138,8 @@ function validateTransfer(raw){
    if(!validDifficulty(v))throw Error('difficulty');
   }else if(k==='star_fighter_locale_v1'){
    if(!['ja','en'].includes(v))throw Error('locale');
+  }else if(k===RUSH_CHECKPOINT_KEY){
+   if(!validateRushCheckpoint(JSON.parse(v)))throw Error('boss mode checkpoint');
   }else if(k===RUSH_RECORD_KEY||k===ATTACK_RECORD_KEY){
     validateBonusTransfer(v,k===RUSH_RECORD_KEY);
    }
@@ -1346,7 +1350,7 @@ function showOverlay(kind,preserveShare=false){
   eyebrow.textContent='SCORE ATTACK';subtitle.textContent=G.attack.reason==='time'?localText('制限時間終了','TIME UP'):G.attack.reason==='clear'?localText('全ステージ突破','ALL SECTORS CLEAR'):localText('機体撃破','SHIP LOST');
   intro.textContent='SCORE '+G.score.toLocaleString();ui.start.innerHTML=localText('スコアアタック再挑戦 <span>▶</span>','RETRY SCORE ATTACK <span>▶</span>');seedReplay.hidden=true;
  }
- $('bossRushBtn').textContent=localText('ボスラッシュ · 全17体','BOSS RUSH · 17 BOSSES');updateRushMenu();updateAttackMenu();updateBossBattleMenu();
+ updateRushMenu();updateAttackMenu();updateBossBattleMenu();
  window.StarFighterLocale?.apply();
 }
 
@@ -1479,7 +1483,6 @@ function startBossBattle(key){
 }
 /* Desktop bonus mode and explicit browser QA preview. Campaign save remains separate. */
 const RUSH_ROSTER=Object.freeze(DEBUG_BOSS_ROSTER.slice().sort((a,b)=>a.stage-b.stage||a.risk-b.risk||a.key.localeCompare(b.key)));
-const RUSH_CHECKPOINT_KEY='star_fighter_boss_mode_checkpoint_v1';
 function bossOrder(seed,random=false){
  const order=RUSH_ROSTER.map((_,i)=>i);
  if(random){
@@ -2838,7 +2841,7 @@ function hitPlayer(damage=1){
   tone(330,.19,'triangle',.07,-200);return;
  }
  G.directorGrace=Math.max(G.directorGrace,5);G.spawn=Math.max(G.spawn,3);
- p.hp=Math.max(0,p.hp-actualHullDamage(damage)*(activeStatus('armor')?1.3:1));p.invul=1.10;p.hitFlash=.22;
+ p.hp=Math.max(0,p.hp-Math.round(actualHullDamage(damage)*(activeStatus('armor')?1.3:1)));p.invul=1.10;p.hitFlash=.22;
  G.shake=13;G.combo=0;G.driveCharge=Math.max(0,G.driveCharge-20);
  emit(p.x,p.y,25,'#8acbff',220);tone(190,.36,'sawtooth',.085,-160);
  if(p.hp<=0){explosion(p.x,p.y,57);endGame(false);return}
