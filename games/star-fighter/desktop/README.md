@@ -10,7 +10,7 @@ npm start
 npm run build:win
 ```
 The first install requires internet. Review npm audit output and generated package-lock.json before release; this initial source commit does not contain a verified lockfile.
-Output: dist/STAR-FIGHTER-win-x64-0.1.4.zip and .sha256. The builder validates the PE architecture and runtime version, records individual SHA-256 hashes in BUILD-MANIFEST.json, re-extracts the finished ZIP and verifies every file before publishing it to dist. All runtime assets are local, source HTML remains unchanged. The script refuses to overwrite previous output. Full Electron distribution is copied including licenses; no Node installation needed by the player. Development launch uses parent game assets; packaged launch uses resources/app/game.
+Output: dist/STAR-FIGHTER-win-x64-0.1.5.zip and .sha256. The builder validates the PE architecture and runtime version, records individual SHA-256 hashes in BUILD-MANIFEST.json, re-extracts the finished ZIP and verifies every file before publishing it to dist. All runtime assets are local, source HTML remains unchanged. The script refuses to overwrite previous output. Full Electron distribution is copied including licenses; no Node installation needed by the player. Development launch uses parent game assets; packaged launch uses resources/app/game.
 
 ## Cross-build from the official runtime (Windows / Linux / macOS)
 Download the official electron-v45.6.1-win32-x64.zip and SHASUMS256.txt from https://github.com/electron/electron/releases/tag/v45.6.1 and verify that they are from the authentic Electron release. Linux/macOS need Node.js, zip and unzip; Windows uses PowerShell. No npm install is required for this archive-based build.
@@ -27,7 +27,7 @@ Security: sandbox + context isolation, Node disabled, custom secure standard sch
 
 ## Release gates (not passed)
 - Actual Windows clean machine launch with network disabled, 8-stage play, restart, save retention, recovery, keyboard/controller, fullscreen, audio and screenshots.
-- Verify ZIP extraction, hash, dependency lock and audit, third-party license contents and application copyright terms. Sign executable if feasible; unsigned SmartScreen warning is possible. Do not sell yet.
+- Verify ZIP extraction, hash, dependency lock and audit, third-party license contents and application copyright terms. Sign executable if feasible; unsigned SmartScreen warning is possible. Do not market as a final release. A clearly disclosed paid trial requires a verified package and support channel.
 - Browser-to-desktop actual file-picker and restore validation (transfer code implemented and mock-tested); macOS/Linux builds and hardware QA separately.
 - Physical-device P0 and English UI final validation remain open.
 
