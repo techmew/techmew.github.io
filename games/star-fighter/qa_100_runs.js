@@ -234,7 +234,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-21'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-22'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
   ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-18'),'result share module before game');
@@ -2216,6 +2216,18 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   q.beginBossChoreography(combo,'laser');const low=combo.choreo;low.tier=3;
   q.bossChoreographyStep(combo,low.warning+low.duration+low.recovery+.01);
   ok(!combo.choreo,'no chained attack for critical pilot hull');
+  const previousPilot={...G.player};const prevBullets=G.bullets,prevRings=G.rings;
+  G.bullets=[];G.rings=[];G.player.hp=120;G.player.x=215;G.player.y=337;G.player.targetX=215;G.player.targetY=337;
+  combo.x=930;combo.y=337;q.beginBossChoreography(combo,'ambush');const amb=combo.choreo;
+  q.bossChoreographyStep(combo,amb.warning+amb.duration*.23);
+  ok(amb.warped&&Math.abs(combo.y-amb.warpY)<1,'actual telegraphed relocation');
+  combo.choreo=null;combo.x=930;combo.y=337;
+  q.beginBossChoreography(combo,'ambush');const blocked=combo.choreo;G.player.x=blocked.warpX-80;G.player.y=blocked.warpY;
+  q.bossChoreographyStep(combo,blocked.warning+blocked.duration*.23);ok(!blocked.warped,'unsafe relocation cancelled');
+  combo.choreo=null;combo.x=930;combo.y=337;G.player.x=570;G.player.y=337;G.player.targetX=570;G.player.targetY=337;
+  q.beginBossChoreography(combo,'vortex');const gravity=combo.choreo;q.bossChoreographyStep(combo,gravity.warning+gravity.duration*.2);
+  ok(G.player.targetX>570,'gravity changes movement target');
+  Object.assign(G.player,previousPilot);G.bullets=prevBullets;G.rings=prevRings;
   G.boss=null;G.difficulty=savedDifficulty;G.player.hp=120;
   stats.bossChoreography={bosses:17,patterns:seen.size,phaseCases:moves};
  }
