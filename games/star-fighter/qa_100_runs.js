@@ -234,11 +234,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-14'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-15'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-14'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-14'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-15'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-15'),'internationalization script loaded');
   ok(['resultEquipmentLabel','resultAbilitiesLabel','resultRouteLabel','resultRewardLabel','saveHelp'].every(id=>htmlSource.includes('id="'+id+'"')),'real HTML includes explicit localization targets');
   ok(htmlSource.includes('id="lang-ja"')&&htmlSource.includes('id="lang-en"')&&!htmlSource.includes('sfLanguageSelect'),'two direct language buttons replace dropdown');
   ok(cssSource.includes('.language-choice button[aria-pressed="true"]'),'active language visually highlighted');
@@ -2506,6 +2506,19 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   q.selectPadMenu('continueBtn');press(0);ok(G.mode==='playing'&&q.gpState.menuId===null,'A confirms selected continue and clears cursor');
   q.pause();q.pollGamepad();ok(q.gpState.menuId==='startBtn','pause selects resume');
   press(0);ok(G.mode==='playing','A confirms resume');
+  // Hold direction across defeat; neither direction nor repeated A may restart.
+  pad.axes=[0,.9];q.pollGamepad();
+  G.player.invul=0;G.player.shield=0;G.player.hp=1;q.hitPlayer(1);q.pollGamepad();
+  ok(G.mode==='over'&&q.gpState.menuId===null,'result does not inherit combat cursor');
+  press(0);ok(G.mode==='over'&&q.gpState.menuId===null,'held direction and A cannot arm retry');
+  pad.axes=[0,0];q.pollGamepad();press(0);
+  ok(G.mode==='over'&&q.gpState.menuId===null,'neutral then A without direction cannot retry');
+  press(13);ok(q.gpState.menuId==='titleReturnBtn','result first explicit direction selects safe title');
+  press(13);ok(q.gpState.menuId==='startBtn','second direction selects retry');
+  press(1);ok(G.mode==='over'&&q.gpState.menuId===null,'B disarms result selection');
+  press(0);ok(G.mode==='over','A after cancel cannot retry');
+  press(13);press(13);press(0);
+  ok(G.mode==='playing'&&G.stage===0,'explicit result navigation and A retry');
   q.resetGamepad();ok(!el('startBtn').classList.contains('pad-menu-selected')&&el('padMenuHint').hidden,'disconnect clears menu cursor');
   navigatorMock.getGamepads=undefined;
  }
