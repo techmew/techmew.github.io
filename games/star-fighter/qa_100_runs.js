@@ -234,7 +234,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-23'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-24'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
   ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-18'),'result share module before game');
