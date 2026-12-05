@@ -549,7 +549,7 @@ try{
  if(q&&/^[0-9a-f]{1,8}$/i.test(q))seedInput.value=q.toUpperCase();
 }catch(e){}
 seedReplay.addEventListener('click',()=>{
- if(G.mode!=='over'&&G.mode!=='win')return;
+ if(G.rush||(G.mode!=='over'&&G.mode!=='win'))return;
  seedInput.value=seedHex(G.runSeed);startGame();
 });
 function chooseSeed(){
@@ -590,7 +590,7 @@ function updateMedalButton(){
  b.title=localText('タップで切替。','Tap to cycle. ')+MEDALS.map(x=>localText(x.name+'：'+x.hint,medalNames[x.id]+': '+medalHints[x.id])).join(' / ');
 }
 function unlockMedal(id){
- if(G.debugMode)return false;
+ if(G.debugMode||G.rush)return false;
  if(!MEDALS.some(m=>m.id===id)||medalState.unlocked.includes(id))return false;
  medalState.unlocked.push(id);if(!medalState.active)medalState.active=id;
  saveMedals();updateMedalButton();showToast('記章解禁 · '+MEDALS.find(m=>m.id===id).name);return true;
@@ -721,7 +721,7 @@ function updateContinueButton(){
   continueInfo.textContent='SEED '+seedHex(d.runSeed)+localText(' · セクター開始地点から再開',' · Resume from sector start')}
 }
 function saveCheckpoint(mode='sector'){
- if(G.debugMode||!['playing','route','reward'].includes(G.mode))return;
+ if(G.debugMode||G.rush||!['playing','route','reward'].includes(G.mode))return;
  const d={v:2,mode,stage:G.stage,runSeed:G.runSeed,score:Math.max(0,Math.floor(G.score)),
   lives:0,shipLevel:G.shipLevel,shipXP:G.shipXP,difficulty:G.difficulty,pulses:G.pulses,pulseRecharge:Math.floor(G.pulseRecharge),energy:G.energy,selected:G.selected,levels:G.levels.slice(),pendingUpgrades:G.pendingUpgrades.slice(),
   routeRisk:G.routeRisk,routeHistory:G.routeHistory.map(r=>({...r})),rewardHistory:G.rewardHistory.map(r=>({...r})),passives:G.passives.slice(),
@@ -769,7 +769,7 @@ function setDifficulty(value){
   const factor=difficultyProfile().enemyFire/oldProfile.enemyFire;
   for(const e of G.enemies){if(e.fire>0)e.fire*=factor;if(e.eliteFire>0)e.eliteFire*=factor}
   refreshActiveEnemies();refreshBossStrength(G.boss);
-  if(!G.debugMode){
+  if(!G.debugMode&&!G.rush){
    // Keep a paused player's existing checkpoint and current difficulty in sync.
    try{
     const raw=localStorage.getItem(CHECKPOINT_KEY);
@@ -838,6 +838,7 @@ function updateRunResult(kind){
  set('resultBuild',PNAMES.map((name,i)=>name+' '+G.levels[i]+'/'+MAX[i]).join(' · '));
  set('resultPassives',PASSIVES.map((item,i)=>G.passives[i]?displayText(item.name)+' '+G.passives[i]:'').filter(Boolean).join(' · ')||localText('なし','None'));
  set('resultRoutes',G.routeHistory.map(r=>'S'+String(r.stage).padStart(2,'0')+' '+(r.risk?localText('高危険','HIGH RISK'):localText('補給','SUPPLY'))+' · '+displayText(r.route)).join(' / ')||localText('分岐なし','No branches'));
+ if(G.rush){set('resultBest','—');set('resultSector',G.rush.cleared+' / '+RUSH_ROSTER.length+localText(' 撃破',' DEFEATED'));set('resultRoutes',localText('ボスラッシュ','Boss Rush'));}
  set('resultRewards',G.rewardHistory.map(r=>'S'+String(r.stage+1).padStart(2,'0')+' '+displayText(r.name)).join(' / ')||localText('獲得なし','No rewards'));
 }
 function showOverlay(kind,preserveShare=false){
@@ -851,13 +852,19 @@ function showOverlay(kind,preserveShare=false){
  }
  ui.overlay.inert=false;
  ui.overlay.setAttribute('aria-hidden','false');
- ui.overlay.dataset.state=kind;$('debugPanel').hidden=!(debugUnlocked&&(kind==='title'||kind==='pause'));$('landscapeStartBtn').hidden=kind!=='title';updateMedalButton();$('medalBtn').hidden=kind!=='title';$('trophyBtn').hidden=kind!=='title'&&kind!=='pause';ui.overlay.classList.remove('hidden');continueBtn.hidden=kind!=='title';continueInfo.hidden=kind!=='title';if(kind==='title')updateContinueButton();$('saveTransfer').hidden=kind!=='title';if(quickHelp&&!preserveShare)quickHelp.open=false;seedLabel.textContent=kind==='title'?localText('SEED — 空欄ならランダム','SEED — Leave blank for random'):'SEED '+seedHex(G.runSeed);seedReplay.hidden=kind!=='win'&&kind!=='over';const inner=ui.overlay.querySelector('.overlay-inner');const eyebrow=inner.querySelector('.eyebrow'),title=inner.querySelector('.title-mark'),subtitle=inner.querySelector('.subtitle'),intro=inner.querySelector('.intro');title.tabIndex=kind==='title'?0:-1;if(kind==='pause'){eyebrow.textContent='MISSION INTERRUPTED';title.innerHTML='<span>PAUSE</span><strong>MODE</strong>';subtitle.textContent='一時停止中';intro.innerHTML='準備ができたら戦闘に戻ろう。';ui.start.innerHTML='RESUME <span>▶</span>'}else if(kind==='win'){eyebrow.textContent='ALL SECTORS CLEAR';title.innerHTML='<span>MISSION</span><strong>CLEAR</strong>';subtitle.textContent='全'+NAMES.length+'ステージ突破';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 宇宙の平和を守り抜いた！';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else if(kind==='over'){eyebrow.textContent='SIGNAL LOST';title.innerHTML='<span>GAME</span><strong>OVER</strong>';subtitle.textContent='任務失敗';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 再出撃して記録を更新しよう。';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else{eyebrow.textContent='NEW ARCADE EXPERIENCE / 2026';title.innerHTML='<span>STAR</span><strong>FIGHTER</strong>';subtitle.textContent='横スクロール・シューティング';intro.innerHTML='高速戦闘。装備進化。巨大戦艦との決戦。<br>シンプル操作で、撃ち抜く快感を。';ui.start.innerHTML='縦画面で出撃 <span>▶</span>'}
+ ui.overlay.dataset.state=kind;$('debugPanel').hidden=!!G.rush||!(debugUnlocked&&(kind==='title'||kind==='pause'));$('bossRushBtn').hidden=kind!=='title'||!rushAvailable();$('landscapeStartBtn').hidden=kind!=='title';updateMedalButton();$('medalBtn').hidden=kind!=='title';$('trophyBtn').hidden=kind!=='title'&&kind!=='pause';ui.overlay.classList.remove('hidden');continueBtn.hidden=kind!=='title';continueInfo.hidden=kind!=='title';if(kind==='title')updateContinueButton();$('saveTransfer').hidden=kind!=='title';if(quickHelp&&!preserveShare)quickHelp.open=false;seedLabel.textContent=kind==='title'?localText('SEED — 空欄ならランダム','SEED — Leave blank for random'):'SEED '+seedHex(G.runSeed);seedReplay.hidden=kind!=='win'&&kind!=='over';const inner=ui.overlay.querySelector('.overlay-inner');const eyebrow=inner.querySelector('.eyebrow'),title=inner.querySelector('.title-mark'),subtitle=inner.querySelector('.subtitle'),intro=inner.querySelector('.intro');title.tabIndex=kind==='title'?0:-1;if(kind==='pause'){eyebrow.textContent='MISSION INTERRUPTED';title.innerHTML='<span>PAUSE</span><strong>MODE</strong>';subtitle.textContent='一時停止中';intro.innerHTML='準備ができたら戦闘に戻ろう。';ui.start.innerHTML='RESUME <span>▶</span>'}else if(kind==='win'){eyebrow.textContent='ALL SECTORS CLEAR';title.innerHTML='<span>MISSION</span><strong>CLEAR</strong>';subtitle.textContent='全'+NAMES.length+'ステージ突破';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 宇宙の平和を守り抜いた！';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else if(kind==='over'){eyebrow.textContent='SIGNAL LOST';title.innerHTML='<span>GAME</span><strong>OVER</strong>';subtitle.textContent='任務失敗';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 再出撃して記録を更新しよう。';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else{eyebrow.textContent='NEW ARCADE EXPERIENCE / 2026';title.innerHTML='<span>STAR</span><strong>FIGHTER</strong>';subtitle.textContent='横スクロール・シューティング';intro.innerHTML='高速戦闘。装備進化。巨大戦艦との決戦。<br>シンプル操作で、撃ち抜く快感を。';ui.start.innerHTML='縦画面で出撃 <span>▶</span>'}
  if(window.StarFighterLocale?.get()==='en'){
    if(kind==='pause'){subtitle.textContent='Paused';intro.textContent='Resume when ready.';ui.start.innerHTML='RESUME <span>▶</span>'}
    else if(kind==='win'){subtitle.textContent='All '+NAMES.length+' sectors cleared';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · You saved the galaxy!';ui.start.innerHTML='DEPLOY AGAIN <span>▶</span>'}
    else if(kind==='over'){subtitle.textContent='Mission failed';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · Beat this score on your next run!';ui.start.innerHTML='DEPLOY AGAIN <span>▶</span>'}
    else{subtitle.textContent='Side-scrolling arcade shooter';intro.innerHTML='Fast-paced combat. Evolving weapons. Massive bosses.<br>Take flight and dominate the stars!';ui.start.innerHTML='Launch in portrait <span>▶</span>'}
  }
+ if(G.rush&&(kind==='over'||kind==='win')){
+  eyebrow.textContent='BOSS RUSH';subtitle.textContent=kind==='win'?localText('全17体撃破','All 17 bosses defeated'):localText('ボスラッシュ終了','Boss Rush ended');
+  intro.textContent=G.rush.cleared+' / '+RUSH_ROSTER.length+localText(' 撃破 · SCORE ',' DEFEATED · SCORE ')+G.score.toLocaleString();
+  ui.start.innerHTML=localText('ボスラッシュ再挑戦 <span>▶</span>','RETRY BOSS RUSH <span>▶</span>');seedReplay.hidden=true;
+ }
+ $('bossRushBtn').textContent=localText('ボスラッシュ · 全17体','BOSS RUSH · 17 BOSSES');
  window.StarFighterLocale?.apply();
 }
 
@@ -944,6 +951,7 @@ function prepareDebugBoss(stage,risk){
  spawnBoss();updateHud();return true;
 }
 function launchDebug(){
+ if(G.rush)return false;
  if(!debugUnlocked||(G.mode!=='title'&&G.mode!=='paused'))return false;
  const solo=debugPlayMode.value==='boss';
  const bossSelection=DEBUG_BOSS_ROSTER.find(x=>x.key===debugBoss.value);
@@ -963,9 +971,38 @@ function launchDebug(){
  return ok;
 }
 $('debugLaunch').addEventListener('click',launchDebug);
-function startFreshRun(){seedInput.value='';startGame()}
+/* Desktop bonus mode and explicit browser QA preview. Campaign save remains separate. */
+const RUSH_ROSTER=Object.freeze(DEBUG_BOSS_ROSTER.slice().sort((a,b)=>a.stage-b.stage||a.risk-b.risk||a.key.localeCompare(b.key)));
+function rushAvailable(){return window.location.protocol==='starfighter:'||/(?:^|[?&])bossrush=1(?:&|$)/.test(window.location.search||'')}
+function prepareRushBoss(){
+ const r=G.rush,entry=r&&RUSH_ROSTER[r.index];if(!entry)return false;
+ G.stage=entry.stage;G.routeRisk=entry.risk;G.forcedBossVariant=entry.variant||null;
+ G.routeHistory=[];G.rewardHistory=[];G.activeEvent=null;G.eventTriggered=false;G.eventChain=false;
+ G.stageTime=STAGE_LENGTHS[G.stage];G.scroll=G.stage*1800;G.spawn=1e6;G.ambientTimer=1e6;
+ G.terrain=null;G.terrainIndex=2;G.pendingWave=null;G.waveSerial=0;G.boss=null;
+ G.bossDone=false;G.transitioning=false;G.transition=0;G.flowPhase=null;G.routeOffers=[];G.rewardOffers=[];
+ G.enemies=[];G.bullets=[];G.pickups=[];G.shots=[];p.invul=1.8;p.x=p.targetX=215;p.y=p.targetY=H/2;
+ G.trail=Array.from({length:120},(_,i)=>({x:p.x-i*3,y:p.y}));
+ seedStage();resetStick();spawnBoss();updateHud();return true;
+}
+function startRush(){
+ if(!rushAvailable()||!['title','over','win'].includes(G.mode))return false;
+ startGame(false,true,true);if(G.mode!=='playing'||!G.rush)return false;
+ G.shipLevel=8;G.shipXP=0;p.maxHp=maxHull(8);p.hp=p.maxHp;p.shield=2;
+ G.levels=[1,1,1,1,1,1];G.pulses=3;G.pulseRecharge=0;
+ return prepareRushBoss();
+}
+function clearRushBoss(){
+ G.rush.cleared++;G.boss=null;G.bossDone=true;G.pendingWave=null;G.terrain=null;
+ G.enemies=[];G.bullets=[];G.shots=[];G.pickups=[];
+ G.transitioning=true;G.transition=1.8;G.flowPhase=G.rush.cleared===RUSH_ROSTER.length?'finish':'rush';
+ if(G.flowPhase==='rush'){repairHull(25);G.pulses=Math.min(5,G.pulses+1)}
+ updateHud();
+}
+$('bossRushBtn').addEventListener('click',startRush);
+function startFreshRun(){seedInput.value='';if(G.rush)startRush();else startGame()}
 function startOrContinue(){if(G.mode!=='title')return;if(readCheckpoint())resumeCheckpoint();else startGame()}
-function startGame(debugStart=false,resuming=false){const runSeed=chooseSeed();if(runSeed===null)return;clearKeyboard();cancelCombatPresses();G.mode='playing';G.debugMode=debugStart===true;G.debugBossOnly=false;G.debugBossClear=false;G.forcedBossVariant=null;G.debugBossChoice=null;screenPulse=0;$('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');stickX=stickY=0;resetStick();G.time=0;G.total=0;G.stage=0;G.stageTime=0;G.scroll=0;G.spawn=.42;G.ambientTimer=.6;G.eliteSpawned=false;G.routePatrolSpawned=false;G.score=0;G.combo=0;G.comboTime=0;G.lives=0;G.shipLevel=1;G.shipXP=0;G.pulses=1;G.pulseRecharge=0;G.energy=0;G.selected=0;G.levels=[0,0,0,0,0,0];G.pendingUpgrades=[0,0,0,0,0,0];G.shots=[];G.enemies=[];G.bullets=[];G.pickups=[];G.particles=[];G.rings=[];G.boss=null;G.bossDone=false;G.transition=0;G.transitioning=false;G.flowPhase=null;G.shake=0;G.fireTimer=0;G.missileTimer=0;G.beat=0;G.musicTime=0;G.firstInput=false;G.routeRisk=0;G.routeSelected=0;G.routeHistory=[];G.routeOffers=[];G.rewardOffers=[];G.rewardSelected=0;G.rewardHistory=[];G.passives=[0,0,0,0,0,0];G.activeEvent=null;G.eventTriggered=false;G.eventChain=false;G.eventCount=0;G.pendingWave=null;G.waveSerial=0;G.squadAttackCooldown=0;G.aiVolleys=0;G.directorGrace=0;G.directorWaveCount=0;G.runSeed=runSeed;seedStage();resetTerrain();seedLabel.textContent='SEED '+seedHex(G.runSeed);$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');G.driveCharge=0;G.overdrive=0;G.grazes=0;G.maxCombo=0;G.killCount=0;G.trail=[];G.player={x:215,y:337,targetX:215,targetY:337,angle:0,hp:HULL_BASE,maxHp:HULL_BASE,invul:1.6,shield:0,alive:true};p=G.player;for(let i=0;i<120;i++)G.trail.push({x:p.x-i*3.5,y:p.y});TROPHIES.begin(G.debugMode,resuming);showAnnounce('MISSION 01',NAMES[0],SUBS[0],3.5);hideOverlay();beginAudio();tone(440,.25,'sawtooth',.05,620);if(!G.debugMode&&!resuming)saveCheckpoint();updateHud()}
+function startGame(debugStart=false,resuming=false,rushStart=false){const runSeed=chooseSeed();if(runSeed===null)return;G.rush=rushStart?{index:0,cleared:0}:null;clearKeyboard();cancelCombatPresses();G.mode='playing';G.debugMode=debugStart===true;G.debugBossOnly=false;G.debugBossClear=false;G.forcedBossVariant=null;G.debugBossChoice=null;screenPulse=0;$('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');stickX=stickY=0;resetStick();G.time=0;G.total=0;G.stage=0;G.stageTime=0;G.scroll=0;G.spawn=.42;G.ambientTimer=.6;G.eliteSpawned=false;G.routePatrolSpawned=false;G.score=0;G.combo=0;G.comboTime=0;G.lives=0;G.shipLevel=1;G.shipXP=0;G.pulses=1;G.pulseRecharge=0;G.energy=0;G.selected=0;G.levels=[0,0,0,0,0,0];G.pendingUpgrades=[0,0,0,0,0,0];G.shots=[];G.enemies=[];G.bullets=[];G.pickups=[];G.particles=[];G.rings=[];G.boss=null;G.bossDone=false;G.transition=0;G.transitioning=false;G.flowPhase=null;G.shake=0;G.fireTimer=0;G.missileTimer=0;G.beat=0;G.musicTime=0;G.firstInput=false;G.routeRisk=0;G.routeSelected=0;G.routeHistory=[];G.routeOffers=[];G.rewardOffers=[];G.rewardSelected=0;G.rewardHistory=[];G.passives=[0,0,0,0,0,0];G.activeEvent=null;G.eventTriggered=false;G.eventChain=false;G.eventCount=0;G.pendingWave=null;G.waveSerial=0;G.squadAttackCooldown=0;G.aiVolleys=0;G.directorGrace=0;G.directorWaveCount=0;G.runSeed=runSeed;seedStage();resetTerrain();seedLabel.textContent='SEED '+seedHex(G.runSeed);$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');G.driveCharge=0;G.overdrive=0;G.grazes=0;G.maxCombo=0;G.killCount=0;G.trail=[];G.player={x:215,y:337,targetX:215,targetY:337,angle:0,hp:HULL_BASE,maxHp:HULL_BASE,invul:1.6,shield:0,alive:true};p=G.player;for(let i=0;i<120;i++)G.trail.push({x:p.x-i*3.5,y:p.y});TROPHIES.begin(G.debugMode||!!G.rush,resuming);showAnnounce('MISSION 01',NAMES[0],SUBS[0],3.5);hideOverlay();beginAudio();tone(440,.25,'sawtooth',.05,620);if(!G.debugMode&&!resuming&&!G.rush)saveCheckpoint();updateHud()}
 function pause(){
  clearKeyboard();cancelCombatPresses();
  if(G.mode==='playing'){
@@ -978,6 +1015,7 @@ function pause(){
  updateHud();
 }
 function endGame(victory=false){
+ if(G.rush){window.StarFighterResultShare?.reset();TROPHIES.finish(false,{score:0,grazes:0,maxCombo:0});clearKeyboard();cancelCombatPresses();bgm?.stop();G.terrain=null;G.mode=victory?'win':'over';G.pulses=0;G.pulseRecharge=0;screenPulse=0;G.rings=[];showOverlay(G.mode);updateHud();return;}
  // Freeze the real game canvas before changing the game mode or clearing the field.
  try{
   window.StarFighterResultShare?.prepare({
@@ -1027,7 +1065,7 @@ function bindCombatAction(button,act){
 }
 bindCombatAction(sideNovaButton,pulse);
 bindCombatAction(sideEquipButton,()=>equip(manualUpgradeToken));
-$('titleReturnBtn').addEventListener('click',()=>{if(G.mode==='title')return;TROPHIES.finish(false,{score:G.score,grazes:G.grazes,maxCombo:G.maxCombo});clearKeyboard();cancelCombatPresses();bgm?.stop();resetStick();G.mode='title';G.debugMode=false;G.debugBossOnly=false;G.debugBossClear=false;G.pulseRecharge=0;screenPulse=0;G.rings=[];$('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');showOverlay('title');updateHud()});ui.sound.addEventListener('pointerdown',()=>{suppressMixClick=false;clearTimeout(mixHoldTimer);mixHoldTimer=setTimeout(()=>{mixHoldTimer=null;suppressMixClick=true;cycleSoundMix()},650)});
+$('titleReturnBtn').addEventListener('click',()=>{if(G.mode==='title')return;TROPHIES.finish(false,{score:G.score,grazes:G.grazes,maxCombo:G.maxCombo});clearKeyboard();cancelCombatPresses();bgm?.stop();resetStick();G.mode='title';G.rush=null;G.debugMode=false;G.debugBossOnly=false;G.debugBossClear=false;G.pulseRecharge=0;screenPulse=0;G.rings=[];$('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');showOverlay('title');updateHud()});ui.sound.addEventListener('pointerdown',()=>{suppressMixClick=false;clearTimeout(mixHoldTimer);mixHoldTimer=setTimeout(()=>{mixHoldTimer=null;suppressMixClick=true;cycleSoundMix()},650)});
 for(const eventName of ['pointerup','pointercancel','pointerleave'])ui.sound.addEventListener(eventName,()=>{clearTimeout(mixHoldTimer);mixHoldTimer=null});
 ui.sound.addEventListener('contextmenu',e=>e.preventDefault());
 ui.sound.addEventListener('click',e=>{if(suppressMixClick){suppressMixClick=false;return}if(e.shiftKey){cycleSoundMix();return}sound=!sound;ui.sound.textContent=sound?'♫ BGM ON':'♫ BGM OFF';try{localStorage.setItem('star_fighter_sound',sound?'on':'off')}catch(e){}if(sound){if(!bgm)beginAudio();else{audio?.resume();applySoundMix();bgm.setEnabled(true);if(G.mode==='playing')bgm.start()}}else bgm?.setEnabled(false)});
@@ -1090,6 +1128,7 @@ function padMenuItems(context){
    if(debugPlayMode.value==='boss')ids.push('debugBoss');else ids.push('debugStage','debugRoute');
    ids.push('debugLaunch');
   }
+  if(context==='title'&&rushAvailable())ids.push('bossRushBtn');
   if(context==='title'&&quickHelp.open)ids.push('saveExport','savePrevious','saveImport');
  }else return [];
  return ids.filter(id=>{
@@ -1324,7 +1363,7 @@ function pulse(){
  if(G.boss)damageBoss(G.boss,Math.round(110*(1+.30*passiveRank(4))));
  tone(120,.8,'sawtooth',.14,800);showToast('NOVA BURST');updateHud();
 }
-function updateHud(){ui.score.textContent=String(G.score).padStart(8,'0');ui.best.textContent=String(Math.max(G.best,G.score)).padStart(8,'0');ui.mult.textContent='×'+(1+Math.min(3,Math.floor(G.combo/8))*.5).toFixed(1);ui.stage.textContent='SECTOR 0'+(G.stage+1);ui.area.textContent=G.stage===0?NAMES[0]:displayText(G.routeHistory[G.stage-1]?.route||NAMES[G.stage]);ui.area.title=NAMES[G.stage]+' / '+ui.area.textContent;ui.progress.style.width=(G.bossDone?100:Math.min(100,G.stageTime/STAGE_LENGTHS[G.stage]*100))+'%';$('durabilityFill').style.width=Math.max(0,Math.min(100,p.hp/Math.max(1,p.maxHp)*100))+'%';
+function updateHud(){ui.score.textContent=String(G.score).padStart(8,'0');ui.best.textContent=G.rush?'—':String(Math.max(G.best,G.score)).padStart(8,'0');ui.mult.textContent='×'+(1+Math.min(3,Math.floor(G.combo/8))*.5).toFixed(1);ui.stage.textContent=G.rush?'BOSS '+(G.rush.index+1)+'/17':'SECTOR 0'+(G.stage+1);ui.area.textContent=G.stage===0?NAMES[0]:displayText(G.routeHistory[G.stage-1]?.route||NAMES[G.stage]);ui.area.title=NAMES[G.stage]+' / '+ui.area.textContent;ui.progress.style.width=(G.bossDone?100:Math.min(100,G.stageTime/STAGE_LENGTHS[G.stage]*100))+'%';$('durabilityFill').style.width=Math.max(0,Math.min(100,p.hp/Math.max(1,p.maxHp)*100))+'%';
  $('durabilityText').textContent=Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp;
  ui.hp.setAttribute('aria-label',localText('機体耐久 ','Hull ')+Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp);
  ui.lives.textContent='SHIP LV '+String(G.shipLevel).padStart(2,'0');ui.bombs.textContent='NOVA '+String(G.pulses).padStart(2,'0');const activeIndex=powerMeterIndex();
@@ -1379,7 +1418,7 @@ function wreckFragments(e){
  }
 }
 function chargeDrive(amount){if(G.overdrive>0)return;G.driveCharge=Math.min(100,G.driveCharge+amount*(1+.22*passiveRank(2)));if(G.driveCharge>=100){G.driveCharge=0;G.overdrive=8;TROPHIES.event('overdrives',1);G.shake=Math.max(G.shake,5);screenPulse=.24;ring(p.x,p.y,155,'#f7d989',.55);emit(p.x,p.y,25,'#ffe49b',180);showToast('OVERDRIVE · 8 SEC');tone(520,.28,'sawtooth',.08,720)}}
-function addScore(n){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.comboTime=3.8;G.score+=Math.round(n*(1+Math.min(3,Math.floor(G.combo/8))*.5)*(G.overdrive>0?1.5:1)*routeProfile().score);if(G.score>G.best)G.best=G.score}
+function addScore(n){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.comboTime=3.8;G.score+=Math.round(n*(1+Math.min(3,Math.floor(G.combo/8))*.5)*(G.overdrive>0?1.5:1)*routeProfile().score);if(!G.rush&&G.score>G.best)G.best=G.score}
 function pickup(x,y,forced=false){G.pickups.push({x,y,vx:-GR(35,68),phase:GR(0,TAU),t:0,type:forced?'energy':gameRandom()>.92?'pulse':'energy'})}
 function enemy(type,x,y,extra={}){const tune=routeProfile();if(G.enemies.length>=tune.maxEnemies)return;
 if(x>=W){for(let attempt=0;attempt<12;attempt++){
@@ -2134,6 +2173,7 @@ function triggerRouteEvent(){
 function stageClear(){
  // Practice never pays out a clear or enters a subsequent stage.
  if(invulnerablePracticeBoss())return;
+ if(G.rush){clearRushBoss();return}
  TROPHIES.sectorClear();
  if(G.stage===0)unlockMedal('first');
  G.pendingWave=null;G.terrain=null;G.boss=null;G.bossDone=true;G.transitioning=true;
@@ -2330,6 +2370,7 @@ if(G.transitioning){
  G.transition-=dt;
  if(G.flowPhase==='reward'&&G.transition<=2.4)chooseReward(flightRewardIndex());
  else if(G.flowPhase==='route'&&G.transition<=0){chooseRoute(flightRouteIndex());return}
+ else if(G.flowPhase==='rush'&&G.transition<=0){G.rush.index++;prepareRushBoss();return}
  else if(G.flowPhase==='finish'&&G.transition<=0){endGame(true);return}
 }
 for(let i=G.enemies.length-1;i>=0;i--){const e=G.enemies[i];e.t+=dt;e.hitFlash=Math.max(0,(e.hitFlash||0)-dt);e.recoil=Math.max(0,(e.recoil||0)-dt*48);let vx=(EXTRA?.stats[e.type]?.speed??({scout:190,dart:305,tank:86,turret:76,spinner:157,carrier:100,mine:125,interceptor:98}[e.type]||140))*routeProfile().speed*(1+.20*(e.combatTier||0))*difficultyProfile().speed;e.x-=vx*dt;if(e.type==='interceptor'){if(e.lockY===null&&e.x<1050){e.lockY=cl(p.y,115,H-75);if(Number.isFinite(e.aiSafeY)&&e.x>540)e.lockY=placeOutsideLane(e.lockY,e.aiSafeY,110);e.t=0}if(e.lockY!==null){if(e.t<1){e.x+=vx*dt-43*dt;e.y+=(e.lockY-e.y)*Math.min(1,dt*1.15)}else{e.x-=465*dt;e.y+=(e.lockY-e.y)*Math.min(1,dt*5)}}}EXTRA?.advance(e,dt,p,fireEnemy,vx,W,H);if(e.type!=='interceptor')moveEnemyAI(e,dt);
