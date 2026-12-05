@@ -1,14 +1,37 @@
 'use strict';
 const {app,BrowserWindow,protocol,session,shell,dialog,Menu}=require('electron');
-const fs=require('node:fs'),path=require('node:path');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {ENTRY,ASSETS,CSP,assetFor,isEntry,isShareIntent}=require('./policy.cjs');
 protocol.registerSchemesAsPrivileged([{scheme:'starfighter',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
 app.setName('STAR FIGHTER');
-const profile=path.join(app.getPath('appData'),'STAR FIGHTER');
+const smoke=process.argv.includes('--sf-smoke-test');
+const profile=smoke?fs.mkdtempSync(path.join(os.tmpdir(),'starfighter-smoke-')):path.join(app.getPath('appData'),'STAR FIGHTER');
 fs.mkdirSync(profile,{recursive:true});
 app.setPath('userData',profile);
 let win=null,quitting=false;
-const gameRoot=app.isPackaged?path.join(__dirname,'game'):path.resolve(__dirname,'..');
+const packagedGame=path.join(__dirname,'game');
+const gameRoot=fs.existsSync(path.join(packagedGame,'index.html'))?packagedGame:path.resolve(__dirname,'..');
+let smokeTimer=null;
+function smokeExit(code){clearTimeout(smokeTimer);app.exit(code)}
+async function smokeRenderer(wc){
+ try{
+  const result=await wc.executeJavaScript(`(async()=>{
+   const el=id=>document.getElementById(id), check=(ok,msg)=>{if(!ok)throw Error(msg)};
+   check(location.protocol==='starfighter:','custom origin');
+   check(el('game')?.getContext('2d'),'canvas');
+   check(el('overlay')?.dataset.state==='title','title initialized');
+   check(el('bossRushBtn')&&!el('bossRushBtn').hidden,'boss rush available');
+   check(el('scoreAttackBtn')&&!el('scoreAttackBtn').hidden,'score attack available');
+   el('lang-en').click();check(el('lang-en').getAttribute('aria-pressed')==='true','English toggle');
+   el('startBtn').click();await new Promise(resolve=>setTimeout(resolve,500));
+   check(el('overlay').classList.contains('hidden'),'campaign started');
+   check(!!localStorage.getItem('star_fighter_checkpoint_v1'),'checkpoint saved');
+   el('sidePauseBtn').click();check(el('overlay').dataset.state==='pause','pause initialized');
+   return true;
+  })()`);
+  smokeExit(result===true?0:1);
+ }catch(error){console.error('STAR FIGHTER smoke test failed:',error);smokeExit(1)}
+}
 function response(body,status,type='text/plain; charset=utf-8'){
  return new Response(body,{status,headers:{'Content-Type':type,'Content-Security-Policy':CSP,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'}});
 }
@@ -31,14 +54,20 @@ function createWindow(){
  wc.on('will-navigate',(event,url)=>{if(!isEntry(url))event.preventDefault()});
  wc.on('will-redirect',(event,url)=>{if(!isEntry(url))event.preventDefault()});
  wc.on('will-attach-webview',event=>event.preventDefault());
- window.once('ready-to-show',()=>window.show());
+ window.once('ready-to-show',()=>{if(!smoke)window.show()});
+ if(smoke){
+  smokeTimer=setTimeout(()=>smokeExit(2),30000);
+  wc.once('did-finish-load',()=>smokeRenderer(wc));
+  wc.once('did-fail-load',()=>smokeExit(1));
+ }
  window.on('closed',()=>{if(win===window)win=null});
  wc.on('render-process-gone',(_event,details)=>{
   if(quitting||details.reason==='clean-exit'||window.isDestroyed())return;
+  if(smoke){smokeExit(1);return}
   const choice=dialog.showMessageBoxSync(window,{type:'warning',title:'STAR FIGHTER',message:'Game process stopped. / ゲームが停止しました。',detail:'Restart from the last saved checkpoint. / 最後の保存地点から再開できます。',buttons:['Restart / 再起動','Exit / 終了'],defaultId:0,cancelId:1});
   if(choice===0)window.loadURL(ENTRY).catch(()=>app.quit());else app.quit();
  });
- window.loadURL(ENTRY).catch(error=>{dialog.showErrorBox('STAR FIGHTER',String(error));app.quit()});
+ window.loadURL(ENTRY).catch(error=>{if(smoke){console.error(error);smokeExit(1);return}dialog.showErrorBox('STAR FIGHTER',String(error));app.quit()});
 }
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();win.focus()}});
@@ -53,5 +82,5 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   ses.setPermissionRequestHandler((contents,permission,callback)=>callback(isEntry(contents?.getURL()||'')&&['clipboard-sanitized-write','fullscreen'].includes(permission)));
   ses.setPermissionCheckHandler((contents,permission,origin)=>isEntry(contents?.getURL()||'')&&['clipboard-sanitized-write','fullscreen'].includes(permission));
   createWindow();
- }).catch(error=>{dialog.showErrorBox('STAR FIGHTER',String(error));app.quit()});
+ }).catch(error=>{if(smoke){console.error(error);smokeExit(1);return}dialog.showErrorBox('STAR FIGHTER',String(error));app.quit()});
 }
