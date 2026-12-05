@@ -98,7 +98,7 @@
   <p id="sfShareStatus" class="sf-share-status" role="status" aria-live="polite"></p>
   <p class="sf-share-help">スマホは共有先でXを選び、画像付きで投稿できます。PCは画像をコピーしてX投稿欄で貼り付け。コピー不可なら画像を保存して添付してください。投稿確定はご自身で行います。</p>
  </section>
- <details class="quick-help" id="quickHelp"><summary>操作を詳しく見る</summary><div class="quick-help-body"><p>移動：左タッチパッドをなぞる ／ PC：WASD・矢印キー。射撃は自動。</p><p>強化：カプセルを拾うと6色バーの点灯が1つ右へ進む。右の「強化」ボタンで点灯中の能力を強化し、メーターが空に戻る。拾うだけでは強化しない。</p><p>ノヴァ：右ボタン ／ PC：Space。60秒ごとに1回復。</p><p>ボス後：飛び続けながら報酬3択と進路2択を機体の上下位置で決める。</p><p>PC：Zで点灯中の能力を強化、Pで一時停止。装備の選択操作は不要。</p><p>機体は耐久120で開始。被弾で減り、耐久0でゲームオーバー。敵を倒してSHIP LEVELを上げると最大耐久が増えます。残機はありません。</p><p>ゲームパッド：左スティック・十字キーで移動／Aで強化／Bでノヴァ／STARTで開始・一時停止・再開。接続後にボタンを押すとブラウザが認識します。</p><p>難易度：画面上部のプルダウンからイージー・ノーマル・ハードをいつでも変更できます。次の面だけでなく今戦っているボスにも反映されます。</p><p id="saveHelp">保存：途中再開・記章・トロフィーは使用中のブラウザに保存されます。サイトデータの削除や別の端末への移行で引き継がれない場合があります。</p><div id="saveTransfer"><p id="saveTransferHelp">別端末・Windows版へ移行するにはJSONファイルを保存して取り込んでください。取り込みは現在の記録を置き換えます。</p><button type="button" class="continue-btn" id="saveExport">セーブを出力</button> <button type="button" class="continue-btn" id="savePrevious">上書き前のバックアップを出力</button><p><label for="saveImport" id="saveImportLabel">セーブを取り込む</label> <input type="file" id="saveImport" accept=".json,application/json" style="max-width:100%"></p><p id="saveTransferStatus" role="status" aria-live="polite"></p></div></div></details><p class="credit">ORIGINAL BROWSER SHOOTER · PREVIEW / QA</p></div>
+ <details class="quick-help" id="quickHelp"><summary>操作を詳しく見る</summary><div class="quick-help-body"><p>移動：左タッチパッドをなぞる ／ PC：WASD・矢印キー。射撃は自動。</p><p>強化：カプセルを拾うと6色バーの点灯が1つ右へ進む。右の「強化」ボタンで点灯中の能力を強化し、メーターが空に戻る。拾うだけでは強化しない。</p><p>ノヴァ：右ボタン ／ PC：Space。60秒ごとに1回復。</p><p>ボス後：飛び続けながら報酬3択と進路2択を機体の上下位置で決める。</p><p>PC：Zで点灯中の能力を強化、Pで一時停止。装備の選択操作は不要。</p><p>機体は耐久120で開始。被弾で減り、耐久0でゲームオーバー。敵を倒してSHIP LEVELを上げると最大耐久が増えます。残機はありません。</p><p>ゲームパッド：左スティック・十字キーで移動／Aで強化／Bでノヴァ／STARTで開始・一時停止・再開。保存があればタイトルから途中再開します。戦績画面からの再出撃は表示ボタンで選択してください。接続後にボタンを押すとブラウザが認識します。</p><p>難易度：画面上部のプルダウンからイージー・ノーマル・ハードをいつでも変更できます。次の面だけでなく今戦っているボスにも反映されます。</p><p id="saveHelp">保存：途中再開・記章・トロフィーは使用中のブラウザに保存されます。サイトデータの削除や別の端末への移行で引き継がれない場合があります。</p><div id="saveTransfer"><p id="saveTransferHelp">別端末・Windows版へ移行するにはJSONファイルを保存して取り込んでください。取り込みは現在の記録を置き換えます。</p><button type="button" class="continue-btn" id="saveExport">セーブを出力</button> <button type="button" class="continue-btn" id="savePrevious">上書き前のバックアップを出力</button><p><label for="saveImport" id="saveImportLabel">セーブを取り込む</label> <input type="file" id="saveImport" accept=".json,application/json" style="max-width:100%"></p><p id="saveTransferStatus" role="status" aria-live="polite"></p></div></div></details><p class="credit">ORIGINAL BROWSER SHOOTER · PREVIEW / QA</p></div>
 </div>
 <div class="reward-panel" id="rewardPanel" aria-label="ステージクリア報酬を選択" role="group">
  <div class="reward-heading"><small id="rewardStage">SECTOR 01 CLEAR</small><strong>報酬を1つ選択</strong><span>選択後に次の航路へ</span><span class="passive-owned" id="passiveOwned" aria-live="polite">所持パッシブ：なし</span></div>
@@ -160,9 +160,9 @@
 <script src="./music.js?v=audio-arrangement-20261030-29"></script>
 <script src="./enemies_plus.js"></script>
 <script src="./trophies.js?v=trophies-i18n-20261205-2"></script>
-<script src="./i18n.js?v=international-ja-en-20261205-12"></script>
-<script src="./share-result.js?v=international-ja-en-20261205-12"></script>
-<script src="./game.js?v=international-ja-en-20261205-12"></script>
-<script src="./fullscreen.js?v=international-ja-en-20261205-12"></script>
+<script src="./i18n.js?v=international-ja-en-20261205-13"></script>
+<script src="./share-result.js?v=international-ja-en-20261205-13"></script>
+<script src="./game.js?v=international-ja-en-20261205-13"></script>
+<script src="./fullscreen.js?v=international-ja-en-20261205-13"></script>
 </body>
 </html>
