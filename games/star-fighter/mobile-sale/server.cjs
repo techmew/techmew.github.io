@@ -34,7 +34,7 @@ function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=fa
  const adminDigest=adminKey?crypto.createHash('sha256').update(adminKey).digest():null;
  if(adminKey&&adminKey.length<32)throw Error('SF_ADMIN_KEY must be a strong secret');
  const adminPage=(result='')=>'<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>STAR FIGHTER 販売管理</title><style>body{background:#07111f;color:#e9faff;font:16px system-ui;margin:24px;max-width:640px}input,button,textarea{font:inherit;box-sizing:border-box;width:100%;padding:12px;margin:8px 0}textarea{height:110px}a{color:#8edfe5}</style></head><body><h1>販売者専用</h1><p>BOOTH等で購入を確認した後、購入者ごとのコードを発行します。</p>'+result+'<form method="post" action="/seller"><label>販売者パスワード<input name="password" type="password" maxlength="128" required autocomplete="current-password"></label><button type="submit">アクセスコードを発行</button></form><p><a href="/">購入者ページ</a></p></body></html>';
- const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','X-Frame-Options':'DENY','Content-Security-Policy':CSP.replace("frame-src 'none'","frame-src 'none'; frame-ancestors 'none'").replace("form-action 'none'","form-action 'self'")};
+ const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow','X-Frame-Options':'DENY','Content-Security-Policy':CSP.replace("frame-src 'none'","frame-src 'none'; frame-ancestors 'none'").replace("form-action 'none'","form-action 'self'")};
  const limits=new Map();let globalCount=0,globalStart=0;
  function limited(req){
   const now=Date.now();if(now-globalStart>60000){globalCount=0;globalStart=now;limits.clear()}
@@ -68,7 +68,7 @@ function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=fa
    if(p==='/seller'&&adminDigest){
     if(req.method==='GET')return send(req,res,200,adminPage(),'text/html; charset=utf-8');
     if(req.method==='POST'){
-     if(req.headers.origin!==origin||!String(req.headers['content-type']||'').startsWith('application/x-www-form-urlencoded'))return send(req,res,403,'Forbidden');
+     if(req.headers.origin!==origin||!String(req.headers['content-type']||'').startsWith('application/x-www-form-urlencoded'))return send(req,res,403,'同じブラウザでページを開き直してください。 / Reopen the page in your browser.');
      if(limited(req))return send(req,res,429,'Too many attempts. Try again later.','text/plain; charset=utf-8',{'Retry-After':'60'});
      let form;try{form=await body(req)}catch(_){return send(req,res,413,'Invalid form')}
      const digest=crypto.createHash('sha256').update(form.get('password')||'').digest();
@@ -77,7 +77,7 @@ function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=fa
     }
    }
    if(p==='/unlock'&&req.method==='POST'){
-    if(req.headers.origin!==origin||!String(req.headers['content-type']||'').startsWith('application/x-www-form-urlencoded'))return send(req,res,403,'Forbidden');
+    if(req.headers.origin!==origin||!String(req.headers['content-type']||'').startsWith('application/x-www-form-urlencoded'))return send(req,res,403,'同じブラウザでページを開き直してください。 / Reopen the page in your browser.');
     if(limited(req))return send(req,res,429,'Too many attempts. Try again later.','text/plain; charset=utf-8',{'Retry-After':'60'});
     let form;try{form=await body(req)}catch(_){return send(req,res,413,'Invalid form')}
     const code=(form.get('code')||'').trim();
@@ -85,7 +85,7 @@ function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=fa
     return redirect(req,res,'/play/index.html?scoreattack=1',{'Set-Cookie':cookie+'='+code+'; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000'+(test?'':'; Secure')});
    }
    if(p==='/logout'&&req.method==='POST'){
-    if(req.headers.origin!==origin)return send(req,res,403,'Forbidden');
+    if(req.headers.origin!==origin)return send(req,res,403,'同じブラウザでページを開き直してください。 / Reopen the page in your browser.');
     return redirect(req,res,'/',{'Set-Cookie':cookie+'=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'+(test?'':'; Secure')});
    }
    if(p.startsWith('/play/')&&['GET','HEAD'].includes(req.method)){
