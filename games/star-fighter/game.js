@@ -1122,7 +1122,7 @@ function showOverlay(kind,preserveShare=false){
   eyebrow.textContent='SCORE ATTACK';subtitle.textContent=G.attack.reason==='time'?localText('制限時間終了','TIME UP'):G.attack.reason==='clear'?localText('全ステージ突破','ALL SECTORS CLEAR'):localText('機体撃破','SHIP LOST');
   intro.textContent='SCORE '+G.score.toLocaleString();ui.start.innerHTML=localText('スコアアタック再挑戦 <span>▶</span>','RETRY SCORE ATTACK <span>▶</span>');seedReplay.hidden=true;
  }
- $('bossRushBtn').textContent=localText('ボスラッシュ · 全17体','BOSS RUSH · 17 BOSSES');updateRushMenu();updateAttackMenu();
+ $('bossRushBtn').textContent=localText('ボスラッシュ · 全17体','BOSS RUSH · 17 BOSSES');updateRushMenu();updateAttackMenu();updateBossBattleMenu();
  window.StarFighterLocale?.apply();
 }
 
@@ -1229,6 +1229,27 @@ function launchDebug(){
  return ok;
 }
 $('debugLaunch').addEventListener('click',launchDebug);
+function updateBossBattleMenu(){
+ const panel=$('bossBattlePanel'),select=$('bossBattleSelect');
+ panel.hidden=G.mode!=='title';
+ $('bossBattleLabel').textContent=localText('ボスバトルモード','BOSS BATTLE MODE');
+ $('bossBattleStart').textContent=localText('対戦開始','FIGHT BOSS');
+ $('bossBattleHelp').textContent=localText('全17体から選択 · 双方無敵の練習戦 · 記録対象外','Choose any of 17 bosses · both invincible · no records');
+ select.setAttribute('aria-label',localText('対戦するボス','Choose boss'));
+ for(const option of Array.from(select.options||[])){
+  const entry=DEBUG_BOSS_ROSTER.find(x=>x.key===option.value);
+  if(entry)option.textContent=String(entry.stage+1).padStart(2,'0')+' · '+bossDisplayName(entry.name);
+ }
+}
+function startBossBattle(){
+ if(G.mode!=='title')return false;
+ const selection=DEBUG_BOSS_ROSTER.find(x=>x.key===($('bossBattleSelect').value||'0:0'));
+ if(!selection)return false;
+ startGame(true);if(G.mode!=='playing')return false;
+ G.debugBossChoice=selection.variant||null;
+ return prepareDebugBoss(selection.stage,selection.risk);
+}
+$('bossBattleStart').addEventListener('click',startBossBattle);
 /* Desktop bonus mode and explicit browser QA preview. Campaign save remains separate. */
 const RUSH_ROSTER=Object.freeze(DEBUG_BOSS_ROSTER.slice().sort((a,b)=>a.stage-b.stage||a.risk-b.risk||a.key.localeCompare(b.key)));
 
@@ -1267,7 +1288,7 @@ function updateRushMenu(){
  const node=$('rushRecordInfo');node.hidden=G.mode!=='title'||!rushAvailable();
  if(!node.hidden)node.textContent=rushRecordText(readRushRecords()[G.difficulty]);
 }
-function rushAvailable(){return window.location.protocol==='starfighter:'||/(?:^|[?&])bossrush=1(?:&|$)/.test(window.location.search||'')}
+function rushAvailable(){return true}
 function prepareRushBoss(){
  const r=G.rush,entry=r&&RUSH_ROSTER[r.index];if(!entry)return false;
  G.stage=entry.stage;G.routeRisk=entry.risk;G.forcedBossVariant=entry.variant||null;
@@ -1462,6 +1483,7 @@ function padMenuItems(context){
    if(debugPlayMode.value==='boss')ids.push('debugBoss');else ids.push('debugStage','debugRoute');
    ids.push('debugLaunch');
   }
+  if(context==='title')ids.push('bossBattleSelect','bossBattleStart');
   if(context==='title'&&rushAvailable())ids.push('bossRushBtn');
   if(context==='title'&&attackAvailable())ids.push('scoreAttackBtn');
   if(context==='title'&&quickHelp.open)ids.push('saveExport','savePrevious','saveImport');
