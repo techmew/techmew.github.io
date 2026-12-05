@@ -820,6 +820,7 @@ function hideOverlay(){
  ui.overlay.classList.add('hidden');
  // Invisible menus must not remain keyboard-focusable during gameplay.
  ui.overlay.inert=true;
+ if(ui.overlay.contains?.(document.activeElement))document.activeElement?.blur?.();
  ui.overlay.setAttribute('aria-hidden','true');
  $('runResult').hidden=true;
 }
@@ -963,7 +964,8 @@ function launchDebug(){
 }
 $('debugLaunch').addEventListener('click',launchDebug);
 function startFreshRun(){seedInput.value='';startGame()}
-function startGame(debugStart=false,resuming=false){const runSeed=chooseSeed();if(runSeed===null)return;clearKeyboard();cancelCombatPresses();G.mode='playing';G.debugMode=debugStart===true;G.debugBossOnly=false;G.debugBossClear=false;G.forcedBossVariant=null;G.debugBossChoice=null;screenPulse=0;$('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');stickX=stickY=0;resetStick();G.time=0;G.total=0;G.stage=0;G.stageTime=0;G.scroll=0;G.spawn=.42;G.ambientTimer=.6;G.eliteSpawned=false;G.routePatrolSpawned=false;G.score=0;G.combo=0;G.comboTime=0;G.lives=0;G.shipLevel=1;G.shipXP=0;G.pulses=1;G.pulseRecharge=0;G.energy=0;G.selected=0;G.levels=[0,0,0,0,0,0];G.pendingUpgrades=[0,0,0,0,0,0];G.shots=[];G.enemies=[];G.bullets=[];G.pickups=[];G.particles=[];G.rings=[];G.boss=null;G.bossDone=false;G.transition=0;G.transitioning=false;G.flowPhase=null;G.shake=0;G.fireTimer=0;G.missileTimer=0;G.beat=0;G.musicTime=0;G.firstInput=false;G.routeRisk=0;G.routeSelected=0;G.routeHistory=[];G.routeOffers=[];G.rewardOffers=[];G.rewardSelected=0;G.rewardHistory=[];G.passives=[0,0,0,0,0,0];G.activeEvent=null;G.eventTriggered=false;G.eventChain=false;G.eventCount=0;G.pendingWave=null;G.waveSerial=0;G.squadAttackCooldown=0;G.aiVolleys=0;G.directorGrace=0;G.directorWaveCount=0;G.runSeed=runSeed;seedStage();resetTerrain();seedLabel.textContent='SEED '+seedHex(G.runSeed);$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');G.driveCharge=0;G.overdrive=0;G.grazes=0;G.maxCombo=0;G.killCount=0;G.trail=[];G.player={x:215,y:337,targetX:215,targetY:337,angle:0,hp:HULL_BASE,maxHp:HULL_BASE,invul:1.6,shield:0,alive:true};p=G.player;for(let i=0;i<120;i++)G.trail.push({x:p.x-i*3.5,y:p.y});TROPHIES.begin(G.debugMode,resuming);showAnnounce('MISSION 01',NAMES[0],SUBS[0],3.5);hideOverlay();beginAudio();tone(440,.25,'sawtooth',.05,620);if(!G.debugMode)saveCheckpoint();updateHud()}
+function startOrContinue(){if(G.mode!=='title')return;if(readCheckpoint())resumeCheckpoint();else startGame()}
+function startGame(debugStart=false,resuming=false){const runSeed=chooseSeed();if(runSeed===null)return;clearKeyboard();cancelCombatPresses();G.mode='playing';G.debugMode=debugStart===true;G.debugBossOnly=false;G.debugBossClear=false;G.forcedBossVariant=null;G.debugBossChoice=null;screenPulse=0;$('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');stickX=stickY=0;resetStick();G.time=0;G.total=0;G.stage=0;G.stageTime=0;G.scroll=0;G.spawn=.42;G.ambientTimer=.6;G.eliteSpawned=false;G.routePatrolSpawned=false;G.score=0;G.combo=0;G.comboTime=0;G.lives=0;G.shipLevel=1;G.shipXP=0;G.pulses=1;G.pulseRecharge=0;G.energy=0;G.selected=0;G.levels=[0,0,0,0,0,0];G.pendingUpgrades=[0,0,0,0,0,0];G.shots=[];G.enemies=[];G.bullets=[];G.pickups=[];G.particles=[];G.rings=[];G.boss=null;G.bossDone=false;G.transition=0;G.transitioning=false;G.flowPhase=null;G.shake=0;G.fireTimer=0;G.missileTimer=0;G.beat=0;G.musicTime=0;G.firstInput=false;G.routeRisk=0;G.routeSelected=0;G.routeHistory=[];G.routeOffers=[];G.rewardOffers=[];G.rewardSelected=0;G.rewardHistory=[];G.passives=[0,0,0,0,0,0];G.activeEvent=null;G.eventTriggered=false;G.eventChain=false;G.eventCount=0;G.pendingWave=null;G.waveSerial=0;G.squadAttackCooldown=0;G.aiVolleys=0;G.directorGrace=0;G.directorWaveCount=0;G.runSeed=runSeed;seedStage();resetTerrain();seedLabel.textContent='SEED '+seedHex(G.runSeed);$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');G.driveCharge=0;G.overdrive=0;G.grazes=0;G.maxCombo=0;G.killCount=0;G.trail=[];G.player={x:215,y:337,targetX:215,targetY:337,angle:0,hp:HULL_BASE,maxHp:HULL_BASE,invul:1.6,shield:0,alive:true};p=G.player;for(let i=0;i<120;i++)G.trail.push({x:p.x-i*3.5,y:p.y});TROPHIES.begin(G.debugMode,resuming);showAnnounce('MISSION 01',NAMES[0],SUBS[0],3.5);hideOverlay();beginAudio();tone(440,.25,'sawtooth',.05,620);if(!G.debugMode&&!resuming)saveCheckpoint();updateHud()}
 function pause(){
  clearKeyboard();cancelCombatPresses();
  if(G.mode==='playing'){
@@ -1048,7 +1050,8 @@ window.addEventListener('keydown',e=>{
  if(e.repeat)return;
  if(k==='p'||k==='escape'){pause();return}
  if(k==='m'){if(e.shiftKey)cycleSoundMix();else ui.sound.click();return}
- if(G.mode==='title'||G.mode==='over'||G.mode==='win'){if(k==='enter'){if(G.mode==='title')startGame();else startFreshRun()}return}
+ if(G.mode==='title'){if(k==='enter')startOrContinue();return}
+ if(G.mode==='over'||G.mode==='win')return;
  if(G.mode==='reward'){if(k==='1'||k==='2'||k==='3')chooseReward(Number(k)-1);if(k==='arrowleft'||k==='arrowright')selectRewardCard((G.rewardSelected+(k==='arrowright'?1:2))%3);if(k==='enter')chooseReward(G.rewardSelected);return}
  if(G.mode==='route'){if(k==='1'||k==='2')chooseRoute(Number(k)-1);if(k==='arrowleft'||k==='arrowright')selectRouteCard(1-G.routeSelected);if(k==='enter')chooseRoute(G.routeSelected);return}
  if(!playing)return;
@@ -1106,8 +1109,8 @@ function pollGamepad(){
  const pressed=i=>buttons[i]&&!gpState.buttons[i];
  if(pressed(9)){
   if(G.mode==='playing'||G.mode==='paused')pause();
-  else if(G.mode==='title')startGame();
-  else if(G.mode==='over'||G.mode==='win')startFreshRun();
+  else if(G.mode==='title')startOrContinue();
+  // Result screens require explicit activation of retry controls.
  }else if(G.mode==='playing'){
   if(pressed(0))equip(manualUpgradeToken);
   if(pressed(1))pulse();
@@ -1122,10 +1125,9 @@ function pollGamepad(){
   }
   if(debugPlayMode.value==='stage'&&(pressed(12)||pressed(13)))debugRoute.value=pressed(13)?'1':'0';
   if(pressed(3))launchDebug();
-  else if(pressed(0)){if(G.mode==='paused')pause();else startGame()}
+  else if(pressed(0)){if(G.mode==='paused')pause();else startOrContinue()}
  }else if(G.mode==='paused'&&pressed(0))pause();
- else if(G.mode==='title'&&pressed(0))startGame();
- else if((G.mode==='over'||G.mode==='win')&&pressed(0))startFreshRun();
+ else if(G.mode==='title'&&pressed(0))startOrContinue();
  gpState.buttons=buttons;
 }
 window.addEventListener('gamepadconnected',()=>{/* connected controller detected by next poll */});
@@ -2235,7 +2237,7 @@ const motion=cl(Math.hypot(p.x-ox,p.y-oy)/Math.max(dt,.001)/420,0,1);
 const visualBlend=1-Math.exp(-dt*12);
 p.visualMotion=cl((p.visualMotion||0)*(1-visualBlend)+motion*visualBlend,0,1);
 p.hitFlash=Math.max(0,(p.hitFlash||0)-dt);
-advanceTerrain(dt);
+advanceTerrain(dt);if(G.mode!=='playing')return;
 G.trail.unshift({x:p.x,y:p.y});if(G.trail.length>140)G.trail.length=140;
 if(Math.random()>.1)G.particles.push({x:p.x-37,y:p.y+R(-7,7),vx:-R(165,330),vy:R(-30,30),life:R(.15,.4),maxLife:.4,size:R(2,5),color:Math.random()>.4?'#30e6ff':'#ffce77',glow:true});
 G.fireTimer-=dt;if(G.fireTimer<=0){playerFire();G.fireTimer=(G.levels[2]>0?.22:.165)*(G.overdrive>0?.59:1)*Math.pow(.88,passiveRank(0))}
@@ -2271,7 +2273,7 @@ if(e.elite){
 if(e.aiWarn>0){e.aiWarn-=dt;if(e.aiWarn<=0&&e.hp>0&&e.x<W-35&&e.x>100){fireEnemy(e,{x:e.aiAimX,y:e.aiAimY});e.fire=Math.max(e.fire,1.35)}}
 if(e.aiWarn<=0&&!terrainApproaching())coordinateVolley(e);
 e.fire-=dt;
-if(e.aiWarn<=0&&!terrainApproaching()&&e.fire<0&&e.x<W-35&&e.x>80){if(!EXTRA?.trigger(e,p))fireEnemy(e);e.fire=Math.max(.9,(GR(e.type==='turret'?1.15:1.65,e.type==='turret'?1.65:2.65)-G.stage*.065 )*routeProfile().fireInterval*(G.directorGrace>0?1.22:1)*(1-.35*(e.combatTier||0))*difficultyProfile().enemyFire)}if(circleHit(p.x,p.y,18,e.x,e.y,EXTRA?.stats[e.type]?.ship??(e.type==='tank'||e.type==='carrier'?36:21)))hitPlayer(1);if(e.x<-140){G.enemies.splice(i,1);continue}if(e.hp<=0){destroyEnemy(i);continue}}
+if(e.aiWarn<=0&&!terrainApproaching()&&e.fire<0&&e.x<W-35&&e.x>80){if(!EXTRA?.trigger(e,p))fireEnemy(e);e.fire=Math.max(.9,(GR(e.type==='turret'?1.15:1.65,e.type==='turret'?1.65:2.65)-G.stage*.065 )*routeProfile().fireInterval*(G.directorGrace>0?1.22:1)*(1-.35*(e.combatTier||0))*difficultyProfile().enemyFire)}if(circleHit(p.x,p.y,18,e.x,e.y,EXTRA?.stats[e.type]?.ship??(e.type==='tank'||e.type==='carrier'?36:21)))hitPlayer(1);if(G.mode!=='playing')return;if(e.x<-140){G.enemies.splice(i,1);continue}if(e.hp<=0){destroyEnemy(i);continue}}
 let b=G.boss;if(b){
 refreshBossStrength(b);
 const practice=invulnerablePracticeBoss();
@@ -2315,7 +2317,8 @@ if(G.stage===7&&b.phase===1&&(practice?practiceCycle>=36:b.hp<=b.maxHp*.32)){
 }
 if(b.charge>0){b.charge-=dt;if(b.charge<=0){b.beam=.62;screenPulse=.2;tone(105,.4,'sawtooth',.07,-70)}}
 if(b.beam>0){b.beam-=dt;if(p.x<b.x-75&&Math.abs(p.y-b.beamY)<27)hitPlayer(1)}
-bossMoveStep(b,dt);
+if(G.mode!=='playing')return;
+bossMoveStep(b,dt);if(G.mode!=='playing')return;
  if(b.reactiveShield>0){
   b.reactiveShield=Math.max(0,b.reactiveShield-dt);
   if(b.reactiveShield===0){
@@ -2337,6 +2340,7 @@ bossMoveStep(b,dt);
  }
  b.fire-=dt*(practice?1.25:1.22*difficultyProfile().bossTempo);if(b.fire<=0)bossAttack(b);
 if(circleHit(p.x,p.y,19,b.x-80,b.y,75))hitPlayer(1);
+if(G.mode!=='playing')return;
 if(!practice&&b.hp<=0){explosion(b.x-60,b.y,170);wreckFragments({x:b.x-60,y:b.y,type:'boss',phase:b.t});emit(b.x,b.y,180,'#ffe3a6',800);addScore(12000*(G.stage+1));stageClear()}
 }
 for(let i=G.shots.length-1;i>=0;i--){const s=G.shots[i];s.px=s.x;s.py=s.y;s.life-=dt;if(s.kind==='drone')steerDrone(s,dt);if(s.kind==='missile'){let target=G.boss||G.enemies.filter(e=>e.x>s.x-30).sort((a,b)=>len(a.x-s.x,a.y-s.y)-len(b.x-s.x,b.y-s.y))[0];if(target){const a=Math.atan2(target.y-s.y,target.x-s.x);s.vx+=(Math.cos(a)*550-s.vx)*Math.min(1,dt*2.9);s.vy+=(Math.sin(a)*550-s.vy)*Math.min(1,dt*2.9)}else{s.vx+=(650-s.vx)*dt;s.vy*=.96}if(Math.random()>.25)G.particles.push({x:s.x-7,y:s.y,vx:-90,vy:R(-25,25),life:.3,maxLife:.3,size:3,color:'#ffbd6e',glow:true})}s.x+=s.vx*dt;s.y+=s.vy*dt;
@@ -2355,7 +2359,7 @@ if(!gone&&G.boss&&circleHit(s.x,s.y,7,G.boss.x-53,G.boss.y,G.stage>=2?110:100)&&
 }
 if(gone||s.x>W+160||s.y<-80||s.y>H+100||s.life<=0)G.shots.splice(i,1)}
 for(let i=G.bullets.length-1;i>=0;i--){const a=G.bullets[i];a.px=a.x;a.py=a.y;if(a.curve){const q=a.curve*dt,co=Math.cos(q),si=Math.sin(q),vx=a.vx;
- a.vx=vx*co-a.vy*si;a.vy=vx*si+a.vy*co;}a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt*(terrainApproaching()?2.2:1);if(circleHit(a.x,a.y,a.size,p.x,p.y,16)){hitPlayer(a.damage);ring(a.x,a.y,27,'#ffc391',.3);G.bullets.splice(i,1);continue}if(!a.grazed&&p.invul<=0&&circleHit(a.x,a.y,a.size,p.x,p.y,53)){a.grazed=true;G.grazes++;if(G.grazes>=20)unlockMedal('graze');G.score+=60;chargeDrive(5);emit(a.x,a.y,2,'#f8e9a5',40);if(G.grazes%10===0)showToast('GRAZE BONUS × '+G.grazes)}if(a.x<-35||a.x>W+35||a.y<-35||a.y>H+35||a.life<=0)G.bullets.splice(i,1)}
+ a.vx=vx*co-a.vy*si;a.vy=vx*si+a.vy*co;}a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt*(terrainApproaching()?2.2:1);if(circleHit(a.x,a.y,a.size,p.x,p.y,16)){hitPlayer(a.damage);if(G.mode!=='playing')return;ring(a.x,a.y,27,'#ffc391',.3);G.bullets.splice(i,1);continue}if(!a.grazed&&p.invul<=0&&circleHit(a.x,a.y,a.size,p.x,p.y,53)){a.grazed=true;G.grazes++;if(G.grazes>=20)unlockMedal('graze');G.score+=60;chargeDrive(5);emit(a.x,a.y,2,'#f8e9a5',40);if(G.grazes%10===0)showToast('GRAZE BONUS × '+G.grazes)}if(a.x<-35||a.x>W+35||a.y<-35||a.y>H+35||a.life<=0)G.bullets.splice(i,1)}
 for(let i=G.pickups.length-1;i>=0;i--){const q=G.pickups[i];q.t+=dt;q.x+=q.vx*dt;q.y+=Math.sin(q.t*2+q.phase)*17*dt;if(len(q.x-p.x,q.y-p.y)<pickupMagnetRadius()){const a=Math.atan2(p.y-q.y,p.x-q.x);q.x+=Math.cos(a)*pickupPullSpeed()*dt;q.y+=Math.sin(a)*pickupPullSpeed()*dt}if(circleHit(q.x,q.y,19,p.x,p.y,22)){if(q.type==='elite'){G.pulses=Math.min(5,G.pulses+1);showToast('RARE · NOVA +1')}else if(q.type==='pulse'){G.pulses=Math.min(5,G.pulses+1);showToast('NOVA +1')}else{advancePowerMeter(1);TROPHIES.event('capsules',1);showToast('POWER '+G.energy+'/6')}emit(q.x,q.y,15,'#fffba6',155);tone(510,.15,'triangle',.055,380);G.pickups.splice(i,1)}else if(q.x<-40)G.pickups.splice(i,1)}
 for(let i=G.particles.length-1;i>=0;i--){const q=G.particles[i];q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=Math.pow(.12,dt);q.vy*=Math.pow(.16,dt);if(q.kind==='shard')q.rot+=q.spin*dt;if(q.life<=0)G.particles.splice(i,1)}if(G.particles.length>620)G.particles.splice(0,G.particles.length-620);
 for(let i=G.rings.length-1;i>=0;i--){const r=G.rings[i];r.t+=dt;r.r=r.max*(r.t/r.life);if(r.t>=r.life)G.rings.splice(i,1)}
