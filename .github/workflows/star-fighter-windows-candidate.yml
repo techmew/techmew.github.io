@@ -1,4 +1,5 @@
 name: STAR FIGHTER Windows candidate
+# Retry after fixing Windows archive compatibility.
 on:
   workflow_dispatch:
   push:
