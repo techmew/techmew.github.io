@@ -1,0 +1,22 @@
+# Dedicated configuration for the existing STAR FIGHTER buyer service only.
+services:
+  - type: web
+    name: techmew-star-fighter
+    runtime: node
+    repo: https://github.com/techmew/techmew.github.io
+    branch: main
+    region: singapore
+    plan: free
+    autoDeployTrigger: off
+    buildCommand: cd games/star-fighter && node --test mobile-sale/qa.cjs
+    startCommand: node games/star-fighter/mobile-sale/server.cjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SF_LICENSE_KEY
+        generateValue: true
+      - key: SF_ADMIN_KEY
+        generateValue: true
