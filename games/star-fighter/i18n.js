@@ -167,7 +167,6 @@ routeHelp:"PC: 1 / 2 · Mobile: tap to choose",
   [".upgrade[data-up=\"4\"] > small","weapon4"],
   [".upgrade[data-up=\"5\"] > small","weapon5"],
   ['.difficulty-choice > span','difficulty'],
-  ['.language-choice > span','localeLabel'],
   ['#difficultySelect option[value="easy"]','easy'],
   ['#difficultySelect option[value="normal"]','normal'],
   ['#difficultySelect option[value="hard"]','hard'],
@@ -192,8 +191,10 @@ routeHelp:"PC: 1 / 2 · Mobile: tap to choose",
  function t(key){return dictionary[locale]?.[key]||dictionary.en[key]||key}
  function apply(){
   root.lang=locale;
-  const select=$('#sfLanguageSelect');
-  if(select)select.value=locale;
+  for(const code of ['ja','en']){
+   const button=$('#lang-'+code);
+   if(button)button.setAttribute('aria-pressed',String(code===locale));
+  }
   for(const [selector,key] of staticText){
    const node=$(selector);if(!node)continue;
    if(!originals.has(node))originals.set(node,node.textContent);
@@ -229,8 +230,10 @@ routeHelp:"PC: 1 / 2 · Mobile: tap to choose",
   window.dispatchEvent(new Event('starfighter:locale'));
   return true;
  }
- const picker=$('#sfLanguageSelect');
- if(picker)picker.addEventListener('change',event=>set(event.target.value));
+ for(const code of ['ja','en']){
+  const button=$('#lang-'+code);
+  if(button)button.addEventListener('click',()=>set(code));
+ }
  apply();
  window.StarFighterLocale={get:()=>locale,set,t,apply};
 })();
