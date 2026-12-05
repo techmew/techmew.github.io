@@ -58,7 +58,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }));
  };
  let frame=null,clock=0;
- const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={readRushRecords,recordRush,RUSH_RECORD_KEY,startRush,prepareRushBoss,RUSH_ROSTER,gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
+ const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={startAttack,readAttackRecords,ATTACK_RECORD_KEY,ATTACK_SEED,readRushRecords,recordRush,RUSH_RECORD_KEY,startRush,prepareRushBoss,RUSH_ROSTER,gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
  assert(hooked!==gameSource,'cannot attach QA hooks');
  new Function('window','document','localStorage','performance','requestAnimationFrame','navigator','Event',hooked)(
   window,document,storage,{now:()=>clock},fn=>{frame=fn},navigatorMock,class{constructor(type){this.type=type}});
@@ -234,11 +234,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-17'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-18'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-17'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-17'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-18'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-18'),'internationalization script loaded');
   ok(['resultEquipmentLabel','resultAbilitiesLabel','resultRouteLabel','resultRewardLabel','saveHelp'].every(id=>htmlSource.includes('id="'+id+'"')),'real HTML includes explicit localization targets');
   ok(htmlSource.includes('id="lang-ja"')&&htmlSource.includes('id="lang-en"')&&!htmlSource.includes('sfLanguageSelect'),'two direct language buttons replace dropdown');
   ok(cssSource.includes('.language-choice button[aria-pressed="true"]'),'active language visually highlighted');
@@ -1798,7 +1798,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
    ok(htmlSource.includes('id="gamepadStatus"')&&htmlSource.includes('STARTで開始'),'gamepad UI status and instructions');
    ok(cssSource.includes('.debug-panel[hidden]')&&cssSource.includes('.debug-status[hidden]'),'debug hidden styles');
    ok(gameSource.includes("if(G.debugMode||p.invul>0||G.mode!=='playing')return"),'debug bypasses every hitPlayer path');
-   ok(gameSource.includes("if(G.debugMode||G.rush||!['playing','route','reward'].includes(G.mode))return"),'debug never writes checkpoints');
+   ok(gameSource.includes("if(G.debugMode||G.rush||G.attack||!['playing','route','reward'].includes(G.mode))return"),'debug never writes checkpoints');
    ok(gameSource.includes("if(!G.debugMode&&G.score>G.best)"),'debug cannot write best score');
   }
   // Standard mode still cannot open diagnostic by title taps during gameplay.
@@ -2554,6 +2554,27 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok(q.readRushRecords()[other].score===123&&q.readRushRecords()[other].clearMs===null&&q.readRushRecords()[mode].cleared===17,'difficulty records separate');
   ok(Object.keys(q.readRushRecords({getItem:()=>'{bad'})).length===0,'corrupt record safely ignored');
   ev('titleReturnBtn','click');window.location.search='';ev('startBtn','click');ok(!G.rush&&G.stage===0,'campaign remains playable');
+ }
+ // Fixed seed score attack: time limit, retry, persistence and isolation.
+ {
+  ev('titleReturnBtn','click');
+  const keys=['star_fighter_checkpoint_v1','star_fighter_medals_v1','star_fighter_trophies_v1','star_fighter_best',q.RUSH_RECORD_KEY];
+  const before=JSON.stringify(keys.map(k=>storageData.get(k)));
+  ok(!q.startAttack(),'score attack preview gated');
+  window.location.search='?scoreattack=1';ok(q.startAttack()&&G.attack&&G.runSeed===q.ATTACK_SEED&&!G.debugMode,'fixed seed attack starts');
+  ok(G.attack.remaining===180&&G.levels.every(x=>x===1)&&G.pulses===3,'three minute starter build');
+  ok(el('difficultySelect').disabled&&!q.setDifficulty('hard'),'attack difficulty locked');
+  q.update(.02);const time=G.attack.remaining;q.pause();ok(G.mode==='paused'&&G.attack.remaining===time,'pause preserves challenge clock');q.pause();
+  G.score=1250;G.attack.remaining=.01;q.update(.02);
+  ok(G.mode==='win'&&G.attack.reason==='time'&&G.attack.remaining===0,'timer ends challenge');
+  const mode=G.difficulty;ok(q.readAttackRecords()[mode].score===1250,'attack record saved');
+  ok(JSON.stringify(keys.map(k=>storageData.get(k)))===before,'attack leaves campaign and rush saves untouched');
+  ev('startBtn','click');ok(G.attack&&G.runSeed===q.ATTACK_SEED&&G.attack.remaining===180,'retry identical seed');
+  G.score=12;G.player.hp=1;G.player.shield=0;G.player.invul=0;q.hitPlayer(1);ok(G.mode==='over'&&G.attack.reason==='lost','attack can lose');
+  ok(q.readAttackRecords()[mode].score===1250,'lower score never replaces best');
+  ev('titleReturnBtn','click');ok(!G.attack&&el('attackRecordInfo').textContent.includes('1,250'),'title personal best shown');
+  ok(!el('difficultySelect').disabled,'title difficulty restored');
+  window.location.search='';ev('startBtn','click');ok(!G.attack&&!G.rush&&G.mode==='playing','normal campaign unaffected');
  }
  assert(stats.types.size>=13,'too few wave variants');
  return {...stats,types:stats.types.size,uniqueSeeds:seeds.length,audioStarts:audioStats.starts,
