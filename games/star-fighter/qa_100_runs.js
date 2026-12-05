@@ -58,7 +58,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }));
  };
  let frame=null,clock=0;
- const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
+ const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
  assert(hooked!==gameSource,'cannot attach QA hooks');
  new Function('window','document','localStorage','performance','requestAnimationFrame','navigator',hooked)(
   window,document,storage,{now:()=>clock},fn=>{frame=fn},navigatorMock);
@@ -199,6 +199,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok(node('title').textContent==='STAR FIGHTER | Side-scrolling arcade shooter','English document title');
   ok(node('meta[name="description"]').getAttribute('content').includes('17 boss variants'),'English document description');
   ok(node('#saveHelp').textContent.includes('Clearing site data'),'English save limitation explained');
+  ok(node('#saveExport').textContent==='Export save'&&node('#saveImportLabel').textContent==='Import save','English portable save controls');
   ok(node('#game').getAttribute('aria-label')==='Side-scrolling shooter','English canvas aria');
   ok(node('#sidePulseBtn > span').textContent==='NOVA','English NOVA caption');
   ok(node('.upgrade[data-up="5"] > small').textContent==='Barrier','English shield description');
@@ -233,11 +234,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-11'),'cache-bust game JS');
-  ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261204-1'),'trophies loaded before game');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-12'),'cache-bust game JS');
+  ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-11'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-11'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-12'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-12'),'internationalization script loaded');
   ok(['resultEquipmentLabel','resultAbilitiesLabel','resultRouteLabel','resultRewardLabel','saveHelp'].every(id=>htmlSource.includes('id="'+id+'"')),'real HTML includes explicit localization targets');
   ok(htmlSource.includes('id="lang-ja"')&&htmlSource.includes('id="lang-en"')&&!htmlSource.includes('sfLanguageSelect'),'two direct language buttons replace dropdown');
   ok(cssSource.includes('.language-choice button[aria-pressed="true"]'),'active language visually highlighted');
@@ -907,6 +908,22 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  G.levels=[0,0,0,0,0,0];G.eventCount=0;G.grazes=0;G.maxCombo=0;G.killCount=0;G.score=0;G.runSeed=123;
  q.saveCheckpoint('sector');const saved=q.readCheckpoint();
  ok(JSON.stringify(saved?.passives)===JSON.stringify(G.passives),'passive checkpoint');
+ {
+  const raw=JSON.stringify(q.snapshotSave()),parsed=JSON.parse(raw);
+  ok(q.validateTransfer(raw)['star_fighter_checkpoint_v1']===JSON.stringify(saved),'portable checkpoint validates');
+  ok(Object.keys(parsed.data).length===8,'all eight save keys included');
+  const mkStore=()=>{const data=new Map([['unrelated','keep'],['star_fighter_best','42']]);return {data,getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}};
+  const dest=mkStore();q.applyTransfer(raw,dest);
+  ok(JSON.stringify(q.snapshotSave(dest))===raw,'portable round trip');
+  ok(dest.getItem('unrelated')==='keep','unrelated storage preserved');
+  ok(JSON.parse(dest.getItem(q.TRANSFER_BACKUP)).data.star_fighter_best==='42','preimport backup retained');
+  const rejects=[{...parsed,version:2},{...parsed,data:{...parsed.data,evil:'x'}},{...parsed,data:{...parsed.data,star_fighter_best:'NaN'}},{...parsed,data:{...parsed.data,star_fighter_trophies_v1:'{}'}},{...parsed,data:{...parsed.data,star_fighter_checkpoint_v1:'{}'}},{...parsed,data:{...parsed.data,star_fighter_locale_v1:'xx'}}];
+  for(const invalid of rejects){const before=JSON.stringify([...dest.data]);let failed=false;try{q.applyTransfer(JSON.stringify(invalid),dest)}catch(_){failed=true}ok(failed&&JSON.stringify([...dest.data])===before,'invalid import never mutates storage')}
+  const broken=mkStore(),set=broken.setItem;let once=true;broken.setItem=(k,v)=>{if(k==='star_fighter_medals_v1'&&once){once=false;throw Error('quota')}set(k,v)};
+  const before=JSON.stringify(q.snapshotSave(broken));let failed=false;try{q.applyTransfer(JSON.stringify({...parsed,data:{...parsed.data,star_fighter_medals_v1:JSON.stringify({unlocked:[],active:''})}}),broken)}catch(_){failed=true}
+  ok(failed&&JSON.stringify(q.snapshotSave(broken))===before,'write failure rolls back save');
+  ok(q.readCheckpoint('{}')===null&&q.readCheckpoint()!==null,'invalid imported checkpoint never deletes live checkpoint');
+ }
  const legacy={...saved};delete legacy.passives;delete legacy.pendingUpgrades;
  storage.setItem('star_fighter_checkpoint_v1',JSON.stringify(legacy));
  ok(q.readCheckpoint()?.passives===undefined,'old checkpoint accepted');
