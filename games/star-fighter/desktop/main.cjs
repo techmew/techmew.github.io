@@ -12,11 +12,17 @@ let win=null,quitting=false;
 const packagedGame=path.join(__dirname,'game');
 const gameRoot=fs.existsSync(path.join(packagedGame,'index.html'))?packagedGame:path.resolve(__dirname,'..');
 let smokeTimer=null;
-function smokeExit(code){clearTimeout(smokeTimer);app.exit(code)}
+const qaDir=smoke&&process.env.SF_QA_DIR?path.resolve(process.env.SF_QA_DIR):null;
+if(qaDir)fs.mkdirSync(qaDir,{recursive:true});
+function qaLog(message){if(qaDir)try{fs.appendFileSync(path.join(qaDir,'renderer.log'),new Date().toISOString()+' '+String(message)+'\n')}catch(_){}}
+function smokeExit(code){qaLog('exit '+code);clearTimeout(smokeTimer);app.exit(code)}
+async function qaCapture(wc,name){if(!qaDir)return;const shot=await wc.capturePage();fs.writeFileSync(path.join(qaDir,name+'.png'),shot.toPNG())}
 async function smokeRenderer(wc){
  try{
+  qaLog('renderer loaded '+wc.getURL());
+  await qaCapture(wc,'01-title');
   const result=await wc.executeJavaScript(`(async()=>{
-   const el=id=>document.getElementById(id), check=(ok,msg)=>{if(!ok)throw Error(msg)};
+   const el=id=>document.getElementById(id), check=(ok,msg)=>{console.log('SFQA '+msg+' '+Boolean(ok));if(!ok)throw Error(msg)};
    check(location.protocol==='starfighter:','custom origin');
    check(el('game')?.getContext('2d'),'canvas');
    check(el('overlay')?.dataset.state==='title','title initialized');
@@ -36,8 +42,10 @@ async function smokeRenderer(wc){
    check(el('overlay').classList.contains('hidden')&&el('bossName').textContent.includes('BATTLE CRUISER'),'ordered boss mode starts');
    check(localStorage.getItem('star_fighter_checkpoint_v1')===checkpoint,'boss mode preserves campaign checkpoint');
    check(!!localStorage.getItem('star_fighter_boss_mode_checkpoint_v1'),'boss mode checkpoint saved');
-   const deadline=Date.now()+11000;
-   while(Date.now()<deadline&&!(parseFloat(el('bossBar').style.width)<99.9))await new Promise(resolve=>setTimeout(resolve,200));
+   let frames=0;let active=true;const count=()=>{frames++;if(active)requestAnimationFrame(count)};requestAnimationFrame(count);
+   const deadline=Date.now()+22000;
+   while(Date.now()<deadline&&!(parseFloat(el('bossBar').style.width)<99.9))await new Promise(resolve=>setTimeout(resolve,250));
+   active=false;console.log('SFQA boss HP '+el('bossBar').style.width+' frames '+frames+' hull '+el('durabilityFill').style.width+' visibility '+document.visibilityState);
    check(parseFloat(el('bossBar').style.width)<99.9,'actual player fire reduces boss HP');
    el('sidePauseBtn').click();el('titleReturnBtn').click();
    check(!el('bossBattlePanel').hidden&&!el('bossContinueBtn').disabled,'boss mode continue available');
@@ -45,8 +53,9 @@ async function smokeRenderer(wc){
    check(el('overlay').classList.contains('hidden')&&el('bossName').textContent.includes('BATTLE CRUISER'),'boss mode resumes');
    return true;
   })()`);
+  await qaCapture(wc,'02-boss-mode');
   smokeExit(result===true?0:1);
- }catch(error){console.error('STAR FIGHTER smoke test failed:',error);smokeExit(1)}
+ }catch(error){qaLog(error.stack||error);try{await qaCapture(wc,'failure')}catch(_){}console.error('STAR FIGHTER smoke test failed:',error);smokeExit(1)}
 }
 function response(body,status,type='text/plain; charset=utf-8'){
  return new Response(body,{status,headers:{'Content-Type':type,'Content-Security-Policy':CSP,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'}});
@@ -70,16 +79,17 @@ function createWindow(){
  wc.on('will-navigate',(event,url)=>{if(!isEntry(url))event.preventDefault()});
  wc.on('will-redirect',(event,url)=>{if(!isEntry(url))event.preventDefault()});
  wc.on('will-attach-webview',event=>event.preventDefault());
- window.once('ready-to-show',()=>{if(!smoke)window.show()});
+ window.once('ready-to-show',()=>window.show());
  if(smoke){
-  smokeTimer=setTimeout(()=>smokeExit(2),30000);
-  wc.once('did-finish-load',()=>smokeRenderer(wc));
-  wc.once('did-fail-load',()=>smokeExit(1));
+  wc.on('console-message',(_event,details,...legacy)=>qaLog(typeof details==='object'?details.message:legacy[0]));
+  smokeTimer=setTimeout(()=>smokeExit(2),55000);
+  wc.once('did-finish-load',async()=>{window.show();window.focus();await new Promise(resolve=>setTimeout(resolve,350));smokeRenderer(wc)});
+  wc.once('did-fail-load',(_event,code,desc)=>{qaLog('load error '+code+' '+desc);smokeExit(1)});
  }
  window.on('closed',()=>{if(win===window)win=null});
  wc.on('render-process-gone',(_event,details)=>{
   if(quitting||details.reason==='clean-exit'||window.isDestroyed())return;
-  if(smoke){smokeExit(1);return}
+  if(smoke){qaLog('renderer gone '+JSON.stringify(details));smokeExit(1);return}
   const choice=dialog.showMessageBoxSync(window,{type:'warning',title:'STAR FIGHTER',message:'Game process stopped. / ゲームが停止しました。',detail:'Restart from the last saved checkpoint. / 最後の保存地点から再開できます。',buttons:['Restart / 再起動','Exit / 終了'],defaultId:0,cancelId:1});
   if(choice===0)window.loadURL(ENTRY).catch(()=>app.quit());else app.quit();
  });
