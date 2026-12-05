@@ -47,3 +47,6 @@ The paid trial is not a final release. Publish only a tested package with accura
 
 ## Mobile bundle publication gate
 Do not advertise mobile access as available before the HTTPS buyer service passes physical Android/iOS testing. Once verified, disclose manual access-code delivery timing, supported browsers, separate save origins and the actual shop support channel. Windows ZIP is delivered via the store. The buyer code is issued privately after order verification, not included as a shared code in the ZIP.
+
+## 2026-12-06 JST — automatic mobile delivery (supersedes previous manual fulfillment plan)
+BOOTH 300円の同一有料商品にWindows ZIPと販売者専用ページからダウンロードした STAR-FIGHTER-MOBILE.txt を登録。購入後BOOTHが自動配布し、購入者はファイルのリンクを開くかコードを入力して開始。購入ごとの販売者対応不要。個別認証発行ではなく共有コード方式、再配布防止は保証不可。個別発行は予備手段。購入者ファイルは非公開、GitHubや商品公開説明欄にコードを掲載しない。Render修正コード・QA commit 0447b0a2b53244c485c40962708260a12787e641、ビルド内HTTP試験2/2 PASS。実機スマホとBOOTHの実購入試験、商品公開、ライセンス確認は未完。海外販売についても決済後のファイル配布方式を利用できるが、itch.io公式購入照合は未実装。既存公開版は変更しない。
