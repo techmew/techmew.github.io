@@ -8,6 +8,8 @@
  const dictionary={
   'ja':{},
   'en':{
+   saveTransferHelp:'Export a JSON file and import it on another device or Windows edition. Import replaces current progress.',
+   saveExport:'Export save',savePrevious:'Export pre-import backup',saveImportLabel:'Import save',
    pageTitle:'STAR FIGHTER | Side-scrolling arcade shooter',
    saveHelp:'Saves: Checkpoints, medals and trophies are stored in this browser. Clearing site data or moving to another device may remove or leave behind your progress.',
    resultEquipment:"Equipment",
@@ -106,6 +108,7 @@ routeHelp:"PC: 1 / 2 · Mobile: tap to choose",
  const staticText=[
   ['title','pageTitle'],
   ['#saveHelp','saveHelp'],
+  ['#saveTransferHelp','saveTransferHelp'],['#saveExport','saveExport'],['#savePrevious','savePrevious'],['#saveImportLabel','saveImportLabel'],
 [".reward-heading > strong","rewardChoose"],
 [".reward-heading > span:not(.passive-owned)","rewardNext"],
 ["#rewardCard0 > em","rewardTake1"],
