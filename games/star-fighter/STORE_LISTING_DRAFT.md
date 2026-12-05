@@ -42,3 +42,8 @@ ZIPをすべて展開しSTAR-FIGHTER.exeを起動してください。必要OS�
 - [ ] Owner supplies support contact and approves price, refund terms, sales scope, publishing and platform account/tax requirements.
 
 The paid trial is not a final release. Publish only a tested package with accurate limitations and a working support channel.
+
+2026-12-05: 300円セット販売に向けて mobile-sale/ にNode.js 22の購入者専用サーバー・暗号学的署名付き個別コード発行CLI・コード無効化・認証済みゲーム配信・HTTP統合試験を追加。BOOTH/itch.io購入を販売者が確認後、個別コードを送付する手動方式。自動購入照合なし。CI 47509796623 初期統合試験PASS。専用HTTPSホストと実機Android/iOS確認は未完。Supabase既存プロジェクトは別用途かつ停止中のため未変更。Render接続・公開先確定・販売者サポート設定が必要。無料公開版・他サイト・開発タスクは変更していない。現行の公開履歴は回収不可、将来の販売版資産は非公開で管理すること。
+
+## Mobile bundle publication gate
+Do not advertise mobile access as available before the HTTPS buyer service passes physical Android/iOS testing. Once verified, disclose manual access-code delivery timing, supported browsers, separate save origins and the actual shop support channel. Windows ZIP is delivered via the store. The buyer code is issued privately after order verification, not included as a shared code in the ZIP.
