@@ -58,7 +58,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }));
  };
  let frame=null,clock=0;
- const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
+ const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
  assert(hooked!==gameSource,'cannot attach QA hooks');
  new Function('window','document','localStorage','performance','requestAnimationFrame','navigator',hooked)(
   window,document,storage,{now:()=>clock},fn=>{frame=fn},navigatorMock);
@@ -152,7 +152,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   for(let stage=0;stage<7;stage++)for(let risk=0;risk<2;risk++)names.push(q.routeOffer(stage,risk));
   window.StarFighterLocale={get:()=> 'en',apply(){}};
   for(const route of names){
-   for(const label of [route.name,route.threat,route.bonus,route.event.name,route.event.short])ok(!/[ぁ-んァ-ン一-龯]/.test(q.displayText(label)),'English flight gate label '+label);
+   for(const label of [route.name,route.threat,route.bonus,route.event.name,route.event.short,route.desc,route.event.desc])ok(!/[ぁ-んァ-ン一-龯]/.test(q.displayText(label)),'English flight gate label '+label);
   }
   ok(q.displayText('高速給弾 Lv2')==='Rapid Feed Lv2','passive rank translation');
   ok(q.displayText('BOOST 無料強化券')==='BOOST Free Upgrade','weapon ticket translation');
@@ -210,11 +210,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261204-6'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-7'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261204-1'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261204-6'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261204-6'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-7'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-7'),'internationalization script loaded');
   ok(htmlSource.includes('id="sfLanguageSelect"'),'language selector in header');
   ok(gameSource.includes('starfighter:locale')&&gameSource.includes("StarFighterLocale?.get()==='en'"),'dynamic title and result translation');
   if(localeSource){
@@ -1233,6 +1233,10 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok((map.match(/class="map-edge /g)||[]).length===26,'R2 map links '+stage+'/'+risk);
   ok((map.match(/class="map-node complete/g)||[]).length===stage,'R2 completed route '+stage+'/'+risk);
   if(stage<7)ok(map.includes(G.routeOffers[0].name)&&map.includes(G.routeOffers[1].name),'R2 map choices '+stage+'/'+risk);
+  const beforeLocale=JSON.stringify(G.routeHistory);window.StarFighterLocale={get:()=> 'en',apply(){}};
+  q.renderRouteMap();ok(!/[ぁ-んァ-ン一-龯]/.test(el('routeMap').innerHTML),'English route map '+stage+'/'+risk);
+  if(stage<7){q.renderRouteCards();for(const id of ['routeHeading','routeSafeName','routeSafeDesc','routeSafeBonus','routeRiskName','routeRiskDesc','routeRiskBonus'])ok(!/[ぁ-んァ-ン一-龯]/.test(el(id).textContent),'English route card '+id+' '+stage+'/'+risk);for(const id of ['routeSafe','routeRisk'])ok(!/[ぁ-んァ-ン一-龯]/.test(el(id).title),'English event title '+id);}
+  delete window.StarFighterLocale;q.renderRouteMap();ok(el('routeMap').innerHTML.includes('現在地'),'Japanese map restored');ok(JSON.stringify(G.routeHistory)===beforeLocale,'map localization preserves saved route history');
   q.spawnBoss();ok(!!G.boss&&G.boss.name,'R2 boss after resume '+stage+'/'+risk);
   G.boss=null;G.bullets=[];G.shots=[];
  }
