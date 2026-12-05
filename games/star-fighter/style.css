@@ -828,3 +828,25 @@ html,body{overscroll-behavior:none}
 #shell .language-choice{display:flex;align-items:center;gap:4px;font-weight:700;white-space:nowrap;font-size:clamp(9px,1vw,12px)}
 #shell .language-choice select{border:1px solid #4f8eae;border-radius:6px;background:#0b2942;color:#eefaff;font:inherit;padding:4px 5px;max-width:95px;min-height:30px}
 @media(max-width:480px){#shell .language-choice>span{display:none}#shell .language-choice select{max-width:74px;font-size:10px;padding:3px}}
+
+/* Desktop title: eliminate the visible inner scrollbar and reduce unnecessary
+   vertical space. Keep wheel/keyboard scrolling for expanded help/debug and
+   short windows. Touch portrait and the trophy/result scrollers are untouched. */
+@media (pointer:fine) and (hover:hover) and (min-width:721px){
+ #shell .game-frame>.overlay .overlay-inner{
+  transform:none;width:min(100%,650px);max-height:100%;min-height:0;
+  overflow-x:hidden;overflow-y:auto;scrollbar-width:none;
+ }
+ #shell .game-frame>.overlay .overlay-inner::-webkit-scrollbar{display:none}
+ #shell .game-frame>.overlay[data-state="title"] .overlay-inner{padding:8px 16px 12px}
+ #shell .game-frame>.overlay[data-state="title"] .title-mark{font-size:clamp(40px,min(8vw,8dvh),94px);line-height:.85}
+ #shell .game-frame>.overlay[data-state="title"] .eyebrow{margin-bottom:8px}
+ #shell .game-frame>.overlay[data-state="title"] .subtitle{margin:10px 0}
+ #shell .game-frame>.overlay[data-state="title"] .intro{margin:8px 0;line-height:1.45}
+ #shell .game-frame>.overlay[data-state="title"] .quick-hint{margin:4px auto 7px;line-height:1.35}
+ #shell .game-frame>.overlay[data-state="title"] .start-orientation .main-btn{padding:9px clamp(12px,2.1vw,25px)}
+ #shell .game-frame>.overlay[data-state="title"] .continue-btn{margin-top:5px;padding:7px 18px}
+ #shell .game-frame>.overlay[data-state="title"] .seed-controls{margin-top:5px}
+ #shell .game-frame>.overlay[data-state="title"] .quick-help{margin-top:5px}
+ #shell .game-frame>.overlay[data-state="title"] .credit{margin-top:8px}
+}
