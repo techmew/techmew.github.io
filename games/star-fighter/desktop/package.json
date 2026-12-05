@@ -1,7 +1,7 @@
 {
   "name": "star-fighter-desktop",
   "productName": "STAR FIGHTER",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Offline desktop release candidate",
   "main": "main.cjs",
