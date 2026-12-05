@@ -5,8 +5,11 @@ const ROOT=path.resolve(__dirname,'..');
 const COOKIE='__Host-sf_access';
 const CODE=/^SF1\.([A-Za-z0-9_-]{24})\.([A-Za-z0-9_-]{43})$/;
 function keyFrom(value){
- if(typeof value!=='string'||!/^[a-f0-9]{64}$/i.test(value))throw Error('SF_LICENSE_KEY must be 32 random bytes in hex');
- return Buffer.from(value,'hex');
+ if(typeof value==='string'&&/^[a-f0-9]{64}$/i.test(value))return Buffer.from(value,'hex');
+ if(typeof value==='string'&&/^[A-Za-z0-9+/]{43}=$/.test(value)){
+  const key=Buffer.from(value,'base64');if(key.length===32&&key.toString('base64')===value)return key;
+ }
+ throw Error('SF_LICENSE_KEY must be 32 random bytes in hex or canonical base64');
 }
 function issue(key,id=crypto.randomBytes(18).toString('base64url')){
  if(!/^[A-Za-z0-9_-]{24}$/.test(id))throw Error('Invalid ID');
