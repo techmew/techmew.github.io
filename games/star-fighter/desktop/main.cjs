@@ -27,6 +27,15 @@ async function smokeRenderer(wc){
    check(el('overlay').classList.contains('hidden'),'campaign started');
    check(!!localStorage.getItem('star_fighter_checkpoint_v1'),'checkpoint saved');
    el('sidePauseBtn').click();check(el('overlay').dataset.state==='pause','pause initialized');
+   const checkpoint=localStorage.getItem('star_fighter_checkpoint_v1');
+   el('titleReturnBtn').click();
+   check(!el('bossBattlePanel').hidden&&el('bossBattleSelect').options.length===17,'public boss battle selector');
+   el('bossBattleSelect').value='1:0';el('bossBattleStart').click();
+   await new Promise(resolve=>setTimeout(resolve,500));
+   check(el('overlay').classList.contains('hidden')&&el('bossName').textContent.includes('KRAKEN ENGINE'),'selected boss battle starts');
+   check(localStorage.getItem('star_fighter_checkpoint_v1')===checkpoint,'practice preserves campaign checkpoint');
+   el('sidePauseBtn').click();el('titleReturnBtn').click();
+   check(!el('bossBattlePanel').hidden&&!el('bossRushBtn').hidden,'boss modes restored on return');
    return true;
   })()`);
   smokeExit(result===true?0:1);
