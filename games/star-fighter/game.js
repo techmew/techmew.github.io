@@ -1311,8 +1311,8 @@ function updateRunResult(kind){
  set('resultBuild',PNAMES.map((name,i)=>name+' '+G.levels[i]+'/'+MAX[i]).join(' · '));
  set('resultPassives',PASSIVES.map((item,i)=>G.passives[i]?displayText(item.name)+' '+G.passives[i]:'').filter(Boolean).join(' · ')||localText('なし','None'));
  set('resultRoutes',G.routeHistory.map(r=>'S'+String(r.stage).padStart(2,'0')+' '+(r.risk?localText('高危険','HIGH RISK'):localText('補給','SUPPLY'))+' · '+displayText(r.route)).join(' / ')||localText('分岐なし','No branches'));
- if(G.rush){set('resultBest',G.rush.record?G.rush.record.score.toLocaleString():'—');set('resultSector',G.rush.cleared+' / '+RUSH_ROSTER.length+localText(' 撃破',' DEFEATED'));set('resultRoutes',localText('ボスラッシュ','Boss Rush')+' · '+G.rush.difficulty.toUpperCase());}
- set('resultRewards',G.rush?rushRecordText(G.rush.record)+(G.rush.recordSaved?'':localText(' · 保存失敗',' · Save failed')):G.rewardHistory.map(r=>'S'+String(r.stage+1).padStart(2,'0')+' '+displayText(r.name)).join(' / ')||localText('獲得なし','No rewards'));
+ if(G.rush){set('resultBest',G.rush.record?G.rush.record.score.toLocaleString():'—');set('resultSector',G.rush.cleared+' / '+RUSH_ROSTER.length+localText(' 撃破',' DEFEATED'));set('resultRoutes',localText('ボスモード','Boss mode')+' · '+(G.rush.kind==='random'?localText('ランダム','RANDOM'):localText('順番','ORDERED'))+' · '+G.rush.difficulty.toUpperCase());}
+ set('resultRewards',G.rush?(G.rush.kind==='random'||G.rush.resumed?localText('ランダム・再開は最速記録対象外','Random / resumed run is unranked'):rushRecordText(G.rush.record)+(G.rush.recordSaved?'':localText(' · 保存失敗',' · Save failed'))):G.rewardHistory.map(r=>'S'+String(r.stage+1).padStart(2,'0')+' '+displayText(r.name)).join(' / ')||localText('獲得なし','No rewards'));
  if(G.bossBattle){set('resultBest','—');set('resultSector',kind==='win'?'1 / 1':'0 / 1');set('resultRoutes',bossDisplayName(G.bossBattle.name));set('resultRewards',localText('記録対象外','Unranked duel'))}
  if(G.attack){set('resultBest',G.attack.record?G.attack.record.score.toLocaleString():'—');set('resultSector',(G.stage+1)+' / 8');set('resultRoutes',localText('スコアアタック','Score Attack')+' · '+G.attack.difficulty.toUpperCase());set('resultRewards',attackRecordText(G.attack.record)+(G.attack.recordSaved?'':localText(' · 保存失敗',' · Save failed')))}
 }
@@ -1338,9 +1338,9 @@ function showOverlay(kind,preserveShare=false){
   eyebrow.textContent='BOSS BATTLE';subtitle.textContent=kind==='win'?localText('ボス撃破','BOSS DEFEATED'):localText('機体撃破','SHIP LOST');intro.textContent=bossDisplayName(G.bossBattle.name);ui.start.innerHTML=localText('同じボスに再挑戦 <span>▶</span>','RETRY BOSS <span>▶</span>');seedReplay.hidden=true;
  }
  if(G.rush&&(kind==='over'||kind==='win')){
-  eyebrow.textContent='BOSS RUSH';subtitle.textContent=kind==='win'?localText('全17体撃破','All 17 bosses defeated'):localText('ボスラッシュ終了','Boss Rush ended');
+  eyebrow.textContent='BOSS MODE';subtitle.textContent=kind==='win'?localText('全17体撃破','All 17 bosses defeated'):localText('ボスモード終了','Boss mode ended');
   intro.textContent=G.rush.cleared+' / '+RUSH_ROSTER.length+localText(' 撃破 · SCORE ',' DEFEATED · SCORE ')+G.score.toLocaleString();
-  ui.start.innerHTML=localText('ボスラッシュ再挑戦 <span>▶</span>','RETRY BOSS RUSH <span>▶</span>');seedReplay.hidden=true;
+  ui.start.innerHTML=kind==='over'?localText('このボスに再挑戦 <span>▶</span>','RETRY THIS BOSS <span>▶</span>'):localText('もう一度最初から <span>▶</span>','START AGAIN <span>▶</span>');seedReplay.hidden=true;
  }
  if(G.attack&&(kind==='over'||kind==='win')){
   eyebrow.textContent='SCORE ATTACK';subtitle.textContent=G.attack.reason==='time'?localText('制限時間終了','TIME UP'):G.attack.reason==='clear'?localText('全ステージ突破','ALL SECTORS CLEAR'):localText('機体撃破','SHIP LOST');
@@ -1454,21 +1454,22 @@ function launchDebug(){
 }
 $('debugLaunch').addEventListener('click',launchDebug);
 function updateBossBattleMenu(){
- const panel=$('bossBattlePanel'),select=$('bossBattleSelect');
+ const panel=$('bossBattlePanel'),saved=readRushCheckpoint();
  panel.hidden=G.mode!=='title';
- $('bossBattleLabel').textContent=localText('ボスバトルモード','BOSS BATTLE MODE');
- $('bossBattleStart').textContent=localText('対戦開始','FIGHT BOSS');
- $('bossBattleHelp').textContent=localText('全17体から選択 · 撃破または敗北 · 記録対象外','Choose any of 17 bosses · win or lose · no records');
- select.setAttribute('aria-label',localText('対戦するボス','Choose boss'));
- for(const option of Array.from(select.options||[])){
-  const entry=DEBUG_BOSS_ROSTER.find(x=>x.key===option.value);
-  if(entry)option.textContent=String(entry.stage+1).padStart(2,'0')+' · '+bossDisplayName(entry.name);
- }
+ panel.setAttribute('aria-label',localText('ボスモード','Boss mode'));
+ $('bossBattleLabel').textContent=localText('ボスモード · 全17体','BOSS MODE · 17 BOSSES');
+ $('bossRushBtn').textContent=localText('最初から','START FROM FIRST');
+ $('bossRandomBtn').textContent=localText('ランダム','RANDOM ORDER');
+ $('bossContinueBtn').textContent=localText('続きから','CONTINUE');
+ $('bossContinueBtn').disabled=!saved;
+ $('bossContinueInfo').textContent=saved?localText('再開地点: ','Resume: ')+(saved.index+1)+'/17 · '+bossDisplayName(RUSH_ROSTER[saved.order[saved.index]].name):localText('ボスモードのセーブなし','No boss-mode save');
+ $('bossBattleHelp').textContent=localText('撃破ごとに自動保存 · 敗北しても再挑戦可能','Autosave after each victory · retry after defeat');
 }
-function startBossBattle(){
+// Internal isolated duel for diagnostic regression. Public mode uses the
+// sequential/random roster; the hidden debug menu remains available.
+function startBossBattle(key){
  if(!['title','win','over'].includes(G.mode))return false;
- const key=G.bossBattle?.key||$('bossBattleSelect').value||'0:0';
- const selection=DEBUG_BOSS_ROSTER.find(x=>x.key===key);
+ const selection=DEBUG_BOSS_ROSTER.find(x=>x.key===(key||G.bossBattle?.key||'0:0'));
  if(!selection)return false;
  startGame(true);if(G.mode!=='playing')return false;
  G.bossBattle={key:selection.key,name:selection.name};G.debugBossChoice=selection.variant||null;
@@ -1476,9 +1477,45 @@ function startBossBattle(){
  if(ok){p.maxHp=p.hp=176;p.shield=2;G.levels=[1,2,1,2,1,1];refreshBossStrength(G.boss);updateHud()}
  return ok;
 }
-$('bossBattleStart').addEventListener('click',startBossBattle);
 /* Desktop bonus mode and explicit browser QA preview. Campaign save remains separate. */
 const RUSH_ROSTER=Object.freeze(DEBUG_BOSS_ROSTER.slice().sort((a,b)=>a.stage-b.stage||a.risk-b.risk||a.key.localeCompare(b.key)));
+const RUSH_CHECKPOINT_KEY='star_fighter_boss_mode_checkpoint_v1';
+function bossOrder(seed,random=false){
+ const order=RUSH_ROSTER.map((_,i)=>i);
+ if(random){
+  for(let i=order.length-1;i>0;i--){const j=mixSeed(seed,i,117)%(i+1);[order[i],order[j]]=[order[j],order[i]]}
+  if(order.every((v,i)=>v===i))[order[0],order[1]]=[order[1],order[0]];
+ }
+ return order;
+}
+function validateRushCheckpoint(d){
+ const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
+ return !!(d&&d.v===1&&['ordered','random'].includes(d.kind)&&validDifficulty(d.difficulty)&&int(d.seed,0,0xffffffff)&&
+  Array.isArray(d.order)&&d.order.length===17&&d.order.every(n=>int(n,0,16))&&new Set(d.order).size===17&&
+  (d.kind==='random'||d.order.every((n,i)=>n===i))&&int(d.index,0,16)&&int(d.score,0,1e9)&&
+  Number.isFinite(d.total)&&d.total>=0&&d.total<=864000&&int(d.shipLevel,1,SHIP_MAX_LEVEL)&&int(d.shipXP,0,10000000)&&
+  int(d.hp,1,maxHull(d.shipLevel))&&int(d.shield,0,5)&&int(d.pulses,0,5)&&int(d.recharge,0,59)&&
+  int(d.energy,0,6)&&int(d.drive,0,100)&&Array.isArray(d.levels)&&d.levels.length===6&&d.levels.every((n,i)=>int(n,0,MAX[i]))&&
+  Array.isArray(d.pending)&&d.pending.length===6&&d.pending.every((n,i)=>int(n,0,MAX[i]-d.levels[i])));
+}
+function readRushCheckpoint(store=localStorage){
+ try{const d=JSON.parse(store.getItem(RUSH_CHECKPOINT_KEY)||'null');return validateRushCheckpoint(d)?d:null}catch(_){return null}
+}
+function saveRushCheckpoint(index=G.rush?.index){
+ const r=G.rush;if(!r||index<0||index>=17)return false;
+ const d={v:1,kind:r.kind||'ordered',order:(r.order||bossOrder(G.runSeed)).slice(),index,seed:G.runSeed,difficulty:r.difficulty,
+ score:Math.max(0,Math.floor(G.score)),total:G.total,shipLevel:G.shipLevel,shipXP:G.shipXP,
+ hp:Math.max(1,Math.min(p.maxHp,Math.ceil(p.hp))),shield:p.shield,pulses:G.pulses,recharge:Math.floor(G.pulseRecharge),energy:G.energy,drive:Math.floor(G.driveCharge),levels:G.levels.slice(),pending:G.pendingUpgrades.slice()};
+ if(!validateRushCheckpoint(d))return false;
+ r.checkpoint=d;
+ try{localStorage.setItem(RUSH_CHECKPOINT_KEY,JSON.stringify(d));return true}catch(_){return false}
+}
+function clearRushCheckpoint(){try{localStorage.removeItem(RUSH_CHECKPOINT_KEY)}catch(_){}}
+function requestNewBossMode(kind){
+ if(G.mode!=='title')return false;
+ if(readRushCheckpoint()&&typeof window.confirm==='function'&&!window.confirm(localText('ボスモードの続きからのデータを新しい挑戦で上書きしますか？','Replace the saved boss-mode run?')))return false;
+ return startRush(kind);
+}
 
 function readRushRecords(store=localStorage){
  const records={};
@@ -1497,6 +1534,7 @@ function recordRush(store=localStorage){
  const r=G.rush;
  if(!r||r.recorded)return false;
  r.recorded=true;
+ if(r.kind==='random'||r.resumed){r.record=null;r.recordSaved=false;return false}
  const records=readRushRecords(store),d=r.difficulty;
  const old=records[d]||{cleared:0,score:0,clearMs:null};
  const time=r.cleared===17?Math.max(1,Math.round(G.total*1000)):null;
@@ -1517,7 +1555,7 @@ function updateRushMenu(){
 }
 function rushAvailable(){return true}
 function prepareRushBoss(){
- const r=G.rush,entry=r&&RUSH_ROSTER[r.index];if(!entry)return false;
+ const r=G.rush,entry=r&&RUSH_ROSTER[(r.order||bossOrder(G.runSeed))[r.index]];if(!entry)return false;
  G.stage=entry.stage;G.routeRisk=entry.risk;G.forcedBossVariant=entry.variant||null;
  G.routeHistory=[];G.rewardHistory=[];G.activeEvent=null;G.eventTriggered=false;G.eventChain=false;
  G.stageTime=STAGE_LENGTHS[G.stage];G.scroll=G.stage*1800;G.combo=0;G.comboTime=0;G.fireTimer=0;G.missileTimer=0;G.spawn=1e6;G.ambientTimer=1e6;
@@ -1525,13 +1563,17 @@ function prepareRushBoss(){
  G.bossDone=false;G.transitioning=false;G.transition=0;G.flowPhase=null;G.routeOffers=[];G.rewardOffers=[];
  G.enemies=[];G.bullets=[];G.pickups=[];G.shots=[];p.status=null;p.statusGrace=0;p.invul=1.8;p.x=p.targetX=215;p.y=p.targetY=H/2;
  G.trail=Array.from({length:120},(_,i)=>({x:p.x-i*3,y:p.y}));
- seedStage();resetStick();spawnBoss();updateHud();return true;
+ seedStage();resetStick();spawnBoss();saveRushCheckpoint();updateHud();return true;
 }
-function startRush(){
+function startRush(kind='ordered',saved=null){
  if(!rushAvailable()||!['title','over','win'].includes(G.mode))return false;
+ if(saved&&!validateRushCheckpoint(saved))return false;
+ if(saved){seedInput.value=seedHex(saved.seed);G.difficulty=saved.difficulty;difficultySelect.value=G.difficulty}
  startGame(false,true,true);if(G.mode!=='playing'||!G.rush)return false;
+ const r=G.rush;r.kind=saved?saved.kind:kind==='random'?'random':'ordered';r.order=saved?saved.order.slice():bossOrder(G.runSeed,r.kind==='random');r.resumed=!!saved;
  G.shipLevel=8;G.shipXP=0;p.maxHp=maxHull(8);p.hp=p.maxHp;p.shield=2;
  G.levels=[1,1,1,1,1,1];G.pulses=3;G.pulseRecharge=0;
+ if(saved){r.index=r.cleared=saved.index;G.score=saved.score;G.total=saved.total;G.shipLevel=saved.shipLevel;G.shipXP=saved.shipXP;p.maxHp=maxHull(G.shipLevel);p.hp=saved.hp;p.shield=saved.shield;G.pulses=saved.pulses;G.pulseRecharge=saved.recharge;G.energy=saved.energy;G.driveCharge=saved.drive;G.levels=saved.levels.slice();G.pendingUpgrades=saved.pending.slice();G.selected=Math.max(0,powerMeterIndex())}
  return prepareRushBoss();
 }
 function clearRushBoss(){
@@ -1539,10 +1581,12 @@ function clearRushBoss(){
  G.rush.cleared++;G.boss=null;G.bossDone=true;G.pendingWave=null;G.terrain=null;
  G.enemies=[];G.bullets=[];G.shots=[];G.pickups=[];
  G.transitioning=true;G.transition=1.8;G.flowPhase=G.rush.cleared===RUSH_ROSTER.length?'finish':'rush';
- if(G.flowPhase==='rush'){repairHull(25);G.pulses=Math.min(5,G.pulses+1)}
+ if(G.flowPhase==='rush'){repairHull(25);G.pulses=Math.min(5,G.pulses+1);saveRushCheckpoint(G.rush.index+1)}else clearRushCheckpoint();
  updateHud();
 }
-$('bossRushBtn').addEventListener('click',startRush);
+$('bossRushBtn').addEventListener('click',()=>requestNewBossMode('ordered'));
+$('bossRandomBtn').addEventListener('click',()=>requestNewBossMode('random'));
+$('bossContinueBtn').addEventListener('click',()=>{const saved=readRushCheckpoint();if(saved)startRush(saved.kind,saved)});
 // Three-minute fixed-seed score challenge. Records are local and independent.
 const ATTACK_SEED=0x53464131,ATTACK_SECONDS=180;
 function attackAvailable(){return window.location.protocol==='starfighter:'||/(?:^|[?&])scoreattack=1(?:&|$)/.test(window.location.search||'')}
@@ -1581,7 +1625,7 @@ function startAttack(){
  G.levels=[1,1,1,1,1,1];G.pulses=3;p.hp=p.maxHp;p.shield=1;updateHud();return true;
 }
 $('scoreAttackBtn').addEventListener('click',startAttack);
-function startFreshRun(){seedInput.value='';if(G.bossBattle)startBossBattle();else if(G.rush)startRush();else if(G.attack)startAttack();else startGame()}
+function startFreshRun(){seedInput.value='';if(G.bossBattle)startBossBattle();else if(G.rush){const old=G.rush,saved=G.mode==='over'?(old.checkpoint||readRushCheckpoint()):null;startRush(old.kind,saved)}else if(G.attack)startAttack();else startGame()}
 function startOrContinue(){if(G.mode!=='title')return;if(readCheckpoint())resumeCheckpoint();else startGame()}
 function startGame(debugStart=false,resuming=false,rushStart=false,attackStart=false){const runSeed=attackStart?ATTACK_SEED:chooseSeed();if(runSeed===null)return;G.bossBattle=null;G.attack=attackStart?{difficulty:G.difficulty,remaining:ATTACK_SECONDS,recorded:false,record:null,recordSaved:false,reason:''}:null;G.rush=rushStart?{index:0,cleared:0,difficulty:G.difficulty,recorded:false,record:null,recordSaved:false}:null;clearKeyboard();cancelCombatPresses();G.mode='playing';G.debugMode=debugStart===true;G.debugBossOnly=false;G.debugBossClear=false;G.forcedBossVariant=null;G.debugBossChoice=null;screenPulse=0;$('sidePauseBtn').innerHTML=localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');stickX=stickY=0;resetStick();G.time=0;G.total=0;G.stage=0;G.stageTime=0;G.scroll=0;G.spawn=.42;G.ambientTimer=.6;G.eliteSpawned=false;G.routePatrolSpawned=false;G.score=0;G.combo=0;G.comboTime=0;G.lives=0;G.shipLevel=1;G.shipXP=0;G.pulses=1;G.pulseRecharge=0;G.energy=0;G.selected=0;G.levels=[0,0,0,0,0,0];G.pendingUpgrades=[0,0,0,0,0,0];G.shots=[];G.enemies=[];G.bullets=[];G.pickups=[];G.particles=[];G.rings=[];G.boss=null;G.bossDone=false;G.transition=0;G.transitioning=false;G.flowPhase=null;G.shake=0;G.fireTimer=0;G.missileTimer=0;G.beat=0;G.musicTime=0;G.firstInput=false;G.routeRisk=0;G.routeSelected=0;G.routeHistory=[];G.routeOffers=[];G.rewardOffers=[];G.rewardSelected=0;G.rewardHistory=[];G.passives=[0,0,0,0,0,0];G.activeEvent=null;G.eventTriggered=false;G.eventChain=false;G.eventCount=0;G.pendingWave=null;G.waveSerial=0;G.squadAttackCooldown=0;G.aiVolleys=0;G.directorGrace=0;G.directorWaveCount=0;G.runSeed=runSeed;seedStage();resetTerrain();seedLabel.textContent='SEED '+seedHex(G.runSeed);$('routePanel').classList.remove('open');$('rewardPanel').classList.remove('open');G.driveCharge=0;G.overdrive=0;G.grazes=0;G.maxCombo=0;G.killCount=0;G.trail=[];G.player={x:215,y:337,targetX:215,targetY:337,angle:0,hp:HULL_BASE,maxHp:HULL_BASE,invul:1.6,shield:0,alive:true};p=G.player;for(let i=0;i<120;i++)G.trail.push({x:p.x-i*3.5,y:p.y});TROPHIES.begin(G.debugMode||!!G.rush||!!G.attack,resuming);showAnnounce('MISSION 01',NAMES[0],SUBS[0],3.5);hideOverlay();beginAudio();tone(440,.25,'sawtooth',.05,620);if(!G.debugMode&&!resuming&&!G.rush&&!G.attack)saveCheckpoint();updateHud()}
 function pause(){
@@ -1711,8 +1755,7 @@ function padMenuItems(context){
    if(debugPlayMode.value==='boss')ids.push('debugBoss');else ids.push('debugStage','debugRoute');
    ids.push('debugLaunch');
   }
-  if(context==='title')ids.push('bossBattleSelect','bossBattleStart');
-  if(context==='title'&&rushAvailable())ids.push('bossRushBtn');
+  if(context==='title'&&rushAvailable())ids.push('bossRushBtn','bossRandomBtn','bossContinueBtn');
   if(context==='title'&&attackAvailable())ids.push('scoreAttackBtn');
   if(context==='title'&&quickHelp.open)ids.push('saveExport','savePrevious','saveImport');
  }else return [];
