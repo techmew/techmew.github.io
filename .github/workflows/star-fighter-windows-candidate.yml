@@ -1,5 +1,5 @@
 name: STAR FIGHTER Windows candidate
-# Candidate 0.1.2: mortal boss duels, distinct tactics, status effects.
+# Candidate 0.1.3: ordered/random boss mode and checkpoint resume.
 on:
   workflow_dispatch:
   push:
@@ -56,7 +56,7 @@ jobs:
             throw 'Packaged renderer smoke test timed out'
           }
           if ($p.ExitCode -ne 0) { throw "Packaged renderer smoke test failed: $($p.ExitCode)" }
-          Write-Host 'Packaged title, Canvas, English toggle, bonus mode visibility, campaign checkpoint, pause and selectable mortal boss duel and damage passed.'
+          Write-Host 'Packaged title, Canvas, English toggle, bonus mode visibility, campaign checkpoint, pause and boss mode start, damage and continue passed.'
       - name: Upload tested Windows candidate
         uses: actions/upload-artifact@v4
         with:
