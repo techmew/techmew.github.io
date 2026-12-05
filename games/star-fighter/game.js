@@ -604,9 +604,10 @@ function cycleMedal(){
 $('medalBtn').addEventListener('click',cycleMedal);
 const CHECKPOINT_KEY='star_fighter_checkpoint_v1';
 const continueBtn=$('continueBtn'),continueInfo=$('continueInfo');
-function readCheckpoint(){
+function readCheckpoint(importRaw){
+ const importing=arguments.length>0;
  try{
-  const raw=localStorage.getItem(CHECKPOINT_KEY);if(!raw)return null;
+  const raw=importing?importRaw:localStorage.getItem(CHECKPOINT_KEY);if(!raw)return null;
   const d=JSON.parse(raw),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
   if(!d||![1,2].includes(d.v)||!['sector','route','reward'].includes(d.mode)||!int(d.stage,0,NAMES.length-1)||!int(d.runSeed,0,0xffffffff)||
     !int(d.score,0,1e9)||!int(d.lives??0,0,3)||!int(d.pulses,0,5)||!int(d.pulseRecharge??0,0,59)||!int(d.energy,0,6)||
@@ -630,8 +631,90 @@ function readCheckpoint(){
   }
   d.difficulty=d.difficulty??'normal';
   return d;
- }catch(e){try{localStorage.removeItem(CHECKPOINT_KEY)}catch(err){}return null}
+ }catch(e){if(!importing){try{localStorage.removeItem(CHECKPOINT_KEY)}catch(err){}}return null}
 }
+
+/* Portable save transfer. Title-only, explicit confirmation; no network. */
+const TRANSFER_KEYS=Object.freeze([CHECKPOINT_KEY,MEDAL_KEY,'star_fighter_trophies_v1','star_fighter_best','star_fighter_sound','star_fighter_mix',DIFFICULTY_KEY,'star_fighter_locale_v1']);
+const TRANSFER_BACKUP='star_fighter_preimport_backup_v1',TRANSFER_LIMIT=262144;
+function snapshotSave(store=localStorage){
+ return {format:'star-fighter-save',version:1,data:Object.fromEntries(TRANSFER_KEYS.map(k=>[k,store.getItem(k)]))};
+}
+function validateTransfer(raw){
+ if(typeof raw!=='string'||raw.length>TRANSFER_LIMIT)throw Error('size');
+ const file=JSON.parse(raw),data=file?.data;
+ if(file?.format!=='star-fighter-save'||file.version!==1||!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==TRANSFER_KEYS.length||!TRANSFER_KEYS.every(k=>Object.hasOwn(data,k)))throw Error('format');
+ for(const k of TRANSFER_KEYS){
+  const v=data[k];if(v===null)continue;
+  if(typeof v!=='string'||v.length>TRANSFER_LIMIT)throw Error('value');
+  if(k===CHECKPOINT_KEY){
+   const d=readCheckpoint(v);
+   const safe=s=>typeof s==='string'&&!/[<>\x00-\x1f]/.test(s);
+   if(!d||d.routeHistory.some(r=>!safe(r.route)||!safe(r.event)||(r.eventName!==undefined&&(!safe(r.eventName)||r.eventName.length>60))||(r.chain!==undefined&&typeof r.chain!=='boolean'))||(d.rewardHistory||[]).some(r=>!safe(r.id)||!safe(r.name)))throw Error('checkpoint');
+  }else if(k===MEDAL_KEY){
+   const d=JSON.parse(v);
+   if(!d||!Array.isArray(d.unlocked)||d.unlocked.length>MEDALS.length||new Set(d.unlocked).size!==d.unlocked.length||!d.unlocked.every(id=>MEDALS.some(m=>m.id===id))||typeof d.active!=='string'||(d.active&&!d.unlocked.includes(d.active)))throw Error('medals');
+  }else if(k==='star_fighter_trophies_v1'){
+   if(!TROPHIES.read(v))throw Error('trophies');
+  }else if(k==='star_fighter_best'){
+   if(!/^\d{1,16}$/.test(v)||!Number.isSafeInteger(Number(v)))throw Error('best');
+  }else if(k==='star_fighter_sound'){
+   if(!['on','off'].includes(v))throw Error('sound');
+  }else if(k==='star_fighter_mix'){
+   if(!['0','1','2'].includes(v))throw Error('mix');
+  }else if(k===DIFFICULTY_KEY){
+   if(!validDifficulty(v))throw Error('difficulty');
+  }else if(k==='star_fighter_locale_v1'){
+   if(!['ja','en'].includes(v))throw Error('locale');
+  }
+ }
+ return data;
+}
+function applyTransfer(raw,store=localStorage){
+ const data=validateTransfer(raw),previous=snapshotSave(store);
+ store.setItem(TRANSFER_BACKUP,JSON.stringify(previous));
+ function write(values){for(const k of TRANSFER_KEYS){if(values[k]===null)store.removeItem(k);else store.setItem(k,values[k])}}
+ try{write(data)}catch(error){
+  try{write(previous.data)}catch(rollback){throw Error('rollback failed; pre-import backup retained')}
+  throw error;
+ }
+ return true;
+}
+function transferStatus(ja,en){$('saveTransferStatus').textContent=localText(ja,en)}
+function transferDownload(raw,name){
+ const blob=new Blob([raw],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('saveExport').addEventListener('click',()=>{
+ if(G.mode!=='title')return;
+ try{
+  TROPHIES.flush();
+  transferDownload(JSON.stringify(snapshotSave(),null,2),'STAR-FIGHTER-save.json');
+  transferStatus('保存ファイルを出力しました。','Save file download requested.');
+ }catch(_){transferStatus('保存ファイルを出力できません。','Save export failed.')}
+});
+$('savePrevious').addEventListener('click',()=>{
+ if(G.mode!=='title')return;
+ try{
+  const raw=localStorage.getItem(TRANSFER_BACKUP);if(!raw)throw Error('no backup');
+  transferDownload(raw,'STAR-FIGHTER-before-import.json');
+  transferStatus('上書き前の保存ファイルを出力しました。','Previous save download requested.');
+ }catch(_){transferStatus('上書き前のバックアップがありません。','No previous backup available.')}
+});
+$('saveImport').addEventListener('change',async()=>{
+ const input=$('saveImport'),file=input.files?.[0];input.value='';
+ if(!file||G.mode!=='title')return;
+ let raw;
+ try{if(file.size>TRANSFER_LIMIT)throw Error('size');raw=await file.text();validateTransfer(raw)}
+ catch(_){transferStatus('対応していない、または破損した保存ファイルです。','Invalid or unsupported save file.');return}
+ if(G.mode!=='title')return;
+ if(!window.confirm(localText('現在のセーブを上書きして再起動します。上書き前のバックアップを保持します。実行しますか？','Replace the current save and reload? A pre-import backup will be retained.')))return;
+ try{TROPHIES.flush();applyTransfer(raw);window.location.reload()}
+ catch(_){transferStatus('復元に失敗しました。上書き前のバックアップを確認してください。','Import failed. Check the pre-import backup.')}
+});
+
 function updateContinueButton(){
  const d=readCheckpoint();continueBtn.hidden=!d;continueInfo.hidden=!d;
  if(d){continueBtn.textContent=localText('続きから再開 · SECTOR 0','CONTINUE · SECTOR 0')+(d.stage+1)+(d.mode==='route'?' / ROUTE':d.mode==='reward'?' / REWARD':'')+' ▶';
@@ -767,7 +850,7 @@ function showOverlay(kind,preserveShare=false){
  }
  ui.overlay.inert=false;
  ui.overlay.setAttribute('aria-hidden','false');
- ui.overlay.dataset.state=kind;$('debugPanel').hidden=!(debugUnlocked&&(kind==='title'||kind==='pause'));$('landscapeStartBtn').hidden=kind!=='title';updateMedalButton();$('medalBtn').hidden=kind!=='title';$('trophyBtn').hidden=kind!=='title'&&kind!=='pause';ui.overlay.classList.remove('hidden');continueBtn.hidden=kind!=='title';continueInfo.hidden=kind!=='title';if(kind==='title')updateContinueButton();if(quickHelp&&!preserveShare)quickHelp.open=false;seedLabel.textContent=kind==='title'?localText('SEED — 空欄ならランダム','SEED — Leave blank for random'):'SEED '+seedHex(G.runSeed);seedReplay.hidden=kind!=='win'&&kind!=='over';const inner=ui.overlay.querySelector('.overlay-inner');const eyebrow=inner.querySelector('.eyebrow'),title=inner.querySelector('.title-mark'),subtitle=inner.querySelector('.subtitle'),intro=inner.querySelector('.intro');title.tabIndex=kind==='title'?0:-1;if(kind==='pause'){eyebrow.textContent='MISSION INTERRUPTED';title.innerHTML='<span>PAUSE</span><strong>MODE</strong>';subtitle.textContent='一時停止中';intro.innerHTML='準備ができたら戦闘に戻ろう。';ui.start.innerHTML='RESUME <span>▶</span>'}else if(kind==='win'){eyebrow.textContent='ALL SECTORS CLEAR';title.innerHTML='<span>MISSION</span><strong>CLEAR</strong>';subtitle.textContent='全'+NAMES.length+'ステージ突破';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 宇宙の平和を守り抜いた！';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else if(kind==='over'){eyebrow.textContent='SIGNAL LOST';title.innerHTML='<span>GAME</span><strong>OVER</strong>';subtitle.textContent='任務失敗';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 再出撃して記録を更新しよう。';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else{eyebrow.textContent='NEW ARCADE EXPERIENCE / 2026';title.innerHTML='<span>STAR</span><strong>FIGHTER</strong>';subtitle.textContent='横スクロール・シューティング';intro.innerHTML='高速戦闘。装備進化。巨大戦艦との決戦。<br>シンプル操作で、撃ち抜く快感を。';ui.start.innerHTML='縦画面で出撃 <span>▶</span>'}
+ ui.overlay.dataset.state=kind;$('debugPanel').hidden=!(debugUnlocked&&(kind==='title'||kind==='pause'));$('landscapeStartBtn').hidden=kind!=='title';updateMedalButton();$('medalBtn').hidden=kind!=='title';$('trophyBtn').hidden=kind!=='title'&&kind!=='pause';ui.overlay.classList.remove('hidden');continueBtn.hidden=kind!=='title';continueInfo.hidden=kind!=='title';if(kind==='title')updateContinueButton();$('saveTransfer').hidden=kind!=='title';if(quickHelp&&!preserveShare)quickHelp.open=false;seedLabel.textContent=kind==='title'?localText('SEED — 空欄ならランダム','SEED — Leave blank for random'):'SEED '+seedHex(G.runSeed);seedReplay.hidden=kind!=='win'&&kind!=='over';const inner=ui.overlay.querySelector('.overlay-inner');const eyebrow=inner.querySelector('.eyebrow'),title=inner.querySelector('.title-mark'),subtitle=inner.querySelector('.subtitle'),intro=inner.querySelector('.intro');title.tabIndex=kind==='title'?0:-1;if(kind==='pause'){eyebrow.textContent='MISSION INTERRUPTED';title.innerHTML='<span>PAUSE</span><strong>MODE</strong>';subtitle.textContent='一時停止中';intro.innerHTML='準備ができたら戦闘に戻ろう。';ui.start.innerHTML='RESUME <span>▶</span>'}else if(kind==='win'){eyebrow.textContent='ALL SECTORS CLEAR';title.innerHTML='<span>MISSION</span><strong>CLEAR</strong>';subtitle.textContent='全'+NAMES.length+'ステージ突破';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 宇宙の平和を守り抜いた！';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else if(kind==='over'){eyebrow.textContent='SIGNAL LOST';title.innerHTML='<span>GAME</span><strong>OVER</strong>';subtitle.textContent='任務失敗';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · 再出撃して記録を更新しよう。';ui.start.innerHTML='新しい配置で再出撃 <span>▶</span>'}else{eyebrow.textContent='NEW ARCADE EXPERIENCE / 2026';title.innerHTML='<span>STAR</span><strong>FIGHTER</strong>';subtitle.textContent='横スクロール・シューティング';intro.innerHTML='高速戦闘。装備進化。巨大戦艦との決戦。<br>シンプル操作で、撃ち抜く快感を。';ui.start.innerHTML='縦画面で出撃 <span>▶</span>'}
  if(window.StarFighterLocale?.get()==='en'){
    if(kind==='pause'){subtitle.textContent='Paused';intro.textContent='Resume when ready.';ui.start.innerHTML='RESUME <span>▶</span>'}
    else if(kind==='win'){subtitle.textContent='All '+NAMES.length+' sectors cleared';intro.innerHTML='SCORE '+G.score.toLocaleString()+' · MAX CHAIN '+G.maxCombo+'<br>GRAZE '+G.grazes+' · You saved the galaxy!';ui.start.innerHTML='DEPLOY AGAIN <span>▶</span>'}
@@ -1702,7 +1785,7 @@ function renderRouteMap(){
    nodes.push('<g class="map-node '+status+(chosen?' chosen':'')+'" transform="translate('+pt.x+' '+pt.y+')">'+
     '<circle class="map-halo" r="17"/><circle class="map-dot" r="9"/>'+
     (isCurrent?'<path class="map-ship" d="M-5 0 L5 -6 L3 0 L5 6 Z"/>':'')+
-    '<text class="map-node-label" y="'+(risk===1?29:-22)+'" text-anchor="middle">'+displayText(label)+'</text>'+
+    '<text class="map-node-label" y="'+(risk===1?29:-22)+'" text-anchor="middle">'+String(displayText(label)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</text>'+
     (isCurrent?'<text class="map-you" y="29" text-anchor="middle">'+localText('● 現在地','● YOU')+'</text>':'')+
     '</g>');
   }
