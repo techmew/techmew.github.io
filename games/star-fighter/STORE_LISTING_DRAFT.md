@@ -1,10 +1,12 @@
 # STAR FIGHTER — Store listing draft / 販売ページ下書き
-Status: INTERNAL DRAFT. Publish only after final QA and owner approval. No storefront account changes.
+Status: 300 JPY paid trial draft. Known limitations and bug reporting must be disclosed; no storefront account changes.
 Target: itch.io and BOOTH; Windows x64 download (unsigned candidate until signing/release verification). No Steam.
-Provisional price: ¥980 / USD 6.99–7.99 (owner approval required).
+Trial price: ¥300 (owner approved). Foreign-currency price not yet set.
 
 ## English listing
-**STAR FIGHTER — Arcade Space Shooter**
+**STAR FIGHTER — Paid Trial / Arcade Space Shooter**
+
+This is an in-development paid trial, not the final release. Some bugs or balance issues may remain. Please report issues with the version, mode, stage, device and steps to reproduce via the seller's support channel. No guarantee of future updates is made.
 
 Fight through eight sectors of hostile space in a side-scrolling arcade shooter. Dodge enemy fire, collect upgrade capsules, build your ship, and challenge 17 boss encounters. Choose your route and rewards without stopping the action. Every sortie is a chance to discover a stronger build.
 
@@ -21,7 +23,9 @@ Windows x64: extract the entire ZIP and run STAR-FIGHTER.exe. Keep the save fold
 Minimum Windows version, hardware, disk size and tested controllers: fill only after actual packaged-device verification. Do not claim untested hardware compatibility or performance.
 
 ## 日本語
-**STAR FIGHTER — 横スクロール宇宙シューティング**
+**STAR FIGHTER — 横スクロール宇宙シューティング 有料トライアル版（300円）**
+
+本商品は開発中の有料トライアル版です。不具合や難易度の調整不足が残る場合があります。不具合は販売者へのお問い合わせから、バージョン・機種・発生場面・再現手順を添えてご報告ください。正式版ではありません。
 
 敵弾をかわし、カプセルで機体を強化しながら全8ステージを攻略。17体のボス（各10種の攻撃割当・15系統の状態異常）、進路・報酬選択、3段階の難易度に挑戦できます。
 自動射撃で移動と強化に集中。300種類のトロフィー、4種類の記章、全17体ボスモード（順番・ランダム・途中再開）、180秒スコアアタックを収録予定。日本語・英語の切替、キーボード・ゲームパッド操作、オフラインプレイ、JSONセーブ移行に対応。
@@ -37,4 +41,4 @@ ZIPをすべて展開しSTAR-FIGHTER.exeを起動してください。必要OS�
 - [ ] English/Japanese UI overflow checks, balance and physical input checks.
 - [ ] Owner supplies support contact and approves price, refund terms, sales scope, publishing and platform account/tax requirements.
 
-Do not label the draft or candidate as a final commercial release until all release gates are satisfied.
+The paid trial is not a final release. Publish only a tested package with accurate limitations and a working support channel.
