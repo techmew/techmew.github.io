@@ -12,7 +12,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
    setPointerCapture(){},getBoundingClientRect(){return {left:0,top:0,right:200,bottom:180,width:200,height:180}},
    children:[{classList:{toggle(){}}},{classList:{toggle(){}}},{classList:{toggle(){}}}],
    addEventListener(type,fn){(this.handlers??={})[type]??=[];this.handlers[type].push(fn)},
-   querySelector(q){return el(id+' '+q)}};
+   querySelector(q){return el(id+' '+q)},click(){ev(id,'click')},dispatchEvent(e){ev(id,e.type)},scrollIntoView(){this.scrolled=true}};
   elements.set(id,obj);return obj;
  }
  const gradientStats={linear:0,radial:0},drawStats={rects:0};
@@ -58,10 +58,10 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }));
  };
  let frame=null,clock=0;
- const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
+ const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
  assert(hooked!==gameSource,'cannot attach QA hooks');
- new Function('window','document','localStorage','performance','requestAnimationFrame','navigator',hooked)(
-  window,document,storage,{now:()=>clock},fn=>{frame=fn},navigatorMock);
+ new Function('window','document','localStorage','performance','requestAnimationFrame','navigator','Event',hooked)(
+  window,document,storage,{now:()=>clock},fn=>{frame=fn},navigatorMock,class{constructor(type){this.type=type}});
  const q=window.__QA,G=q.G;
  assert(G.mode==='title','initial mode');
  ev('startBtn','click');
@@ -234,11 +234,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-13'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-14'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-13'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-13'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-14'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-14'),'internationalization script loaded');
   ok(['resultEquipmentLabel','resultAbilitiesLabel','resultRouteLabel','resultRewardLabel','saveHelp'].every(id=>htmlSource.includes('id="'+id+'"')),'real HTML includes explicit localization targets');
   ok(htmlSource.includes('id="lang-ja"')&&htmlSource.includes('id="lang-en"')&&!htmlSource.includes('sfLanguageSelect'),'two direct language buttons replace dropdown');
   ok(cssSource.includes('.language-choice button[aria-pressed="true"]'),'active language visually highlighted');
@@ -282,7 +282,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  ok(!el('announce').classList.contains('show'),'no initial centre notice');
  // 30/36: static responsive contracts and viewport budgets (not physical device QA).
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('style.css?v=language-buttons-20261205-1'),'mobile CSS cache refreshed');
+  ok(htmlSource.includes('style.css?v=gamepad-menu-20261205-1'),'mobile CSS cache refreshed');
   ok(cssSource.includes('/* 30/36: mobile viewport ergonomics.'),'mobile layout override present');
   ok(cssSource.includes('grid-template-columns:repeat(5,minmax(0,1fr))'),'header controls in one row');
   ok(cssSource.includes('padding-left:max(5px,env(safe-area-inset-left))')&&cssSource.includes('padding-right:max(5px,env(safe-area-inset-right))'),'landscape notch safe areas');
@@ -2484,6 +2484,30 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok(G.mode==='over','emulated Enter cannot restart from results');
   ev('startBtn','click');ok(G.mode==='playing'&&G.stage===0,'explicit retry still starts a fresh run');
   q.resetGamepad();navigatorMock.getGamepads=undefined;
+ }
+ // Title gamepad navigation: default continue, visible cursor, selectable settings.
+ {
+  ev('titleReturnBtn','click');
+  const pad={index:0,id:'QA menu pad',connected:true,mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+  navigatorMock.getGamepads=()=>[pad];q.resetGamepad();q.pollGamepad();
+  const press=i=>{pad.buttons[i].pressed=true;q.pollGamepad();pad.buttons[i].pressed=false;q.pollGamepad()};
+  ok(q.gpState.menuId==='continueBtn'&&el('continueBtn').classList.contains('pad-menu-selected'),'title pad highlights saved continue');
+  press(13);ok(q.gpState.menuId==='startBtn'&&!el('continueBtn').classList.contains('pad-menu-selected'),'D-pad selects next visible item');
+  pad.axes=[0,.9];q.pollGamepad();ok(q.gpState.menuId==='landscapeStartBtn','analog stick selects next item');
+  q.pollGamepad();ok(q.gpState.menuId==='landscapeStartBtn','held analog does not repeat instantly');
+  pad.axes=[0,0];q.pollGamepad();
+  q.selectPadMenu('difficultySelect');el('difficultySelect').options=['easy','normal','hard'].map(value=>({value}));el('difficultySelect').value='normal';
+  press(15);ok(G.difficulty==='hard'&&G.mode==='title','right changes difficulty without launching');
+  press(0);ok(G.difficulty==='easy','A cycles selected setting');
+  let languageClicks=0;el('lang-en').addEventListener('click',()=>languageClicks++);
+  q.selectPadMenu('lang-en');press(0);ok(languageClicks===1&&G.mode==='title','A activates selected language button');
+  q.selectPadMenu('trophyBtn');press(0);ok(!el('trophyGallery').hidden&&q.gpState.menuId==='trophyClose','A opens trophy collection');
+  press(1);ok(el('trophyGallery').hidden&&G.mode==='title','B returns from trophy collection');
+  q.selectPadMenu('continueBtn');press(0);ok(G.mode==='playing'&&q.gpState.menuId===null,'A confirms selected continue and clears cursor');
+  q.pause();q.pollGamepad();ok(q.gpState.menuId==='startBtn','pause selects resume');
+  press(0);ok(G.mode==='playing','A confirms resume');
+  q.resetGamepad();ok(!el('startBtn').classList.contains('pad-menu-selected')&&el('padMenuHint').hidden,'disconnect clears menu cursor');
+  navigatorMock.getGamepads=undefined;
  }
  assert(stats.types.size>=13,'too few wave variants');
  return {...stats,types:stats.types.size,uniqueSeeds:seeds.length,audioStarts:audioStats.starts,
