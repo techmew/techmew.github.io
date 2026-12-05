@@ -33,3 +33,6 @@ Security: sandbox + context isolation, Node disabled, custom secure standard sch
 
 ## Boss Rush preview
 The desktop build includes a title-screen Boss Rush button for a 17-boss sequence. Campaign saves and achievements are isolated. Difficulty-specific personal records (bosses defeated, high score and fastest full clear) are now stored separately. Difficulty is locked during the rush. The existing portable campaign JSON does not include rush records yet. Balance and physical-device validation are pending. Browser QA: https://techmew.github.io/games/star-fighter/?bossrush=1
+
+## Score Attack preview
+Three minutes of active play with fixed seed 53464131. Retry uses the same seed, difficulty is locked, and best scores are stored independently per difficulty. Campaign and Boss Rush records are untouched. Browser QA: https://techmew.github.io/games/star-fighter/?scoreattack=1 . Physical timing and balance validation pending.
