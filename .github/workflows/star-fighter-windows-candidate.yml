@@ -1,5 +1,5 @@
 name: STAR FIGHTER Windows candidate
-# Candidate 0.1.4: verified save fixes, visible renderer and diagnostic captures.
+# Candidate 0.1.5: paid trial and English UI verification.
 on:
   workflow_dispatch:
   push:
