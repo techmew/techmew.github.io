@@ -869,7 +869,7 @@ window.addEventListener('starfighter:locale',()=>{
  refreshToastLocale();
  window.StarFighterResultShare?.refreshLocale();
  $('sidePauseBtn').innerHTML=G.mode==='paused'?localText('▶ <span>再開</span>','▶ <span>RESUME</span>'):localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');
- if(!gpStatus.hidden)gpStatus.textContent=localText('GAMEPAD 接続中','GAMEPAD CONNECTED');
+ if(!gpStatus.hidden){gpStatus.textContent=localText('GAMEPAD 接続中','GAMEPAD CONNECTED');updatePadMenuHint()}
  applySoundMix();updateDebugModeControls();updateHud();
 });
 
@@ -1067,10 +1067,90 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeyboa
 /* Standard Gamepad API. Left stick and D-pad steer, A confirms the lit
    power-up, B fires NOVA, START starts/pauses/resumes. Edge-only activation
    prevents repeated or newly connected held-button purchases. */
-const gpState={index:null,buttons:[],dx:0,dy:0};
+const gpState={index:null,buttons:[],dx:0,dy:0,menuId:null,menuContext:'',navDir:'',nextNav:0};
+const padMenuHint=$('padMenuHint');
+function clearPadMenu(){
+ if(gpState.menuId)$(gpState.menuId)?.classList.remove('pad-menu-selected');
+ gpState.menuId=null;gpState.menuContext='';gpState.navDir='';gpState.nextNav=0;padMenuHint.hidden=true;
+}
+function padMenuContext(){
+ if(G.mode!=='title'&&G.mode!=='paused')return '';
+ return $('trophyGallery').hidden?G.mode:'gallery';
+}
+function padMenuItems(context){
+ let ids;
+ if(context==='gallery')ids=['trophyClose','trophyCategory','trophyStatus'];
+ else if(context==='title'||context==='paused'){
+  ids=context==='title'?['continueBtn','startBtn','landscapeStartBtn','medalBtn','trophyBtn']:['startBtn','trophyBtn','titleReturnBtn'];
+  ids.push('difficultySelect','lang-ja','lang-en','soundBtn','fullscreenBtn','orientationBtn','helpBtn');
+  if(debugUnlocked&&!debugPanel.hidden){
+   ids.push('debugPlayMode');
+   if(debugPlayMode.value==='boss')ids.push('debugBoss');else ids.push('debugStage','debugRoute');
+   ids.push('debugLaunch');
+  }
+  if(context==='title'&&quickHelp.open)ids.push('saveExport','savePrevious','saveImport');
+ }else return [];
+ return ids.filter(id=>{
+  const node=$(id);
+  return node&&!node.hidden&&!node.disabled&&!node.closest?.('[hidden],[inert]')&&(!node.getClientRects||node.getClientRects().length>0);
+ });
+}
+function selectPadMenu(id,scroll=false){
+ if(gpState.menuId&&gpState.menuId!==id)$(gpState.menuId)?.classList.remove('pad-menu-selected');
+ gpState.menuId=id||null;
+ if(id){const node=$(id);node.classList.add('pad-menu-selected');if(scroll)node.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'})}
+}
+function updatePadMenuHint(){
+ padMenuHint.textContent=localText('十字キー／スティックで選択 · Aで決定 · Bで戻る','D-pad / Stick to select · A confirm · B back');
+}
+function syncPadMenu(){
+ const context=padMenuContext();
+ if(!context){if(gpState.menuContext)clearPadMenu();return []}
+ const items=padMenuItems(context);
+ if(context!==gpState.menuContext){
+  clearPadMenu();gpState.menuContext=context;
+  selectPadMenu(items[0]);
+ }else if(!items.includes(gpState.menuId))selectPadMenu(items[0]);
+ padMenuHint.hidden=context==='gallery';updatePadMenuHint();
+ return items;
+}
+function stepPadSelect(node,delta){
+ const options=Array.from(node.options||[]).filter(o=>!o.disabled);
+ if(!options.length)return false;
+ const i=options.findIndex(o=>o.value===node.value);
+ node.value=options[(Math.max(0,i)+delta+options.length)%options.length].value;
+ node.dispatchEvent(new Event('change',{bubbles:true}));return true;
+}
+function menuDirection(vector){
+ return Math.max(Math.abs(vector.x),Math.abs(vector.y))<.45?'':Math.abs(vector.y)>=Math.abs(vector.x)?(vector.y<0?'up':'down'):(vector.x<0?'left':'right');
+}
+function navigatePadMenu(items,vector,pressed){
+ const context=gpState.menuContext;
+ if(!context||!items.length)return;
+ const dir=menuDirection(vector),now=performance.now(),changed=dir!==gpState.navDir;
+ if(changed){gpState.navDir=dir;gpState.nextNav=now+320}
+ if(dir&&(changed||now>=gpState.nextNav)){
+  if(!changed)gpState.nextNav=now+115;
+  const delta=dir==='left'||dir==='up'?-1:1,current=$(gpState.menuId);
+  if((dir==='left'||dir==='right')&&current.options)stepPadSelect(current,delta);
+  else selectPadMenu(items[(items.indexOf(gpState.menuId)+delta+items.length)%items.length],true);
+ }
+ if(pressed(1)){
+  if(context==='gallery')$('trophyClose').click();
+  else if(quickHelp.open)quickHelp.open=false;
+  else if(context==='paused')pause();
+  syncPadMenu();return;
+ }
+ if(pressed(0)&&!dir){
+  const current=$(gpState.menuId);
+  if(current.options)stepPadSelect(current,1);
+  else current.click();
+  syncPadMenu();
+ }
+}
 const gpStatus=$('gamepadStatus');
 function resetGamepad(){
- gpState.index=null;gpState.buttons=[];gpState.dx=0;gpState.dy=0;
+ gpState.index=null;gpState.buttons=[];gpState.dx=0;gpState.dy=0;clearPadMenu();
  gpStatus.hidden=true;gpStatus.textContent='';
 }
 function gamepadButton(pad,i){
@@ -1105,30 +1185,20 @@ function pollGamepad(){
  const vector=gamepadVector(pad);
  gpState.dx=G.mode==='playing'?vector.x:0;
  gpState.dy=G.mode==='playing'?vector.y:0;
- if(!same)return;
+ const items=syncPadMenu();
+ if(!same){gpState.navDir=menuDirection(vector);gpState.nextNav=performance.now()+320;return}
  const pressed=i=>buttons[i]&&!gpState.buttons[i];
  if(pressed(9)){
-  if(G.mode==='playing'||G.mode==='paused')pause();
+  if(gpState.menuContext==='gallery')$('trophyClose').click();
+  else if(G.mode==='playing'||G.mode==='paused')pause();
   else if(G.mode==='title')startOrContinue();
   // Result screens require explicit activation of retry controls.
  }else if(G.mode==='playing'){
   if(pressed(0))equip(manualUpgradeToken);
   if(pressed(1))pulse();
- }else if((G.mode==='title'||G.mode==='paused')&&debugUnlocked&&!debugPanel.hidden){
-  if(pressed(14)||pressed(15)){
-   const step=pressed(14)?-1:1;
-   if(debugPlayMode.value==='boss'){
-    const i=DEBUG_BOSS_ROSTER.findIndex(b=>b.key===debugBoss.value);
-    const next=DEBUG_BOSS_ROSTER[(Math.max(0,i)+step+DEBUG_BOSS_ROSTER.length)%DEBUG_BOSS_ROSTER.length];
-    debugBoss.value=next.key;
-   }else debugStage.value=String((Number(debugStage.value)+step+NAMES.length)%NAMES.length);
-  }
-  if(debugPlayMode.value==='stage'&&(pressed(12)||pressed(13)))debugRoute.value=pressed(13)?'1':'0';
-  if(pressed(3))launchDebug();
-  else if(pressed(0)){if(G.mode==='paused')pause();else startOrContinue()}
- }else if(G.mode==='paused'&&pressed(0))pause();
- else if(G.mode==='title'&&pressed(0))startOrContinue();
+ }else if(gpState.menuContext)navigatePadMenu(items,vector,pressed);
  gpState.buttons=buttons;
+ if(gpState.menuContext!==padMenuContext())syncPadMenu();
 }
 window.addEventListener('gamepadconnected',()=>{/* connected controller detected by next poll */});
 window.addEventListener('gamepaddisconnected',e=>{
