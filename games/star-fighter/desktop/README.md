@@ -10,7 +10,7 @@ npm start
 npm run build:win
 ```
 The first install requires internet. Review npm audit output and generated package-lock.json before release; this initial source commit does not contain a verified lockfile.
-Output: dist/STAR-FIGHTER-win-x64-0.1.0.zip and .sha256. The builder validates the PE architecture and runtime version, records individual SHA-256 hashes in BUILD-MANIFEST.json, re-extracts the finished ZIP and verifies every file before publishing it to dist. All runtime assets are local, source HTML remains unchanged. The script refuses to overwrite previous output. Full Electron distribution is copied including licenses; no Node installation needed by the player. Development launch uses parent game assets; packaged launch uses resources/app/game.
+Output: dist/STAR-FIGHTER-win-x64-0.1.1.zip and .sha256. The builder validates the PE architecture and runtime version, records individual SHA-256 hashes in BUILD-MANIFEST.json, re-extracts the finished ZIP and verifies every file before publishing it to dist. All runtime assets are local, source HTML remains unchanged. The script refuses to overwrite previous output. Full Electron distribution is copied including licenses; no Node installation needed by the player. Development launch uses parent game assets; packaged launch uses resources/app/game.
 
 ## Cross-build from the official runtime (Windows / Linux / macOS)
 Download the official electron-v45.6.1-win32-x64.zip and SHASUMS256.txt from https://github.com/electron/electron/releases/tag/v45.6.1 and verify that they are from the authentic Electron release. Linux/macOS need Node.js, zip and unzip; Windows uses PowerShell. No npm install is required for this archive-based build.
@@ -32,7 +32,7 @@ Security: sandbox + context isolation, Node disabled, custom secure standard sch
 - Physical-device P0 and English UI final validation remain open.
 
 ## Boss Rush preview
-The desktop build includes a title-screen Boss Rush button for a 17-boss sequence. Campaign saves and achievements are isolated. Difficulty-specific personal records (bosses defeated, high score and fastest full clear) are now stored separately. Difficulty is locked during the rush. Portable save JSON v2 includes the rush and score attack records; importing legacy v1 does not erase them. Balance and physical-device validation are pending. Browser QA: https://techmew.github.io/games/star-fighter/?bossrush=1
+Both the browser and desktop builds include a title-screen Boss Battle practice selector and a Boss Rush button for a 17-boss sequence. Campaign saves and achievements are isolated. Difficulty-specific personal records (bosses defeated, high score and fastest full clear) are now stored separately. Difficulty is locked during the rush. Portable save JSON v2 includes the rush and score attack records; importing legacy v1 does not erase them. Balance and physical-device validation are pending. Browser QA: https://techmew.github.io/games/star-fighter/?bossrush=1
 
 ## Score Attack preview
 Three minutes of active play with fixed seed 53464131. Retry uses the same seed, difficulty is locked, and best scores are stored independently per difficulty. Campaign and Boss Rush records are untouched. Browser QA: https://techmew.github.io/games/star-fighter/?scoreattack=1 . Physical timing and balance validation pending.
