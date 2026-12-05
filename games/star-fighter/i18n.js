@@ -8,6 +8,8 @@
  const dictionary={
   'ja':{},
   'en':{
+   pageTitle:'STAR FIGHTER | Side-scrolling arcade shooter',
+   saveHelp:'Saves: Checkpoints, medals and trophies are stored in this browser. Clearing site data or moving to another device may remove or leave behind your progress.',
    resultEquipment:"Equipment",
    resultAbilities:"Abilities",
    resultRoute:"Route",
@@ -100,8 +102,10 @@ routeHelp:"PC: 1 / 2 · Mobile: tap to choose",
  const originals=new Map();
  const originalHtml=new Map();
  const originalAttrs=new Map();
- const staticAttrs=[["#rewardPanel","aria-label","Choose a sector clear reward"],["#routePanel","aria-label","Choose next route"],["#routeSeed","aria-label","Current run seed"],["#debugPanel","aria-label","Hidden debug menu"],["#debugPlayMode","aria-label","Debug practice mode"],["#debugStage","aria-label","Starting sector"],["#debugRoute","aria-label","Starting route"],["#debugBoss","aria-label","Choose practice boss"],["#debugTrigger","aria-label","STAR FIGHTER logo"],["#trophyGallery","aria-label","Collection of 300 trophies"],["#trophyClose","aria-label","Close trophy collection"],["#trophySearch","aria-label","Search trophies"],["#trophySearch","placeholder","Name or condition"],["#difficultySelect","aria-label","Choose difficulty at any time"],["#touchPad","aria-label","Relative movement touchpad"],["#game","aria-label","Side-scrolling shooter"],["#seedInput","placeholder","Random"],["#seedInput","aria-label","Replay seed; leave blank for random"],["#medalBtn","aria-label","Cycle unlocked medals"],["#trophyBtn","aria-label","Open all 300 trophies"],["#runResult","aria-label","Run summary"],["#sfSharePanel","aria-label","Result screenshot and X sharing"],["#actionPanel","aria-label","Combat controls"]];
+ const staticAttrs=[["meta[name=\"description\"]","content","STAR FIGHTER — an original side-scrolling arcade shooter with 8 stages, 17 boss variants and weapon upgrades. Play on PC or mobile."],["#rewardPanel","aria-label","Choose a sector clear reward"],["#routePanel","aria-label","Choose next route"],["#routeSeed","aria-label","Current run seed"],["#debugPanel","aria-label","Hidden debug menu"],["#debugPlayMode","aria-label","Debug practice mode"],["#debugStage","aria-label","Starting sector"],["#debugRoute","aria-label","Starting route"],["#debugBoss","aria-label","Choose practice boss"],["#debugTrigger","aria-label","STAR FIGHTER logo"],["#trophyGallery","aria-label","Collection of 300 trophies"],["#trophyClose","aria-label","Close trophy collection"],["#trophySearch","aria-label","Search trophies"],["#trophySearch","placeholder","Name or condition"],["#difficultySelect","aria-label","Choose difficulty at any time"],["#touchPad","aria-label","Relative movement touchpad"],["#game","aria-label","Side-scrolling shooter"],["#seedInput","placeholder","Random"],["#seedInput","aria-label","Replay seed; leave blank for random"],["#medalBtn","aria-label","Cycle unlocked medals"],["#trophyBtn","aria-label","Open all 300 trophies"],["#runResult","aria-label","Run summary"],["#sfSharePanel","aria-label","Result screenshot and X sharing"],["#actionPanel","aria-label","Combat controls"]];
  const staticText=[
+  ['title','pageTitle'],
+  ['#saveHelp','saveHelp'],
 [".reward-heading > strong","rewardChoose"],
 [".reward-heading > span:not(.passive-owned)","rewardNext"],
 ["#rewardCard0 > em","rewardTake1"],
@@ -150,10 +154,10 @@ routeHelp:"PC: 1 / 2 · Mobile: tap to choose",
   ["#trophyStatus option[value=\"earned\"]","trophyEarned"],
   ["#trophyStatus option[value=\"locked\"]","trophyLocked"],
   [".trophy-explain","trophyExplain"],
-  [".run-result-line:nth-of-type(2) > b","resultEquipment"],
-  [".run-result-line:nth-of-type(3) > b","resultAbilities"],
-  [".run-result-line:nth-of-type(4) > b","resultRoute"],
-  [".run-result-line:nth-of-type(5) > b","resultReward"],
+  ["#resultEquipmentLabel","resultEquipment"],
+  ["#resultAbilitiesLabel","resultAbilities"],
+  ["#resultRouteLabel","resultRoute"],
+  ["#resultRewardLabel","resultReward"],
   ["#seedReplay","seedReplay"],
   ["#sidePulseBtn > span","novaButton"],
   [".bottom-note > span:nth-child(2)","deviceNote"],
