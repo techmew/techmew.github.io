@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),crypto=requ
 const {issue,verify,createServer}=require('./server.cjs');
 test('buyer code and protected game assets',async()=>{
  const key=crypto.randomBytes(32),revoked=new Set(),code=issue(key);
- assert(verify(key,code,revoked));assert(!verify(key,code.slice(0,-2)+'xx',revoked));assert(!verify(key,'SF1.fake',revoked));
+ assert(verify(key,code,revoked));assert(!verify(key,code.slice(0,-1)+(code.endsWith('A')?'B':'A'),revoked));assert(!verify(key,'SF1.fake',revoked));
  const port=await new Promise(resolve=>{const s=require('node:net').createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p))})});
  const origin='http://127.0.0.1:'+port,server=createServer({key,origin,revoked,test:true});
  await new Promise(r=>server.listen(port,'127.0.0.1',r));
@@ -21,7 +21,8 @@ test('buyer code and protected game assets',async()=>{
   const game=await request('/play/index.html',{headers:{cookie}});assert.equal(game.status,200);assert.match(await game.text(),/STAR FIGHTER/);assert.equal(game.headers.get('cache-control'),'private, no-store');
   for(const name of Object.keys(require('../desktop/policy.cjs').ASSETS)){const r=await request('/play/'+name,{headers:{cookie}});assert.equal(r.status,200,name)}
   assert.equal((await request('/play/game.js',{headers:{cookie:cookie+'x'}})).status,401);
-  assert.equal((await request('/logout',{method:'POST',headers:{cookie,origin}})).status,303);
+  const account=await request('/?account=1',{headers:{cookie}});assert.equal(account.status,200);assert.match(await account.text(),/action="\/logout"/);
+  const logout=await request('/logout',{method:'POST',headers:{cookie,origin}});assert.equal(logout.status,303);assert.match(logout.headers.get('set-cookie'),/Max-Age=0/);
   revoked.add(code.split('.')[1]);assert.equal((await request('/play/game.js',{headers:{cookie}})).status,401);
   assert.equal((await login(code)).status,401);
  }finally{await new Promise(r=>server.close(r))}
