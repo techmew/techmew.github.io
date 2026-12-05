@@ -325,14 +325,16 @@ function bossAggressionTier(b){
 function beginBossChoreography(b,forced){
  const roster=BOSS_CHOREOGRAPHY[b.name];if(!roster||b.x>980||b.choreo)return false;
  const serial=b.choreoSerial||0,tier=bossAggressionTier(b),difficulty=G.difficulty;
- const kind=forced||roster[serial%3];
+ const previous=b.choreoLast,options=roster.filter(k=>k!==previous);
+ const pick=mixSeed(G.runSeed||1,serial+G.stage*19,tier*7+(p.y<H/2?1:2));
+ const kind=forced||options[pick%options.length];
  if(!roster.includes(kind)&&!forced)return false;
  const direction=(serial%2?1:-1),baseX=cl(b.x,790,960),baseY=cl(b.y,190,H-190);
  const targetY=cl(p.y+cl((p.targetY-p.y||0)*.4,-55,55),170,H-170);
  const col=G.stage>=6?'#e7aaff':G.stage===4?'#90edff':G.stage===3?'#ffc182':'#ff9cbc';
  const span=difficulty==='easy'?2.2:difficulty==='hard'?2.65:2.45;
  b.choreo={kind,tier,direction,baseX,baseY,targetY,elapsed:0,warning:difficulty==='easy'?1.15:.95,duration:span,recovery:tier===3?.65:.9,beat:0,color:col,angle:0,spin:0,serial};
- b.choreoSerial=serial+1;b.fire=5;b.specialMove=null;
+ b.choreoSerial=serial+1;b.choreoLast=kind;b.fire=5;b.specialMove=null;
  tone(285,.2,'triangle',.035,140);return true;
 }
 function choreographyBeam(b,m,t){
@@ -417,7 +419,7 @@ function bossChoreographyStep(b,dt){
  if(active){
   const wave=Math.sin(Math.PI*t),dir=m.direction;
   if(m.kind==='orbit'||m.kind==='vortex'){
-   b.x=cl(m.baseX-110*wave,700,960);
+   b.x=cl(m.baseX-110*wave-36*(1-Math.cos(t*TAU)),700,960);
    b.y=cl(m.baseY+dir*100*Math.sin(t*TAU),165,H-165);
    m.spin=dir*(t<.5?t*TAU*2:(1-t)*TAU*2);
   }else if(m.kind==='dash'){
@@ -444,7 +446,14 @@ function bossChoreographyStep(b,dt){
   b.x+=(930-b.x)*Math.min(1,dt*3);
   b.y+=(H/2-b.y)*Math.min(1,dt*2);
   if(m.elapsed>=m.warning+m.duration+m.recovery){
-   b.choreo=null;b.fire=.28;return true;
+   b.choreo=null;b.fire=.28;
+   // Late-phase two-part attacks still include an independent full warning.
+   // No chain when the field is crowded or the pilot is critically damaged.
+   if(m.tier>=2&&!m.followup&&G.bullets.length<32&&p.hp/Math.max(1,p.maxHp)>.30&&G.difficulty!=='easy'){
+    const roster=BOSS_CHOREOGRAPHY[b.name],next=roster[(roster.indexOf(m.kind)+1)%roster.length];
+    if(beginBossChoreography(b,next))b.choreo.followup=true;
+   }
+   return true;
   }
  }
  return true;
@@ -458,6 +467,7 @@ function bossChoreographyDraw(b){
  c.strokeStyle=col;c.lineWidth=warn?3:4;
  if(m.kind==='laser'){
   const s=choreographyBeam(b,m,t);
+  if(warn){const end=choreographyBeam(b,m,1);c.globalAlpha=.22;line(end.x,end.y,end.x2,end.y2,col,3);c.globalAlpha=.65;}
   c.lineWidth=warn||t<.12||t>.88?3:24;
   line(s.x,s.y,s.x2,s.y2,col,c.lineWidth);
   if(!warn&&t>=.12&&t<=.88){c.globalAlpha=.95;line(s.x,s.y,s.x2,s.y2,'#ffffff',7)}
