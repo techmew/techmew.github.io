@@ -8,7 +8,7 @@
  const dictionary={
   'ja':{},
   'en':{
-   saveTransferHelp:'Export a JSON file and import it on another device or Windows edition. Import replaces current progress.',
+   saveTransferHelp:'Export a JSON file to move campaign progress, boss-mode checkpoints, records and settings to another device or Windows edition. Import replaces included progress and keeps a pre-import backup.',
    saveExport:'Export save',savePrevious:'Export pre-import backup',saveImportLabel:'Import save',
    pageTitle:'STAR FIGHTER | Side-scrolling arcade shooter',
    saveHelp:'Saves: Checkpoints, medals and trophies are stored in this browser. Clearing site data or moving to another device may remove or leave behind your progress.',
@@ -94,9 +94,11 @@ routeHelp:"PC: 1 / 2 · Mobile: tap to choose",
    guide3:'NOVA: Right button or Space on PC. Recharges once every 60 seconds.',
    guide4:'After each boss: Choose one of three rewards and one of two routes by moving your fighter vertically.',
    guide5:'PC: Press Z to upgrade, P to pause. No manual slot selection.',
-   guide6:'Your fighter starts at 120 hull. At 0 hull, the run ends. Destroy enemies to level up and increase maximum hull.',
+   guide6:'The campaign starts at 120 hull. At 0 hull, the run ends. Destroy enemies to level up and increase maximum hull. There are no spare lives.',
    guide7:'Gamepad: Left stick / D-pad to move, A to upgrade, B for NOVA, START to start, pause or resume. On title/pause menus, use D-pad or left stick to select, A to confirm, B to go back. Left/right changes the selected setting. START resumes a saved run if available. On results, release the direction, select an item with the D-pad or stick, then press A. Repeated A alone never restarts.',
-   guide8:'Difficulty: Switch Easy / Normal / Hard at any time, including boss battles.'
+   guide8:'Difficulty: Switch Easy / Normal / Hard during the campaign, including boss fights. Boss Mode and Score Attack lock difficulty for each run.',
+   bossGuide:'Boss Mode: start from the first boss, play all 17 in random order, or resume your saved encounter. Checkpoints are separate from the campaign.',
+   statusGuide:'Status attacks: watch the telegraphs. NOVA clears most status effects, except NOVA lock. Recovery grants brief immunity to further status effects.'
   }
  };
  let locale='ja';
@@ -104,10 +106,10 @@ routeHelp:"PC: 1 / 2 · Mobile: tap to choose",
  const originals=new Map();
  const originalHtml=new Map();
  const originalAttrs=new Map();
- const staticAttrs=[["meta[name=\"description\"]","content","STAR FIGHTER — an original side-scrolling arcade shooter with 8 stages, 17 boss variants and weapon upgrades. Play on PC or mobile."],["#rewardPanel","aria-label","Choose a sector clear reward"],["#routePanel","aria-label","Choose next route"],["#routeSeed","aria-label","Current run seed"],["#debugPanel","aria-label","Hidden debug menu"],["#debugPlayMode","aria-label","Debug practice mode"],["#debugStage","aria-label","Starting sector"],["#debugRoute","aria-label","Starting route"],["#debugBoss","aria-label","Choose practice boss"],["#debugTrigger","aria-label","STAR FIGHTER logo"],["#trophyGallery","aria-label","Collection of 300 trophies"],["#trophyClose","aria-label","Close trophy collection"],["#trophySearch","aria-label","Search trophies"],["#trophySearch","placeholder","Name or condition"],["#difficultySelect","aria-label","Choose difficulty at any time"],["#touchPad","aria-label","Relative movement touchpad"],["#game","aria-label","Side-scrolling shooter"],["#seedInput","placeholder","Random"],["#seedInput","aria-label","Replay seed; leave blank for random"],["#medalBtn","aria-label","Cycle unlocked medals"],["#trophyBtn","aria-label","Open all 300 trophies"],["#runResult","aria-label","Run summary"],["#sfSharePanel","aria-label","Result screenshot and X sharing"],["#actionPanel","aria-label","Combat controls"]];
+ const staticAttrs=[['.language-choice','aria-label','Language'],['#routeMap','aria-label','Route map: current and next destinations'],["meta[name=\"description\"]","content","STAR FIGHTER — an original side-scrolling arcade shooter with 8 stages, 17 boss variants and weapon upgrades. Play on PC or mobile."],["#rewardPanel","aria-label","Choose a sector clear reward"],["#routePanel","aria-label","Choose next route"],["#routeSeed","aria-label","Current run seed"],["#debugPanel","aria-label","Hidden debug menu"],["#debugPlayMode","aria-label","Debug practice mode"],["#debugStage","aria-label","Starting sector"],["#debugRoute","aria-label","Starting route"],["#debugBoss","aria-label","Choose practice boss"],["#debugTrigger","aria-label","STAR FIGHTER logo"],["#trophyGallery","aria-label","Collection of 300 trophies"],["#trophyClose","aria-label","Close trophy collection"],["#trophySearch","aria-label","Search trophies"],["#trophySearch","placeholder","Name or condition"],["#difficultySelect","aria-label","Choose difficulty at any time"],["#touchPad","aria-label","Relative movement touchpad"],["#game","aria-label","Side-scrolling shooter"],["#seedInput","placeholder","Random"],["#seedInput","aria-label","Replay seed; leave blank for random"],["#medalBtn","aria-label","Cycle unlocked medals"],["#trophyBtn","aria-label","Open all 300 trophies"],["#runResult","aria-label","Run summary"],["#sfSharePanel","aria-label","Result screenshot and X sharing"],["#actionPanel","aria-label","Combat controls"]];
  const staticText=[
   ['title','pageTitle'],
-  ['#saveHelp','saveHelp'],
+  ['#saveHelp','saveHelp'],['#bossGuide','bossGuide'],['#statusGuide','statusGuide'],
   ['#saveTransferHelp','saveTransferHelp'],['#saveExport','saveExport'],['#savePrevious','savePrevious'],['#saveImportLabel','saveImportLabel'],
 [".reward-heading > strong","rewardChoose"],
 [".reward-heading > span:not(.passive-owned)","rewardNext"],
