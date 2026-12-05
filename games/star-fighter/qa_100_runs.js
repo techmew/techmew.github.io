@@ -58,7 +58,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }));
  };
  let frame=null,clock=0;
- const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={startAttack,readAttackRecords,ATTACK_RECORD_KEY,ATTACK_SEED,readRushRecords,recordRush,RUSH_RECORD_KEY,startRush,prepareRushBoss,RUSH_ROSTER,gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
+ const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={BOSS_CHOREOGRAPHY,bossAggressionTier,beginBossChoreography,bossChoreographyStep,bossChoreographyDraw,dispatchBossAttack,startAttack,readAttackRecords,ATTACK_RECORD_KEY,ATTACK_SEED,readRushRecords,recordRush,RUSH_RECORD_KEY,startRush,prepareRushBoss,RUSH_ROSTER,gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
  assert(hooked!==gameSource,'cannot attach QA hooks');
  new Function('window','document','localStorage','performance','requestAnimationFrame','navigator','Event',hooked)(
   window,document,storage,{now:()=>clock},fn=>{frame=fn},navigatorMock,class{constructor(type){this.type=type}});
@@ -234,7 +234,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-19'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-20'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
   ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-18'),'result share module before game');
@@ -2174,6 +2174,37 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   stats.specialBosses={bosses:17,uniqueActions:68,telegraphed:68,uniqueTrajectories:trajectories.size,guardDefenses:guarded};
  }
 
+ // Choreography: real mechanics on every roster member and phase.
+ {
+  const seen=new Set();let moves=0;
+  for(const entry of q.DEBUG_BOSS_ROSTER){
+   G.mode='playing';G.debugMode=false;G.debugBossOnly=false;G.stage=entry.stage;G.routeRisk=entry.risk;G.forcedBossVariant=entry.variant||null;G.activeEvent=null;
+   G.player.x=215;G.player.y=337;G.player.invul=999;G.player.hp=120;G.player.maxHp=120;
+   q.spawnBoss();const b=G.boss; b.x=930;b.y=337;
+   const types=q.BOSS_CHOREOGRAPHY[b.name];ok(types?.length===3&&new Set(types).size===3,'three distinct choreography types '+entry.name);
+   for(const kind of types){
+    for(const hp of [1,.19]){
+     b.x=930;b.y=337;b.hp=b.maxHp*hp;b.choreo=null;G.bullets=[];
+     ok(q.beginBossChoreography(b,kind),'choreography begins '+entry.name+'/'+kind);
+     const m=b.choreo;ok(m.warning>=.95&&m.tier===(hp===1?0:3),'phase telegraph');
+     q.bossChoreographyStep(b,m.warning*.75);ok(!m.active&&G.bullets.length===0,'no untelegraphed shots');q.bossChoreographyDraw(b);
+     let motion=false,shots=0;
+     for(let i=0;i<190;i++){
+      if(!b.choreo)break;
+      q.bossChoreographyStep(b,.025);q.bossChoreographyDraw(b);
+      motion=motion||Math.abs(b.x-930)>20||Math.abs(b.y-337)>20;
+      shots=Math.max(shots,G.bullets.length);
+      ok(G.bullets.length<=100&&Number.isFinite(b.x)&&Number.isFinite(b.y),'bounded choreography');
+     }
+     ok(motion&&shots>0&&!b.choreo,'moves, fires and recovers '+entry.name+'/'+kind);
+     seen.add(kind);moves++;
+    }
+   }
+   G.boss=null;
+  }
+  ok(seen.size===8&&moves===102,'all eight patterns on all 17 bosses in normal and rage');
+  stats.bossChoreography={bosses:17,patterns:seen.size,phaseCases:moves};
+ }
  // Power-aware difficulty is functional, not a static HP number adjustment.
  // Test weak vs fully fitted ships, visible entry and an aggressive 2s burst.
  {
