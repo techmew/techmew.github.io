@@ -2012,7 +2012,7 @@ function updateHud(){difficultySelect.disabled=!!(G.rush||G.attack);ui.score.tex
   b.setAttribute('aria-label',PNAMES[i]+(lit?localText('・現在点灯',' · Selected'):'')+(G.pendingUpgrades[i]>0?localText('・無料強化券',' · Free upgrades ')+G.pendingUpgrades[i]+localText('回',''):'')+localText('・レベル',' · Level ')+G.levels[i]);
   b.querySelector('.u-key').textContent=G.pendingUpgrades[i]>0?localText('無料×','FREE×')+G.pendingUpgrades[i]:(G.levels[i]?'LV '+G.levels[i]:String(i+1).padStart(2,'0'));
  });
- ui.equip.innerHTML=localText('強化 <span>↗</span>','UPGRADE <span>↗</span>');
+ const equipCaption=localText('強化 <span>↗</span>','UPGRADE <span>↗</span>');if(ui.equip.innerHTML!==equipCaption)ui.equip.innerHTML=equipCaption;
  ui.equip.disabled=G.mode!=='playing'||activeIndex<0||G.levels[activeIndex]>=MAX[activeIndex]||statusLocked()||activeStatus('emp');
  ui.pulse.disabled=G.mode!=='playing'||G.pulses===0||activeStatus('seal');
  // The two visible buttons must always accept a touch during play, even if
