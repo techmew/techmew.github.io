@@ -18,6 +18,8 @@ test('buyer code and protected game assets',async()=>{
   const entry=await request('/');assert.equal(entry.status,200);assert.equal(entry.headers.get('referrer-policy'),'same-origin');
   assert.equal((await request('/play/index.html')).status,303);
   assert.equal((await request('/play/game.js')).status,401);
+  const script=await request('/buyer-start.js');assert.equal(script.status,200);const js=await script.text();new Function(js);assert.match(js,/history.replaceState/);
+  let submitted=0,cleared=0;const input={value:'',form:{requestSubmit(){submitted++}}};new Function('location','history','document',js)({hash:'#access='+code,pathname:'/',search:''},{replaceState(){cleared++}},{getElementById(){return input}});assert.equal(input.value,code);assert.equal(submitted,1);assert.equal(cleared,1);
   assert.equal((await request('/play/desktop/main.cjs')).status,404);
   const login=(v,site=origin)=>request('/unlock',{method:'POST',headers:{origin:site,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code:v})});
   assert.equal((await login(code,'https://other.example')).status,403);
@@ -25,7 +27,7 @@ test('buyer code and protected game assets',async()=>{
   assert.equal((await login('invalid')).status,401);
   const ok=await login(code);assert.equal(ok.status,303);assert.equal(ok.headers.get('location'),'/play/index.html?scoreattack=1');
   const cookie=ok.headers.get('set-cookie').split(';')[0];assert(ok.headers.get('set-cookie').includes('HttpOnly'));
-  const seller=(password,site=origin)=>request('/seller',{method:'POST',headers:{origin:site,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({password})});
+  const seller=(password,site=origin,action='individual')=>request('/seller',{method:'POST',headers:{origin:site,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({password,action})});
   const sellerPage=await request('/seller');assert.equal(sellerPage.status,200);assert.equal(sellerPage.headers.get('referrer-policy'),'same-origin');
   assert.equal((await seller(adminKey,'null')).status,403);
   assert.equal((await seller(adminKey,'https://other.example')).status,403);
@@ -33,6 +35,8 @@ test('buyer code and protected game assets',async()=>{
   const issued=await seller(adminKey);assert.equal(issued.status,200);
   const match=(await issued.text()).match(/SF1\.[A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{43}/);
   assert(match&&verify(key,match[0],revoked));assert.notEqual(match[0],code);
+  assert.equal((await seller('invalid',origin,'bundle')).status,401);
+  const bundle=await seller(adminKey,origin,'bundle');assert.equal(bundle.status,200);assert.match(bundle.headers.get('content-disposition'),/STAR-FIGHTER-MOBILE.txt/);assert.equal(bundle.headers.get('cache-control'),'private, no-store');const file=await bundle.text();const shared=file.match(/SF1\.[A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{43}/);assert(shared&&verify(key,shared[0],revoked));assert(file.includes(origin+'/#access='+shared[0]));assert.equal((await login(shared[0])).status,303);
   const game=await request('/play/index.html',{headers:{cookie}});assert.equal(game.status,200);assert.match(await game.text(),/STAR FIGHTER/);assert.equal(game.headers.get('cache-control'),'private, no-store');
   for(const name of Object.keys(require('../desktop/policy.cjs').ASSETS)){const r=await request('/play/'+name,{headers:{cookie}});assert.equal(r.status,200,name)}
   assert.equal((await request('/play/game.js',{headers:{cookie:cookie+'x'}})).status,401);
