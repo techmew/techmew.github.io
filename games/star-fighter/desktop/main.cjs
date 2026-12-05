@@ -33,7 +33,11 @@ async function smokeRenderer(wc){
    el('bossBattleSelect').value='1:0';el('bossBattleStart').click();
    await new Promise(resolve=>setTimeout(resolve,500));
    check(el('overlay').classList.contains('hidden')&&el('bossName').textContent.includes('KRAKEN ENGINE'),'selected boss battle starts');
-   check(localStorage.getItem('star_fighter_checkpoint_v1')===checkpoint,'practice preserves campaign checkpoint');
+   check(localStorage.getItem('star_fighter_checkpoint_v1')===checkpoint,'boss duel preserves campaign checkpoint');
+   check(el('debugStatus').hidden,'public boss duel is not labelled invincible');
+   const deadline=Date.now()+11000;
+   while(Date.now()<deadline&&!(parseFloat(el('bossBar').style.width)<99.9))await new Promise(resolve=>setTimeout(resolve,200));
+   check(parseFloat(el('bossBar').style.width)<99.9,'actual player fire reduces boss HP');
    el('sidePauseBtn').click();el('titleReturnBtn').click();
    check(!el('bossBattlePanel').hidden&&!el('bossRushBtn').hidden,'boss modes restored on return');
    return true;
@@ -53,7 +57,7 @@ async function serve(req){
 }
 function createWindow(){
  const window=new BrowserWindow({title:'STAR FIGHTER',width:1280,height:800,minWidth:640,minHeight:420,backgroundColor:'#050b19',autoHideMenuBar:true,show:false,
-  webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,allowRunningInsecureContent:false,devTools:false}});
+  webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,allowRunningInsecureContent:false,backgroundThrottling:!smoke,devTools:false}});
  win=window;
  const wc=window.webContents;
  wc.setWindowOpenHandler(({url})=>{
