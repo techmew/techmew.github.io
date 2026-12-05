@@ -234,7 +234,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-24'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-25'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
   ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-18'),'result share module before game');
@@ -1813,7 +1813,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
    ok(htmlSource.includes('id="debugRoute"')&&htmlSource.includes('無敵・記録対象外'),'two route choices and debug label');
    ok(htmlSource.includes('id="gamepadStatus"')&&htmlSource.includes('STARTで開始'),'gamepad UI status and instructions');
    ok(cssSource.includes('.debug-panel[hidden]')&&cssSource.includes('.debug-status[hidden]'),'debug hidden styles');
-   ok(gameSource.includes("if(G.debugMode||p.invul>0||G.mode!=='playing')return"),'debug bypasses every hitPlayer path');
+   ok(gameSource.includes("if((G.debugMode&&!G.bossBattle)||p.invul>0||G.mode!=='playing')return"),'debug bypasses every hitPlayer path');
    ok(gameSource.includes("if(G.debugMode||G.rush||G.attack||!['playing','route','reward'].includes(G.mode))return"),'debug never writes checkpoints');
    ok(gameSource.includes("if(!G.debugMode&&G.score>G.best)"),'debug cannot write best score');
   }
@@ -2657,7 +2657,12 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok(!el('bossBattlePanel').hidden&&q.padMenuItems('title').includes('bossBattleStart'),'boss battle visible and accessible with gamepad');
   for(const entry of q.DEBUG_BOSS_ROSTER){
    el('bossBattleSelect').value=entry.key;
-   ok(q.startBossBattle()&&G.mode==='playing'&&G.boss?.name===entry.name&&q.invulnerablePracticeBoss(),'public boss practice '+entry.name);
+   ok(q.startBossBattle()&&G.mode==='playing'&&G.boss?.name===entry.name&&!q.invulnerablePracticeBoss(),'public mortal boss battle '+entry.name);
+   const hp=G.boss.hp;q.damageBoss(G.boss,100);ok(G.boss.hp<hp,'public boss loses HP');
+   G.player.invul=0;G.player.shield=0;const ph=G.player.hp;q.hitPlayer(1);ok(G.player.hp<ph,'public player loses HP');
+   G.boss.hp=0;q.update(.016);ok(G.mode==='win'&&G.bossBattle.key===entry.key,'solo victory '+entry.name);
+   ev('startBtn','click');ok(G.mode==='playing'&&G.boss?.name===entry.name,'same boss retry');
+   G.player.hp=1;G.player.shield=0;G.player.invul=0;q.hitPlayer(1);ok(G.mode==='over','solo defeat');
    ev('titleReturnBtn','click');
   }
   ok(JSON.stringify(keys.map(k=>storageData.get(k)))===before,'public practice preserves normal and challenge saves');
