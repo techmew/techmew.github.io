@@ -193,8 +193,12 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok(win.StarFighterLocale.get()==='en'&&doc.documentElement.lang==='en','English button switches actual locale');
   ok(node('#lang-en').getAttribute('aria-pressed')==='true'&&node('#lang-ja').getAttribute('aria-pressed')==='false','English button selected');
   ok(node('#seedReplay').textContent==='Replay same seed ↻','English replay label');
-  ok(node('.run-result-line:nth-of-type(2) > b').textContent==='Equipment','English result equipment');
+  ok(node('#resultEquipmentLabel').textContent==='Equipment','English result equipment');
   ok(node('#seedInput').getAttribute('placeholder')==='Random','English seed placeholder');
+  ok(node('#resultAbilitiesLabel').textContent==='Abilities'&&node('#resultRouteLabel').textContent==='Route'&&node('#resultRewardLabel').textContent==='Rewards','all four result labels translated');
+  ok(node('title').textContent==='STAR FIGHTER | Side-scrolling arcade shooter','English document title');
+  ok(node('meta[name="description"]').getAttribute('content').includes('17 boss variants'),'English document description');
+  ok(node('#saveHelp').textContent.includes('Clearing site data'),'English save limitation explained');
   ok(node('#game').getAttribute('aria-label')==='Side-scrolling shooter','English canvas aria');
   ok(node('#sidePulseBtn > span').textContent==='NOVA','English NOVA caption');
   ok(node('.upgrade[data-up="5"] > small').textContent==='Barrier','English shield description');
@@ -204,6 +208,10 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok(node('#lang-ja').getAttribute('aria-pressed')==='true'&&node('#lang-en').getAttribute('aria-pressed')==='false','Japanese button selected again');
   ok(node('#seedReplay').textContent==='元の表示'&&node('#seedInput').getAttribute('placeholder')==='元の入力','original Japanese text and attribute restored');
   ok(events.length===2&&events.every(x=>x==='starfighter:locale'),'locale events dispatched');
+  ok(node('title').textContent==='元の表示'&&node('meta[name="description"]').getAttribute('content')===null,'document metadata restored');
+  values.set('star_fighter_locale_v1','en');
+  new Function('window','document','localStorage','Event',localeSource)(win,doc,storage,Event);
+  ok(win.StarFighterLocale.get()==='en'&&node('#lang-en').getAttribute('aria-pressed')==='true','saved English restored on reload');
  }
 
  // English HUD must be rebuilt on every update and return to Japanese without changing the run.
@@ -225,11 +233,12 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-9'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-10'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261204-1'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-9'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-9'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-10'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-10'),'internationalization script loaded');
+  ok(['resultEquipmentLabel','resultAbilitiesLabel','resultRouteLabel','resultRewardLabel','saveHelp'].every(id=>htmlSource.includes('id="'+id+'"')),'real HTML includes explicit localization targets');
   ok(htmlSource.includes('id="lang-ja"')&&htmlSource.includes('id="lang-en"')&&!htmlSource.includes('sfLanguageSelect'),'two direct language buttons replace dropdown');
   ok(cssSource.includes('.language-choice button[aria-pressed="true"]'),'active language visually highlighted');
   ok(cssSource.includes('.language-choice{grid-column:span 3;width:100%}')&&cssSource.includes('grid-template-rows:34px 34px'),'portrait header allocates both language buttons and system controls');
@@ -306,6 +315,15 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok(el('overlay').scrollTop===0&&el('overlay .overlay-inner').scrollTop===0,'pause overlay resets scroll position');
   ok(el('overlay').inert===false,'pause overlay is interactive');
   ok(G.mode==='paused'&&el('quickHelp').open===true,'in-game help pauses and opens real instructions');
+  el('overlay').scrollTop=120;el('overlay .overlay-inner').scrollTop=80;
+  const pauseSave=JSON.stringify([G.score,G.stage,G.player.hp,G.energy]);
+  window.StarFighterLocale={get:()=> 'en',apply(){}};
+  for(const handler of window.handlers['starfighter:locale']||[])handler();
+  ok(el('quickHelp').open===true,'language switch keeps expanded help');
+  ok(el('overlay').scrollTop===120&&el('overlay .overlay-inner').scrollTop===80,'language switch preserves menu scroll position');
+  ok(G.mode==='paused'&&JSON.stringify([G.score,G.stage,G.player.hp,G.energy])===pauseSave,'language switch preserves paused run');
+  delete window.StarFighterLocale;
+  for(const handler of window.handlers['starfighter:locale']||[])handler();
   ev('helpBtn','click');ok(el('quickHelp').open===false,'pause help toggles closed');
   ev('startBtn','click');ok(G.mode==='playing','help pause resumes without restarting');
   ok(el('overlay').inert===true,'resumed gameplay makes overlay inert');
