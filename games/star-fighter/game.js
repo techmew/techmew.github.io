@@ -1067,19 +1067,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeyboa
 /* Standard Gamepad API. Left stick and D-pad steer, A confirms the lit
    power-up, B fires NOVA, START starts/pauses/resumes. Edge-only activation
    prevents repeated or newly connected held-button purchases. */
-const gpState={index:null,buttons:[],dx:0,dy:0,menuId:null,menuContext:'',navDir:'',nextNav:0};
+const gpState={index:null,buttons:[],dx:0,dy:0,menuId:null,menuContext:'',navDir:'',nextNav:0,resultNeutral:false};
 const padMenuHint=$('padMenuHint');
 function clearPadMenu(){
  if(gpState.menuId)$(gpState.menuId)?.classList.remove('pad-menu-selected');
- gpState.menuId=null;gpState.menuContext='';gpState.navDir='';gpState.nextNav=0;padMenuHint.hidden=true;
+ gpState.menuId=null;gpState.menuContext='';gpState.navDir='';gpState.nextNav=0;gpState.resultNeutral=false;padMenuHint.hidden=true;
 }
 function padMenuContext(){
+ if(G.mode==='over'||G.mode==='win')return 'result';
  if(G.mode!=='title'&&G.mode!=='paused')return '';
  return $('trophyGallery').hidden?G.mode:'gallery';
 }
 function padMenuItems(context){
  let ids;
  if(context==='gallery')ids=['trophyClose','trophyCategory','trophyStatus'];
+ else if(context==='result')ids=['titleReturnBtn','startBtn','seedReplay',...($('sfSharePanel').hidden?[]:['sfShareX','sfShareImageCopy','sfShareDownload','sfShareCopy'])];
  else if(context==='title'||context==='paused'){
   ids=context==='title'?['continueBtn','startBtn','landscapeStartBtn','medalBtn','trophyBtn']:['startBtn','trophyBtn','titleReturnBtn'];
   ids.push('difficultySelect','lang-ja','lang-en','soundBtn','fullscreenBtn','orientationBtn','helpBtn');
@@ -1101,7 +1103,7 @@ function selectPadMenu(id,scroll=false){
  if(id){const node=$(id);node.classList.add('pad-menu-selected');if(scroll)node.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'})}
 }
 function updatePadMenuHint(){
- padMenuHint.textContent=localText('十字キー／スティックで選択 · Aで決定 · Bで戻る','D-pad / Stick to select · A confirm · B back');
+ padMenuHint.textContent=gpState.menuContext==='result'?localText('方向キーで項目を選択してからAで決定','Select an item with D-pad / Stick, then press A'):localText('十字キー／スティックで選択 · Aで決定 · Bで戻る','D-pad / Stick to select · A confirm · B back');
 }
 function syncPadMenu(){
  const context=padMenuContext();
@@ -1109,8 +1111,9 @@ function syncPadMenu(){
  const items=padMenuItems(context);
  if(context!==gpState.menuContext){
   clearPadMenu();gpState.menuContext=context;
-  selectPadMenu(items[0]);
- }else if(!items.includes(gpState.menuId))selectPadMenu(items[0]);
+  if(context!=='result')selectPadMenu(items[0]);
+ }else if(gpState.menuId&&!items.includes(gpState.menuId))selectPadMenu(context==='result'?null:items[0]);
+ else if(!gpState.menuId&&context!=='result')selectPadMenu(items[0]);
  padMenuHint.hidden=context==='gallery';updatePadMenuHint();
  return items;
 }
@@ -1128,20 +1131,24 @@ function navigatePadMenu(items,vector,pressed){
  const context=gpState.menuContext;
  if(!context||!items.length)return;
  const dir=menuDirection(vector),now=performance.now(),changed=dir!==gpState.navDir;
+ // A combat direction held across death/clear cannot arm a retry. Require neutral, then intentional navigation.
+ if(context==='result'&&!gpState.resultNeutral){if(!dir)gpState.resultNeutral=true;return}
  if(changed){gpState.navDir=dir;gpState.nextNav=now+320}
  if(dir&&(changed||now>=gpState.nextNav)){
   if(!changed)gpState.nextNav=now+115;
-  const delta=dir==='left'||dir==='up'?-1:1,current=$(gpState.menuId);
-  if((dir==='left'||dir==='right')&&current.options)stepPadSelect(current,delta);
+  const delta=dir==='left'||dir==='up'?-1:1,current=gpState.menuId?$(gpState.menuId):null;
+  if(!current)selectPadMenu(items[0],true);
+  else if((dir==='left'||dir==='right')&&current.options)stepPadSelect(current,delta);
   else selectPadMenu(items[(items.indexOf(gpState.menuId)+delta+items.length)%items.length],true);
  }
  if(pressed(1)){
+  if(context==='result'){selectPadMenu(null);gpState.resultNeutral=false;return}
   if(context==='gallery')$('trophyClose').click();
   else if(quickHelp.open)quickHelp.open=false;
   else if(context==='paused')pause();
   syncPadMenu();return;
  }
- if(pressed(0)&&!dir){
+ if(pressed(0)&&!dir&&gpState.menuId){
   const current=$(gpState.menuId);
   if(current.options)stepPadSelect(current,1);
   else current.click();
