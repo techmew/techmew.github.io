@@ -152,3 +152,8 @@ node qa_100_runs.js
 ## トロフィー図鑑（300個）
 
 既存の記章4種とは別に、**30系統×10段階＝300個**の記念トロフィーを追加。タイトル画面の「トロフィー 0/300 · 一覧を見る」から検索・系統別絞り込み・獲得済み表示・各進捗を確認できます。通常のプレイで条件を満たすと自動解除し、能力補正はありません。デバッグ（無敵）中の獲得/カウントは不可。進捗は端末ブラウザのlocalStorageに保存され、サイトデータ削除で消失する場合があります。追加前の過去成績を全て復元することはできません。**全300件の固有名・閾値：[`TROPHIES_300.md`](TROPHIES_300.md)**。
+
+## セーブ移行 / Save transfer (2026-12-05)
+タイトル画面の「操作を詳しく見る」からセーブをJSON出力し、別端末またはWindows版で取り込めます。取り込みは現在の記録を置き換え、上書き前のバックアップを保持します。途中再開は保存地点から。元のJSONを別途保管し、同時に他のタブでゲームを起動しないでください。実機間移行は未検証です。
+
+From the title screen, open How to play and Export save. Import the JSON on the destination device. Import replaces progress after confirmation and retains a pre-import backup. Keep your own copy and close other game tabs. Checkpoints resume from saved boundaries. Physical-device transfer is not yet tested.
