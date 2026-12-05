@@ -174,11 +174,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
 
  // Exercise actual locale module with a small DOM mock (not physical layout).
  if(localeSource){
-  const nodes=new Map(),values=new Map(),events=[];
+  const nodes=new Map(),values=new Map(),events=[],clicks=new Map();
   const node=sel=>{
    if(!nodes.has(sel)){
     const attrs=new Map([['aria-label','元の説明'],['placeholder','元の入力'],['alt','元の画像']]);
-    nodes.set(sel,{textContent:'元の表示',innerHTML:'元のHTML',style:{},value:'',addEventListener(){},getAttribute:k=>attrs.get(k)??null,setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k)});
+    nodes.set(sel,{textContent:'元の表示',innerHTML:'元のHTML',style:{},value:'',addEventListener:(type,fn)=>{if(type==='click')clicks.set(sel,fn)},getAttribute:k=>attrs.get(k)??null,setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k)});
    }
    return nodes.get(sel);
   };
@@ -187,7 +187,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
   const Event=function(type){this.type=type};
   new Function('window','document','localStorage','Event',localeSource)(win,doc,storage,Event);
-  ok(win.StarFighterLocale.set('en')&&doc.documentElement.lang==='en','actual locale switches to English');
+  ok(node('#lang-ja').getAttribute('aria-pressed')==='true'&&node('#lang-en').getAttribute('aria-pressed')==='false','Japanese button initially selected');
+  ok(clicks.has('#lang-ja')&&clicks.has('#lang-en'),'both language buttons wired');
+  clicks.get('#lang-en')();
+  ok(win.StarFighterLocale.get()==='en'&&doc.documentElement.lang==='en','English button switches actual locale');
+  ok(node('#lang-en').getAttribute('aria-pressed')==='true'&&node('#lang-ja').getAttribute('aria-pressed')==='false','English button selected');
   ok(node('#seedReplay').textContent==='Replay same seed ↻','English replay label');
   ok(node('.run-result-line:nth-of-type(2) > b').textContent==='Equipment','English result equipment');
   ok(node('#seedInput').getAttribute('placeholder')==='Random','English seed placeholder');
@@ -195,7 +199,9 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ok(node('#sidePulseBtn > span').textContent==='NOVA','English NOVA caption');
   ok(node('.upgrade[data-up="5"] > small').textContent==='Barrier','English shield description');
   ok(values.get('star_fighter_locale_v1')==='en','English preference persists');
-  ok(win.StarFighterLocale.set('ja')&&doc.documentElement.lang==='ja','actual locale switches back');
+  clicks.get('#lang-ja')();
+  ok(win.StarFighterLocale.get()==='ja'&&doc.documentElement.lang==='ja','Japanese button switches actual locale back');
+  ok(node('#lang-ja').getAttribute('aria-pressed')==='true'&&node('#lang-en').getAttribute('aria-pressed')==='false','Japanese button selected again');
   ok(node('#seedReplay').textContent==='元の表示'&&node('#seedInput').getAttribute('placeholder')==='元の入力','original Japanese text and attribute restored');
   ok(events.length===2&&events.every(x=>x==='starfighter:locale'),'locale events dispatched');
  }
@@ -219,12 +225,14 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-8'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-9'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261204-1'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-8'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-8'),'internationalization script loaded');
-  ok(htmlSource.includes('id="sfLanguageSelect"'),'language selector in header');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-9'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-9'),'internationalization script loaded');
+  ok(htmlSource.includes('id="lang-ja"')&&htmlSource.includes('id="lang-en"')&&!htmlSource.includes('sfLanguageSelect'),'two direct language buttons replace dropdown');
+  ok(cssSource.includes('.language-choice button[aria-pressed="true"]'),'active language visually highlighted');
+  ok(cssSource.includes('.language-choice{grid-column:span 3;width:100%}')&&cssSource.includes('grid-template-rows:34px 34px'),'portrait header allocates both language buttons and system controls');
   ok(gameSource.includes('starfighter:locale')&&gameSource.includes("StarFighterLocale?.get()==='en'"),'dynamic title and result translation');
   if(localeSource){
    ok(localeSource.includes("star_fighter_locale_v1"),'locale saved separately from player progress');
@@ -264,7 +272,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  ok(!el('announce').classList.contains('show'),'no initial centre notice');
  // 30/36: static responsive contracts and viewport budgets (not physical device QA).
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('style.css?v=desktop-menu-scroll-20261205-1'),'mobile CSS cache refreshed');
+  ok(htmlSource.includes('style.css?v=language-buttons-20261205-1'),'mobile CSS cache refreshed');
   ok(cssSource.includes('/* 30/36: mobile viewport ergonomics.'),'mobile layout override present');
   ok(cssSource.includes('grid-template-columns:repeat(5,minmax(0,1fr))'),'header controls in one row');
   ok(cssSource.includes('padding-left:max(5px,env(safe-area-inset-left))')&&cssSource.includes('padding-right:max(5px,env(safe-area-inset-right))'),'landscape notch safe areas');
