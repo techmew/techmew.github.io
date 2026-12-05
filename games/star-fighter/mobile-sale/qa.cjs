@@ -5,7 +5,7 @@ test('buyer code and protected game assets',async()=>{
  const key=crypto.randomBytes(32),revoked=new Set(),code=issue(key);
  assert(verify(key,code,revoked));assert(!verify(key,code.slice(0,-1)+(code.endsWith('A')?'B':'A'),revoked));assert(!verify(key,'SF1.fake',revoked));
  const port=await new Promise(resolve=>{const s=require('node:net').createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p))})});
- const origin='http://127.0.0.1:'+port,server=createServer({key,origin,revoked,test:true});
+ const origin='http://127.0.0.1:'+port,adminKey=crypto.randomBytes(32).toString('hex'),server=createServer({key,origin,revoked,test:true,adminKey});
  await new Promise(r=>server.listen(port,'127.0.0.1',r));
  const request=(p,opts={})=>fetch(origin+p,{redirect:'manual',...opts});
  try{
@@ -18,6 +18,13 @@ test('buyer code and protected game assets',async()=>{
   assert.equal((await login('invalid')).status,401);
   const ok=await login(code);assert.equal(ok.status,303);assert.equal(ok.headers.get('location'),'/play/index.html?scoreattack=1');
   const cookie=ok.headers.get('set-cookie').split(';')[0];assert(ok.headers.get('set-cookie').includes('HttpOnly'));
+  const seller=(password,site=origin)=>request('/seller',{method:'POST',headers:{origin:site,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({password})});
+  assert.equal((await request('/seller')).status,200);
+  assert.equal((await seller(adminKey,'https://other.example')).status,403);
+  assert.equal((await seller('invalid')).status,401);
+  const issued=await seller(adminKey);assert.equal(issued.status,200);
+  const match=(await issued.text()).match(/SF1\.[A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{43}/);
+  assert(match&&verify(key,match[0],revoked));assert.notEqual(match[0],code);
   const game=await request('/play/index.html',{headers:{cookie}});assert.equal(game.status,200);assert.match(await game.text(),/STAR FIGHTER/);assert.equal(game.headers.get('cache-control'),'private, no-store');
   for(const name of Object.keys(require('../desktop/policy.cjs').ASSETS)){const r=await request('/play/'+name,{headers:{cookie}});assert.equal(r.status,200,name)}
   assert.equal((await request('/play/game.js',{headers:{cookie:cookie+'x'}})).status,401);
