@@ -22,8 +22,24 @@ function verify(key,code,revoked){
  return expected.length===actual.length&&crypto.timingSafeEqual(expected,actual);
 }
 function escape(s){return String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));}
+// The purchase link carries the code in its fragment, never in HTTP paths or query strings.
+const BUYER_START_SCRIPT=`'use strict';
+(function(){
+ const fragment=location.hash;
+ if(!fragment.startsWith('#access='))return;
+ const code=fragment.slice(8);
+ history.replaceState(null,'',location.pathname+location.search);
+ if(!/^SF1\\.[A-Za-z0-9_-]{24}\\.[A-Za-z0-9_-]{43}$/.test(code))return;
+ const input=document.getElementById('code');
+ if(!input)return;
+ input.value=code;
+ input.form.requestSubmit();
+})();`;
+function deliveryFile(origin,code){
+ return '\uFEFFSTAR FIGHTER | スマホ版 / Mobile browser edition\r\n\r\nご購入ありがとうございます。販売者への連絡は不要です。\r\nThank you for your purchase. No seller contact is needed.\r\n\r\nゲーム開始 / Play:\r\n'+origin+'/#access='+code+'\r\n\r\nリンクが開けない場合 / If the link does not open:\r\n'+origin+'/\r\nアクセスコード / Access code:\r\n'+code+'\r\n\r\nSafariまたはChromeで開いてください。ゲーム用アカウント登録は不要です。\r\nOpen in Safari or Chrome. No game account is required.\r\nアクセス情報の第三者への共有は禁止です。 / Do not share access details.\r\n';
+}
 function page(error=false,support=''){
- return '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>STAR FIGHTER | Buyer access</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#07111f;color:#e9faff;font:16px system-ui,sans-serif}main{width:min(440px,calc(100% - 48px));padding:28px;border:1px solid #34566b;border-radius:12px;background:#102237}h1{letter-spacing:.08em;font-size:30px;margin:0 0 8px}p{line-height:1.6}label{display:block;margin-top:20px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:14px;border-radius:8px;margin-top:8px}input{border:1px solid #658195;background:#081421;color:#fff}button{border:0;background:#87e3de;color:#07111f;font-weight:700}a{color:#8edfe5}.small{font-size:13px;color:#b4c6d2}.error{color:#ffb3b3}</style></head><body><main><h1>STAR FIGHTER</h1><p>購入者専用・有料トライアル<br>Paid trial · Buyer access</p><p class="small">販売者から受け取った個別コードを入力してください。<br>Enter the personal access code supplied by the seller.</p>'+(error?'<p class="error" role="alert">コードが無効です。 / Invalid access code.</p>':'')+'<form method="post" action="/unlock"><label for="code">アクセスコード / Access code</label><input id="code" name="code" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="80" required><button type="submit">ゲーム開始 / Play</button></form><p class="small">コードを他人と共有しないでください。 / Do not share your code.</p>'+(support?'<p><a href="'+escape(support)+'" rel="noreferrer">購入・お問い合わせ / Purchase & support</a></p>':'')+'<p><a href="https://techmew.github.io/games/star-fighter/" rel="noreferrer">無料公開版 / Free public game</a></p></main></body></html>';
+ return '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>STAR FIGHTER | Buyer access</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#07111f;color:#e9faff;font:16px system-ui,sans-serif}main{width:min(440px,calc(100% - 48px));padding:28px;border:1px solid #34566b;border-radius:12px;background:#102237}h1{letter-spacing:.08em;font-size:30px;margin:0 0 8px}p{line-height:1.6}label{display:block;margin-top:20px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:14px;border-radius:8px;margin-top:8px}input{border:1px solid #658195;background:#081421;color:#fff}button{border:0;background:#87e3de;color:#07111f;font-weight:700}a{color:#8edfe5}.small{font-size:13px;color:#b4c6d2}.error{color:#ffb3b3}</style></head><body><main><h1>STAR FIGHTER</h1><p>購入者専用・有料トライアル<br>Paid trial · Buyer access</p><p class="small">購入後にダウンロードしたアクセスファイルのリンクを開くか、コードを入力してください。<br>Open the link in your purchased access file or enter its code.</p>'+(error?'<p class="error" role="alert">コードが無効です。 / Invalid access code.</p>':'')+'<form method="post" action="/unlock"><label for="code">アクセスコード / Access code</label><input id="code" name="code" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="80" required><button type="submit">ゲーム開始 / Play</button></form><p class="small">コードを他人と共有しないでください。 / Do not share your code.</p>'+(support?'<p><a href="'+escape(support)+'" rel="noreferrer">購入・お問い合わせ / Purchase & support</a></p>':'')+'<p><a href="https://techmew.github.io/games/star-fighter/" rel="noreferrer">無料公開版 / Free public game</a></p></main><script src="/buyer-start.js" defer></script></body></html>';
 }
 function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=false,adminKey=''}){
  const url=new URL(origin);
@@ -33,7 +49,7 @@ function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=fa
  const cookie=test?'sf_test':COOKIE;
  const adminDigest=adminKey?crypto.createHash('sha256').update(adminKey).digest():null;
  if(adminKey&&adminKey.length<32)throw Error('SF_ADMIN_KEY must be a strong secret');
- const adminPage=(result='')=>'<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>STAR FIGHTER 販売管理</title><style>body{background:#07111f;color:#e9faff;font:16px system-ui;margin:24px;max-width:640px}input,button,textarea{font:inherit;box-sizing:border-box;width:100%;padding:12px;margin:8px 0}textarea{height:110px}a{color:#8edfe5}</style></head><body><h1>販売者専用</h1><p>BOOTH等で購入を確認した後、購入者ごとのコードを発行します。</p>'+result+'<form method="post" action="/seller"><label>販売者パスワード<input name="password" type="password" maxlength="128" required autocomplete="current-password"></label><button type="submit">アクセスコードを発行</button></form><p><a href="/">購入者ページ</a></p></body></html>';
+ const adminPage=(result='')=>'<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>STAR FIGHTER 販売管理</title><style>body{background:#07111f;color:#e9faff;font:16px system-ui;margin:24px;max-width:640px}input,button,textarea{font:inherit;box-sizing:border-box;width:100%;padding:12px;margin:8px 0}textarea{height:110px}a{color:#8edfe5}</style></head><body><h1>販売者専用</h1><p>BOOTHの自動ダウンロード商品にスマホアクセスファイルを1回登録してください。購入後の個別対応は不要です。</p>'+result+'<form method="post" action="/seller"><label>販売者パスワード<input name="password" type="password" maxlength="128" required autocomplete="current-password"></label><button type="submit" name="action" value="bundle">販売用アクセスファイルをダウンロード</button><button type="submit" name="action" value="individual">個別コードを発行（予備）</button></form><p><a href="/">購入者ページ</a></p></body></html>';
  const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow','X-Frame-Options':'DENY','Content-Security-Policy':CSP.replace("frame-src 'none'","frame-src 'none'; frame-ancestors 'none'").replace("form-action 'none'","form-action 'self'")};
  const limits=new Map();let globalCount=0,globalStart=0;
  function limited(req){
@@ -61,6 +77,7 @@ function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=fa
    if(!raw.startsWith('/')||raw.startsWith('//')||/[\r\n\\]/.test(raw))return send(req,res,400,'Bad request');
    const u=new URL(raw,origin),p=u.pathname;
    if(p==='/health'&&req.method==='GET')return send(req,res,200,'ok');
+   if(p==='/buyer-start.js'&&['GET','HEAD'].includes(req.method))return send(req,res,200,BUYER_START_SCRIPT,'text/javascript; charset=utf-8');
    if(p==='/'&&['GET','HEAD'].includes(req.method)){
     if(authorized(req)&&u.searchParams.get('account')==='1')return send(req,res,200,page(false,support).replace('<form method="post" action="/unlock">','<p><a href="/play/index.html?scoreattack=1">ゲームに戻る / Return to game</a></p><form method="post" action="/logout"><button type="submit">ログアウト / Log out</button></form><form method="post" action="/unlock">'),'text/html; charset=utf-8');
     return authorized(req)?redirect(req,res,'/play/index.html?scoreattack=1'):send(req,res,200,page(false,support),'text/html; charset=utf-8');
@@ -73,7 +90,9 @@ function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=fa
      let form;try{form=await body(req)}catch(_){return send(req,res,413,'Invalid form')}
      const digest=crypto.createHash('sha256').update(form.get('password')||'').digest();
      if(!crypto.timingSafeEqual(digest,adminDigest))return send(req,res,401,adminPage('<p role="alert">パスワードが違います。</p>'),'text/html; charset=utf-8');
-     const code=issue(key);return send(req,res,200,adminPage('<label>購入者に送るコード<textarea readonly>'+escape(code)+'</textarea></label><p>無効化ID：'+escape(code.split('.')[1])+'</p><p>注文番号と無効化IDを販売者が非公開で記録してください。</p>'),'text/html; charset=utf-8');
+     const code=issue(key);
+     if(form.get('action')==='bundle')return send(req,res,200,deliveryFile(origin,code),'text/plain; charset=utf-8',{'Content-Disposition':'attachment; filename="STAR-FIGHTER-MOBILE.txt"','Referrer-Policy':'no-referrer'});
+     return send(req,res,200,adminPage('<label>購入者に送るコード<textarea readonly>'+escape(code)+'</textarea></label><p>無効化ID：'+escape(code.split('.')[1])+'</p><p>注文番号と無効化IDを販売者が非公開で記録してください。</p>'),'text/html; charset=utf-8');
     }
    }
    if(p==='/unlock'&&req.method==='POST'){
@@ -110,4 +129,4 @@ if(require.main===module){
  server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('STAR FIGHTER buyer access started'));
  }
 }
-module.exports={keyFrom,issue,verify,createServer};
+module.exports={keyFrom,issue,verify,createServer,deliveryFile};
