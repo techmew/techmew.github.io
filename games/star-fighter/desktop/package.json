@@ -1,0 +1,16 @@
+{
+  "name": "star-fighter-desktop",
+  "productName": "STAR FIGHTER",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline desktop release candidate",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node qa_desktop.cjs",
+    "build:win": "node build-win.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.6.1"
+  }
+}
