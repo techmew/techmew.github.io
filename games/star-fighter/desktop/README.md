@@ -10,7 +10,7 @@ npm start
 npm run build:win
 ```
 The first install requires internet. Review npm audit output and generated package-lock.json before release; this initial source commit does not contain a verified lockfile.
-Output: dist/STAR-FIGHTER-win-x64-0.1.2.zip and .sha256. The builder validates the PE architecture and runtime version, records individual SHA-256 hashes in BUILD-MANIFEST.json, re-extracts the finished ZIP and verifies every file before publishing it to dist. All runtime assets are local, source HTML remains unchanged. The script refuses to overwrite previous output. Full Electron distribution is copied including licenses; no Node installation needed by the player. Development launch uses parent game assets; packaged launch uses resources/app/game.
+Output: dist/STAR-FIGHTER-win-x64-0.1.3.zip and .sha256. The builder validates the PE architecture and runtime version, records individual SHA-256 hashes in BUILD-MANIFEST.json, re-extracts the finished ZIP and verifies every file before publishing it to dist. All runtime assets are local, source HTML remains unchanged. The script refuses to overwrite previous output. Full Electron distribution is copied including licenses; no Node installation needed by the player. Development launch uses parent game assets; packaged launch uses resources/app/game.
 
 ## Cross-build from the official runtime (Windows / Linux / macOS)
 Download the official electron-v45.6.1-win32-x64.zip and SHASUMS256.txt from https://github.com/electron/electron/releases/tag/v45.6.1 and verify that they are from the authentic Electron release. Linux/macOS need Node.js, zip and unzip; Windows uses PowerShell. No npm install is required for this archive-based build.
@@ -39,3 +39,5 @@ Three minutes of active play with fixed seed 53464131. Retry uses the same seed,
 
 ## GitHub Actions build and smoke verification
 [Windows candidate workflow](https://github.com/techmew/techmew.github.io/actions/workflows/star-fighter-windows-candidate.yml) builds on Windows Server 2022, downloads the exact official runtime archive and checksum, runs all headless regression tests, packages and verifies the ZIP, and launches the packaged executable with an isolated temporary profile for a real Electron renderer smoke test. It uploads the ZIP and SHA-256 only if all gates pass. No recurring schedule, no automatic store publication. Start a new run manually via Run workflow. Physical controller, device timing, audio, and Windows consumer-device QA remain separate gates.
+
+Boss Mode: start from the first boss, shuffle all 17 without repeats, or resume the most recent boss checkpoint. Random/resumed runs do not modify ordered-run records. The boss-mode checkpoint stays local; JSON v2 transfers do not include it.
