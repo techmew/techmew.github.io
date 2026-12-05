@@ -585,7 +585,7 @@ function applyBossStatus(kind){
  if(kind==='drain'){G.energy=Math.max(0,G.energy-2);G.driveCharge=Math.max(0,G.driveCharge-18)}
  if(kind==='armor')p.shield=Math.max(0,p.shield-1);
  ring(p.x,p.y,66,spec[2],.45);tone(145,.26,'triangle',.045,-65);
- showToast(localText(spec[0],spec[1]));return true;
+ showToast(spec[0]);return true;
 }
 function updateBossStatus(dt){
  p.statusGrace=Math.max(0,(p.statusGrace||0)-dt);
@@ -1156,7 +1156,7 @@ function applyTransfer(raw,store=localStorage){
  }
  return true;
 }
-function transferStatus(ja,en){$('saveTransferStatus').textContent=localText(ja,en)}
+function transferStatus(ja,en){lastTransferStatus=[ja,en];$('saveTransferStatus').textContent=localText(ja,en)}
 function transferDownload(raw,name){
  const blob=new Blob([raw],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -1276,6 +1276,8 @@ function melody(dt){if(sound&&bgm)bgm.update(G.stage,!!G.boss)}
 function translateNotice(txt){
  const direct={'カプセル不足・拾うとメーターが進みます':'Collect capsules to advance the power meter','セーブデータがありません':'No saved game','ボスを倒すと記章が解禁':'Defeat a boss to unlock a medal','上下移動で報酬選択':'Move vertically to select reward','上下移動で進路選択':'Move vertically to select route'};
  if(direct[txt])return direct[txt];
+ const status=Object.values(BOSS_STATUS).find(spec=>spec[0]===txt);if(status)return status[1];
+ if(/^(REWARD · |ROUTE CHAIN · |ROUTE EVENT · )/.test(txt))return txt.split(' · ').map(displayText).join(' · ');
  if(txt.startsWith('SYNERGY · '))return 'SYNERGY · '+displayText(txt.slice('SYNERGY · '.length));
  if(txt.includes('は最大強化済み・次のカプセルで進みます'))return txt.replace('は最大強化済み・次のカプセルで進みます',' MAX · Collect next capsule');
  if(txt.startsWith('NOVA再充填まで '))return txt.replace('NOVA再充填まで ','NOVA ready in ').replace('秒','s');
@@ -1285,14 +1287,14 @@ function translateNotice(txt){
  if(txt.startsWith('記章解禁 · '))return 'Medal unlocked · '+({'初撃破':'First Victory','挑戦者':'Challenger','回避名人':'Evasion Ace','踏破者':'Conqueror'}[txt.slice(7)]||'New medal');
  return txt;
 }
-let lastToastText='';
+let lastToastText='',lastAnnouncementText='外縁軌道を突破せよ',lastTransferStatus=null;
 function refreshToastLocale(){if(G.toastTime>0)ui.toast.textContent=localText(lastToastText,translateNotice(lastToastText))}
 function showToast(txt){
  lastToastText=txt;
- const important=/カプセル不足|最大強化済み|LEVEL|SYNERGY|NOVA再充填|NOVA BURST|無料強化券|セーブデータがありません|音量バランス/.test(txt);
+ const important=Object.values(BOSS_STATUS).some(spec=>spec[0]===txt)||/カプセル不足|最大強化済み|LEVEL|SYNERGY|NOVA再充填|NOVA BURST|無料強化券|セーブデータがありません|音量バランス/.test(txt);
  ui.toast.textContent=localText(txt,translateNotice(txt));ui.toast.classList.toggle('show',important);G.toastTime=important?1.15:0;
 }
-function showAnnounce(head,title,sub,duration=3){ui.small.textContent=head;ui.main.textContent=title;ui.desc.textContent=missionText(sub);ui.announce.classList.remove('show');G.announceTime=0;}
+function showAnnounce(head,title,sub,duration=3){lastAnnouncementText=sub;ui.small.textContent=head;ui.main.textContent=title;ui.desc.textContent=missionText(sub);ui.announce.classList.remove('show');G.announceTime=0;}
 function hideOverlay(){
  ui.overlay.classList.add('hidden');
  // Invisible menus must not remain keyboard-focusable during gameplay.
@@ -1359,7 +1361,7 @@ window.addEventListener('starfighter:locale',()=>{
  else window.StarFighterLocale?.apply();
  if(G.mode==='reward')renderRewardCards();
  if(G.mode==='route'){renderRouteCards();renderRouteMap()}
- refreshToastLocale();
+ refreshToastLocale();ui.desc.textContent=missionText(lastAnnouncementText);if(lastTransferStatus)$('saveTransferStatus').textContent=localText(...lastTransferStatus);
  window.StarFighterResultShare?.refreshLocale();
  $('sidePauseBtn').innerHTML=G.mode==='paused'?localText('▶ <span>再開</span>','▶ <span>RESUME</span>'):localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');
  if(!gpStatus.hidden){gpStatus.textContent=localText('GAMEPAD 接続中','GAMEPAD CONNECTED');updatePadMenuHint()}
@@ -2010,6 +2012,7 @@ function updateHud(){difficultySelect.disabled=!!(G.rush||G.attack);ui.score.tex
   b.setAttribute('aria-label',PNAMES[i]+(lit?localText('・現在点灯',' · Selected'):'')+(G.pendingUpgrades[i]>0?localText('・無料強化券',' · Free upgrades ')+G.pendingUpgrades[i]+localText('回',''):'')+localText('・レベル',' · Level ')+G.levels[i]);
   b.querySelector('.u-key').textContent=G.pendingUpgrades[i]>0?localText('無料×','FREE×')+G.pendingUpgrades[i]:(G.levels[i]?'LV '+G.levels[i]:String(i+1).padStart(2,'0'));
  });
+ ui.equip.innerHTML=localText('強化 <span>↗</span>','UPGRADE <span>↗</span>');
  ui.equip.disabled=G.mode!=='playing'||activeIndex<0||G.levels[activeIndex]>=MAX[activeIndex]||statusLocked()||activeStatus('emp');
  ui.pulse.disabled=G.mode!=='playing'||G.pulses===0||activeStatus('seal');
  // The two visible buttons must always accept a touch during play, even if
@@ -2018,8 +2021,8 @@ function updateHud(){difficultySelect.disabled=!!(G.rush||G.attack);ui.score.tex
  sideNovaButton.disabled=G.mode!=='playing';
  sideEquipButton.dataset.ready=activeIndex>=0&&G.levels[activeIndex]<MAX[activeIndex]?'yes':'no';sideEquipButton.dataset.target=String(activeIndex);
  sideNovaButton.dataset.ready=G.pulses>0?'yes':'no';
- const nextNova=G.mode==='over'||G.mode==='win'?localText('次の出撃で回復','Next run'):G.mode==='title'?localText('出撃時に補充','Ready on launch'):G.pulses>0?localText('残り'+G.pulses+'回',G.pulses+' left'):localText('補充まで'+Math.max(1,Math.ceil(60-G.pulseRecharge))+'秒','Ready in '+Math.max(1,Math.ceil(60-G.pulseRecharge))+'s');
- const nextEquip=activeIndex<0?localText('カプセルを取る','Collect capsule'):G.levels[activeIndex]>=MAX[activeIndex]?localText('MAX・次のカプセル','MAX · Next capsule'):G.pendingUpgrades[activeIndex]>0?localText('無料強化券 '+G.pendingUpgrades[activeIndex]+'回','FREE ×'+G.pendingUpgrades[activeIndex]):'POWER '+G.energy+'/6'+localText('・使用可',' · READY');
+ const nextNova=activeStatus('seal')?localText('NOVA封印中','NOVA LOCKED'):G.mode==='over'||G.mode==='win'?localText('次の出撃で回復','Next run'):G.mode==='title'?localText('出撃時に補充','Ready on launch'):G.pulses>0?localText('残り'+G.pulses+'回',G.pulses+' left'):localText('補充まで'+Math.max(1,Math.ceil(60-G.pulseRecharge))+'秒','Ready in '+Math.max(1,Math.ceil(60-G.pulseRecharge))+'s');
+ const nextEquip=statusLocked()||activeStatus('emp')?localText('操作制限中','CONTROLS DISABLED'):activeIndex<0?localText('カプセルを取る','Collect capsule'):G.levels[activeIndex]>=MAX[activeIndex]?localText('MAX・次のカプセル','MAX · Next capsule'):G.pendingUpgrades[activeIndex]>0?localText('無料強化券 '+G.pendingUpgrades[activeIndex]+'回','FREE ×'+G.pendingUpgrades[activeIndex]):'POWER '+G.energy+'/6'+localText('・使用可',' · READY');
  const target=sideEquipButton.querySelector('span'),name=activeIndex<0?localText('強化する','UPGRADE'):PNAMES[activeIndex]+localText(' 強化',' UP');
  if(target.textContent!==name)target.textContent=name;
  const novaInfo=$('novaActionState'),equipInfo=$('equipActionState');
@@ -2708,7 +2711,7 @@ function chooseReward(index){
   G.flowPhase='route';G.transition=2.4;G.routeOffers=[routeOffer(G.stage,0),routeOffer(G.stage,1)];
   saveCheckpoint('route');
  }else openRoute();
- updateHud();showToast(['module','rare_arsenal','storm_gamble'].includes(o.id)?'無料強化券'+(o.id==='rare_arsenal'?'×2':'×1')+' · 右の強化ボタン':'REWARD · '+displayText(o.name)+(synergy?' · '+displayText(synergy.name):''));
+ updateHud();showToast(['module','rare_arsenal','storm_gamble'].includes(o.id)?'無料強化券'+(o.id==='rare_arsenal'?'×2':'×1')+' · 右の強化ボタン':'REWARD · '+o.name+(synergy?' · '+synergy.name:''));
 }
 for(let i=0;i<3;i++){
  const b=$('rewardCard'+i);
@@ -2750,7 +2753,7 @@ function chooseRoute(index){
  if(opt.chain){if(opt.risk)chargeDrive(20);else p.shield=Math.min(5,p.shield+1)}
  saveCheckpoint();updateHud();
  if(!inline){if(sound&&bgm){bgm.setEnabled(true);bgm.start()}syncOrientation()}
- showToast((opt.chain?'ROUTE CHAIN · ':'')+displayText(opt.name)+' · '+displayText(opt.event.name));
+ showToast((opt.chain?'ROUTE CHAIN · ':'')+opt.name+' · '+opt.event.name);
 }
 $('routeSafe').addEventListener('click',()=>chooseRoute(0));
 $('routeRisk').addEventListener('click',()=>chooseRoute(1));
@@ -2798,7 +2801,7 @@ function triggerRouteEvent(){
   enemy('interceptor',W+285,500,{lockY:null});
  }
  if(risk&&G.eventChain)enemy('dart',W+400,175);
- showToast('ROUTE EVENT · '+displayText(ev.name));
+ showToast('ROUTE EVENT · '+ev.name);
  tone(risk?220:590,.25,'triangle',.04,risk?-90:280);
 }
 
