@@ -234,7 +234,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-20'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-21'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
   ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-18'),'result share module before game');
@@ -2186,7 +2186,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
     for(const hp of [1,.19]){
      b.x=930;b.y=337;b.hp=b.maxHp*hp;b.choreo=null;G.bullets=[];
      ok(q.beginBossChoreography(b,kind),'choreography begins '+entry.name+'/'+kind);
-     const m=b.choreo;ok(m.warning>=.95&&m.tier===(hp===1?0:3),'phase telegraph');
+     const m=b.choreo;m.followup=true;ok(m.warning>=.95&&m.tier===(hp===1?0:3),'phase telegraph');
      q.bossChoreographyStep(b,m.warning*.75);ok(!m.active&&G.bullets.length===0,'no untelegraphed shots');q.bossChoreographyDraw(b);
      let motion=false,shots=0;
      for(let i=0;i<190;i++){
@@ -2203,6 +2203,20 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
    G.boss=null;
   }
   ok(seen.size===8&&moves===102,'all eight patterns on all 17 bosses in normal and rage');
+  const savedDifficulty=G.difficulty;G.difficulty='normal';G.stage=0;G.routeRisk=0;G.forcedBossVariant=null;G.activeEvent=null;G.mode='playing';G.player.hp=120;G.player.maxHp=120;G.player.invul=999;G.bullets=[];
+  q.spawnBoss();const combo=G.boss;combo.x=930;combo.y=337;combo.hp=combo.maxHp*.19;
+  ok(q.beginBossChoreography(combo,'laser'),'late phase starts combo');const first=combo.choreo;
+  q.bossChoreographyStep(combo,first.warning+first.duration+first.recovery+.01);
+  ok(combo.choreo?.followup&&combo.choreo.kind!==first.kind&&combo.choreo.elapsed===0,'late phase follows with independent telegraph');
+  const second=combo.choreo;q.bossChoreographyStep(combo,second.warning+second.duration+second.recovery+.01);
+  ok(!combo.choreo,'combo stops after two moves');
+  combo.choreoDispatch=1;combo.specialMove=null;combo.charge=0;combo.beam=0;combo.x=930;combo.hp=combo.maxHp;
+  ok(!combo.choreo,'dispatcher initially clear');q.dispatchBossAttack(combo);ok(!!combo.choreo,'live dispatcher chooses choreography');
+  combo.choreo=null;combo.x=930;G.bullets=[];G.player.hp=20;
+  q.beginBossChoreography(combo,'laser');const low=combo.choreo;low.tier=3;
+  q.bossChoreographyStep(combo,low.warning+low.duration+low.recovery+.01);
+  ok(!combo.choreo,'no chained attack for critical pilot hull');
+  G.boss=null;G.difficulty=savedDifficulty;G.player.hp=120;
   stats.bossChoreography={bosses:17,patterns:seen.size,phaseCases:moves};
  }
  // Power-aware difficulty is functional, not a static HP number adjustment.
