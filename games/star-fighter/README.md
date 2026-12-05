@@ -157,3 +157,6 @@ node qa_100_runs.js
 タイトル画面の「操作を詳しく見る」からセーブをJSON出力し、別端末またはWindows版で取り込めます。取り込みは現在の記録を置き換え、上書き前のバックアップを保持します。途中再開は保存地点から。元のJSONを別途保管し、同時に他のタブでゲームを起動しないでください。実機間移行は未検証です。
 
 From the title screen, open How to play and Export save. Import the JSON on the destination device. Import replaces progress after confirmation and retains a pre-import backup. Keep your own copy and close other game tabs. Checkpoints resume from saved boundaries. Physical-device transfer is not yet tested.
+
+## ゲームパッド誤再出撃対策（2026-12-05）
+戦闘中のAは強化のみ。敗北・勝利画面のA/STARTや画面外Enterでは再出撃しません。表示された再出撃ボタンを選択してください。タイトルのA/START/Enterはセーブがあれば途中再開を優先します。実機再確認は未了です。
