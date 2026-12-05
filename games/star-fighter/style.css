@@ -825,9 +825,27 @@ html,body{overscroll-behavior:none}
 #shell .sf-share-text{font-size:clamp(10px,1.15vw,13px);line-height:1.65}
 
 /* First international-language release: header switch stays usable on mobile. */
-#shell .language-choice{display:flex;align-items:center;gap:4px;font-weight:700;white-space:nowrap;font-size:clamp(9px,1vw,12px)}
-#shell .language-choice select{border:1px solid #4f8eae;border-radius:6px;background:#0b2942;color:#eefaff;font:inherit;padding:4px 5px;max-width:95px;min-height:30px}
-@media(max-width:480px){#shell .language-choice>span{display:none}#shell .language-choice select{max-width:74px;font-size:10px;padding:3px}}
+#shell .language-choice{display:flex;align-items:center;gap:3px;min-width:0;flex:0 0 auto}
+#shell .language-choice button{flex:1 1 auto;min-width:0;min-height:32px;padding:5px 9px;border:1px solid #4f8eae;border-radius:6px;background:#0b2942;color:#d4e8f4;font:800 clamp(10px,1vw,13px) system-ui,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#shell .language-choice button[aria-pressed="true"]{background:linear-gradient(150deg,#a2f4ff,#38b7dd);color:#062539;border-color:#d5ffff;box-shadow:inset 0 -3px 0 #147b9e,0 0 9px #47d4ef55}
+#shell .language-choice button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:920px){#shell .language-choice button{padding:4px 5px;font-size:10px}}
+@media(pointer:coarse) and (orientation:portrait){
+ #shell .topline{height:72px;min-height:72px;max-height:none;flex:0 0 72px}
+ #shell .headright{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:34px 34px;gap:3px}
+ #shell .language-choice{grid-column:span 3;width:100%}
+ #shell .difficulty-choice{grid-column:span 2;justify-content:center;min-width:0}
+ #shell .language-choice button{flex:1 1 0;min-height:34px;font-size:12px}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-width:720px){
+ #shell .game-frame>.overlay{top:calc(env(safe-area-inset-top,0px) + 80px)!important}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-width:640px){
+ #shell .headright{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #shell .language-choice{grid-column:span 2;gap:2px}
+ #shell .language-choice button{min-height:28px;padding:2px;font-size:9px}
+ #shell .difficulty-choice select{min-width:0;width:100%}
+}
 
 /* Desktop title: eliminate the visible inner scrollbar and reduce unnecessary
    vertical space. Keep wheel/keyboard scrolling for expanded help/debug and
