@@ -911,13 +911,29 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  {
   const raw=JSON.stringify(q.snapshotSave()),parsed=JSON.parse(raw);
   ok(q.validateTransfer(raw)['star_fighter_checkpoint_v1']===JSON.stringify(saved),'portable checkpoint validates');
-  ok(Object.keys(parsed.data).length===8,'all eight save keys included');
+  ok(parsed.version===2&&Object.keys(parsed.data).length===10,'all ten save keys included');
   const mkStore=()=>{const data=new Map([['unrelated','keep'],['star_fighter_best','42']]);return {data,getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}};
   const dest=mkStore();q.applyTransfer(raw,dest);
   ok(JSON.stringify(q.snapshotSave(dest))===raw,'portable round trip');
   ok(dest.getItem('unrelated')==='keep','unrelated storage preserved');
   ok(JSON.parse(dest.getItem(q.TRANSFER_BACKUP)).data.star_fighter_best==='42','preimport backup retained');
-  const rejects=[{...parsed,version:2},{...parsed,data:{...parsed.data,evil:'x'}},{...parsed,data:{...parsed.data,star_fighter_best:'NaN'}},{...parsed,data:{...parsed.data,star_fighter_trophies_v1:'{}'}},{...parsed,data:{...parsed.data,star_fighter_checkpoint_v1:'{}'}},{...parsed,data:{...parsed.data,star_fighter_locale_v1:'xx'}}];
+  const rush=JSON.stringify({v:1,records:{normal:{cleared:17,score:1200,clearMs:30000}}});
+  const attack=JSON.stringify({v:1,records:{hard:{score:900,sector:5}}});
+  const bonus={...parsed,data:{...parsed.data,[q.RUSH_RECORD_KEY]:rush,[q.ATTACK_RECORD_KEY]:attack}};
+  q.applyTransfer(JSON.stringify(bonus),dest);
+  ok(dest.getItem(q.RUSH_RECORD_KEY)===rush&&dest.getItem(q.ATTACK_RECORD_KEY)===attack,'bonus records round trip');
+  const old={...parsed,version:1,data:{...parsed.data}};delete old.data[q.RUSH_RECORD_KEY];delete old.data[q.ATTACK_RECORD_KEY];
+  q.applyTransfer(JSON.stringify(old),dest);
+  ok(dest.getItem(q.RUSH_RECORD_KEY)===rush&&dest.getItem(q.ATTACK_RECORD_KEY)===attack,'legacy transfer preserves bonus records');
+  const backup=JSON.parse(dest.getItem(q.TRANSFER_BACKUP));
+  ok(backup.version===2&&backup.data[q.RUSH_RECORD_KEY]===rush&&backup.data[q.ATTACK_RECORD_KEY]===attack,'backup retains bonus modes');
+  for(const [key,bad] of [[q.RUSH_RECORD_KEY,{cleared:18,score:1,clearMs:null}],[q.RUSH_RECORD_KEY,{cleared:1,score:1,clearMs:9}],[q.ATTACK_RECORD_KEY,{score:-1,sector:1}],[q.ATTACK_RECORD_KEY,{score:1,sector:9}]]){
+   const before=JSON.stringify([...dest.data]);let failed=false;
+   try{q.applyTransfer(JSON.stringify({...bonus,data:{...bonus.data,[key]:JSON.stringify({v:1,records:{normal:bad}})}}),dest)}catch(_){failed=true}
+   ok(failed&&JSON.stringify([...dest.data])===before,'invalid bonus transfer never mutates storage');
+  }
+  
+  const rejects=[{...parsed,version:3},{...parsed,data:{...parsed.data,evil:'x'}},{...parsed,data:{...parsed.data,star_fighter_best:'NaN'}},{...parsed,data:{...parsed.data,star_fighter_trophies_v1:'{}'}},{...parsed,data:{...parsed.data,star_fighter_checkpoint_v1:'{}'}},{...parsed,data:{...parsed.data,star_fighter_locale_v1:'xx'}}];
   for(const invalid of rejects){const before=JSON.stringify([...dest.data]);let failed=false;try{q.applyTransfer(JSON.stringify(invalid),dest)}catch(_){failed=true}ok(failed&&JSON.stringify([...dest.data])===before,'invalid import never mutates storage')}
   const broken=mkStore(),set=broken.setItem;let once=true;broken.setItem=(k,v)=>{if(k==='star_fighter_medals_v1'&&once){once=false;throw Error('quota')}set(k,v)};
   const before=JSON.stringify(q.snapshotSave(broken));let failed=false;try{q.applyTransfer(JSON.stringify({...parsed,data:{...parsed.data,star_fighter_medals_v1:JSON.stringify({unlocked:[],active:''})}}),broken)}catch(_){failed=true}
