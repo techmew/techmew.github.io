@@ -264,7 +264,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  ok(!el('announce').classList.contains('show'),'no initial centre notice');
  // 30/36: static responsive contracts and viewport budgets (not physical device QA).
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('style.css?v=x-results-screenshot-20261111-1'),'mobile CSS cache refreshed');
+  ok(htmlSource.includes('style.css?v=desktop-menu-scroll-20261205-1'),'mobile CSS cache refreshed');
   ok(cssSource.includes('/* 30/36: mobile viewport ergonomics.'),'mobile layout override present');
   ok(cssSource.includes('grid-template-columns:repeat(5,minmax(0,1fr))'),'header controls in one row');
   ok(cssSource.includes('padding-left:max(5px,env(safe-area-inset-left))')&&cssSource.includes('padding-right:max(5px,env(safe-area-inset-right))'),'landscape notch safe areas');
@@ -1709,6 +1709,12 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
    ok(!gameSource.includes('debugHint.textContent'),'secret unlock never writes a tap-count message');
   ok(cssSource.includes('#shell .game-frame>.overlay{')&&cssSource.includes('position:fixed!important'),'portrait overlay escapes 16:9 canvas height');
   ok(cssSource.includes('overflow-y:auto!important')&&cssSource.includes('max-height:none!important'),'portrait title/debug menu remains scrollable');
+  const desktopMenu=cssSource.slice(cssSource.lastIndexOf('/* Desktop title:'));
+  ok(desktopMenu.includes('@media (pointer:fine) and (hover:hover) and (min-width:721px)'),'desktop scrollbar fix excludes mobile portrait');
+  ok(desktopMenu.includes('overflow-x:hidden;overflow-y:auto;scrollbar-width:none'),'desktop inner scrollbar hidden without clipping overflow');
+  ok(desktopMenu.includes('.overlay-inner::-webkit-scrollbar{display:none}'),'Chromium and Safari scrollbar hidden');
+  ok(desktopMenu.includes('transform:none')&&desktopMenu.includes('8dvh'),'desktop menu fits available height with compact logo');
+  ok(!desktopMenu.includes('.trophy-modal')&&!desktopMenu.includes('.run-result'),'collection and result scrolling remain available');
   ok(cssSource.includes('#shell .game-frame>.overlay .debug-panel')&&cssSource.includes('overflow:visible!important'),'debug panel does not create trapped nested scroller');
   ok(cssSource.includes('#shell .game-frame>.overlay.hidden'),'hidden overlay never obstructs live touchpad');
   ok(!gameSource.includes('if(now-debugTapTime>4200)'),'secret logo taps have no timing race');
