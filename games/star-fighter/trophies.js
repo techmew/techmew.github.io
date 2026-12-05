@@ -37,15 +37,16 @@
  const search=document.getElementById('trophySearch');
  const close=document.getElementById('trophyClose');
  function validNumber(x){return typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1e12}
- function read(){
+ function read(importRaw){
+  const importing=arguments.length>0;
   try{
-   const d=JSON.parse(localStorage.getItem(KEY)||'null');
+   const d=JSON.parse((importing?importRaw:localStorage.getItem(KEY))||'null');
    if(!d||d.v!==1||!d.stats||typeof d.stats!=='object'||!Array.isArray(d.unlocked))throw Error('no stored trophies');
    if(d.unlocked.length>300||new Set(d.unlocked).size!==d.unlocked.length||
       !d.unlocked.every(id=>VALID_IDS.has(id))||
       !GROUPS.every(g=>validNumber(d.stats[g.key])))throw Error('invalid trophy record');
    return {v:1,stats:Object.fromEntries(GROUPS.map(g=>[g.key,d.stats[g.key]])),unlocked:d.unlocked.slice()};
-  }catch(_){return {v:1,stats:Object.fromEntries(GROUPS.map(g=>[g.key,0])),unlocked:[]}}
+  }catch(_){return importing?null:{v:1,stats:Object.fromEntries(GROUPS.map(g=>[g.key,0])),unlocked:[]}}
  }
  const state=read(),earned=new Set(state.unlocked);
  let active=false,debug=false,elapsed=0,dirty=false,lastSave=0,lastScore=0,lastGraze=0,hitsStage=0,hitsRun=0,pendingFlight=0,perfectEligible=false;
