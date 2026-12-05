@@ -31,8 +31,8 @@ Security: sandbox + context isolation, Node disabled, custom secure standard sch
 - Browser-to-desktop actual file-picker and restore validation (transfer code implemented and mock-tested); macOS/Linux builds and hardware QA separately.
 - Physical-device P0 and English UI final validation remain open.
 
-## Boss Rush preview
-Both the browser and desktop builds include a title-screen Boss Battle duel selector (both ships take damage, victory or defeat and rematch) and a Boss Rush button for a 17-boss sequence. Campaign saves and achievements are isolated. Difficulty-specific personal records (bosses defeated, high score and fastest full clear) are now stored separately. Difficulty is locked during the rush. Portable save JSON v2 includes the rush and score attack records; importing legacy v1 does not erase them. Balance and physical-device validation are pending. Browser QA: https://techmew.github.io/games/star-fighter/?bossrush=1
+## Boss Mode
+The browser and desktop versions offer three title-screen controls: start from the first boss, shuffle all 17 without repeats, or continue the most recent boss checkpoint. Both sides take damage. Campaign saves and achievements are isolated. Ordered uninterrupted runs retain difficulty-specific records. Random/resumed runs are unranked. Difficulty is locked during the run. JSON v3 transfers the checkpoint and both bonus records; older v1/v2 imports preserve keys not present in the file. Balance and physical-device validation remain pending.
 
 ## Score Attack preview
 Three minutes of active play with fixed seed 53464131. Retry uses the same seed, difficulty is locked, and best scores are stored independently per difficulty. Campaign and Boss Rush records are untouched. Browser QA: https://techmew.github.io/games/star-fighter/?scoreattack=1 . Physical timing and balance validation pending.
@@ -40,4 +40,3 @@ Three minutes of active play with fixed seed 53464131. Retry uses the same seed,
 ## GitHub Actions build and smoke verification
 [Windows candidate workflow](https://github.com/techmew/techmew.github.io/actions/workflows/star-fighter-windows-candidate.yml) builds on Windows Server 2022, downloads the exact official runtime archive and checksum, runs all headless regression tests, packages and verifies the ZIP, and launches the packaged executable with an isolated temporary profile for a real Electron renderer smoke test. It uploads the ZIP and SHA-256 only if all gates pass. No recurring schedule, no automatic store publication. Start a new run manually via Run workflow. Physical controller, device timing, audio, and Windows consumer-device QA remain separate gates.
 
-Boss Mode: start from the first boss, shuffle all 17 without repeats, or resume the most recent boss checkpoint. Random/resumed runs do not modify ordered-run records. JSON v3 includes the boss-mode checkpoint; importing v1 or v2 preserves existing boss-mode checkpoints.
