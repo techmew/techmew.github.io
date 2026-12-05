@@ -1,0 +1,67 @@
+name: STAR FIGHTER Windows candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/star-fighter-windows-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: games/star-fighter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Game and desktop regression tests
+        shell: pwsh
+        run: |
+          node qa_100_runs.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node desktop/qa_desktop.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check desktop/main.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Download official Electron and build verified ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pkg = Get-Content desktop/package.json -Raw | ConvertFrom-Json
+          $version = $pkg.devDependencies.electron
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Electron must be pinned exactly' }
+          $url = "https://github.com/electron/electron/releases/download/v$version"
+          $archive = "electron-v$version-win32-x64.zip"
+          $runtime = Join-Path $env:RUNNER_TEMP $archive
+          $checksums = Join-Path $env:RUNNER_TEMP 'SHASUMS256.txt'
+          Invoke-WebRequest -Uri "$url/$archive" -OutFile $runtime
+          Invoke-WebRequest -Uri "$url/SHASUMS256.txt" -OutFile $checksums
+          node desktop/build-win.cjs $runtime $checksums
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Packaged Electron renderer smoke test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pkg = Get-Content desktop/package.json -Raw | ConvertFrom-Json
+          $exe = (Resolve-Path "desktop/dist/STAR-FIGHTER-win-x64-$($pkg.version)/STAR-FIGHTER.exe").Path
+          $p = Start-Process -FilePath $exe -ArgumentList '--sf-smoke-test' -PassThru
+          if (-not $p.WaitForExit(60000)) {
+            Stop-Process -Id $p.Id -Force
+            throw 'Packaged renderer smoke test timed out'
+          }
+          if ($p.ExitCode -ne 0) { throw "Packaged renderer smoke test failed: $($p.ExitCode)" }
+          Write-Host 'Packaged title, Canvas, English toggle, bonus mode visibility, campaign checkpoint and pause passed.'
+      - name: Upload tested Windows candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: STAR-FIGHTER-windows-x64-candidate
+          path: |
+            games/star-fighter/desktop/dist/*.zip
+            games/star-fighter/desktop/dist/*.sha256
+          if-no-files-found: error
+          retention-days: 14
