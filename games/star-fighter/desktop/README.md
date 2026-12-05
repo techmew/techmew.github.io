@@ -32,4 +32,4 @@ Security: sandbox + context isolation, Node disabled, custom secure standard sch
 - Physical-device P0 and English UI final validation remain open.
 
 ## Boss Rush preview
-The desktop build includes a title-screen Boss Rush button for a 17-boss sequence. Campaign saves and achievements are isolated. Balance, dedicated persistent records and physical-device validation are pending. Browser QA: https://techmew.github.io/games/star-fighter/?bossrush=1
+The desktop build includes a title-screen Boss Rush button for a 17-boss sequence. Campaign saves and achievements are isolated. Difficulty-specific personal records (bosses defeated, high score and fastest full clear) are now stored separately. Difficulty is locked during the rush. The existing portable campaign JSON does not include rush records yet. Balance and physical-device validation are pending. Browser QA: https://techmew.github.io/games/star-fighter/?bossrush=1
