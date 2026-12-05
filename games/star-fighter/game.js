@@ -36,6 +36,8 @@ const DIFFICULTIES=Object.freeze({
 const validDifficulty=v=>v==='easy'||v==='normal'||v==='hard';
 function difficultyProfile(){return DIFFICULTIES[validDifficulty(G.difficulty)?G.difficulty:'normal']}
 function bossStageMultiplier(stage){return 1.22+.05*cl(stage,0,7)}
+// Additional resilience is limited to heavily upgraded early-sector ships.
+function bossBuildScale(tier,stage){return (1+7.2*tier)*(1+.22*Math.max(0,(tier-.65)/.35)*Math.max(0,1-stage/2))}
 const DIFFICULTY_KEY='star_fighter_difficulty';
 /* Eight-step damage curve. A single hull and XP-based frame level replace
    revives/lives. Growth is bounded to 25 levels; old saves are migrated. */
@@ -208,7 +210,7 @@ function refreshBossStrength(b){
  const next=offensiveBuild();
  if(Math.abs(next-(b.adaptiveTier||0))<.0001&&b.combatDifficulty===G.difficulty)return;
  const ratio=cl(b.hp/Math.max(1,b.maxHp),0,1);
- const newMax=Math.max(1,Math.round(b.adaptiveBaseHp*(1+7.2*next)*difficultyProfile().bossHp));
+ const newMax=Math.max(1,Math.round(b.adaptiveBaseHp*bossBuildScale(next,G.stage)*difficultyProfile().bossHp));
  b.maxHp=newMax;b.hp=Math.max(.1,newMax*ratio);
  b.adaptiveTier=next;b.combatDifficulty=G.difficulty;
  b.reactiveDamage=Math.min(b.reactiveDamage||0,newMax*.10);
@@ -2007,7 +2009,7 @@ function spawnBoss(){
  const adaptiveTier=offensiveBuild();
  const baseHp=BOSS_HP[G.stage]*routeProfile().bossHp*(variant==='original'?1:1.06)*
   (G.stage===7?1+Math.min(4,legacyRisk)*.035:1)*bossStageMultiplier(G.stage);
- const hp=Math.round(baseHp*(1+7.2*adaptiveTier)*difficultyProfile().bossHp);
+ const hp=Math.round(baseHp*bossBuildScale(adaptiveTier,G.stage)*difficultyProfile().bossHp);
  G.boss={variant,name,adaptiveTier,combatDifficulty:G.difficulty,adaptiveBaseHp:baseHp,reactiveShield:0,reactiveExpose:0,reactiveStrike:0,reactiveCooldown:0,reactiveDamage:0,reactiveTriggers:0,reactiveTargetY:335,x:W+220,y:335,w:[250,280,300,320,330,355,365,380][G.stage],hp,maxHp:hp,t:0,fire:1.6,pattern:0,core:0,phase:0,charge:0,beam:0,beamY:0,legacyRisk,legacyChains,routeDoctrine:G.activeEvent?.id||null,routeRisk:G.routeRisk,weakOpen:false,weakWarn:false,entryReady:false};G.bossDone=false;showAnnounce('WARNING / SECTOR '+String(G.stage+1).padStart(2,'0'),name,variant==='octopus'?'機械触手の予兆に注意':variant==='dinosaur'?'顎部の砲門と尾の装甲に注意':variant==='turtle'?'長首の伸縮と閉じる甲羅に注意':variant==='scorpion'?'尾砲とハサミの弾幕を回避':variant==='crab'?'巨大鋏の熱弾を回避':variant==='solarwyrm'?'炎翼と熱線を回避':variant==='mammoth'?'氷の牙と予兆ビームに注意':variant==='leviathan'?'氷晶の散弾と予兆ビームに注意':variant==='centipede'?'節ごとの砲門を見て回避':variant==='warden'?'封印光線と弾幕の隙間を回避':variant==='jellyfish'?'触手の間を抜け、予兆ビームを回避':variant==='riftmedusa'?'位相弾の隙間を抜けて回避':variant==='singularity'?'重力収束の予兆を見て回避':variant==='horizonark'?'光輪の隙間を通り抜けよ':'大型反応接近　総攻撃開始',G.debugBossOnly?1.05:2.4);tone(90,.9,'sawtooth',.09,170)}
 /* Large creature attacks are bounded and telegraphed: no invisible tentacle hitboxes.
    All projectile paths use the existing bullet renderer and collision rules. */
