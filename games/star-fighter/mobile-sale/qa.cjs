@@ -15,17 +15,19 @@ test('buyer code and protected game assets',async()=>{
  await new Promise(r=>server.listen(port,'127.0.0.1',r));
  const request=(p,opts={})=>fetch(origin+p,{redirect:'manual',...opts});
  try{
-  assert.equal((await request('/')).status,200);
+  const entry=await request('/');assert.equal(entry.status,200);assert.equal(entry.headers.get('referrer-policy'),'same-origin');
   assert.equal((await request('/play/index.html')).status,303);
   assert.equal((await request('/play/game.js')).status,401);
   assert.equal((await request('/play/desktop/main.cjs')).status,404);
   const login=(v,site=origin)=>request('/unlock',{method:'POST',headers:{origin:site,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code:v})});
   assert.equal((await login(code,'https://other.example')).status,403);
+  assert.equal((await login(code,'null')).status,403);
   assert.equal((await login('invalid')).status,401);
   const ok=await login(code);assert.equal(ok.status,303);assert.equal(ok.headers.get('location'),'/play/index.html?scoreattack=1');
   const cookie=ok.headers.get('set-cookie').split(';')[0];assert(ok.headers.get('set-cookie').includes('HttpOnly'));
   const seller=(password,site=origin)=>request('/seller',{method:'POST',headers:{origin:site,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({password})});
-  assert.equal((await request('/seller')).status,200);
+  const sellerPage=await request('/seller');assert.equal(sellerPage.status,200);assert.equal(sellerPage.headers.get('referrer-policy'),'same-origin');
+  assert.equal((await seller(adminKey,'null')).status,403);
   assert.equal((await seller(adminKey,'https://other.example')).status,403);
   assert.equal((await seller('invalid')).status,401);
   const issued=await seller(adminKey);assert.equal(issued.status,200);
