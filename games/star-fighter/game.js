@@ -327,9 +327,10 @@ function bossAggressionTier(b){
 function beginBossChoreography(b,forced){
  const roster=BOSS_CHOREOGRAPHY[b.name];if(!roster||b.x>980||b.choreo)return false;
  const serial=b.choreoSerial||0,tier=bossAggressionTier(b),difficulty=G.difficulty;
- const previous=b.choreoLast,options=roster.filter(k=>k!==previous&&!(k==='orbit'&&serial%3!==2));
- const pick=mixSeed(G.runSeed||1,serial+G.stage*19,tier*7+(p.y<H/2?1:2));
- const kind=forced||options[pick%options.length];
+ const options=roster.slice().sort((a,b)=>Number(a==='orbit')-Number(b==='orbit'));
+ const slot=b.choreoCycle||0;
+ const kind=forced||options[slot%options.length];
+ if(!forced)b.choreoCycle=slot+1;
  if(!roster.includes(kind)&&!forced)return false;
  const direction=(serial%2?1:-1),baseX=cl(b.x,790,960),baseY=cl(b.y,190,H-190);
  const targetY=cl(p.y+cl((p.targetY-p.y||0)*.4,-55,55),170,H-170);
@@ -433,8 +434,7 @@ function bossChoreographyStep(b,dt){
     const dx=b.x-100-p.x,dy=b.y-p.y,r=Math.hypot(dx,dy);
     if(r>175&&r<410&&Number.isFinite(p.targetX)&&Number.isFinite(p.targetY)){
      const pull=(G.difficulty==='easy'?36:G.difficulty==='hard'?82:60)*(1-r/500);
-     p.targetX=cl(p.targetX+dx/r*pull*dt,62,W-135);
-     p.targetY=cl(p.targetY+dy/r*pull*dt,98,H-111);
+     if(!statusLocked()){p.x=cl(p.x+dx/r*pull*dt,62,W-135);p.y=cl(p.y+dy/r*pull*dt,98,H-111);p.targetX=cl(p.targetX+dx/r*pull*dt,62,W-135);p.targetY=cl(p.targetY+dy/r*pull*dt,98,H-111);}
     }
    }
   }else if(m.kind==='dash'){
@@ -522,12 +522,14 @@ function bossChoreographyDraw(b){
  c.restore();
 }
 function dispatchBossAttack(b){
- // Alternate with original signatures; keep beam / armor / limb windows intact.
- const serial=b.choreoDispatch||0,tier=bossAggressionTier(b);
+ // Never let a negative expired beam timer block future attacks.
+ // Advance the sequence only when the intended attack actually begins.
+ if(b.x>980||b.charge>0||b.beam>0||b.specialMove&&b.specialMove.elapsed<b.specialMove.warning+b.specialMove.duration){b.fire=.12;return}
+ const serial=b.choreoDispatch||0,slot=serial%4;
+ if(slot===1){if(!beginBossChoreography(b)){b.fire=.12;return}}
+ else if(slot===2){if(!beginBossTactic(b)){b.fire=.12;return}}
+ else bossAttack(b);
  b.choreoDispatch=serial+1;
- if(serial%4===2&&!b.charge&&!b.beam&&(!b.specialMove||!b.specialMove.active&&b.specialMove.elapsed>=b.specialMove.warning+b.specialMove.duration)&&beginBossTactic(b))return;
- if(serial>0&&(tier>=2?serial%2===1:serial%3===1)&&!b.charge&&!b.beam&&(!b.specialMove||!b.specialMove.active&&b.specialMove.elapsed>=b.specialMove.warning+b.specialMove.duration)&&beginBossChoreography(b))return;
- bossAttack(b);
 }
 function drawChoreographedBoss(b){
  const spin=b.choreo?.spin||0;
@@ -613,7 +615,7 @@ function tacticShot(x,y,a,speed,size,m,behavior){
  const cap=G.difficulty==='easy'?58:G.difficulty==='hard'?88:74;
  if(G.bullets.length>=cap||Math.hypot(x-p.x,y-p.y)<145)return;
  const n=G.bullets.length;bullet(x,y,a,speed,size,m.color);
- if(G.bullets.length>n)Object.assign(G.bullets[n],{statusKind:m.status,behavior:behavior||'',age:0,behaviorTime:behavior==='mine'?1.4:behavior==='split'?1.0:1.65});
+ if(G.bullets.length>n)Object.assign(G.bullets[n],{statusKind:m.status,behavior:behavior||'',age:0,behaviorTime:behavior==='mine'?1.4:behavior==='split'?1.0:1.65,interceptHP:behavior==='mine'?34:behavior==='homing'?22:0});
 }
 function tacticSegments(b,m){
  const x=b.x-135,y=b.y;
@@ -686,6 +688,16 @@ function drawBossTactic(b){
  c.fillStyle=col;c.fillText(localText(label[0]+' / '+spec[0],label[1]+' / '+spec[1]),W*.5,107);
  c.restore();
 }
+function interceptTacticShot(s){
+ for(let i=G.bullets.length-1;i>=0;i--){
+  const a=G.bullets[i];if(!(a.interceptHP>0)||a.life<=0||!choreoNearSegment(s.px,s.py,s.x,s.y,a.x,a.y,a.size+8))continue;
+  if(!projectileFirstHit(s,a))continue;
+  a.interceptHP-=s.dmg;
+  if(a.interceptHP<=0){ring(a.x,a.y,42,'#adffe5',.25);emit(a.x,a.y,8,'#baffdc',120);G.bullets.splice(i,1)}
+  s.pierce--;if(s.pierce<=0)return true;
+ }
+ return false;
+}
 function evolveTacticBullet(a,dt){
  if(!a.behavior)return;
  a.age=(a.age||0)+dt;
@@ -721,6 +733,23 @@ function drawBossStatus(){
  c.strokeStyle=spec[2];c.lineWidth=3;c.beginPath();c.arc(p.x,p.y,34,0,TAU);c.stroke();
  c.fillStyle='#091326';c.fillRect(p.x-68,p.y-63,136,25);c.strokeRect(p.x-68,p.y-63,136,25);
  c.fillStyle=spec[2];c.font='bold 15px Arial';c.textAlign='center';c.fillText(localText(spec[0],spec[1])+' '+Math.max(0,s.remaining).toFixed(1)+'s',p.x,p.y-46);
+ c.globalAlpha=.82;
+ if(s.kind==='freeze'||s.kind==='time'){
+  const radius=35+3*Math.sin(G.time*6);
+  c.fillStyle=s.kind==='freeze'?'rgba(110,220,255,.17)':'rgba(208,163,255,.13)';
+  c.beginPath();c.arc(p.x,p.y,radius,0,TAU);c.fill();c.stroke();
+  for(let i=0;i<6;i++){const a=i*TAU/6;line(p.x+Math.cos(a)*25,p.y+Math.sin(a)*25,p.x+Math.cos(a)*42,p.y+Math.sin(a)*42,spec[2],2)}
+ }else if(s.kind==='bind'){
+  for(const side of [-1,1]){
+   line(p.x-44,p.y+side*21,p.x+27,p.y+side*21,spec[2],6);
+   glowCircle(p.x-44,p.y+side*21,5,spec[2],6);
+  }
+ }else if(s.kind==='burn'||s.kind==='poison'){
+  for(let i=0;i<4;i++)glowCircle(p.x-30-i*8,p.y+Math.sin(G.time*9+i)*16,4+i*.8,spec[2],5);
+ }else if(s.kind==='emp'||s.kind==='stun'||s.kind==='jam'){
+  for(let i=0;i<3;i++){const a=G.time*6+i*TAU/3;
+   line(p.x+Math.cos(a)*25,p.y+Math.sin(a)*25,p.x+Math.cos(a+.25)*41,p.y+Math.sin(a+.25)*41,spec[2],2);}
+ }
  c.restore();
 }
 
@@ -1833,7 +1862,8 @@ function padMove(e){
  padLastX=e.clientX;padLastY=e.clientY;
  if(dx===0&&dy===0)return;
  // Every input delta is linear and reproducible regardless of event timing.
- const nx=cl(p.x+dx*padScale.x,62,W-135),ny=cl(p.y+dy*padScale.y,98,H-111);
+ const move=statusControls(dx*padScale.x,dy*padScale.y);if(move.scale===0)return;
+ const nx=cl(p.x+move.dx*move.scale,62,W-135),ny=cl(p.y+move.dy*move.scale,98,H-111);
  p.angle=cl((ny-p.y)*.025,-.22,.22);
  p.x=p.targetX=nx;p.y=p.targetY=ny;G.firstInput=true;
 }
@@ -1860,8 +1890,8 @@ window.addEventListener('resize',syncOrientation);
 window.addEventListener('orientationchange',()=>{resetStick();syncOrientation()});
 let dragging=false,pid=-1;
 function coords(e){const b=C.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H}}
-C.addEventListener('pointerdown',e=>{if(G.mode!=='playing'||e.pointerType==='touch')return;dragging=true;pid=e.pointerId;try{C.setPointerCapture(pid)}catch(err){}const q=coords(e);G.player.targetX=cl(q.x,60,W-130);G.player.targetY=cl(q.y,88,H-111);G.firstInput=true});
-C.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pid||G.mode!=='playing')return;const q=coords(e);G.player.targetX=cl(q.x,60,W-130);G.player.targetY=cl(q.y,88,H-111)});
+C.addEventListener('pointerdown',e=>{if(G.mode!=='playing'||e.pointerType==='touch')return;dragging=true;pid=e.pointerId;try{C.setPointerCapture(pid)}catch(err){}const q=coords(e),move=statusControls(q.x-p.x,q.y-p.y);G.player.targetX=cl(p.x+move.dx*move.scale,60,W-130);G.player.targetY=cl(p.y+move.dy*move.scale,88,H-111);G.firstInput=true});
+C.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pid||G.mode!=='playing')return;const q=coords(e),move=statusControls(q.x-p.x,q.y-p.y);G.player.targetX=cl(p.x+move.dx*move.scale,60,W-130);G.player.targetY=cl(p.y+move.dy*move.scale,88,H-111)});
 const release=e=>{if(e.pointerId===pid){dragging=false;pid=-1}};C.addEventListener('pointerup',release);C.addEventListener('pointercancel',release);
 /* Power capsule moves one cursor step. No player selection of equipment. */
 function powerMeterIndex(){
@@ -1934,8 +1964,8 @@ function updateHud(){difficultySelect.disabled=!!(G.rush||G.attack);ui.score.tex
   b.setAttribute('aria-label',PNAMES[i]+(lit?localText('・現在点灯',' · Selected'):'')+(G.pendingUpgrades[i]>0?localText('・無料強化券',' · Free upgrades ')+G.pendingUpgrades[i]+localText('回',''):'')+localText('・レベル',' · Level ')+G.levels[i]);
   b.querySelector('.u-key').textContent=G.pendingUpgrades[i]>0?localText('無料×','FREE×')+G.pendingUpgrades[i]:(G.levels[i]?'LV '+G.levels[i]:String(i+1).padStart(2,'0'));
  });
- ui.equip.disabled=G.mode!=='playing'||activeIndex<0||G.levels[activeIndex]>=MAX[activeIndex];
- ui.pulse.disabled=G.mode!=='playing'||G.pulses===0;
+ ui.equip.disabled=G.mode!=='playing'||activeIndex<0||G.levels[activeIndex]>=MAX[activeIndex]||statusLocked()||activeStatus('emp');
+ ui.pulse.disabled=G.mode!=='playing'||G.pulses===0||activeStatus('seal');
  // The two visible buttons must always accept a touch during play, even if
  // resources are empty. Otherwise native disabled suppresses click AND feedback.
  sideEquipButton.disabled=G.mode!=='playing';
@@ -2908,7 +2938,7 @@ function update(dt){
  if(G.pulses<5){G.pulseRecharge+=dt;if(G.pulseRecharge>=60){G.pulseRecharge-=60;G.pulses++;showToast('NOVA +1');updateHud()}}
  else G.pulseRecharge=0;
  G.time+=dt;G.total+=dt;G.scroll+=(120+G.stage*27)*dt;G.stageTime+=dt;G.shake*=Math.pow(.025,dt);screenPulse=Math.max(0,screenPulse-dt*2.1);p.invul=Math.max(0,p.invul-dt);if(G.toastTime>0){G.toastTime-=dt;if(G.toastTime<=0)ui.toast.classList.remove('show')}if(G.announceTime>0){G.announceTime-=dt;if(G.announceTime<=0)ui.announce.classList.remove('show')}if(G.comboTime>0){G.comboTime-=dt;if(G.comboTime<=0)G.combo=0}if(G.overdrive>0)G.overdrive=Math.max(0,G.overdrive-dt);G.squadAttackCooldown=Math.max(0,G.squadAttackCooldown-dt);G.directorGrace=Math.max(0,G.directorGrace-dt);melody(dt);
-let dx=(KEY['d']||KEY['arrowright']?1:0)-(KEY['a']||KEY['arrowleft']?1:0)+stickX+gpState.dx,dy=(KEY['s']||KEY['arrowdown']?1:0)-(KEY['w']||KEY['arrowup']?1:0)+stickY+gpState.dy;const controls=statusControls(dx,dy);dx=controls.dx;dy=controls.dy;const speed=(335+G.levels[0]*85)*(KEY['shift']?.5:1)*controls.scale;if(dx||dy){const norm=1/Math.max(1,Math.hypot(dx,dy));p.targetX=cl(p.targetX+dx*speed*dt*norm,62,W-135);p.targetY=cl(p.targetY+dy*speed*dt*norm,98,H-111)}else if(!dragging){p.targetX=p.x;p.targetY=p.y}if(statusLocked()){p.targetX=p.x;p.targetY=p.y}else if(activeStatus('wind'))p.targetX=cl(p.x-150*dt,62,W-135);else if(dragging&&activeStatus('slow')){p.targetX=p.x+(p.targetX-p.x)*.48;p.targetY=p.y+(p.targetY-p.y)*.48}let ox=p.x,oy=p.y;p.x+=(p.targetX-p.x)*Math.min(1,dt*29);p.y+=(p.targetY-p.y)*Math.min(1,dt*29);p.angle=cl((p.y-oy)*.022,-.22,.22);
+let dx=(KEY['d']||KEY['arrowright']?1:0)-(KEY['a']||KEY['arrowleft']?1:0)+stickX+gpState.dx,dy=(KEY['s']||KEY['arrowdown']?1:0)-(KEY['w']||KEY['arrowup']?1:0)+stickY+gpState.dy;const controls=statusControls(dx,dy);dx=controls.dx;dy=controls.dy;const speed=(335+G.levels[0]*85)*(KEY['shift']?.5:1)*controls.scale;if(dx||dy){const norm=1/Math.max(1,Math.hypot(dx,dy));p.targetX=cl(p.targetX+dx*speed*dt*norm,62,W-135);p.targetY=cl(p.targetY+dy*speed*dt*norm,98,H-111)}else if(!dragging){p.targetX=p.x;p.targetY=p.y}if(statusLocked()){p.targetX=p.x;p.targetY=p.y}else if(activeStatus('wind'))p.targetX=cl(p.targetX-150*dt,62,W-135);let ox=p.x,oy=p.y;p.x+=(p.targetX-p.x)*Math.min(1,dt*29);p.y+=(p.targetY-p.y)*Math.min(1,dt*29);p.angle=cl((p.y-oy)*.022,-.22,.22);
 const motion=cl(Math.hypot(p.x-ox,p.y-oy)/Math.max(dt,.001)/420,0,1);
 const visualBlend=1-Math.exp(-dt*12);
 p.visualMotion=cl((p.visualMotion||0)*(1-visualBlend)+motion*visualBlend,0,1);
@@ -3021,7 +3051,7 @@ if(G.mode!=='playing')return;
 if(!practice&&b.hp<=0){explosion(b.x-60,b.y,170);wreckFragments({x:b.x-60,y:b.y,type:'boss',phase:b.t});emit(b.x,b.y,180,'#ffe3a6',800);addScore(12000*(G.stage+1));stageClear()}
 }
 for(let i=G.shots.length-1;i>=0;i--){const s=G.shots[i];s.px=s.x;s.py=s.y;s.life-=dt;if(s.kind==='drone')steerDrone(s,dt);if(s.kind==='missile'){let target=G.boss||G.enemies.filter(e=>e.x>s.x-30).sort((a,b)=>len(a.x-s.x,a.y-s.y)-len(b.x-s.x,b.y-s.y))[0];if(target){const a=Math.atan2(target.y-s.y,target.x-s.x);s.vx+=(Math.cos(a)*550-s.vx)*Math.min(1,dt*2.9);s.vy+=(Math.sin(a)*550-s.vy)*Math.min(1,dt*2.9)}else{s.vx+=(650-s.vx)*dt;s.vy*=.96}if(Math.random()>.25)G.particles.push({x:s.x-7,y:s.y,vx:-90,vy:R(-25,25),life:.3,maxLife:.3,size:3,color:'#ffbd6e',glow:true})}s.x+=s.vx*dt;s.y+=s.vy*dt;
-let gone=false;for(let j=G.enemies.length-1;j>=0;j--){const e=G.enemies[j],rad=EXTRA?.stats[e.type]?.shot??(e.type==='tank'||e.type==='carrier'?39:23);if(e.x<=W-40&&circleHit(s.x,s.y,s.kind==='laser'?8:5,e.x,e.y,rad)&&projectileFirstHit(s,e)){damageEnemy(e,s.dmg);e.hitFlash=.14;e.recoil=Math.min(8,(e.recoil||0)+Math.min(4,s.dmg*.12));applyShotSynergy(s,e);emit(s.x,s.y,3,'#8edfff',72);s.pierce--;if(e.hp<=0)destroyEnemy(j);if(s.pierce<=0){gone=true;break}}}
+let gone=interceptTacticShot(s);for(let j=G.enemies.length-1;!gone&&j>=0;j--){const e=G.enemies[j],rad=EXTRA?.stats[e.type]?.shot??(e.type==='tank'||e.type==='carrier'?39:23);if(e.x<=W-40&&circleHit(s.x,s.y,s.kind==='laser'?8:5,e.x,e.y,rad)&&projectileFirstHit(s,e)){damageEnemy(e,s.dmg);e.hitFlash=.14;e.recoil=Math.min(8,(e.recoil||0)+Math.min(4,s.dmg*.12));applyShotSynergy(s,e);emit(s.x,s.y,3,'#8edfff',72);s.pierce--;if(e.hp<=0)destroyEnemy(j);if(s.pierce<=0){gone=true;break}}}
 if(!gone&&G.terrain?.phase==='active'&&(G.terrain.type==='wreck'||G.terrain.type==='ice'||G.terrain.type==='rune'||G.terrain.type==='membrane'||G.terrain.type==='prism'))for(const block of G.terrain.blocks){if(block.hp>0&&circleHit(s.x,s.y,s.kind==='laser'?8:5,G.terrain.x,block.y,58)){block.hp-=s.dmg;emit(s.x,s.y,3,'#ffca81',60);s.pierce--;if(block.hp<=0){explosion(G.terrain.x,block.y,42);addScore(250)}if(s.pierce<=0){gone=true;break}}}
 if(!gone&&G.boss&&circleHit(s.x,s.y,7,G.boss.x-53,G.boss.y,G.stage>=2?110:100)&&projectileFirstHit(s,G.boss)){
  const b=G.boss;
@@ -3577,6 +3607,7 @@ function drawHostileBullet(a){
  if(a.statusKind){const spec=BOSS_STATUS[a.statusKind];if(spec){c.save();c.strokeStyle=spec[2];c.lineWidth=1.6;c.beginPath();c.arc(a.x,a.y,a.size+6,0,TAU);c.stroke();if(a.behavior==='mine'){c.globalAlpha=.45;c.beginPath();c.arc(a.x,a.y,12+(a.age||0)*9,0,TAU);c.stroke()}c.restore()}}
  const v=hostileBulletVisual(a),r=v.radius;
  c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(a.vy,a.vx));
+ if(a.interceptHP>0){poly([r+6,0,-r,-r,-r+2,0,-r,r],'#364b5f','#afffe7',2);glowCircle(-r,0,3.5,a.color,6);c.restore();return}
  c.lineJoin='round';c.lineCap='round';c.lineWidth=3;
  c.strokeStyle=v.rim;c.fillStyle=v.core;c.beginPath();
  if(v.shape==='heavy'){
