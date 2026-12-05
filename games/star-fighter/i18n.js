@@ -95,7 +95,7 @@ routeHelp:"PC: 1 / 2 · Mobile: tap to choose",
    guide4:'After each boss: Choose one of three rewards and one of two routes by moving your fighter vertically.',
    guide5:'PC: Press Z to upgrade, P to pause. No manual slot selection.',
    guide6:'Your fighter starts at 120 hull. At 0 hull, the run ends. Destroy enemies to level up and increase maximum hull.',
-   guide7:'Gamepad: Left stick / D-pad to move, A to upgrade, B for NOVA, START to start, pause or resume. On title/pause menus, use D-pad or left stick to select, A to confirm, B to go back. Left/right changes the selected setting. START resumes a saved run if available. Choose the visible retry button on results.',
+   guide7:'Gamepad: Left stick / D-pad to move, A to upgrade, B for NOVA, START to start, pause or resume. On title/pause menus, use D-pad or left stick to select, A to confirm, B to go back. Left/right changes the selected setting. START resumes a saved run if available. On results, release the direction, select an item with the D-pad or stick, then press A. Repeated A alone never restarts.',
    guide8:'Difficulty: Switch Easy / Normal / Hard at any time, including boss battles.'
   }
  };
