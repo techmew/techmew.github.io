@@ -1,6 +1,12 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const {issue,verify,createServer}=require('./server.cjs');
+const {keyFrom,issue,verify,createServer}=require('./server.cjs');
+test('Render generated base64 and existing hex key formats',()=>{
+ const raw=crypto.randomBytes(32);
+ assert.deepEqual(keyFrom(raw.toString('base64')),raw);
+ assert.deepEqual(keyFrom(raw.toString('hex')),raw);
+ for(const bad of ['','placeholder','A'.repeat(44),'A'.repeat(43)+'==',raw.toString('base64')+' '])assert.throws(()=>keyFrom(bad));
+});
 test('buyer code and protected game assets',async()=>{
  const key=crypto.randomBytes(32),revoked=new Set(),code=issue(key);
  assert(verify(key,code,revoked));assert(!verify(key,code.slice(0,-1)+(code.endsWith('A')?'B':'A'),revoked));assert(!verify(key,'SF1.fake',revoked));
