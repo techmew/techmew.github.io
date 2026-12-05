@@ -5,7 +5,7 @@ const C=document.getElementById('game'),c=C.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
 const localText=(ja,en)=>window.StarFighterLocale?.get()==='en'?en:ja;
 // Translate display strings only. Canonical route/reward names in saved runs remain unchanged.
-const DISPLAY_EN=Object.freeze({"漂流船の回廊":"Derelict Corridor","青い残響":"Blue Echo","補給航路":"Supply Lane","プラズマ急流":"Plasma Rapids","赤い追跡線":"Red Pursuit","雷光の峡谷":"Lightning Canyon","星雲の静域":"Quiet Nebula","蒼光の水路":"Azure Channel","星屑の避難帯":"Stardust Refuge","紅色の裂け目":"Crimson Rift","雷雲の回廊":"Thunder Corridor","深紅の追撃路":"Scarlet Pursuit","火山灰の補給路":"Ash Supply Lane","冷却管の峡谷":"Coolant Canyon","溶岩の迂回路":"Lava Detour","恒星フレア回廊":"Solar Flare Corridor","赤い突破線":"Red Breakthrough","熱圏の追撃路":"Thermal Pursuit","氷結整備回廊":"Frozen Service Lane","青氷の補給線":"Blue Ice Supply","凍土の避難路":"Frozen Refuge","白夜の追撃帯":"White Night Pursuit","氷嵐の裂け目":"Ice Storm Rift","白い危険宙域":"White Hazard Zone","古代の記録庫":"Ancient Archive","青銅の回廊":"Bronze Corridor","静かな碑文帯":"Silent Inscription","封印中枢":"Sealed Core","黒曜の狭間":"Obsidian Passage","守護者の門":"Guardian Gate","位相の避難帯":"Phase Refuge","透過する海":"Transparent Sea","薄明の宙道":"Twilight Passage","裂界の追撃路":"Rift Pursuit","異界の傷跡":"Otherworld Scar","歪曲する門":"Distorted Gate","光の帰還航路":"Lightbound Return","最後の灯火":"Last Beacon","終端の補給線":"Terminal Supply","特異点の突入路":"Singularity Approach","収束する闇":"Converging Dark","決戦の深層":"Final Depths","漂流物資":"Drifting Supplies","補給ポッド×1":"1 supply pod","修復ビーコン":"Repair Beacon","バリア +1":"Barrier +1","旧式補給庫":"Old Supply Cache","青い共鳴":"Blue Resonance","ドライブ +30":"Drive +30","追撃隊の影":"Pursuit Squadron","精鋭撃破で補給":"Defeat elite for supplies","プラズマ嵐":"Plasma Storm","武装貨物船":"Armed Freighter","貨物船撃破で補給":"Defeat freighter for supplies","重力の裂け目":"Gravity Rift","最終迎撃隊":"Final Interceptors","撃破で補給1個":"Defeat for 1 supply","終端の灯台":"Terminal Beacon","バリア+1 / ドライブ+15":"Barrier +1 / Drive +15","異界迎撃隊":"Rift Interceptors","撃破補給1個":"1 supply on defeat","位相共鳴":"Phase Resonance","ドライブ+18":"Drive +18","封印守護隊":"Seal Guardians","精鋭撃破で補給1個":"Elite defeat: 1 supply","古代記録庫":"Ancient Records","バリア+1 / ドライブ+12":"Barrier +1 / Drive +12","低密度偵察・輸送船":"Light scouts / freighters","高速迎撃・重装隊":"Fast interceptors / heavies","低密度偵察・補給船":"Light scouts / supply ships","精鋭編隊・機雷":"Elite formations / mines","熱噴出口・低密度編隊":"Heat vents / light formations","熱噴出口・高速迎撃":"Heat vents / fast interceptors","破壊できる氷片・偵察":"Breakable ice / scouts","吹雪障害・精鋭部隊":"Blizzard / elite forces","破壊できるルーン柱・偵察":"Breakable rune pillars / scouts","封印格子・守護隊":"Seal grid / guardians","破壊できる位相膜・偵察":"Breakable phase film / scouts","空間裂傷・迎撃隊":"Space tears / interceptors","破壊できる光晶・偵察":"Breakable crystals / scouts","重力断層・最終迎撃隊":"Gravity faults / final interceptors","ノヴァ +1 / 物資抽選↑":"NOVA +1 / more supply drops","カプセル +1 / 撃破得点 +25%":"Capsule +1 / kill score +25%","ノヴァ +1 / 古代装甲の修復":"NOVA +1 / ancient armor repair","カプセル +1 / 希少報酬抽選↑":"Capsule +1 / better rare odds","ドライブ充填 / 低密度編隊":"Drive charge / light formations","撃破補給1個 / 希少報酬抽選↑":"1 supply on defeat / better rare odds","バリア補給 / 低密度編隊":"Barrier supply / light formations","撃破補給1個 / 精鋭・高得点":"1 supply on defeat / elites & score","高速給弾":"Rapid Feed","回収磁場":"Salvage Magnet","蓄電回路":"Charge Circuit","再生装甲":"Regenerative Armor","衝撃増幅":"Shock Amplifier","回収解析":"Salvage Analysis","連射散弾":"Rapid Spread","光電変換":"Photon Conversion","破砕弾頭":"Fragmentation Warhead","磁気追尾":"Magnetic Tracking","反応障壁":"Reactive Barrier","加速回収":"Accelerated Salvage","カプセル +1":"Capsule +1","ノヴァ +1":"NOVA +1","装甲を修復":"Repair Hull","ドライブ +35":"Drive +35","武装の無料強化":"Free Weapon Upgrade","無料強化券":"Free Upgrade","スコア獲得":"Score Bonus","追加スコア":"Extra Score","大量スコア":"Major Score","武装オーバークロック":"Weapon Overclock","高出力リアクター":"High-output Reactor","緊急再生キット":"Emergency Repair Kit","適応コア":"Adaptive Core","危険宙域の戦利品":"Hazard Loot","決死の武装換装":"Risky Refit","補給基地で再整備":"Supply Station Refit","航路補給パック":"Route Supply Pack","装備の強化を早める":"Advance the power meter","ピンチを切り抜ける":"Escape a tight spot","被弾を1回防ぐ":"Block one hit","耐久を36回復":"Restore 36 hull","OVERDRIVEに近づく":"Charge OVERDRIVE","対象の装備を選び「強化」で確定":"Activate the lit upgrade with Upgrade","自動射撃の間隔を12%短縮":"Auto-fire interval -12%","アイテム吸引範囲 +70":"Pickup radius +70","ドライブ充填量 +22%":"Drive charge +22%","バリア+1、次の面でも+1":"Barrier +1 now and next sector","ノヴァの威力 +30%":"NOVA damage +30%","敵の補給品ドロップ率 +2.5%":"Supply drop rate +2.5%","無料強化券×2（手動） / バリア-1":"2 manual upgrades / Barrier -1","ドライブ+45・ノヴァ+1 / バリア-1":"Drive +45 / NOVA +1 / Barrier -1","耐久を60回復 / カプセル-2":"Hull +60 / Capsules -2","パッシブ+1・ドライブ+15 / ノヴァ-1":"Passive +1 / Drive +15 / NOVA -1","カプセル+3・ドライブ+25 / バリア-1":"Capsules +3 / Drive +25 / Barrier -1","無料強化券×1・ドライブ+25 / 耐久-22":"1 free upgrade / Drive +25 / Hull -22","耐久+27・バリア+1":"Hull +27 / Barrier +1","カプセル+1・ノヴァ+1":"Capsule +1 / NOVA +1"});
+const DISPLAY_EN=Object.freeze({"出撃地点":"Launch point","航路":"Route","未発見":"Uncharted","敵が少なく物資を回収しやすい":"Fewer enemies; easier supply collection","高速の編隊が出現し敵が増える":"Fast formations; more enemies","敵の攻勢が穏やかになる":"Lighter enemy attacks","精鋭編隊と高密度の敵が出現":"Elite formations; dense enemy waves","冷却施設・回復中心 / ボス: 機械カニ":"Cooling facilities and recovery","高火力敵・希少報酬 / ボス: 太陽竜":"Heavy firepower and rare rewards","氷片を射撃で破壊可能・補給重視 / BOSS 機械マンモス":"Breakable ice and supplies","吹雪で視界悪化・精鋭部隊 / BOSS 氷海竜":"Blizzard and elite forces","破壊可能なルーン柱・防御イベント / ボス: 機械ムカデ":"Breakable rune pillars and defense event","封印格子・守護隊の奇襲 / ボス: 黒曜の守護者":"Seal grids and guardian ambush","透過膜を破壊・位相共鳴 / ボス: 宇宙クラゲ":"Breakable phase film and resonance","空間裂傷・異界迎撃隊 / ボス: 裂界メデューサ":"Space tears and rift interceptors","破壊可能な光晶・終端補給 / ボス: ホライゾン・アーク":"Breakable crystals and final supplies","破壊不能な重力断層・最終迎撃隊 / ボス: 特異点の皇帝":"Indestructible gravity faults and final interceptors","航行中に物資が漂着":"Supplies drift into the flight path","防御装置の信号を受信":"Receive a defense system signal","旧式の補給庫を発見":"Discover an old supply cache","オーバードライブを充填":"Charge OVERDRIVE","迎撃機の追撃が発生":"Interceptors pursue your ship","高速の旋回部隊が襲来":"Fast circling squadron attacks","物資を載せた敵艦を迎撃":"Intercept a supply freighter","重装部隊の待ち伏せ":"Heavy squadron ambush","過去の危険航路数で追撃が強まる":"Pursuit intensifies with prior risky routes","残された航路記録から補給を回収":"Recover supplies from remaining route records","空間裂け目から迎撃機が出現":"Interceptors emerge from space tears","異界の残響を回収して充填":"Collect echoes to charge drive","古代守護隊を撃破して1個回収":"Defeat ancient guardians for one supply","防御装置を起動":"Activate the defense system","漂流船の回廊":"Derelict Corridor","青い残響":"Blue Echo","補給航路":"Supply Lane","プラズマ急流":"Plasma Rapids","赤い追跡線":"Red Pursuit","雷光の峡谷":"Lightning Canyon","星雲の静域":"Quiet Nebula","蒼光の水路":"Azure Channel","星屑の避難帯":"Stardust Refuge","紅色の裂け目":"Crimson Rift","雷雲の回廊":"Thunder Corridor","深紅の追撃路":"Scarlet Pursuit","火山灰の補給路":"Ash Supply Lane","冷却管の峡谷":"Coolant Canyon","溶岩の迂回路":"Lava Detour","恒星フレア回廊":"Solar Flare Corridor","赤い突破線":"Red Breakthrough","熱圏の追撃路":"Thermal Pursuit","氷結整備回廊":"Frozen Service Lane","青氷の補給線":"Blue Ice Supply","凍土の避難路":"Frozen Refuge","白夜の追撃帯":"White Night Pursuit","氷嵐の裂け目":"Ice Storm Rift","白い危険宙域":"White Hazard Zone","古代の記録庫":"Ancient Archive","青銅の回廊":"Bronze Corridor","静かな碑文帯":"Silent Inscription","封印中枢":"Sealed Core","黒曜の狭間":"Obsidian Passage","守護者の門":"Guardian Gate","位相の避難帯":"Phase Refuge","透過する海":"Transparent Sea","薄明の宙道":"Twilight Passage","裂界の追撃路":"Rift Pursuit","異界の傷跡":"Otherworld Scar","歪曲する門":"Distorted Gate","光の帰還航路":"Lightbound Return","最後の灯火":"Last Beacon","終端の補給線":"Terminal Supply","特異点の突入路":"Singularity Approach","収束する闇":"Converging Dark","決戦の深層":"Final Depths","漂流物資":"Drifting Supplies","補給ポッド×1":"1 supply pod","修復ビーコン":"Repair Beacon","バリア +1":"Barrier +1","旧式補給庫":"Old Supply Cache","青い共鳴":"Blue Resonance","ドライブ +30":"Drive +30","追撃隊の影":"Pursuit Squadron","精鋭撃破で補給":"Defeat elite for supplies","プラズマ嵐":"Plasma Storm","武装貨物船":"Armed Freighter","貨物船撃破で補給":"Defeat freighter for supplies","重力の裂け目":"Gravity Rift","最終迎撃隊":"Final Interceptors","撃破で補給1個":"Defeat for 1 supply","終端の灯台":"Terminal Beacon","バリア+1 / ドライブ+15":"Barrier +1 / Drive +15","異界迎撃隊":"Rift Interceptors","撃破補給1個":"1 supply on defeat","位相共鳴":"Phase Resonance","ドライブ+18":"Drive +18","封印守護隊":"Seal Guardians","精鋭撃破で補給1個":"Elite defeat: 1 supply","古代記録庫":"Ancient Records","バリア+1 / ドライブ+12":"Barrier +1 / Drive +12","低密度偵察・輸送船":"Light scouts / freighters","高速迎撃・重装隊":"Fast interceptors / heavies","低密度偵察・補給船":"Light scouts / supply ships","精鋭編隊・機雷":"Elite formations / mines","熱噴出口・低密度編隊":"Heat vents / light formations","熱噴出口・高速迎撃":"Heat vents / fast interceptors","破壊できる氷片・偵察":"Breakable ice / scouts","吹雪障害・精鋭部隊":"Blizzard / elite forces","破壊できるルーン柱・偵察":"Breakable rune pillars / scouts","封印格子・守護隊":"Seal grid / guardians","破壊できる位相膜・偵察":"Breakable phase film / scouts","空間裂傷・迎撃隊":"Space tears / interceptors","破壊できる光晶・偵察":"Breakable crystals / scouts","重力断層・最終迎撃隊":"Gravity faults / final interceptors","ノヴァ +1 / 物資抽選↑":"NOVA +1 / more supply drops","カプセル +1 / 撃破得点 +25%":"Capsule +1 / kill score +25%","ノヴァ +1 / 古代装甲の修復":"NOVA +1 / ancient armor repair","カプセル +1 / 希少報酬抽選↑":"Capsule +1 / better rare odds","ドライブ充填 / 低密度編隊":"Drive charge / light formations","撃破補給1個 / 希少報酬抽選↑":"1 supply on defeat / better rare odds","バリア補給 / 低密度編隊":"Barrier supply / light formations","撃破補給1個 / 精鋭・高得点":"1 supply on defeat / elites & score","高速給弾":"Rapid Feed","回収磁場":"Salvage Magnet","蓄電回路":"Charge Circuit","再生装甲":"Regenerative Armor","衝撃増幅":"Shock Amplifier","回収解析":"Salvage Analysis","連射散弾":"Rapid Spread","光電変換":"Photon Conversion","破砕弾頭":"Fragmentation Warhead","磁気追尾":"Magnetic Tracking","反応障壁":"Reactive Barrier","加速回収":"Accelerated Salvage","カプセル +1":"Capsule +1","ノヴァ +1":"NOVA +1","装甲を修復":"Repair Hull","ドライブ +35":"Drive +35","武装の無料強化":"Free Weapon Upgrade","無料強化券":"Free Upgrade","スコア獲得":"Score Bonus","追加スコア":"Extra Score","大量スコア":"Major Score","武装オーバークロック":"Weapon Overclock","高出力リアクター":"High-output Reactor","緊急再生キット":"Emergency Repair Kit","適応コア":"Adaptive Core","危険宙域の戦利品":"Hazard Loot","決死の武装換装":"Risky Refit","補給基地で再整備":"Supply Station Refit","航路補給パック":"Route Supply Pack","装備の強化を早める":"Advance the power meter","ピンチを切り抜ける":"Escape a tight spot","被弾を1回防ぐ":"Block one hit","耐久を36回復":"Restore 36 hull","OVERDRIVEに近づく":"Charge OVERDRIVE","対象の装備を選び「強化」で確定":"Activate the lit upgrade with Upgrade","自動射撃の間隔を12%短縮":"Auto-fire interval -12%","アイテム吸引範囲 +70":"Pickup radius +70","ドライブ充填量 +22%":"Drive charge +22%","バリア+1、次の面でも+1":"Barrier +1 now and next sector","ノヴァの威力 +30%":"NOVA damage +30%","敵の補給品ドロップ率 +2.5%":"Supply drop rate +2.5%","無料強化券×2（手動） / バリア-1":"2 manual upgrades / Barrier -1","ドライブ+45・ノヴァ+1 / バリア-1":"Drive +45 / NOVA +1 / Barrier -1","耐久を60回復 / カプセル-2":"Hull +60 / Capsules -2","パッシブ+1・ドライブ+15 / ノヴァ-1":"Passive +1 / Drive +15 / NOVA -1","カプセル+3・ドライブ+25 / バリア-1":"Capsules +3 / Drive +25 / Barrier -1","無料強化券×1・ドライブ+25 / 耐久-22":"1 free upgrade / Drive +25 / Hull -22","耐久+27・バリア+1":"Hull +27 / Barrier +1","カプセル+1・ノヴァ+1":"Capsule +1 / NOVA +1"});
 function displayText(value){
  if(window.StarFighterLocale?.get()!=='en'||typeof value!=='string')return value;
  if(Object.prototype.hasOwnProperty.call(DISPLAY_EN,value))return DISPLAY_EN[value];
@@ -774,6 +774,8 @@ function showOverlay(kind,preserveShare=false){
 window.addEventListener('starfighter:locale',()=>{
  if(G.mode==='title'||G.mode==='paused'||G.mode==='over'||G.mode==='win')showOverlay(G.mode==='paused'?'pause':G.mode,true);
  else window.StarFighterLocale?.apply();
+ if(G.mode==='reward')renderRewardCards();
+ if(G.mode==='route'){renderRouteCards();renderRouteMap()}
  window.StarFighterResultShare?.refreshLocale();
  $('sidePauseBtn').innerHTML=G.mode==='paused'?localText('▶ <span>再開</span>','▶ <span>RESUME</span>'):localText('Ⅱ <span>一時停止</span>','Ⅱ <span>PAUSE</span>');
  if(!gpStatus.hidden)gpStatus.textContent=localText('GAMEPAD 接続中','GAMEPAD CONNECTED');
@@ -1668,8 +1670,8 @@ function renderRouteMap(){
    nodes.push('<g class="map-node '+status+(chosen?' chosen':'')+'" transform="translate('+pt.x+' '+pt.y+')">'+
     '<circle class="map-halo" r="17"/><circle class="map-dot" r="9"/>'+
     (isCurrent?'<path class="map-ship" d="M-5 0 L5 -6 L3 0 L5 6 Z"/>':'')+
-    '<text class="map-node-label" y="'+(risk===1?29:-22)+'" text-anchor="middle">'+label+'</text>'+
-    (isCurrent?'<text class="map-you" y="29" text-anchor="middle">● 現在地</text>':'')+
+    '<text class="map-node-label" y="'+(risk===1?29:-22)+'" text-anchor="middle">'+displayText(label)+'</text>'+
+    (isCurrent?'<text class="map-you" y="29" text-anchor="middle">'+localText('● 現在地','● YOU')+'</text>':'')+
     '</g>');
   }
  }
@@ -1679,7 +1681,7 @@ function renderRouteMap(){
  const current=G.stage===0?'出撃地点':G.routeHistory[G.stage-1]?.route||NAMES[G.stage];
  const next=G.routeOffers;
  const el=$('routeMap');el.innerHTML=svg;
- el.setAttribute('aria-label','航路マップ。現在地：'+current+'。次の候補：'+next.map(o=>o.name).join('、')+'。');
+ el.setAttribute('aria-label',localText('航路マップ。現在地：','Route map. Current: ')+displayText(current)+localText('。次の候補：','. Next: ')+next.map(o=>displayText(o.name)).join(localText('、',', '))+localText('。','.'));
 }
 function selectRouteCard(index){
  if(G.mode!=='route'||index!==0&&index!==1)return;
@@ -1782,8 +1784,14 @@ function openReward(){
  if(G.stage>=NAMES.length-1){endGame(true);return}
  G.mode='reward';G.transitioning=false;resetStick();bgm?.stop();
  G.rewardOffers=rewardOptions();G.rewardSelected=0;
+ renderRewardCards();
+ $('rewardPanel').classList.add('open');selectRewardCard(0);
+ saveCheckpoint('reward');updateHud();tone(550,.2,'triangle',.04,250);
+}
+function renderRewardCards(){
  $('rewardStage').textContent='SECTOR 0'+(G.stage+1)+' CLEAR';
- $('passiveOwned').textContent=passiveSummary()?'所持：'+passiveSummary():'所持パッシブ：なし';
+ const owned=passiveSummary();
+ $('passiveOwned').textContent=owned?localText('所持：','Owned: ')+owned:localText('所持パッシブ：なし','No passives owned');
  for(let i=0;i<3;i++){
   const o=G.rewardOffers[i],b=$('rewardCard'+i);
   b.classList.toggle('passive',o.id.startsWith('passive_'));
@@ -1795,8 +1803,6 @@ function openReward(){
   b.querySelector('.reward-desc').textContent=displayText(o.desc);
   b.setAttribute('aria-label',(i+1)+localText('番 ',' · ')+displayText(o.name)+' '+displayText(o.desc));
  }
- $('rewardPanel').classList.add('open');selectRewardCard(0);
- saveCheckpoint('reward');updateHud();tone(550,.2,'triangle',.04,250);
 }
 function chooseReward(index){
  const inline=G.mode==='playing'&&G.flowPhase==='reward';
@@ -1849,17 +1855,22 @@ for(let i=0;i<3;i++){
 function openRoute(){
  if(G.stage>=NAMES.length-1){endGame(true);return}
  G.mode='route';G.transitioning=false;resetStick();bgm?.stop();
- const options=G.routeOffers=[routeOffer(G.stage,0),routeOffer(G.stage,1)],panel=$('routePanel');
- $('routeHeading').textContent='次の航路を選択';
+ G.routeOffers=[routeOffer(G.stage,0),routeOffer(G.stage,1)];
+ renderRouteCards();
+ G.routeSelected=0;$('routePanel').classList.add('open');selectRouteCard(0);saveCheckpoint('route');tone(440,.2,'triangle',.04,210);
+}
+function renderRouteCards(){
+ const options=G.routeOffers;
+ if(options.length!==2)return;
+ $('routeHeading').textContent=localText('次の航路を選択','Choose next route');
  $('routeNextSector').textContent='SECTOR 0'+(G.stage+2);$('routeSeed').textContent='SEED '+seedHex(G.runSeed);
  $('routeSafeName').textContent=displayText(options[0].name);
- $('routeSafeDesc').textContent='NEXT · '+NAMES[G.stage+1]+' / '+options[0].desc+' / EVENT · '+options[0].event.name+(options[0].chain?' · 連続航路':'');
+ $('routeSafeDesc').textContent='NEXT · '+NAMES[G.stage+1]+' / '+displayText(options[0].desc)+localText('',' / BOSS · '+options[0].bossName)+' / EVENT · '+displayText(options[0].event.name)+(options[0].chain?localText(' · 連続航路',' · ROUTE CHAIN'):'');
  $('routeSafeBonus').textContent=displayText(options[0].bonus)+' · '+displayText(options[0].event.short);
  $('routeRiskName').textContent=displayText(options[1].name);
- $('routeRiskDesc').textContent='NEXT · '+NAMES[G.stage+1]+' / '+options[1].desc+' / EVENT · '+options[1].event.name+(options[1].chain?' · 連続航路':'');
+ $('routeRiskDesc').textContent='NEXT · '+NAMES[G.stage+1]+' / '+displayText(options[1].desc)+localText('',' / BOSS · '+options[1].bossName)+' / EVENT · '+displayText(options[1].event.name)+(options[1].chain?localText(' · 連続航路',' · ROUTE CHAIN'):'');
  $('routeRiskBonus').textContent=displayText(options[1].bonus)+' · '+displayText(options[1].event.short);
- $('routeSafe').title=options[0].event.desc;$('routeRisk').title=options[1].event.desc;
- G.routeSelected=0;panel.classList.add('open');selectRouteCard(0);saveCheckpoint('route');tone(440,.2,'triangle',.04,210);
+ $('routeSafe').title=displayText(options[0].event.desc);$('routeRisk').title=displayText(options[1].event.desc);
 }
 function chooseRoute(index){
  const inline=G.mode==='playing'&&G.flowPhase==='route';
