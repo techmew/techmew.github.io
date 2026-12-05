@@ -97,10 +97,14 @@ function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=fa
  });
 }
 if(require.main===module){
+ if(!process.env.SF_LICENSE_KEY||!process.env.SF_ADMIN_KEY){
+  http.createServer((req,res)=>{res.writeHead(req.url==='/health'?200:503,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'});res.end(req.url==='/health'?'setup required':'STAR FIGHTER: 開設準備中 / Not yet available');}).listen(Number(process.env.PORT||8080),'0.0.0.0');
+ }else{
  const key=keyFrom(process.env.SF_LICENSE_KEY);
  const revoked=new Set(String(process.env.SF_REVOKED_IDS||'').split(',').map(x=>x.trim()).filter(Boolean));
  const server=createServer({key,origin:process.env.SF_PUBLIC_ORIGIN||process.env.RENDER_EXTERNAL_URL,revoked,support:process.env.SF_SUPPORT_URL||'',adminKey:process.env.SF_ADMIN_KEY||''});
  server.requestTimeout=10000;server.headersTimeout=8000;
  server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log('STAR FIGHTER buyer access started'));
+ }
 }
 module.exports={keyFrom,issue,verify,createServer};
