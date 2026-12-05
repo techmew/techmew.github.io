@@ -30,3 +30,6 @@ Security: sandbox + context isolation, Node disabled, custom secure standard sch
 - Verify ZIP extraction, hash, dependency lock and audit, third-party license contents and application copyright terms. Sign executable if feasible; unsigned SmartScreen warning is possible. Do not sell yet.
 - Browser-to-desktop actual file-picker and restore validation (transfer code implemented and mock-tested); macOS/Linux builds and hardware QA separately.
 - Physical-device P0 and English UI final validation remain open.
+
+## Boss Rush preview
+The desktop build includes a title-screen Boss Rush button for a 17-boss sequence. Campaign saves and achievements are isolated. Balance, dedicated persistent records and physical-device validation are pending. Browser QA: https://techmew.github.io/games/star-fighter/?bossrush=1
