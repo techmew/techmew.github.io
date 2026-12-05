@@ -334,6 +334,11 @@ function beginBossChoreography(b,forced){
  const col=G.stage>=6?'#e7aaff':G.stage===4?'#90edff':G.stage===3?'#ffc182':'#ff9cbc';
  const span=difficulty==='easy'?2.2:difficulty==='hard'?2.65:2.45;
  b.choreo={kind,tier,direction,baseX,baseY,targetY,elapsed:0,warning:difficulty==='easy'?1.15:.95,duration:span,recovery:tier===3?.65:.9,beat:0,color:col,angle:0,spin:0,serial};
+ if(kind==='ambush'){
+  const preferred=baseY<H/2?H-175:175;
+  b.choreo.warpX=cl(baseX-75,815,895);
+  b.choreo.warpY=Math.hypot(b.choreo.warpX-80-p.x,preferred-p.y)>=210?preferred:H-preferred;
+ }
  b.choreoSerial=serial+1;b.choreoLast=kind;b.fire=5;b.specialMove=null;
  tone(285,.2,'triangle',.035,140);return true;
 }
@@ -422,14 +427,34 @@ function bossChoreographyStep(b,dt){
    b.x=cl(m.baseX-110*wave-36*(1-Math.cos(t*TAU)),700,960);
    b.y=cl(m.baseY+dir*100*Math.sin(t*TAU),165,H-165);
    m.spin=dir*(t<.5?t*TAU*2:(1-t)*TAU*2);
+   if(m.kind==='vortex'){
+    const dx=b.x-100-p.x,dy=b.y-p.y,r=Math.hypot(dx,dy);
+    if(r>175&&r<410&&Number.isFinite(p.targetX)&&Number.isFinite(p.targetY)){
+     const pull=(G.difficulty==='easy'?36:G.difficulty==='hard'?82:60)*(1-r/500);
+     p.targetX=cl(p.targetX+dx/r*pull*dt,62,W-135);
+     p.targetY=cl(p.targetY+dy/r*pull*dt,98,H-111);
+    }
+   }
   }else if(m.kind==='dash'){
    b.x=cl(m.baseX-(m.tier>=2?305:245)*wave,620,960);
    b.y=cl(m.baseY+(m.targetY-m.baseY)*wave,165,H-165);
    m.spin=dir*.12*wave;
   }else if(m.kind==='ambush'){
-   b.x=cl(m.baseX-145*wave,685,960);
-   b.y=cl(m.baseY+dir*145*Math.sin(t*TAU),155,H-155);
-   m.spin=dir*.22*Math.sin(t*TAU);
+   if(t>=.20&&!m.warpChecked){
+    m.warpChecked=true;
+    if(Math.hypot(m.warpX-80-p.x,m.warpY-p.y)>=210){
+     b.x=m.warpX;b.y=m.warpY;m.warped=true;
+     ring(b.x-80,b.y,100,m.color,.38);
+    }
+   }
+   if(m.warped){
+    b.x=cl(m.warpX-50*Math.sin(Math.PI*cl((t-.20)/.80,0,1)),730,960);
+    b.y=m.warpY;
+   }else{
+    b.x=cl(m.baseX-65*wave,735,960);
+    b.y=cl(m.baseY+dir*70*Math.sin(t*TAU),165,H-165);
+   }
+   m.spin=dir*.18*Math.sin(t*TAU);
   }else{
    b.x=cl(m.baseX-65*wave,735,960);
    b.y=cl(m.baseY+dir*110*Math.sin(t*TAU),165,H-165);
@@ -475,6 +500,14 @@ function bossChoreographyDraw(b){
   const tx=cl(m.baseX-(m.tier>=2?305:245),620,960)-80;
   line(b.x-80,b.y,tx,m.targetY,col,5);
   c.beginPath();c.arc(tx,m.targetY,75,0,TAU);c.stroke();
+ }else if(m.kind==='ambush'&&warn){
+  c.beginPath();c.arc(m.warpX-80,m.warpY,78,0,TAU);c.stroke();
+  line(b.x-80,b.y,m.warpX-80,m.warpY,col,2);
+  glowCircle(m.warpX-80,m.warpY,14,col,14);
+ }else if(m.kind==='vortex'){
+  c.globalAlpha=warn?.26:.24;c.beginPath();c.arc(x,y,410,0,TAU);c.stroke();
+  c.globalAlpha=warn?.62:.8;
+  for(let i=0;i<3;i++){c.beginPath();c.arc(x,y,55+i*28,m.direction*G.time*2+i,m.direction*G.time*2+i+Math.PI*1.5);c.stroke();}
  }else if(m.kind==='wall'&&warn){
   const gap=cl(2+(m.serial%3),1,6);
   for(let k=0;k<8;k++)if(Math.abs(k-gap)>1)line(x-40,105+k*60,x-90,105+k*60,col,4);
