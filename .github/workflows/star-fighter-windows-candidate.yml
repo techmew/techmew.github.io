@@ -1,5 +1,5 @@
 name: STAR FIGHTER Windows candidate
-# Candidate 0.1.1: boss choreography and restored boss battle selector.
+# Candidate 0.1.1: restored boss battle, refined early-sector boss resilience.
 on:
   workflow_dispatch:
   push:
