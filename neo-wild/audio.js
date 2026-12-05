@@ -98,7 +98,7 @@ function preloadAnimal(type){
   .then(response=>{if(!response.ok)throw Error("animal vocal HTTP "+response.status);return response.arrayBuffer()})
   .then(bytes=>ac.decodeAudioData(bytes))
   .then(buffer=>{
-   if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0||!voiceSegment(buffer,1,1))throw Error("invalid animal vocal");
+   if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0||buffer.duration>30||!voiceSegment(buffer,1,1))throw Error("invalid animal vocal");
    voiceBuffers[file]=buffer;delete localVoiceRetryAt[file];delete localVoiceAttempts[file];return buffer;
   })
   .catch(()=>{
@@ -166,6 +166,7 @@ function voiceSegment(buffer,rate,limit){
  let info=voiceStats.get(buffer);
  if(!info){
   const a=buffer.getChannelData(0),sr=buffer.sampleRate||a.length/buffer.duration;
+  if(!Number.isFinite(sr)||sr<=0||!a.length)return null;
   let peak=0;for(let i=0;i<a.length;i++)peak=Math.max(peak,Math.abs(a[i]));
   if(!Number.isFinite(peak)||peak<.008)return null;
   const threshold=Math.max(.008,peak*.045);let first=0,last=a.length-1;
