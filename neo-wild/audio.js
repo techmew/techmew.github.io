@@ -49,7 +49,7 @@ const voiceBuffers=Object.create(null),voiceLoads=Object.create(null),voiceFailu
 const voicePlayedAt=Object.create(null),voiceVariants=Object.create(null);
 // Local recording failures can be temporary (offline, cache eviction, decode error).
 const localVoiceRetryAt=Object.create(null),localVoiceAttempts=Object.create(null);
-const LOCAL_RECORDED_VOICES=Object.freeze({wolf:"wolf-howl.ogg",crow:"crow-caw.mp3"});
+const LOCAL_RECORDED_VOICES=Object.freeze({wolf:"wolf-howl.ogg",crow:"crow-caw.mp3",frog:"frog-common.wav"});
 function voiceRate(type,kind,variant){
  const n=Math.max(0,Math.floor(variant||0));
  if(type==="cat"){
@@ -207,7 +207,7 @@ function playAnimal(type,options={}){
  let rate=voiceRate(type,kind,variation)*(recorded?1:sample?.[1]||1);
  // Never replace these real species recordings with an electronic imitation.
  if(!buffer){preloadAnimal(type);if(recorded)return false;buffer=synthAnimalVoice(type,hurt);rate=1;}
- let segment=buffer&&voiceSegment(buffer,rate,pcm?1.25:local?(type==="wolf"?2.2:1.15):hurt?.60:special?1.35:ambient?1.10:1.0);
+ let segment=buffer&&voiceSegment(buffer,rate,pcm?1.25:local?(type==="wolf"||type==="frog"?2.2:1.15):hurt?.60:special?1.35:ambient?1.10:1.0);
  if(!segment&&!recorded){buffer=synthAnimalVoice(type,hurt);rate=1;segment=buffer&&voiceSegment(buffer,rate,hurt?.60:1.0);}
  if(!segment)return false;
  const {offset,seconds,normalize}=segment;
@@ -536,7 +536,7 @@ function unlock(){
  try{
   startAtmos();started=true;
   // Local recordings are small and need no third-party network access.
-  for(const type of ["cat","dog","wolf","crow"])preloadAnimal(type);
+  for(const type of ["cat","dog",...Object.keys(LOCAL_RECORDED_VOICES)])preloadAnimal(type);
   update(scene);
   return true;
  }catch(e){console.warn("WILD RECLAIM audio init:",e);return false}
