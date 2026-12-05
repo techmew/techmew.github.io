@@ -29,10 +29,28 @@ async function smokeRenderer(wc){
    check(el('bossRushBtn')&&!el('bossRushBtn').hidden,'boss rush available');
    check(el('scoreAttackBtn')&&!el('scoreAttackBtn').hidden,'score attack available');
    el('lang-en').click();check(el('lang-en').getAttribute('aria-pressed')==='true','English toggle');
+   const japanese=/[\u3040-\u30ff\u3400-\u9fff]/;
+   const checkEnglish=(scope,label)=>{
+    const leaks=[],walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){
+     const node=walker.currentNode,parent=node.parentElement;
+     if(!parent||parent.closest('#lang-ja,[hidden],[inert],script,style')||!japanese.test(node.textContent))continue;
+     if(parent.getClientRects().length&&getComputedStyle(parent).visibility!=='hidden')leaks.push(node.textContent.trim());
+    }
+    console.log('SFQA English '+label+' leaks '+JSON.stringify(leaks));check(leaks.length===0,'English '+label);
+   };
+   check(document.documentElement.lang==='en','English document language');
+   checkEnglish(el('overlay'),'title');
+   el('quickHelp').open=true;checkEnglish(el('quickHelp'),'expanded help');el('quickHelp').open=false;
+   checkEnglish(document.querySelector('.topline'),'header');
+   checkEnglish(el('bossBattlePanel'),'boss menu');
+
    el('startBtn').click();await new Promise(resolve=>setTimeout(resolve,500));
    check(el('overlay').classList.contains('hidden'),'campaign started');
+   checkEnglish(el('hud'),'battle HUD');checkEnglish(el('actionPanel'),'action buttons');
    check(!!localStorage.getItem('star_fighter_checkpoint_v1'),'checkpoint saved');
    el('sidePauseBtn').click();check(el('overlay').dataset.state==='pause','pause initialized');
+   checkEnglish(el('overlay'),'pause');
    const checkpoint=localStorage.getItem('star_fighter_checkpoint_v1');
    el('titleReturnBtn').click();
    check(!el('bossBattlePanel').hidden&&el('bossRushBtn')&&!el('bossRandomBtn').disabled,'public boss mode controls');
