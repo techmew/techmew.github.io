@@ -58,7 +58,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }));
  };
  let frame=null,clock=0;
- const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={interceptTacticShot,BOSS_STATUS,BOSS_TACTICS,applyBossStatus,clearBossStatus,updateBossStatus,statusControls,beginBossTactic,bossTacticStep,drawBossTactic,evolveTacticBullet,startBossBattle,updateBossBattleMenu,rushAvailable,BOSS_CHOREOGRAPHY,bossAggressionTier,beginBossChoreography,bossChoreographyStep,bossChoreographyDraw,dispatchBossAttack,startAttack,readAttackRecords,ATTACK_RECORD_KEY,ATTACK_SEED,readRushRecords,recordRush,RUSH_RECORD_KEY,startRush,prepareRushBoss,RUSH_ROSTER,gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
+ const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={bossOrder,validateRushCheckpoint,readRushCheckpoint,RUSH_CHECKPOINT_KEY,interceptTacticShot,BOSS_STATUS,BOSS_TACTICS,applyBossStatus,clearBossStatus,updateBossStatus,statusControls,beginBossTactic,bossTacticStep,drawBossTactic,evolveTacticBullet,startBossBattle,updateBossBattleMenu,rushAvailable,BOSS_CHOREOGRAPHY,bossAggressionTier,beginBossChoreography,bossChoreographyStep,bossChoreographyDraw,dispatchBossAttack,startAttack,readAttackRecords,ATTACK_RECORD_KEY,ATTACK_SEED,readRushRecords,recordRush,RUSH_RECORD_KEY,startRush,prepareRushBoss,RUSH_ROSTER,gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
  assert(hooked!==gameSource,'cannot attach QA hooks');
  new Function('window','document','localStorage','performance','requestAnimationFrame','navigator','Event',hooked)(
   window,document,storage,{now:()=>clock},fn=>{frame=fn},navigatorMock,class{constructor(type){this.type=type}});
@@ -234,7 +234,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-27'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-28'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
   ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-18'),'result share module before game');
@@ -2654,10 +2654,9 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   ev('titleReturnBtn','click');window.location.search='';
   const keys=['star_fighter_checkpoint_v1','star_fighter_medals_v1','star_fighter_trophies_v1','star_fighter_best',q.RUSH_RECORD_KEY,q.ATTACK_RECORD_KEY];
   const before=JSON.stringify(keys.map(k=>storageData.get(k)));
-  ok(!el('bossBattlePanel').hidden&&q.padMenuItems('title').includes('bossBattleStart'),'boss battle visible and accessible with gamepad');
+  ok(!el('bossBattlePanel').hidden&&q.padMenuItems('title').includes('bossRushBtn')&&q.padMenuItems('title').includes('bossRandomBtn'),'boss battle visible and accessible with gamepad');
   for(const entry of q.DEBUG_BOSS_ROSTER){
-   el('bossBattleSelect').value=entry.key;
-   ok(q.startBossBattle()&&G.mode==='playing'&&G.boss?.name===entry.name&&!q.invulnerablePracticeBoss(),'public mortal boss battle '+entry.name);
+   ok(q.startBossBattle(entry.key)&&G.mode==='playing'&&G.boss?.name===entry.name&&!q.invulnerablePracticeBoss(),'public mortal boss battle '+entry.name);
    const hp=G.boss.hp;q.damageBoss(G.boss,100);ok(G.boss.hp<hp,'public boss loses HP');
    G.player.invul=0;G.player.shield=0;const ph=G.player.hp;q.hitPlayer(1);ok(G.player.hp<ph,'public player loses HP');
    G.boss.hp=0;q.update(.016);ok(G.mode==='win'&&G.bossBattle.key===entry.key,'solo victory '+entry.name);
@@ -2671,8 +2670,8 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  {
   let cases=0;const kinds=new Set(),statuses=new Set();
   for(const entry of q.DEBUG_BOSS_ROSTER){
-   ev('titleReturnBtn','click');el('bossBattleSelect').value=entry.key;
-   ok(q.startBossBattle(),'tactics public duel start');const b=G.boss;
+   ev('titleReturnBtn','click');
+   ok(q.startBossBattle(entry.key),'tactics public duel start');const b=G.boss;
    b.x=930;b.y=337;G.player.invul=0;G.player.shield=0;
    const moves=q.BOSS_TACTICS[entry.name];ok(moves.length===3,'three unique tactics');
    for(const [status,kind] of moves){
@@ -2686,7 +2685,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
    }
    ev('titleReturnBtn','click');
   }
-  el('bossBattleSelect').value='1:0';q.startBossBattle();G.player.invul=0;
+  q.startBossBattle('1:0');G.player.invul=0;
   for(const kind of Object.keys(q.BOSS_STATUS)){
    G.player.status=null;G.player.statusGrace=0;
    ok(q.applyBossStatus(kind)&&G.player.status.kind===kind,'status applied '+kind);
@@ -2713,7 +2712,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  {
   let tested=0,minKinds=99;const prev=G.difficulty;G.difficulty='normal';
   for(const entry of q.DEBUG_BOSS_ROSTER){
-   el('bossBattleSelect').value=entry.key;ok(q.startBossBattle(),'live attack test '+entry.name);
+   ok(q.startBossBattle(entry.key),'live attack test '+entry.name);
    const b=G.boss; b.x=930;b.entryReady=true;b.fire=.2;
    G.player.invul=999;G.player.maxHp=G.player.hp=176;
    G.fireTimer=G.missileTimer=999;const kinds=new Set(),specific=new Set(),tactics=new Set();let rotations=0;
@@ -2730,6 +2729,25 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
    tested++;ev('titleReturnBtn','click');
   }
   G.difficulty=prev;stats.liveBossDiversity={bosses:tested,minimumObservedMoveFamilies:minKinds,secondsPerBoss:90,pilotInvincible:true};
+ }
+ // Public boss mode: ordered, shuffle without replacement, resume and loss recovery.
+ {
+  ev('titleReturnBtn','click');const campaign=storageData.get('star_fighter_checkpoint_v1'),records=storageData.get(q.RUSH_RECORD_KEY);
+  ok(!htmlSource.includes('id="bossBattleSelect"'),'no public boss selector');
+  ok(q.bossOrder(42).every((n,i)=>n===i),'ordered roster');
+  for(let seed=0;seed<40;seed++){const order=q.bossOrder(seed,true);ok(new Set(order).size===17&&order.some((v,i)=>v!==i),'random permutation '+seed)}
+  ok(q.startRush('random'),'random mode starts');const order=G.rush.order.slice();
+  ok(G.boss.name===q.RUSH_ROSTER[order[0]].name,'random first boss');
+  for(let i=0;i<3;i++){G.boss.hp=0;q.update(.016);const saved=q.readRushCheckpoint();ok(saved.index===i+1&&JSON.stringify(saved.order)===JSON.stringify(order),'saved next boss '+i);G.transition=.001;q.update(.016);ok(G.boss.name===q.RUSH_ROSTER[order[i+1]].name,'random next boss '+i)}
+  const expected=q.readRushCheckpoint();G.player.hp=1;G.player.shield=0;G.player.invul=0;q.hitPlayer(1);ok(G.mode==='over','boss mode can lose');
+  ev('startBtn','click');ok(G.mode==='playing'&&G.rush.index===3&&G.player.hp===expected.hp&&G.boss.name===q.RUSH_ROSTER[order[3]].name,'retry saved boss not first');
+  ev('titleReturnBtn','click');ok(!el('bossContinueBtn').disabled&&q.padMenuItems('title').includes('bossContinueBtn'),'continue available on title and controller');
+  ev('bossContinueBtn','click');ok(G.mode==='playing'&&G.rush.resumed&&G.rush.index===3&&JSON.stringify(G.rush.order)===JSON.stringify(order),'continue restores exact random sequence');
+  ok(!q.validateRushCheckpoint({...expected,order:Array(17).fill(0)}),'corrupt permutation rejected');
+  for(let i=3;i<17;i++){G.boss.hp=0;q.update(.016);G.transition=.001;q.update(.016)}
+  ok(G.mode==='win'&&G.rush.cleared===17&&!q.readRushCheckpoint(),'all defeated clears continue');
+  ok(storageData.get('star_fighter_checkpoint_v1')===campaign&&storageData.get(q.RUSH_RECORD_KEY)===records,'random and continued run preserve campaign and ranked records');
+  ev('titleReturnBtn','click');ok(el('bossContinueBtn').disabled,'continue disabled after clear');
  }
  assert(stats.types.size>=13,'too few wave variants');
  return {...stats,types:stats.types.size,uniqueSeeds:seeds.length,audioStarts:audioStats.starts,
