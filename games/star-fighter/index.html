@@ -38,7 +38,25 @@
  <p class="quick-hint">左で機体移動・自動射撃 ／ 右はノヴァと手動強化<br>報酬と次の航路は飛行中に上下移動で選択<br>難易度は上部の「イージー／ノーマル／ハード」でいつでも変更できます</p>
  <p id="padMenuHint" class="pad-menu-hint" hidden>十字キー／スティックで選択 · Aで決定 · Bで戻る</p>
  <div class="start-orientation"><button class="main-btn" id="startBtn" type="button">縦画面で開始 <span>▶</span></button><button class="main-btn mode-landscape" id="landscapeStartBtn" type="button">横画面で開始 <span>▶</span></button></div>
- <button class="continue-btn" id="bossRushBtn" type="button" hidden>ボスラッシュ · 全17体</button><span id="rushRecordInfo" class="continue-info" hidden></span><button class="continue-btn" id="scoreAttackBtn" type="button" hidden>スコアアタック · 3分</button><span id="attackRecordInfo" class="continue-info" hidden></span><button class="continue-btn" id="continueBtn" type="button" hidden>CONTINUE ▶</button><button class="continue-btn" id="medalBtn" type="button" aria-label="獲得した記章を切り替える">記章 0/4 · 未解禁 ↻</button><button class="continue-btn trophy-open" id="trophyBtn" type="button" aria-label="300個のトロフィー図鑑を開く">トロフィー 0/300 · 一覧を見る</button><span class="continue-info" id="continueInfo" hidden></span>
+ <section class="debug-panel" id="bossBattlePanel" hidden aria-label="ボスバトルモード"><strong id="bossBattleLabel">ボスバトルモード</strong><div class="debug-controls"><select id="bossBattleSelect" aria-label="対戦するボス">
+   <option value="0:0">01 · BATTLE CRUISER（戦闘巡洋艦）</option>
+   <option value="1:0">02 · KRAKEN ENGINE（クラーケン・エンジン）</option>
+   <option value="1:1">02 · FORTRESS CORE（要塞中枢）</option>
+   <option value="2:0">03 · ABYSS TITAN（深淵の巨神）</option>
+   <option value="2:1">03 · IRON TYRANT（鋼鉄の暴君）</option>
+   <option value="3:0">04 · MOLTEN CRAB（溶岩蟹）</option>
+   <option value="3:2">04 · SCORPION DREAD（スコーピオン・ドレッド）</option>
+   <option value="3:1">04 · SOLAR WYRM（太陽竜）</option>
+   <option value="4:0">05 · FROST MAMMOTH（氷結マンモス）</option>
+   <option value="4:2">05 · TURTLE BULWARK（タートル・ブルワーク）</option>
+   <option value="4:1">05 · GLACIAL LEVIATHAN（氷海竜）</option>
+   <option value="5:0">06 · RELIC CENTIPEDE（遺跡の機械ムカデ）</option>
+   <option value="5:1">06 · OBSIDIAN WARDEN（黒曜の守護者）</option>
+   <option value="6:0">07 · AETHER JELLYFISH（宇宙クラゲ）</option>
+   <option value="6:1">07 · RIFT MEDUSA（裂界メデューサ）</option>
+   <option value="7:0">08 · HORIZON ARK（ホライゾン・アーク）</option>
+   <option value="7:1">08 · SINGULARITY EMPEROR（特異点の皇帝）</option>
+  </select><button class="continue-btn" id="bossBattleStart" type="button">対戦開始</button></div><small id="bossBattleHelp">全17体から選択 · 双方無敵の練習戦 · 記録対象外</small></section><button class="continue-btn" id="bossRushBtn" type="button" hidden>ボスラッシュ · 全17体</button><span id="rushRecordInfo" class="continue-info" hidden></span><button class="continue-btn" id="scoreAttackBtn" type="button" hidden>スコアアタック · 3分</button><span id="attackRecordInfo" class="continue-info" hidden></span><button class="continue-btn" id="continueBtn" type="button" hidden>CONTINUE ▶</button><button class="continue-btn" id="medalBtn" type="button" aria-label="獲得した記章を切り替える">記章 0/4 · 未解禁 ↻</button><button class="continue-btn trophy-open" id="trophyBtn" type="button" aria-label="300個のトロフィー図鑑を開く">トロフィー 0/300 · 一覧を見る</button><span class="continue-info" id="continueInfo" hidden></span>
  <section class="debug-panel" id="debugPanel" hidden aria-label="隠しデバッグメニュー">
  <strong>DEBUG MODE — 無敵・記録対象外</strong>
  <div class="debug-controls">
@@ -163,7 +181,7 @@
 <script src="./trophies.js?v=trophies-i18n-20261205-2"></script>
 <script src="./i18n.js?v=international-ja-en-20261205-18"></script>
 <script src="./share-result.js?v=international-ja-en-20261205-18"></script>
-<script src="./game.js?v=international-ja-en-20261205-22"></script>
+<script src="./game.js?v=international-ja-en-20261205-23"></script>
 <script src="./fullscreen.js?v=international-ja-en-20261205-18"></script>
 </body>
 </html>
