@@ -635,16 +635,29 @@ function readCheckpoint(importRaw){
 }
 
 /* Portable save transfer. Title-only, explicit confirmation; no network. */
-const TRANSFER_KEYS=Object.freeze([CHECKPOINT_KEY,MEDAL_KEY,'star_fighter_trophies_v1','star_fighter_best','star_fighter_sound','star_fighter_mix',DIFFICULTY_KEY,'star_fighter_locale_v1']);
+const RUSH_RECORD_KEY='star_fighter_rush_records_v1',ATTACK_RECORD_KEY='star_fighter_attack_records_v1';
+const TRANSFER_V1_KEYS=Object.freeze([CHECKPOINT_KEY,MEDAL_KEY,'star_fighter_trophies_v1','star_fighter_best','star_fighter_sound','star_fighter_mix',DIFFICULTY_KEY,'star_fighter_locale_v1']);
+const TRANSFER_KEYS=Object.freeze([...TRANSFER_V1_KEYS,RUSH_RECORD_KEY,ATTACK_RECORD_KEY]);
+function validateBonusTransfer(raw,rush){
+ const file=JSON.parse(raw),records=file?.records;
+ if(file?.v!==1||!records||typeof records!=='object'||Array.isArray(records))throw Error('bonus records');
+ for(const [mode,r] of Object.entries(records)){
+  if(!['easy','normal','hard'].includes(mode)||!r||typeof r!=='object'||Array.isArray(r)||!Number.isSafeInteger(r.score)||r.score<0)throw Error('bonus score');
+  if(rush){
+   if(!Number.isInteger(r.cleared)||r.cleared<0||r.cleared>17||!(r.clearMs===null||(r.cleared===17&&Number.isSafeInteger(r.clearMs)&&r.clearMs>0)))throw Error('rush record');
+  }else if(!Number.isInteger(r.sector)||r.sector<1||r.sector>8)throw Error('attack record');
+ }
+}
 const TRANSFER_BACKUP='star_fighter_preimport_backup_v1',TRANSFER_LIMIT=262144;
 function snapshotSave(store=localStorage){
- return {format:'star-fighter-save',version:1,data:Object.fromEntries(TRANSFER_KEYS.map(k=>[k,store.getItem(k)]))};
+ return {format:'star-fighter-save',version:2,data:Object.fromEntries(TRANSFER_KEYS.map(k=>[k,store.getItem(k)]))};
 }
 function validateTransfer(raw){
  if(typeof raw!=='string'||raw.length>TRANSFER_LIMIT)throw Error('size');
  const file=JSON.parse(raw),data=file?.data;
- if(file?.format!=='star-fighter-save'||file.version!==1||!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==TRANSFER_KEYS.length||!TRANSFER_KEYS.every(k=>Object.hasOwn(data,k)))throw Error('format');
- for(const k of TRANSFER_KEYS){
+ const keys=file?.version===1?TRANSFER_V1_KEYS:file?.version===2?TRANSFER_KEYS:null;
+ if(file?.format!=='star-fighter-save'||!keys||!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==keys.length||!keys.every(k=>Object.hasOwn(data,k)))throw Error('format');
+ for(const k of keys){
   const v=data[k];if(v===null)continue;
   if(typeof v!=='string'||v.length>TRANSFER_LIMIT)throw Error('value');
   if(k===CHECKPOINT_KEY){
@@ -666,14 +679,16 @@ function validateTransfer(raw){
    if(!validDifficulty(v))throw Error('difficulty');
   }else if(k==='star_fighter_locale_v1'){
    if(!['ja','en'].includes(v))throw Error('locale');
-  }
+  }else if(k===RUSH_RECORD_KEY||k===ATTACK_RECORD_KEY){
+    validateBonusTransfer(v,k===RUSH_RECORD_KEY);
+   }
  }
  return data;
 }
 function applyTransfer(raw,store=localStorage){
  const data=validateTransfer(raw),previous=snapshotSave(store);
  store.setItem(TRANSFER_BACKUP,JSON.stringify(previous));
- function write(values){for(const k of TRANSFER_KEYS){if(values[k]===null)store.removeItem(k);else store.setItem(k,values[k])}}
+ function write(values){for(const k of TRANSFER_KEYS){if(!Object.hasOwn(values,k))continue;if(values[k]===null)store.removeItem(k);else store.setItem(k,values[k])}}
  try{write(data)}catch(error){
   try{write(previous.data)}catch(rollback){throw Error('rollback failed; pre-import backup retained')}
   throw error;
@@ -979,7 +994,7 @@ function launchDebug(){
 $('debugLaunch').addEventListener('click',launchDebug);
 /* Desktop bonus mode and explicit browser QA preview. Campaign save remains separate. */
 const RUSH_ROSTER=Object.freeze(DEBUG_BOSS_ROSTER.slice().sort((a,b)=>a.stage-b.stage||a.risk-b.risk||a.key.localeCompare(b.key)));
-const RUSH_RECORD_KEY='star_fighter_rush_records_v1';
+
 function readRushRecords(store=localStorage){
  const records={};
  try{
@@ -1044,7 +1059,7 @@ function clearRushBoss(){
 }
 $('bossRushBtn').addEventListener('click',startRush);
 // Three-minute fixed-seed score challenge. Records are local and independent.
-const ATTACK_SEED=0x53464131,ATTACK_SECONDS=180,ATTACK_RECORD_KEY='star_fighter_attack_records_v1';
+const ATTACK_SEED=0x53464131,ATTACK_SECONDS=180;
 function attackAvailable(){return window.location.protocol==='starfighter:'||/(?:^|[?&])scoreattack=1(?:&|$)/.test(window.location.search||'')}
 function readAttackRecords(store=localStorage){
  const records={};
