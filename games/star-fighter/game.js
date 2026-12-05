@@ -296,6 +296,200 @@ const BOSS_SPECIAL_MOVES=Object.freeze({
 "HORIZON ARK":Object.freeze([{"label":"格納庫放出","type":"mine"},{"label":"艦体防護モジュール","type":"guard"},{"label":"衛星アーム旋回","type":"orbit"},{"label":"航路レーザー","type":"beam"}]),
 "SINGULARITY EMPEROR":Object.freeze([{"label":"重力井戸","type":"vortex"},{"label":"黒点ワープ","type":"warp"},{"label":"事象環回転","type":"orbit"},{"label":"終末光格子","type":"wall"}])
 });
+/* Aggressive boss choreography: distinct multi-beat attacks for every boss.
+   Entire moves have their own telegraph, active time and recovery. Existing
+   articulated signature attacks are interleaved, never overwritten. */
+const BOSS_CHOREOGRAPHY=Object.freeze({
+ 'BATTLE CRUISER':['sweep','orbit','laser'],
+ 'KRAKEN ENGINE':['orbit','vortex','dash'],
+ 'FORTRESS CORE':['wall','laser','bloom'],
+ 'ABYSS TITAN':['vortex','ambush','orbit'],
+ 'IRON TYRANT':['dash','sweep','ambush'],
+ 'MOLTEN CRAB':['wall','dash','bloom'],
+ 'SCORPION DREAD':['ambush','dash','sweep'],
+ 'SOLAR WYRM':['orbit','dash','laser'],
+ 'TURTLE BULWARK':['bloom','wall','dash'],
+ 'FROST MAMMOTH':['wall','dash','sweep'],
+ 'GLACIAL LEVIATHAN':['sweep','vortex','laser'],
+ 'RELIC CENTIPEDE':['orbit','wall','ambush'],
+ 'OBSIDIAN WARDEN':['laser','wall','dash'],
+ 'AETHER JELLYFISH':['bloom','orbit','vortex'],
+ 'RIFT MEDUSA':['ambush','laser','orbit'],
+ 'HORIZON ARK':['sweep','laser','bloom'],
+ 'SINGULARITY EMPEROR':['vortex','orbit','laser']
+});
+function bossAggressionTier(b){
+ if(invulnerablePracticeBoss())return b.t%60>=36?3:b.t%60>=18?2:0;
+ const hp=b.hp/Math.max(1,b.maxHp);return hp<=.20?3:hp<=.40?2:hp<=.70?1:0;
+}
+function beginBossChoreography(b,forced){
+ const roster=BOSS_CHOREOGRAPHY[b.name];if(!roster||b.x>980||b.choreo)return false;
+ const serial=b.choreoSerial||0,tier=bossAggressionTier(b),difficulty=G.difficulty;
+ const kind=forced||roster[serial%3];
+ if(!roster.includes(kind)&&!forced)return false;
+ const direction=(serial%2?1:-1),baseX=cl(b.x,790,960),baseY=cl(b.y,190,H-190);
+ const targetY=cl(p.y+cl((p.targetY-p.y||0)*.4,-55,55),170,H-170);
+ const col=G.stage>=6?'#e7aaff':G.stage===4?'#90edff':G.stage===3?'#ffc182':'#ff9cbc';
+ const span=difficulty==='easy'?2.2:difficulty==='hard'?2.65:2.45;
+ b.choreo={kind,tier,direction,baseX,baseY,targetY,elapsed:0,warning:difficulty==='easy'?1.15:.95,duration:span,recovery:tier===3?.65:.9,beat:0,color:col,angle:0,spin:0,serial};
+ b.choreoSerial=serial+1;b.fire=5;b.specialMove=null;
+ tone(285,.2,'triangle',.035,140);return true;
+}
+function choreographyBeam(b,m,t){
+ const angle=Math.PI+m.direction*(-.39+.78*t);
+ const x=b.x-145,y=b.y;
+ return {x,y,x2:x+Math.cos(angle)*1250,y2:y+Math.sin(angle)*1250};
+}
+function choreoNearSegment(ax,ay,bx,by,px,py,r){
+ const dx=bx-ax,dy=by-ay,u=cl(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);
+ return Math.hypot(px-ax-u*dx,py-ay-u*dy)<=r;
+}
+function choreographyVolley(b,m,beat){
+ const tier=m.tier,hard=G.difficulty==='hard',easy=G.difficulty==='easy';
+ const cap=easy?55:hard?88:72,spd=(easy?175:hard?215:195)+G.stage*5+tier*9;
+ const x=b.x-100,y=b.y,dir=m.direction,angle=dir*beat*.57;
+ const fire=(xx,yy,a,v=spd,size=4.5,curve=0)=>{
+  if(G.bullets.length>=cap||xx<80||xx>W-20||yy<70||yy>H-75||Math.hypot(xx-p.x,yy-p.y)<145)return;
+  const n=G.bullets.length;bullet(xx,yy,a,v,size,m.color);
+  if(curve&&G.bullets.length>n)G.bullets[G.bullets.length-1].curve=curve;
+ };
+ const ring=(n,phase,velocity,curve=0)=>{
+  for(let k=0;k<n;k++){
+   // Adjacent missing spokes rotate with the pattern; no sealed ring.
+   if(k===beat%n||k===(beat+1)%n)continue;
+   const a=phase+k*TAU/n;
+   fire(x+Math.cos(a)*38,y+Math.sin(a)*38,a,velocity,4.5,curve);
+  }
+ };
+ switch(m.kind){
+ case 'orbit':{
+  const spin=beat<5?angle:dir*(5*.57-(beat-5)*.65);
+  for(let k=0;k<(tier>=2?3:2);k++){
+   const a=spin+k*TAU/(tier>=2?3:2);
+   fire(x+Math.cos(a)*65,y+Math.sin(a)*65,a,spd,4.6);
+   if(tier>=2)fire(x+Math.cos(a)*45,y+Math.sin(a)*45,a+.32,spd*.78,4.1);
+  }
+  if(beat%4===0)ring(10,spin,spd*.76);
+  break;
+ }
+ case 'bloom':if(beat%3===0){ring(easy?10:14,angle,spd*.77);if(tier>=2)ring(9,angle+.3,spd*1.12)}break;
+ case 'sweep':{
+  const a=Math.PI+dir*(-.58+beat*.115);
+  for(let k=-1;k<=1;k++)fire(x-35,y+k*40,a+k*.15,spd+24,4.8);
+  if(tier>=2&&beat%3===0)fire(x,y,Math.PI-dir*.32,spd*.75,6);
+  break;
+ }
+ case 'wall':{
+  if(beat%3!==0)break;
+  const gap=cl(2+(beat/3|0)*dir+((m.serial||0)%3),1,6);
+  for(let k=0;k<8;k++)if(Math.abs(k-gap)>1)fire(x-40,105+k*60,Math.PI,spd*.89,5.5);
+  break;
+ }
+ case 'dash':{
+  if(beat%2===0){for(const k of [-1,1])fire(x-15,y+k*52,Math.PI+k*(.25+beat*.025),spd+15,5)}
+  if(tier>=2&&beat===8)ring(12,angle,spd*.8);
+  break;
+ }
+ case 'vortex':{
+  if(beat%2===0){ring(9,angle,spd*.68,dir*.48);
+   if(tier>=2)fire(x-40,y,Math.atan2(m.targetY-y,215-x),spd*1.22,5.6)}
+  break;
+ }
+ case 'ambush':{
+  if(beat===3||beat===7||beat===10){const a=Math.atan2(m.targetY-y,Math.min(p.x,480)-x);
+   for(const k of [-2,-1,1,2])fire(x-35,y,a+k*.19,spd+30,4.7)}
+  break;
+ }
+ case 'laser':{
+  // Beam is the primary hazard. Sparse secondary shots only during recovery
+  // between the two sweep windows, not during the live beam.
+  if(beat===0||beat===6)for(const k of [-1,1])fire(x-35,y+k*70,Math.PI+k*.33,spd*.72,5);
+  break;
+ }
+ }
+}
+function bossChoreographyStep(b,dt){
+ const m=b.choreo;if(!m)return false;
+ m.elapsed+=dt;
+ const t=cl((m.elapsed-m.warning)/m.duration,0,1);
+ const active=m.elapsed>=m.warning&&m.elapsed<m.warning+m.duration;
+ m.active=active;
+ if(active){
+  const wave=Math.sin(Math.PI*t),dir=m.direction;
+  if(m.kind==='orbit'||m.kind==='vortex'){
+   b.x=cl(m.baseX-110*wave,700,960);
+   b.y=cl(m.baseY+dir*100*Math.sin(t*TAU),165,H-165);
+   m.spin=dir*(t<.5?t*TAU*2:(1-t)*TAU*2);
+  }else if(m.kind==='dash'){
+   b.x=cl(m.baseX-(m.tier>=2?305:245)*wave,620,960);
+   b.y=cl(m.baseY+(m.targetY-m.baseY)*wave,165,H-165);
+   m.spin=dir*.12*wave;
+  }else if(m.kind==='ambush'){
+   b.x=cl(m.baseX-145*wave,685,960);
+   b.y=cl(m.baseY+dir*145*Math.sin(t*TAU),155,H-155);
+   m.spin=dir*.22*Math.sin(t*TAU);
+  }else{
+   b.x=cl(m.baseX-65*wave,735,960);
+   b.y=cl(m.baseY+dir*110*Math.sin(t*TAU),165,H-165);
+   m.spin=m.kind==='bloom'?dir*t*TAU:0;
+  }
+  const beats=m.kind==='orbit'?14:m.kind==='laser'?9:12;
+  while(m.beat<beats&&t>=m.beat/beats){choreographyVolley(b,m,m.beat);m.beat++}
+  if(m.kind==='laser'){
+   const segment=choreographyBeam(b,m,t);
+   if(t>=.12&&t<=.88&&choreoNearSegment(segment.x,segment.y,segment.x2,segment.y2,p.x,p.y,22))hitPlayer(1);
+  }
+ }else if(m.elapsed>=m.warning+m.duration){
+  m.spin=0;
+  b.x+=(930-b.x)*Math.min(1,dt*3);
+  b.y+=(H/2-b.y)*Math.min(1,dt*2);
+  if(m.elapsed>=m.warning+m.duration+m.recovery){
+   b.choreo=null;b.fire=.28;return true;
+  }
+ }
+ return true;
+}
+function bossChoreographyDraw(b){
+ const m=b.choreo;if(!m)return;
+ const t=cl((m.elapsed-m.warning)/m.duration,0,1),warn=m.elapsed<m.warning;
+ if(!warn&&!m.active)return;
+ const x=b.x-100,y=b.y,col=m.color;
+ c.save();c.globalAlpha=warn?.55+.2*Math.sin(G.time*16):.85;
+ c.strokeStyle=col;c.lineWidth=warn?3:4;
+ if(m.kind==='laser'){
+  const s=choreographyBeam(b,m,t);
+  c.lineWidth=warn||t<.12||t>.88?3:24;
+  line(s.x,s.y,s.x2,s.y2,col,c.lineWidth);
+  if(!warn&&t>=.12&&t<=.88){c.globalAlpha=.95;line(s.x,s.y,s.x2,s.y2,'#ffffff',7)}
+ }else if(m.kind==='dash'&&warn){
+  const tx=cl(m.baseX-(m.tier>=2?305:245),620,960)-80;
+  line(b.x-80,b.y,tx,m.targetY,col,5);
+  c.beginPath();c.arc(tx,m.targetY,75,0,TAU);c.stroke();
+ }else if(m.kind==='wall'&&warn){
+  const gap=cl(2+(m.serial%3),1,6);
+  for(let k=0;k<8;k++)if(Math.abs(k-gap)>1)line(x-40,105+k*60,x-90,105+k*60,col,4);
+ }else{
+  const radius=warn?88+12*Math.sin(G.time*9):73;
+  c.beginPath();c.arc(x,y,radius,0,TAU);c.stroke();
+  const a=m.direction*(warn?G.time*2:t*TAU*2);
+  for(let i=0;i<4;i++)glowCircle(x+Math.cos(a+i*TAU/4)*radius,y+Math.sin(a+i*TAU/4)*radius,7,col,7);
+ }
+ c.restore();
+}
+function dispatchBossAttack(b){
+ // Alternate with original signatures; keep beam / armor / limb windows intact.
+ const serial=b.choreoDispatch||0,tier=bossAggressionTier(b);
+ b.choreoDispatch=serial+1;
+ if(serial>0&&(tier>=2?serial%2===1:serial%3===1)&&!b.charge&&!b.beam&&(!b.specialMove||!b.specialMove.active&&b.specialMove.elapsed>=b.specialMove.warning+b.specialMove.duration)&&beginBossChoreography(b))return;
+ bossAttack(b);
+}
+function drawChoreographedBoss(b){
+ const spin=b.choreo?.spin||0;
+ if(spin){c.save();c.translate(b.x-53,b.y);c.rotate(spin);c.translate(-(b.x-53),-b.y)}
+ drawBoss(b);
+ if(spin)c.restore();
+}
+
 function bossMoveGuarded(b){
  const s=b?.specialMove;return s?.type==='guard'&&s.elapsed>=s.warning&&s.elapsed<s.warning+s.duration;
 }
@@ -2499,7 +2693,7 @@ b.t+=dt;
 // Loop through attack phases every minute in endless dual-invincible practice.
 const practiceCycle=practice?b.t%60:0;
 if(practice&&practiceCycle<18&&b.phase>0){b.phase=0;b.charge=0;b.beam=0;b.fire=Math.min(1.6,b.fire);G.bullets=[]}
-b.x+=(930-b.x)*Math.min(1,dt*1.25);b.y=H/2+Math.sin(b.t*(b.variant==='dinosaur'?.85:1.15))*(b.variant==='octopus'?58:G.stage===2?95:G.stage===7?54:68);
+if(!b.choreo){b.x+=(930-b.x)*Math.min(1,dt*1.25);b.y=H/2+Math.sin(b.t*(b.variant==='dinosaur'?.85:1.15))*(b.variant==='octopus'?58:G.stage===2?95:G.stage===7?54:68);}
  // 24/36: never fire the first salvo on the frame the boss enters view.
  // A visible muzzle cue precedes the opening attack on every route/variant.
  if(!b.entryReady){
@@ -2535,7 +2729,7 @@ if(G.stage===7&&b.phase===1&&(practice?practiceCycle>=36:b.hp<=b.maxHp*.32)){
 if(b.charge>0){b.charge-=dt;if(b.charge<=0){b.beam=.62;screenPulse=.2;tone(105,.4,'sawtooth',.07,-70)}}
 if(b.beam>0){b.beam-=dt;if(p.x<b.x-75&&Math.abs(p.y-b.beamY)<27)hitPlayer(1)}
 if(G.mode!=='playing')return;
-bossMoveStep(b,dt);if(G.mode!=='playing')return;
+bossMoveStep(b,dt);const choreoBusy=bossChoreographyStep(b,dt);if(G.mode!=='playing')return;
  if(b.reactiveShield>0){
   b.reactiveShield=Math.max(0,b.reactiveShield-dt);
   if(b.reactiveShield===0){
@@ -2555,7 +2749,7 @@ bossMoveStep(b,dt);if(G.mode!=='playing')return;
    }
   }
  }
- b.fire-=dt*(practice?1.25:1.22*difficultyProfile().bossTempo);if(b.fire<=0)bossAttack(b);
+ if(!choreoBusy){b.fire-=dt*(practice?1.25:1.22*difficultyProfile().bossTempo);if(b.fire<=0)dispatchBossAttack(b);}
 if(circleHit(p.x,p.y,19,b.x-80,b.y,75))hitPlayer(1);
 if(G.mode!=='playing')return;
 if(!practice&&b.hp<=0){explosion(b.x-60,b.y,170);wreckFragments({x:b.x-60,y:b.y,type:'boss',phase:b.t});emit(b.x,b.y,180,'#ffe3a6',800);addScore(12000*(G.stage+1));stageClear()}
@@ -3134,7 +3328,7 @@ function drawHostileBullet(a){
 function drawScene(){c.save();if(G.shake>.2)c.translate(R(-G.shake,G.shake),R(-G.shake,G.shake));drawBackground();if(G.mode==='title'){drawShip(274,344,0,0);for(let i=0;i<4;i++){const e={x:750+i*122,y:210+i*90,type:i%2?'scout':'spinner',t:G.time*.7,phase:i};drawEnemy(e)}}
 else{for(const q of G.pickups){c.save();c.translate(q.x,q.y);c.rotate(q.t*1.5);c.shadowColor=q.type==='elite'?'#c9a5ff':q.type==='pulse'?'#ffcb60':'#7dfff8';c.shadowBlur=22;poly([0,-18,18,0,0,18,-18,0],q.type==='elite'?'#5d438e':q.type==='pulse'?'#9e7129':'#157881',q.type==='elite'?'#f2ddff':q.type==='pulse'?'#fff3a0':'#d4fff7',2);c.font='bold 18px Arial';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#f5ffff';c.rotate(-q.t*1.5);c.fillText(q.type==='elite'?'✦':q.type==='pulse'?'✹':'P',0,1);c.restore()}
 drawTerrain();drawEnemyWindup();drawFlightGate();
-for(const e of G.enemies){drawEnemy(e);if(e.eventDrop){c.save();c.globalAlpha=.72;c.strokeStyle='#ffec99';c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,43+Math.sin(G.time*5)*3,0,TAU);c.stroke();c.restore()}}if(G.boss){drawBoss(G.boss);drawAdaptiveBossArmor(G.boss);drawBossReactor(G.boss);drawBossSpecial(G.boss);drawBossBeam(G.boss)}
+for(const e of G.enemies){drawEnemy(e);if(e.eventDrop){c.save();c.globalAlpha=.72;c.strokeStyle='#ffec99';c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,43+Math.sin(G.time*5)*3,0,TAU);c.stroke();c.restore()}}if(G.boss){drawChoreographedBoss(G.boss);drawAdaptiveBossArmor(G.boss);drawBossReactor(G.boss);drawBossSpecial(G.boss);drawBossBeam(G.boss);bossChoreographyDraw(G.boss)}
 for(const s of G.shots){c.save();c.lineCap='round';if(s.kind==='laser'){line(s.x-95,s.y,s.x+24,s.y,'#178fff',14);line(s.x-105,s.y,s.x+24,s.y,'#83faff',6);line(s.x-105,s.y,s.x+28,s.y,'#fff',2)}else if(s.kind==='missile'){poly([s.x+12,s.y,s.x-13,s.y-7,s.x-8,s.y,s.x-13,s.y+7],'#ffbc81','#fff1b4',1);line(s.x-28,s.y+R(-2,2),s.x-10,s.y,'#ff954d',5)}else{line(s.x-20,s.y-s.vy*.012,s.x+12,s.y+s.vy*.012,'#55d6ff',s.kind==='shot'?6:3.5);line(s.x-16,s.y,s.x+14,s.y,'#d4fbff',2)}c.restore()}
 for(const a of G.bullets)drawHostileBullet(a)
 for(let i=G.levels[4]-1;i>=0;i--){let tr=G.trail[Math.min(G.trail.length-1,17+i*24)];if(tr)drawDrone(tr.x-9,tr.y,i)}drawShip(p.x,p.y,p.angle,p.invul);
