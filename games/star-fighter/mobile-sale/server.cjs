@@ -56,6 +56,7 @@ function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=fa
    const u=new URL(raw,origin),p=u.pathname;
    if(p==='/health'&&req.method==='GET')return send(req,res,200,'ok');
    if(p==='/'&&['GET','HEAD'].includes(req.method)){
+    if(authorized(req)&&u.searchParams.get('account')==='1')return send(req,res,200,page(false,support).replace('<form method="post" action="/unlock">','<p><a href="/play/index.html?scoreattack=1">ゲームに戻る / Return to game</a></p><form method="post" action="/logout"><button type="submit">ログアウト / Log out</button></form><form method="post" action="/unlock">'),'text/html; charset=utf-8');
     return authorized(req)?redirect(req,res,'/play/index.html?scoreattack=1'):send(req,res,200,page(false,support),'text/html; charset=utf-8');
    }
    if(p==='/unlock'&&req.method==='POST'){
@@ -74,12 +75,7 @@ function createServer({key,origin,revoked=new Set(),root=ROOT,support='',test=fa
     const name=p.slice(6);
     if(!Object.hasOwn(ASSETS,name)||raw.includes('%'))return send(req,res,404,'Not found');
     if(!authorized(req))return name==='index.html'?redirect(req,res,'/'):send(req,res,401,'Access required');
-    let data=await fs.promises.readFile(path.join(root,name));
-    if(name==='index.html'){
-     const html=data.toString('utf8');
-     // Expose logout without changing combat logic; preserve game saves on logout.
-     data=html.replace('</body>','<form method="post" action="/logout" style="position:fixed;right:8px;bottom:4px;z-index:999"><button type="submit">Log out / ログアウト</button></form></body>');
-    }
+    const data=await fs.promises.readFile(path.join(root,name));
     return send(req,res,200,data,ASSETS[name]);
    }
    return send(req,res,404,'Not found');
