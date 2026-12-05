@@ -234,11 +234,11 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-12'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-13'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
-  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-12'),'result share module before game');
-  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-12'),'internationalization script loaded');
+  ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-13'),'result share module before game');
+  ok(htmlSource.includes('i18n.js?v=international-ja-en-20261205-13'),'internationalization script loaded');
   ok(['resultEquipmentLabel','resultAbilitiesLabel','resultRouteLabel','resultRewardLabel','saveHelp'].every(id=>htmlSource.includes('id="'+id+'"')),'real HTML includes explicit localization targets');
   ok(htmlSource.includes('id="lang-ja"')&&htmlSource.includes('id="lang-en"')&&!htmlSource.includes('sfLanguageSelect'),'two direct language buttons replace dropdown');
   ok(cssSource.includes('.language-choice button[aria-pressed="true"]'),'active language visually highlighted');
@@ -2452,6 +2452,38 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
   }
   q.setDifficulty('normal');
   stats.difficultyFrameCombat={scenes:6,simulatedFPS:60,pilotInvincible:true,results};
+ }
+ // Stage 2 KRAKEN and accidental restart regression.
+ {
+  q.startGame();G.stage=1;G.routeRisk=0;const offer=q.routeOffer(0,0);
+  G.routeHistory=[{stage:2,route:offer.name,risk:0,event:offer.event.id,eventName:offer.event.name,chain:false}];
+  G.rewardHistory=[];G.eventCount=0;G.player.invul=999;G.boss=null;G.stageTime=80;
+  q.spawnBoss();ok(G.boss.name==='KRAKEN ENGINE','stage 2 octopus');
+  const boss=G.boss,seed=G.runSeed;
+  const gp={index:0,id:'QA pad',connected:true,mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+  navigatorMock.getGamepads=()=>[gp];q.resetGamepad();q.pollGamepad();
+  for(let i=0;i<6;i++){
+   G.energy=i+1;G.levels[i]=0;gp.buttons[0].pressed=true;q.pollGamepad();
+   ok(G.mode==='playing'&&G.stage===1&&G.boss===boss&&G.runSeed===seed&&G.levels[i]===1,'Kraken A upgrades only slot '+i);
+   q.pollGamepad();ok(G.levels[i]===1,'held Kraken A does not repeat '+i);
+   gp.buttons[0].pressed=false;q.pollGamepad();
+  }
+  q.saveCheckpoint('sector');
+  ok(q.readCheckpoint()?.stage===1,'stage 2 checkpoint valid');
+  ev('titleReturnBtn','click');
+  const writes=[],originalSet=storage.setItem;storage.setItem=(k,v)=>{if(k==='star_fighter_checkpoint_v1')writes.push(JSON.parse(v).stage);originalSet(k,v)};
+  gp.buttons[0].pressed=true;q.pollGamepad();storage.setItem=originalSet;
+  ok(G.mode==='playing'&&G.stage===1&&G.runSeed===seed,'A from title continues stage 2');
+  ok(writes.length>0&&writes.every(x=>x===1),'resume never overwrites checkpoint with stage 1');
+  gp.buttons[0].pressed=false;q.pollGamepad();
+  q.spawnBoss();G.player.invul=0;G.player.shield=0;G.player.hp=1;q.hitPlayer(1);
+  ok(G.mode==='over'&&G.stage===1,'fatal hit leaves stage 2 result');
+  for(let i=0;i<4;i++){gp.buttons[0].pressed=true;q.pollGamepad();gp.buttons[0].pressed=false;q.pollGamepad();ok(G.mode==='over'&&G.stage===1,'result ignores repeated combat A '+i)}
+  gp.buttons[9].pressed=true;q.pollGamepad();ok(G.mode==='over','result ignores START');gp.buttons[9].pressed=false;q.pollGamepad();
+  for(const fn of window.handlers?.keydown||[])fn({key:'Enter',repeat:false,target:{closest:()=>null},preventDefault(){}});
+  ok(G.mode==='over','emulated Enter cannot restart from results');
+  ev('startBtn','click');ok(G.mode==='playing'&&G.stage===0,'explicit retry still starts a fresh run');
+  q.resetGamepad();navigatorMock.getGamepads=undefined;
  }
  assert(stats.types.size>=13,'too few wave variants');
  return {...stats,types:stats.types.size,uniqueSeeds:seeds.length,audioStarts:audioStats.starts,
