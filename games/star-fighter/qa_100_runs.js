@@ -58,7 +58,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }));
  };
  let frame=null,clock=0;
- const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={BOSS_STATUS,BOSS_TACTICS,applyBossStatus,clearBossStatus,updateBossStatus,statusControls,beginBossTactic,bossTacticStep,drawBossTactic,evolveTacticBullet,startBossBattle,updateBossBattleMenu,rushAvailable,BOSS_CHOREOGRAPHY,bossAggressionTier,beginBossChoreography,bossChoreographyStep,bossChoreographyDraw,dispatchBossAttack,startAttack,readAttackRecords,ATTACK_RECORD_KEY,ATTACK_SEED,readRushRecords,recordRush,RUSH_RECORD_KEY,startRush,prepareRushBoss,RUSH_ROSTER,gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
+ const hooked=gameSource.replace(/\}\)\(\);\s*$/,'window.__QA={interceptTacticShot,BOSS_STATUS,BOSS_TACTICS,applyBossStatus,clearBossStatus,updateBossStatus,statusControls,beginBossTactic,bossTacticStep,drawBossTactic,evolveTacticBullet,startBossBattle,updateBossBattleMenu,rushAvailable,BOSS_CHOREOGRAPHY,bossAggressionTier,beginBossChoreography,bossChoreographyStep,bossChoreographyDraw,dispatchBossAttack,startAttack,readAttackRecords,ATTACK_RECORD_KEY,ATTACK_SEED,readRushRecords,recordRush,RUSH_RECORD_KEY,startRush,prepareRushBoss,RUSH_ROSTER,gpState,padMenuItems,selectPadMenu,snapshotSave,validateTransfer,applyTransfer,TRANSFER_KEYS,TRANSFER_BACKUP,KEY,clearKeyboard,showToast,refreshToastLocale,bossDisplayName,bossMoveText,missionText,updateDebugModeControls,displayText,translateNotice,G,endGame,render,queueManualUpgrade,enemy,drawEnemy,fireEnemy,seedStage,spawnWave,routeProfile,encounterDirector,waveRadius,waveClearance,placeOutsideLane,spawnAmbient,spawnElite,spawnRoutePatrol,mixSeed,destroyEnemy,planTerrain,advanceTerrain,resetTerrain,terrainQueued,bullet,update,spawnBoss,bossVariant,bossAttack,stageClear,openRoute,chooseRoute,drawScene,drawShip,wreckFragments,drawFlightGate,routeOffer,rewardOptions,openReward,chooseReward,hitPlayer,readCheckpoint,saveCheckpoint,chargeDrive,playerFire,missileFire,pulse,nextStage,pickupMagnetRadius,pickupPullSpeed,salvageRate,MEDALS,medalState,readMedals,unlockMedal,cycleMedal,PASSIVES,SYNERGIES,synergyActive,synergySummary,applyShotSynergy,steerDrone,renderRouteMap,renderRouteCards,renderRewardCards,depthField,depthX,drawDepthPlane,drawBackground,routeArtField,drawRouteArt,hostileBulletVisual,drawHostileBullet,tone,updateHud,powerMeterIndex,advancePowerMeter,debugJumpTo,launchDebug,pollGamepad,gamepadVector,resetGamepad,startGame,pause,TROPHIES,DEBUG_BOSS_ROSTER,damageBoss,invulnerablePracticeBoss,applyShotSynergy,actualHullDamage,grantShipXP,maxHull,repairHull,BOSS_SPECIAL_MOVES,startBossMove,bossMoveStep,drawBossSpecial,bossMoveGuarded,offensiveBuild,bossArmorMultiplier,damageEnemy,drawAdaptiveBossArmor,projectileFirstHit,drawBossReactor,pilotThreat,refreshEnemyStrength,refreshActiveEnemies,refreshBossStrength,setDifficulty,difficultyProfile,bossStageMultiplier,DIFFICULTIES,resumeCheckpoint};})();');
  assert(hooked!==gameSource,'cannot attach QA hooks');
  new Function('window','document','localStorage','performance','requestAnimationFrame','navigator','Event',hooked)(
   window,document,storage,{now:()=>clock},fn=>{frame=fn},navigatorMock,class{constructor(type){this.type=type}});
@@ -234,7 +234,7 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
  }
 
  if(htmlSource&&cssSource){
-  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-26'),'cache-bust game JS');
+  ok(htmlSource.includes('game.js?v=international-ja-en-20261205-27'),'cache-bust game JS');
   ok(htmlSource.includes('trophies.js?v=trophies-i18n-20261205-2'),'trophies loaded before game');
   // Result screenshot and X sharing: mode-dependent UI, native file-share and X fallback.
   ok(htmlSource.includes('share-result.js?v=international-ja-en-20261205-18'),'result share module before game');
@@ -2703,9 +2703,33 @@ function runHarness(gameSource,musicSource,extrasSource,htmlSource,cssSource,rea
    if(behavior==='split'||behavior==='mine')ok(a.life===0&&G.bullets.length>0,'actual fragmentation '+behavior);
    if(behavior==='ricochet')ok(a.bounced&&a.vy>0,'actual ricochet');
   }
+  G.bullets=[{x:500,y:337,size:9,life:2,interceptHP:20}];
+  ok(q.interceptTacticShot({px:475,py:337,x:515,y:337,dmg:30,pierce:1})&&G.bullets.length===0,'shootable mine destroyed by swept projectile');
   ev('titleReturnBtn','click');
   ok(cases===51&&kinds.size===11,'all tactic attack styles exercised');
   stats.bossTactics={bosses:17,assignments:cases,styles:kinds.size,statusTypes:Object.keys(q.BOSS_STATUS).length};
+ }
+ // Live dispatcher verification.
+ {
+  let tested=0,minKinds=99;const prev=G.difficulty;G.difficulty='normal';
+  for(const entry of q.DEBUG_BOSS_ROSTER){
+   el('bossBattleSelect').value=entry.key;ok(q.startBossBattle(),'live attack test '+entry.name);
+   const b=G.boss; b.x=930;b.entryReady=true;b.fire=.2;
+   G.player.invul=999;G.player.maxHp=G.player.hp=176;
+   G.fireTimer=G.missileTimer=999;const kinds=new Set(),specific=new Set(),tactics=new Set();let rotations=0;
+   for(let f=0;f<5400;f++){
+    q.update(1/60);
+    if(b.specialMove)specific.add(b.specialMove.type);
+    if(b.choreo)kinds.add(b.choreo.kind);
+    if(b.tactic)tactics.add(b.tactic.kind);
+    if(Math.abs(b.choreo?.spin||0)>.3)rotations++;
+   }
+   ok(specific.size>=2&&kinds.size>=2&&tactics.size>=2,'live attack diversity '+entry.name+' '+specific.size+'/'+kinds.size+'/'+tactics.size);
+   ok(rotations===0,'no full body spinning '+entry.name);
+   minKinds=Math.min(minKinds,specific.size+kinds.size+tactics.size);
+   tested++;ev('titleReturnBtn','click');
+  }
+  G.difficulty=prev;stats.liveBossDiversity={bosses:tested,minimumObservedMoveFamilies:minKinds,secondsPerBoss:90,pilotInvincible:true};
  }
  assert(stats.types.size>=13,'too few wave variants');
  return {...stats,types:stats.types.size,uniqueSeeds:seeds.length,audioStarts:audioStats.starts,
