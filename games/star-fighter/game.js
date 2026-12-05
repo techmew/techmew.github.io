@@ -327,7 +327,7 @@ function bossAggressionTier(b){
 function beginBossChoreography(b,forced){
  const roster=BOSS_CHOREOGRAPHY[b.name];if(!roster||b.x>980||b.choreo)return false;
  const serial=b.choreoSerial||0,tier=bossAggressionTier(b),difficulty=G.difficulty;
- const previous=b.choreoLast,options=roster.filter(k=>k!==previous);
+ const previous=b.choreoLast,options=roster.filter(k=>k!==previous&&!(k==='orbit'&&serial%3!==2));
  const pick=mixSeed(G.runSeed||1,serial+G.stage*19,tier*7+(p.y<H/2?1:2));
  const kind=forced||options[pick%options.length];
  if(!roster.includes(kind)&&!forced)return false;
@@ -428,7 +428,7 @@ function bossChoreographyStep(b,dt){
   if(m.kind==='orbit'||m.kind==='vortex'){
    b.x=cl(m.baseX-110*wave-36*(1-Math.cos(t*TAU)),700,960);
    b.y=cl(m.baseY+dir*100*Math.sin(t*TAU),165,H-165);
-   m.spin=dir*(t<.5?t*TAU*2:(1-t)*TAU*2);
+   m.spin=m.kind==='orbit'?dir*.16*Math.sin(t*TAU):0;
    if(m.kind==='vortex'){
     const dx=b.x-100-p.x,dy=b.y-p.y,r=Math.hypot(dx,dy);
     if(r>175&&r<410&&Number.isFinite(p.targetX)&&Number.isFinite(p.targetY)){
@@ -460,7 +460,7 @@ function bossChoreographyStep(b,dt){
   }else{
    b.x=cl(m.baseX-65*wave,735,960);
    b.y=cl(m.baseY+dir*110*Math.sin(t*TAU),165,H-165);
-   m.spin=m.kind==='bloom'?dir*t*TAU:0;
+   m.spin=0;
   }
   const beats=m.kind==='orbit'?14:m.kind==='laser'?9:12;
   while(m.beat<beats&&t>=m.beat/beats){choreographyVolley(b,m,m.beat);m.beat++}
@@ -473,10 +473,10 @@ function bossChoreographyStep(b,dt){
   b.x+=(930-b.x)*Math.min(1,dt*3);
   b.y+=(H/2-b.y)*Math.min(1,dt*2);
   if(m.elapsed>=m.warning+m.duration+m.recovery){
-   b.choreo=null;b.fire=.28;
+   b.choreo=null;b.fire=.40;
    // Late-phase two-part attacks still include an independent full warning.
    // No chain when the field is crowded or the pilot is critically damaged.
-   if(m.tier>=2&&!m.followup&&G.bullets.length<32&&p.hp/Math.max(1,p.maxHp)>.30&&G.difficulty!=='easy'){
+   if(m.tier>=2&&!m.followup&&m.kind!=='orbit'&&G.bullets.length<32&&p.hp/Math.max(1,p.maxHp)>.30&&G.difficulty!=='easy'){
     const roster=BOSS_CHOREOGRAPHY[b.name],next=roster[(roster.indexOf(m.kind)+1)%roster.length];
     if(beginBossChoreography(b,next))b.choreo.followup=true;
    }
@@ -525,6 +525,7 @@ function dispatchBossAttack(b){
  // Alternate with original signatures; keep beam / armor / limb windows intact.
  const serial=b.choreoDispatch||0,tier=bossAggressionTier(b);
  b.choreoDispatch=serial+1;
+ if(serial%4===2&&!b.charge&&!b.beam&&(!b.specialMove||!b.specialMove.active&&b.specialMove.elapsed>=b.specialMove.warning+b.specialMove.duration)&&beginBossTactic(b))return;
  if(serial>0&&(tier>=2?serial%2===1:serial%3===1)&&!b.charge&&!b.beam&&(!b.specialMove||!b.specialMove.active&&b.specialMove.elapsed>=b.specialMove.warning+b.specialMove.duration)&&beginBossChoreography(b))return;
  bossAttack(b);
 }
@@ -533,6 +534,194 @@ function drawChoreographedBoss(b){
  if(spin){c.save();c.translate(b.x-53,b.y);c.rotate(spin);c.translate(-(b.x-53),-b.y)}
  drawBoss(b);
  if(spin)c.restore();
+}
+
+/* Status/weapon attacks: warning -> live strike -> recovery.
+   The selected move is locked before firing. One status at a time, brief
+   immunity after recovery, NOVA cleanses, and no inescapable stun chains. */
+const BOSS_STATUS=Object.freeze({
+ stun:['気絶','STUN','#ffd077',.85],freeze:['凍結','FROZEN','#99ebff',1.25],
+ bind:['拘束','BOUND','#e0a8ff',1.10],time:['時間停止','TIME STOP','#f7e0ff',.85],
+ reverse:['操作反転','REVERSED','#ffbc88',2.0],slow:['減速','SLOW','#9ce7ff',2.4],
+ emp:['射撃停止','EMP','#a4f8e8',1.7],seal:['NOVA封印','NOVA LOCK','#f9c6ff',2.4],
+ burn:['炎上','BURN','#ff9859',2.4],poison:['腐食毒','CORROSION','#adf477',2.5],
+ blind:['視界妨害','INK CLOUD','#b4a6ec',1.8],drain:['エネルギー吸収','ENERGY DRAIN','#ee86c9',1.7],
+ wind:['強制移動','WIND PRESSURE','#c5f1ff',1.25],jam:['操縦妨害','CONTROL JAM','#ffde8c',1.35],
+ armor:['防御低下','ARMOR BREAK','#ffc6a5',2.2]
+});
+const BOSS_TACTICS=Object.freeze({
+ 'BATTLE CRUISER':[['emp','homing'],['seal','cross'],['armor','snipe']],
+ 'KRAKEN ENGINE':[['bind','pincer'],['blind','mine'],['drain','homing']],
+ 'FORTRESS CORE':[['emp','grid'],['seal','cross'],['stun','split']],
+ 'ABYSS TITAN':[['time','zone'],['drain','homing'],['wind','wave']],
+ 'IRON TYRANT':[['stun','charge'],['armor','pincer'],['slow','snipe']],
+ 'MOLTEN CRAB':[['burn','mine'],['bind','pincer'],['armor','split']],
+ 'SCORPION DREAD':[['poison','snipe'],['bind','pincer'],['stun','ricochet']],
+ 'SOLAR WYRM':[['burn','split'],['wind','wave'],['armor','charge']],
+ 'TURTLE BULWARK':[['armor','ricochet'],['slow','grid'],['stun','charge']],
+ 'FROST MAMMOTH':[['freeze','zone'],['stun','charge'],['slow','wave']],
+ 'GLACIAL LEVIATHAN':[['freeze','cross'],['slow','wave'],['wind','mine']],
+ 'RELIC CENTIPEDE':[['bind','pincer'],['jam','split'],['emp','grid']],
+ 'OBSIDIAN WARDEN':[['seal','cross'],['freeze','grid'],['armor','snipe']],
+ 'AETHER JELLYFISH':[['stun','mine'],['emp','homing'],['bind','grid']],
+ 'RIFT MEDUSA':[['reverse','ricochet'],['freeze','cross'],['jam','split']],
+ 'HORIZON ARK':[['jam','homing'],['emp','grid'],['seal','snipe']],
+ 'SINGULARITY EMPEROR':[['time','zone'],['reverse','cross'],['drain','split']]
+});
+const TACTIC_LABELS={homing:['誘導ミサイル','HOMING MISSILES'],cross:['交差光線','CROSS LASERS'],snipe:['三連狙撃','TRIPLE SNIPER'],pincer:['挟撃','PINCER STRIKE'],mine:['時限機雷','TIMED MINES'],grid:['封鎖格子','LOCKDOWN GRID'],split:['分裂弾','SPLIT SHOTS'],zone:['衝撃領域','SHOCK FIELD'],wave:['圧力波','PRESSURE WAVE'],charge:['連続突進','DOUBLE CHARGE'],ricochet:['反射弾','RICOCHET']};
+function activeStatus(kind){return p?.status?.kind===kind&&p.status.remaining>0}
+function statusLocked(){return ['stun','freeze','bind','time'].some(activeStatus)}
+function clearBossStatus(){
+ if(!p?.status)return false;
+ p.status=null;p.statusGrace=2.8;return true;
+}
+function applyBossStatus(kind){
+ const spec=BOSS_STATUS[kind];
+ if(!spec||G.mode!=='playing'||(G.debugMode&&!G.bossBattle)||p.invul>0||p.statusGrace>0||p.status)return false;
+ const duration=spec[3]*(G.difficulty==='easy'?.75:G.difficulty==='hard'?1.1:1);
+ p.status={kind,remaining:duration,total:duration,tick:.55};
+ if(kind==='drain'){G.energy=Math.max(0,G.energy-2);G.driveCharge=Math.max(0,G.driveCharge-18)}
+ if(kind==='armor')p.shield=Math.max(0,p.shield-1);
+ ring(p.x,p.y,66,spec[2],.45);tone(145,.26,'triangle',.045,-65);
+ showToast(localText(spec[0],spec[1]));return true;
+}
+function updateBossStatus(dt){
+ p.statusGrace=Math.max(0,(p.statusGrace||0)-dt);
+ const s=p.status;if(!s)return;
+ s.remaining-=dt;
+ if(s.remaining<=0){clearBossStatus();return}
+ if(s.kind==='burn'||s.kind==='poison'){
+  s.tick-=dt;
+  if(s.tick<=0){s.tick+=.65;p.hp=Math.max(1,p.hp-(s.kind==='burn'?3:2));p.hitFlash=.12;}
+ }
+}
+function statusControls(dx,dy){
+ if(statusLocked())return {dx:0,dy:0,scale:0};
+ if(activeStatus('reverse'))return {dx:-dx,dy:-dy,scale:1};
+ if(activeStatus('jam'))return {dx:-dy,dy:dx,scale:.75};
+ return {dx,dy,scale:activeStatus('slow')?.48:1};
+}
+function beginBossTactic(b){
+ if(!BOSS_TACTICS[b.name]||b.x>980||b.tactic||b.choreo||b.beam>0||b.charge>0)return false;
+ const serial=b.tacticSerial||0,[status,kind]=BOSS_TACTICS[b.name][serial%3];
+ const tier=bossAggressionTier(b),col=BOSS_STATUS[status][2];
+ b.tactic={kind,status,serial,tier,color:col,x:cl(p.x,120,820),y:cl(p.y,115,H-125),baseX:b.x,baseY:b.y,elapsed:0,warning:1.15,duration:2.35,recovery:.85,beat:0,hit:false};
+ b.tacticSerial=serial+1;b.specialMove=null;b.fire=6;
+ tone(325,.23,'triangle',.035,-160);return true;
+}
+function tacticShot(x,y,a,speed,size,m,behavior){
+ const cap=G.difficulty==='easy'?58:G.difficulty==='hard'?88:74;
+ if(G.bullets.length>=cap||Math.hypot(x-p.x,y-p.y)<145)return;
+ const n=G.bullets.length;bullet(x,y,a,speed,size,m.color);
+ if(G.bullets.length>n)Object.assign(G.bullets[n],{statusKind:m.status,behavior:behavior||'',age:0,behaviorTime:behavior==='mine'?1.4:behavior==='split'?1.0:1.65});
+}
+function tacticSegments(b,m){
+ const x=b.x-135,y=b.y;
+ if(m.kind==='cross')return [[x,y-90,45,m.y+100],[x,y+90,45,m.y-100]];
+ if(m.kind==='grid')return [[x,m.y-70,50,m.y-70],[x,m.y+70,50,m.y+70]];
+ if(m.kind==='pincer')return [[x,y-120,m.x,m.y-42],[x,y+120,m.x,m.y+42]];
+ return [];
+}
+function bossTacticStep(b,dt){
+ const m=b.tactic;if(!m)return false;
+ m.elapsed+=dt;const t=cl((m.elapsed-m.warning)/m.duration,0,1);
+ m.active=m.elapsed>=m.warning&&m.elapsed<m.warning+m.duration;
+ if(m.active){
+  const x=b.x-135,y=b.y,a=Math.atan2(m.y-y,m.x-x),v=220+G.stage*5+m.tier*9;
+  if(m.kind==='charge'){
+   const wave=Math.pow(Math.sin(t*TAU),2);
+   b.x=cl(m.baseX-320*wave,610,970);b.y=cl(m.baseY+(m.y-m.baseY)*wave,145,H-145);
+   if(!m.hit&&circleHit(p.x,p.y,16,b.x-80,b.y,75)){m.hit=true;applyBossStatus(m.status);hitPlayer(1);}
+  }else if(m.kind==='pincer'){
+   b.x=cl(m.baseX-95*Math.sin(Math.PI*t),700,960);
+  }else if(m.kind==='snipe'){
+   b.y=cl(m.baseY+(m.y-m.baseY)*Math.sin(Math.PI*t)*.65,165,H-165);
+  }
+  const beats=m.kind==='snipe'?3:4;
+  while(m.beat<beats&&t>=m.beat/beats){
+   const k=m.beat++;
+   switch(m.kind){
+   case 'homing':for(const side of [-1,1])tacticShot(x,y+side*62,a+side*.35,v*.78,7,m,'homing');break;
+   case 'split':for(const side of [-1,1])tacticShot(x,y+side*38,a+side*.20,v*.75,8,m,'split');break;
+   case 'mine':tacticShot(x,y+(k-1.5)*55,Math.PI,v*.53,9,m,'mine');break;
+   case 'ricochet':for(const side of [-1,1])tacticShot(x,y,a+side*.85,v,5,m,'ricochet');break;
+   case 'snipe':tacticShot(x,y,a+(k-1)*.075,v+130,5,m,'');break;
+   case 'wave':for(const side of [-1,1])for(let j=0;j<3;j++)tacticShot(x,y+side*(40+j*48),Math.PI+side*.12,v*.82,6,m,'');break;
+   case 'charge':if(k%2===0)for(const side of [-1,1])tacticShot(x,y+side*55,Math.PI+side*.22,v,5,m,'');break;
+   case 'cross':case 'grid':case 'pincer':case 'zone':break;
+   }
+  }
+  if(!m.hit&&t>=.24&&t<=.73){
+   let contact=tacticSegments(b,m).some(seg=>choreoNearSegment(...seg,p.x,p.y,24));
+   if(m.kind==='zone')contact=Math.hypot(p.x-m.x,p.y-m.y)<82;
+   if(contact){m.hit=true;applyBossStatus(m.status);hitPlayer(1)}
+  }
+ }else if(m.elapsed>=m.warning+m.duration){
+  b.x+=(930-b.x)*Math.min(1,dt*4);b.y+=(H/2-b.y)*Math.min(1,dt*3);
+  if(m.elapsed>=m.warning+m.duration+m.recovery){b.tactic=null;b.fire=.4;}
+ }
+ return true;
+}
+function drawBossTactic(b){
+ const m=b.tactic;if(!m)return;
+ const t=cl((m.elapsed-m.warning)/m.duration,0,1),warn=m.elapsed<m.warning,live=m.active&&t>=.24&&t<=.73;
+ if(!warn&&!m.active)return;
+ const col=m.color,x=b.x-135,y=b.y;
+ c.save();c.globalAlpha=warn?.65:.88;c.strokeStyle=col;
+ if(tacticSegments(b,m).length){
+  for(const seg of tacticSegments(b,m)){line(...seg,col,live?25:3);if(live)line(...seg,'#ffffff',5)}
+ }else if(m.kind==='zone'){
+  c.beginPath();c.arc(m.x,m.y,82,0,TAU);c.strokeStyle=col;c.lineWidth=live?9:3;c.stroke();
+  if(live){c.globalAlpha=.22;c.fillStyle=col;c.fill();c.globalAlpha=.85}
+ }else if(m.kind==='charge'){
+  if(warn){line(b.x-80,b.y,cl(m.baseX-320,610,970)-80,m.y,col,5)}
+ }else{
+  line(x,y,m.x,m.y,col,warn?2:1);
+  c.beginPath();c.arc(m.x,m.y,27,0,TAU);c.lineWidth=3;c.stroke();
+  for(const side of [-1,1])glowCircle(x,y+side*42,9,col,10);
+ }
+ const spec=BOSS_STATUS[m.status],label=TACTIC_LABELS[m.kind];
+ c.globalAlpha=1;c.font='bold 18px Arial';c.textAlign='center';c.fillStyle='#08101e';
+ c.fillRect(W*.5-174,87,348,29);c.strokeStyle=col;c.lineWidth=1;c.strokeRect(W*.5-174,87,348,29);
+ c.fillStyle=col;c.fillText(localText(label[0]+' / '+spec[0],label[1]+' / '+spec[1]),W*.5,107);
+ c.restore();
+}
+function evolveTacticBullet(a,dt){
+ if(!a.behavior)return;
+ a.age=(a.age||0)+dt;
+ if(a.behavior==='homing'&&a.age<a.behaviorTime){
+  const r=Math.hypot(p.x-a.x,p.y-a.y);
+  if(r>125){const speed=Math.hypot(a.vx,a.vy),angle=Math.atan2(p.y-a.y,p.x-a.x),cur=Math.atan2(a.vy,a.vx);
+   const d=Math.atan2(Math.sin(angle-cur),Math.cos(angle-cur)),next=cur+cl(d,-1.5*dt,1.5*dt);
+   a.vx=Math.cos(next)*speed;a.vy=Math.sin(next)*speed}
+ }
+ if(a.behavior==='ricochet'&&!a.bounced&&(a.y<92||a.y>H-104)){
+  a.vy=-a.vy;a.y=cl(a.y,92,H-104);a.bounced=true;
+ }
+ if((a.behavior==='split'||a.behavior==='mine')&&a.age>=a.behaviorTime&&!a.burst){
+  a.burst=true;
+  const count=a.behavior==='mine'?8:5,base=Math.atan2(a.vy,a.vx);
+  // No unavoidable blast directly on the ship.
+  if(Math.hypot(a.x-p.x,a.y-p.y)>105)for(let i=0;i<count;i++){
+   const angle=a.behavior==='mine'?i*TAU/count:base+(i-2)*.25;
+   const n=G.bullets.length;if(n>=82)break;bullet(a.x,a.y,angle,195,4.7,a.color);
+   if(G.bullets.length>n)G.bullets[n].statusKind=a.statusKind;
+  }
+  ring(a.x,a.y,65,a.color,.4);a.life=0;
+ }
+}
+function drawBossStatus(){
+ const s=p.status;if(!s||G.mode==='title')return;
+ const spec=BOSS_STATUS[s.kind];if(!spec)return;
+ c.save();
+ if(s.kind==='blind'){
+  // Dim only the peripheral field, never hide the ship, HUD or bullets entirely.
+  c.fillStyle='rgba(7,10,24,.38)';c.fillRect(0,0,W,Math.max(0,p.y-150));c.fillRect(0,p.y+150,W,Math.max(0,H-p.y-150));
+ }
+ c.strokeStyle=spec[2];c.lineWidth=3;c.beginPath();c.arc(p.x,p.y,34,0,TAU);c.stroke();
+ c.fillStyle='#091326';c.fillRect(p.x-68,p.y-63,136,25);c.strokeRect(p.x-68,p.y-63,136,25);
+ c.fillStyle=spec[2];c.font='bold 15px Arial';c.textAlign='center';c.fillText(localText(spec[0],spec[1])+' '+Math.max(0,s.remaining).toFixed(1)+'s',p.x,p.y-46);
+ c.restore();
 }
 
 function bossMoveGuarded(b){
@@ -1198,7 +1387,7 @@ function debugJumpTo(stage,risk=0){
  G.boss=null;G.bossDone=false;G.debugBossClear=false;G.transition=0;G.transitioning=false;G.flowPhase=null;
  G.routeOffers=[];G.rewardOffers=[];G.rewardSelected=0;G.routeSelected=0;
  G.shots=[];G.enemies=[];G.bullets=[];G.pickups=[];G.particles=[];G.rings=[];
- G.lives=0;p.hp=p.maxHp;p.invul=1.8;p.alive=true;
+ G.lives=0;p.status=null;p.statusGrace=0;p.hp=p.maxHp;p.invul=1.8;p.alive=true;
  p.x=p.targetX=215;p.y=p.targetY=H/2;p.angle=0;
  G.trail=Array.from({length:120},(_,i)=>({x:p.x-i*3,y:p.y}));
  seedStage();resetTerrain();resetStick();updateHud();return true;
@@ -1305,7 +1494,7 @@ function prepareRushBoss(){
  G.stageTime=STAGE_LENGTHS[G.stage];G.scroll=G.stage*1800;G.combo=0;G.comboTime=0;G.fireTimer=0;G.missileTimer=0;G.spawn=1e6;G.ambientTimer=1e6;
  G.terrain=null;G.terrainIndex=2;G.pendingWave=null;G.waveSerial=0;G.boss=null;
  G.bossDone=false;G.transitioning=false;G.transition=0;G.flowPhase=null;G.routeOffers=[];G.rewardOffers=[];
- G.enemies=[];G.bullets=[];G.pickups=[];G.shots=[];p.invul=1.8;p.x=p.targetX=215;p.y=p.targetY=H/2;
+ G.enemies=[];G.bullets=[];G.pickups=[];G.shots=[];p.status=null;p.statusGrace=0;p.invul=1.8;p.x=p.targetX=215;p.y=p.targetY=H/2;
  G.trail=Array.from({length:120},(_,i)=>({x:p.x-i*3,y:p.y}));
  seedStage();resetStick();spawnBoss();updateHud();return true;
 }
@@ -1699,7 +1888,7 @@ function queueManualUpgrade(index,count=1){
  return received;
 }
 function equip(intent){
- if(G.mode!=='playing'||intent!==manualUpgradeToken)return;
+ if(G.mode!=='playing'||intent!==manualUpgradeToken||statusLocked()||activeStatus('emp'))return;
  const i=powerMeterIndex();
  if(i<0){showToast('カプセル不足・拾うとメーターが進みます');tone(150,.09,'triangle',.025);updateHud();return}
  const name=PNAMES[i],free=G.pendingUpgrades[i]>0;
@@ -1717,12 +1906,12 @@ function equip(intent){
  showToast(synergy?'SYNERGY · '+synergy.name:name+' LEVEL '+G.levels[i]);updateHud();
 }
 function pulse(){
- if(G.mode!=='playing')return;
+ if(G.mode!=='playing'||activeStatus('seal'))return;
  if(G.pulses<=0){
   showToast('NOVA再充填まで '+Math.max(1,Math.ceil(60-G.pulseRecharge))+'秒');
   tone(155,.1,'triangle',.025);updateHud();return;
  }
- G.pulses--;TROPHIES.event('novas',1);G.shake=17;screenPulse=.85;G.bullets=[];
+ clearBossStatus();G.pulses--;TROPHIES.event('novas',1);G.shake=17;screenPulse=.85;G.bullets=[];
  if(G.terrain?.phase==='active')G.terrain.blocks.forEach(b=>b.hp=0);
  p.invul=Math.max(p.invul,.65);
  ring(p.x,p.y,1250,'#a6faff',.75);ring(p.x,p.y,580,'#ffffff',.48);emit(p.x,p.y,54,'#8bf4ff',420);sideNovaButton.animate?.([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],{duration:240,easing:'ease-out'});
@@ -2560,7 +2749,7 @@ function stageClear(){
  showAnnounce('SECTOR CLEAR',NAMES[G.stage],'+ BONUS 5000'+(rescued?' · HULL +22':G.stage%2===1?' · NOVA +1':''),.9);
  tone(470,.55,'triangle',.055,450)
 }
-function nextStage(){G.stage++;if(G.stage>=NAMES.length){endGame(true);return}G.pendingWave=null;G.waveSerial=0;G.squadAttackCooldown=0;G.directorGrace=0;G.directorWaveCount=0;G.ambientTimer=.4;G.eliteSpawned=false;G.routePatrolSpawned=false;seedStage();resetTerrain();G.stageTime=0;G.spawn=.42*routeProfile().spawnInterval;G.transitioning=false;G.flowPhase=null;G.bossDone=false;G.enemies=[];G.bullets=[];G.pickups=[];p.invul=1.6;p.shield=Math.min(5,p.shield+passiveRank(3));showAnnounce('MISSION 0'+(G.stage+1),NAMES[G.stage],SUBS[G.stage],1.15);tone(400,.3,'sine',.04,350)}
+function nextStage(){p.status=null;p.statusGrace=0;G.stage++;if(G.stage>=NAMES.length){endGame(true);return}G.pendingWave=null;G.waveSerial=0;G.squadAttackCooldown=0;G.directorGrace=0;G.directorWaveCount=0;G.ambientTimer=.4;G.eliteSpawned=false;G.routePatrolSpawned=false;seedStage();resetTerrain();G.stageTime=0;G.spawn=.42*routeProfile().spawnInterval;G.transitioning=false;G.flowPhase=null;G.bossDone=false;G.enemies=[];G.bullets=[];G.pickups=[];p.invul=1.6;p.shield=Math.min(5,p.shield+passiveRank(3));showAnnounce('MISSION 0'+(G.stage+1),NAMES[G.stage],SUBS[G.stage],1.15);tone(400,.3,'sine',.04,350)}
 function hitPlayer(damage=1){
  if((G.debugMode&&!G.bossBattle)||p.invul>0||G.mode!=='playing')return;
  TROPHIES.hit(p.shield>0);
@@ -2576,7 +2765,7 @@ function hitPlayer(damage=1){
   tone(330,.19,'triangle',.07,-200);return;
  }
  G.directorGrace=Math.max(G.directorGrace,5);G.spawn=Math.max(G.spawn,3);
- p.hp=Math.max(0,p.hp-actualHullDamage(damage));p.invul=1.10;p.hitFlash=.22;
+ p.hp=Math.max(0,p.hp-actualHullDamage(damage)*(activeStatus('armor')?1.3:1));p.invul=1.10;p.hitFlash=.22;
  G.shake=13;G.combo=0;G.driveCharge=Math.max(0,G.driveCharge-20);
  emit(p.x,p.y,25,'#8acbff',220);tone(190,.36,'sawtooth',.085,-160);
  if(p.hp<=0){explosion(p.x,p.y,57);endGame(false);return}
@@ -2713,12 +2902,13 @@ function drawTerrain(){
 }
 
 function update(dt){
+ updateBossStatus(dt);
  if(G.attack&&G.mode==='playing'){G.attack.remaining=Math.max(0,G.attack.remaining-dt);if(G.attack.remaining<=0){G.attack.reason='time';endGame(true);return}}
  // NOVA regenerates one stock per 60 seconds of active combat; max five.
  if(G.pulses<5){G.pulseRecharge+=dt;if(G.pulseRecharge>=60){G.pulseRecharge-=60;G.pulses++;showToast('NOVA +1');updateHud()}}
  else G.pulseRecharge=0;
  G.time+=dt;G.total+=dt;G.scroll+=(120+G.stage*27)*dt;G.stageTime+=dt;G.shake*=Math.pow(.025,dt);screenPulse=Math.max(0,screenPulse-dt*2.1);p.invul=Math.max(0,p.invul-dt);if(G.toastTime>0){G.toastTime-=dt;if(G.toastTime<=0)ui.toast.classList.remove('show')}if(G.announceTime>0){G.announceTime-=dt;if(G.announceTime<=0)ui.announce.classList.remove('show')}if(G.comboTime>0){G.comboTime-=dt;if(G.comboTime<=0)G.combo=0}if(G.overdrive>0)G.overdrive=Math.max(0,G.overdrive-dt);G.squadAttackCooldown=Math.max(0,G.squadAttackCooldown-dt);G.directorGrace=Math.max(0,G.directorGrace-dt);melody(dt);
-let dx=(KEY['d']||KEY['arrowright']?1:0)-(KEY['a']||KEY['arrowleft']?1:0)+stickX+gpState.dx,dy=(KEY['s']||KEY['arrowdown']?1:0)-(KEY['w']||KEY['arrowup']?1:0)+stickY+gpState.dy;const speed=(335+G.levels[0]*85)*(KEY['shift']?.5:1);if(dx||dy){const norm=1/Math.max(1,Math.hypot(dx,dy));p.targetX=cl(p.targetX+dx*speed*dt*norm,62,W-135);p.targetY=cl(p.targetY+dy*speed*dt*norm,98,H-111)}else if(!dragging){p.targetX=p.x;p.targetY=p.y}let ox=p.x,oy=p.y;p.x+=(p.targetX-p.x)*Math.min(1,dt*29);p.y+=(p.targetY-p.y)*Math.min(1,dt*29);p.angle=cl((p.y-oy)*.022,-.22,.22);
+let dx=(KEY['d']||KEY['arrowright']?1:0)-(KEY['a']||KEY['arrowleft']?1:0)+stickX+gpState.dx,dy=(KEY['s']||KEY['arrowdown']?1:0)-(KEY['w']||KEY['arrowup']?1:0)+stickY+gpState.dy;const controls=statusControls(dx,dy);dx=controls.dx;dy=controls.dy;const speed=(335+G.levels[0]*85)*(KEY['shift']?.5:1)*controls.scale;if(dx||dy){const norm=1/Math.max(1,Math.hypot(dx,dy));p.targetX=cl(p.targetX+dx*speed*dt*norm,62,W-135);p.targetY=cl(p.targetY+dy*speed*dt*norm,98,H-111)}else if(!dragging){p.targetX=p.x;p.targetY=p.y}if(statusLocked()){p.targetX=p.x;p.targetY=p.y}else if(activeStatus('wind'))p.targetX=cl(p.x-150*dt,62,W-135);else if(dragging&&activeStatus('slow')){p.targetX=p.x+(p.targetX-p.x)*.48;p.targetY=p.y+(p.targetY-p.y)*.48}let ox=p.x,oy=p.y;p.x+=(p.targetX-p.x)*Math.min(1,dt*29);p.y+=(p.targetY-p.y)*Math.min(1,dt*29);p.angle=cl((p.y-oy)*.022,-.22,.22);
 const motion=cl(Math.hypot(p.x-ox,p.y-oy)/Math.max(dt,.001)/420,0,1);
 const visualBlend=1-Math.exp(-dt*12);
 p.visualMotion=cl((p.visualMotion||0)*(1-visualBlend)+motion*visualBlend,0,1);
@@ -2726,8 +2916,8 @@ p.hitFlash=Math.max(0,(p.hitFlash||0)-dt);
 advanceTerrain(dt);if(G.mode!=='playing')return;
 G.trail.unshift({x:p.x,y:p.y});if(G.trail.length>140)G.trail.length=140;
 if(Math.random()>.1)G.particles.push({x:p.x-37,y:p.y+R(-7,7),vx:-R(165,330),vy:R(-30,30),life:R(.15,.4),maxLife:.4,size:R(2,5),color:Math.random()>.4?'#30e6ff':'#ffce77',glow:true});
-G.fireTimer-=dt;if(G.fireTimer<=0){playerFire();G.fireTimer=(G.levels[2]>0?.22:.165)*(G.overdrive>0?.59:1)*Math.pow(.88,passiveRank(0))}
-G.missileTimer-=dt;if(G.missileTimer<=0){missileFire();G.missileTimer=G.overdrive>0?.7:1.15}
+G.fireTimer-=dt;if(G.fireTimer<=0&&!statusLocked()&&!activeStatus('emp')){playerFire();G.fireTimer=(G.levels[2]>0?.22:.165)*(G.overdrive>0?.59:1)*Math.pow(.88,passiveRank(0))}
+G.missileTimer-=dt;if(G.missileTimer<=0&&!statusLocked()&&!activeStatus('emp')){missileFire();G.missileTimer=G.overdrive>0?.7:1.15}
 if(!G.boss&&!G.bossDone&&!G.transitioning){spawnElite();spawnRoutePatrol();triggerRouteEvent();const deadline=STAGE_LENGTHS[G.stage];if(G.stageTime>=deadline)spawnBoss();else{G.spawn-=dt;if(G.spawn<=0){G.spawn=spawnWave()?nextWaveDelay():.35}if(Math.floor((G.stageTime-dt)/23)<Math.floor(G.stageTime/23))pickup(W-20,GR(155,525),true)}}
 if(!G.boss&&!G.bossDone&&!G.transitioning){
  G.ambientTimer-=dt;
@@ -2769,7 +2959,7 @@ b.t+=dt;
 // Loop through attack phases every minute in endless dual-invincible practice.
 const practiceCycle=practice?b.t%60:0;
 if(practice&&practiceCycle<18&&b.phase>0){b.phase=0;b.charge=0;b.beam=0;b.fire=Math.min(1.6,b.fire);G.bullets=[]}
-if(!b.choreo){b.x+=(930-b.x)*Math.min(1,dt*1.25);b.y=H/2+Math.sin(b.t*(b.variant==='dinosaur'?.85:1.15))*(b.variant==='octopus'?58:G.stage===2?95:G.stage===7?54:68);}
+if(!b.choreo&&!b.tactic){b.x+=(930-b.x)*Math.min(1,dt*1.25);b.y=H/2+Math.sin(b.t*(b.variant==='dinosaur'?.85:1.15))*(b.variant==='octopus'?58:G.stage===2?95:G.stage===7?54:68);}
  // 24/36: never fire the first salvo on the frame the boss enters view.
  // A visible muzzle cue precedes the opening attack on every route/variant.
  if(!b.entryReady){
@@ -2805,7 +2995,7 @@ if(G.stage===7&&b.phase===1&&(practice?practiceCycle>=36:b.hp<=b.maxHp*.32)){
 if(b.charge>0){b.charge-=dt;if(b.charge<=0){b.beam=.62;screenPulse=.2;tone(105,.4,'sawtooth',.07,-70)}}
 if(b.beam>0){b.beam-=dt;if(p.x<b.x-75&&Math.abs(p.y-b.beamY)<27)hitPlayer(1)}
 if(G.mode!=='playing')return;
-bossMoveStep(b,dt);const choreoBusy=bossChoreographyStep(b,dt);if(G.mode!=='playing')return;
+bossMoveStep(b,dt);const choreoBusy=bossChoreographyStep(b,dt)||bossTacticStep(b,dt);if(G.mode!=='playing')return;
  if(b.reactiveShield>0){
   b.reactiveShield=Math.max(0,b.reactiveShield-dt);
   if(b.reactiveShield===0){
@@ -2845,8 +3035,8 @@ if(!gone&&G.boss&&circleHit(s.x,s.y,7,G.boss.x-53,G.boss.y,G.stage>=2?110:100)&&
  s.pierce--;if(s.pierce<=0)gone=true
 }
 if(gone||s.x>W+160||s.y<-80||s.y>H+100||s.life<=0)G.shots.splice(i,1)}
-for(let i=G.bullets.length-1;i>=0;i--){const a=G.bullets[i];a.px=a.x;a.py=a.y;if(a.curve){const q=a.curve*dt,co=Math.cos(q),si=Math.sin(q),vx=a.vx;
- a.vx=vx*co-a.vy*si;a.vy=vx*si+a.vy*co;}a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt*(terrainApproaching()?2.2:1);if(circleHit(a.x,a.y,a.size,p.x,p.y,16)){hitPlayer(a.damage);if(G.mode!=='playing')return;ring(a.x,a.y,27,'#ffc391',.3);G.bullets.splice(i,1);continue}if(!a.grazed&&p.invul<=0&&circleHit(a.x,a.y,a.size,p.x,p.y,53)){a.grazed=true;G.grazes++;if(G.grazes>=20)unlockMedal('graze');G.score+=60;chargeDrive(5);emit(a.x,a.y,2,'#f8e9a5',40);if(G.grazes%10===0)showToast('GRAZE BONUS × '+G.grazes)}if(a.x<-35||a.x>W+35||a.y<-35||a.y>H+35||a.life<=0)G.bullets.splice(i,1)}
+for(let i=G.bullets.length-1;i>=0;i--){const a=G.bullets[i];a.px=a.x;a.py=a.y;evolveTacticBullet(a,dt);if(a.life<=0){G.bullets.splice(i,1);continue}if(a.curve){const q=a.curve*dt,co=Math.cos(q),si=Math.sin(q),vx=a.vx;
+ a.vx=vx*co-a.vy*si;a.vy=vx*si+a.vy*co;}a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt*(terrainApproaching()?2.2:1);if(circleHit(a.x,a.y,a.size,p.x,p.y,16)){if(a.statusKind)applyBossStatus(a.statusKind);hitPlayer(a.damage);if(G.mode!=='playing')return;ring(a.x,a.y,27,'#ffc391',.3);G.bullets.splice(i,1);continue}if(!a.grazed&&p.invul<=0&&circleHit(a.x,a.y,a.size,p.x,p.y,53)){a.grazed=true;G.grazes++;if(G.grazes>=20)unlockMedal('graze');G.score+=60;chargeDrive(5);emit(a.x,a.y,2,'#f8e9a5',40);if(G.grazes%10===0)showToast('GRAZE BONUS × '+G.grazes)}if(a.x<-35||a.x>W+35||a.y<-35||a.y>H+35||a.life<=0)G.bullets.splice(i,1)}
 for(let i=G.pickups.length-1;i>=0;i--){const q=G.pickups[i];q.t+=dt;q.x+=q.vx*dt;q.y+=Math.sin(q.t*2+q.phase)*17*dt;if(len(q.x-p.x,q.y-p.y)<pickupMagnetRadius()){const a=Math.atan2(p.y-q.y,p.x-q.x);q.x+=Math.cos(a)*pickupPullSpeed()*dt;q.y+=Math.sin(a)*pickupPullSpeed()*dt}if(circleHit(q.x,q.y,19,p.x,p.y,22)){if(q.type==='elite'){G.pulses=Math.min(5,G.pulses+1);showToast('RARE · NOVA +1')}else if(q.type==='pulse'){G.pulses=Math.min(5,G.pulses+1);showToast('NOVA +1')}else{advancePowerMeter(1);TROPHIES.event('capsules',1);showToast('POWER '+G.energy+'/6')}emit(q.x,q.y,15,'#fffba6',155);tone(510,.15,'triangle',.055,380);G.pickups.splice(i,1)}else if(q.x<-40)G.pickups.splice(i,1)}
 for(let i=G.particles.length-1;i>=0;i--){const q=G.particles[i];q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=Math.pow(.12,dt);q.vy*=Math.pow(.16,dt);if(q.kind==='shard')q.rot+=q.spin*dt;if(q.life<=0)G.particles.splice(i,1)}if(G.particles.length>620)G.particles.splice(0,G.particles.length-620);
 for(let i=G.rings.length-1;i>=0;i--){const r=G.rings[i];r.t+=dt;r.r=r.max*(r.t/r.life);if(r.t>=r.life)G.rings.splice(i,1)}
@@ -3384,6 +3574,7 @@ function hostileBulletVisual(a){
  return {shape,...HOSTILE_BULLET_PALETTE[shape],radius:Math.max(3,a.size)};
 }
 function drawHostileBullet(a){
+ if(a.statusKind){const spec=BOSS_STATUS[a.statusKind];if(spec){c.save();c.strokeStyle=spec[2];c.lineWidth=1.6;c.beginPath();c.arc(a.x,a.y,a.size+6,0,TAU);c.stroke();if(a.behavior==='mine'){c.globalAlpha=.45;c.beginPath();c.arc(a.x,a.y,12+(a.age||0)*9,0,TAU);c.stroke()}c.restore()}}
  const v=hostileBulletVisual(a),r=v.radius;
  c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(a.vy,a.vx));
  c.lineJoin='round';c.lineCap='round';c.lineWidth=3;
@@ -3404,10 +3595,10 @@ function drawHostileBullet(a){
 function drawScene(){c.save();if(G.shake>.2)c.translate(R(-G.shake,G.shake),R(-G.shake,G.shake));drawBackground();if(G.mode==='title'){drawShip(274,344,0,0);for(let i=0;i<4;i++){const e={x:750+i*122,y:210+i*90,type:i%2?'scout':'spinner',t:G.time*.7,phase:i};drawEnemy(e)}}
 else{for(const q of G.pickups){c.save();c.translate(q.x,q.y);c.rotate(q.t*1.5);c.shadowColor=q.type==='elite'?'#c9a5ff':q.type==='pulse'?'#ffcb60':'#7dfff8';c.shadowBlur=22;poly([0,-18,18,0,0,18,-18,0],q.type==='elite'?'#5d438e':q.type==='pulse'?'#9e7129':'#157881',q.type==='elite'?'#f2ddff':q.type==='pulse'?'#fff3a0':'#d4fff7',2);c.font='bold 18px Arial';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#f5ffff';c.rotate(-q.t*1.5);c.fillText(q.type==='elite'?'✦':q.type==='pulse'?'✹':'P',0,1);c.restore()}
 drawTerrain();drawEnemyWindup();drawFlightGate();
-for(const e of G.enemies){drawEnemy(e);if(e.eventDrop){c.save();c.globalAlpha=.72;c.strokeStyle='#ffec99';c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,43+Math.sin(G.time*5)*3,0,TAU);c.stroke();c.restore()}}if(G.boss){drawChoreographedBoss(G.boss);drawAdaptiveBossArmor(G.boss);drawBossReactor(G.boss);drawBossSpecial(G.boss);drawBossBeam(G.boss);bossChoreographyDraw(G.boss)}
+for(const e of G.enemies){drawEnemy(e);if(e.eventDrop){c.save();c.globalAlpha=.72;c.strokeStyle='#ffec99';c.lineWidth=2;c.beginPath();c.arc(e.x,e.y,43+Math.sin(G.time*5)*3,0,TAU);c.stroke();c.restore()}}if(G.boss){drawChoreographedBoss(G.boss);drawAdaptiveBossArmor(G.boss);drawBossReactor(G.boss);drawBossSpecial(G.boss);drawBossBeam(G.boss);bossChoreographyDraw(G.boss);drawBossTactic(G.boss)}
 for(const s of G.shots){c.save();c.lineCap='round';if(s.kind==='laser'){line(s.x-95,s.y,s.x+24,s.y,'#178fff',14);line(s.x-105,s.y,s.x+24,s.y,'#83faff',6);line(s.x-105,s.y,s.x+28,s.y,'#fff',2)}else if(s.kind==='missile'){poly([s.x+12,s.y,s.x-13,s.y-7,s.x-8,s.y,s.x-13,s.y+7],'#ffbc81','#fff1b4',1);line(s.x-28,s.y+R(-2,2),s.x-10,s.y,'#ff954d',5)}else{line(s.x-20,s.y-s.vy*.012,s.x+12,s.y+s.vy*.012,'#55d6ff',s.kind==='shot'?6:3.5);line(s.x-16,s.y,s.x+14,s.y,'#d4fbff',2)}c.restore()}
 for(const a of G.bullets)drawHostileBullet(a)
-for(let i=G.levels[4]-1;i>=0;i--){let tr=G.trail[Math.min(G.trail.length-1,17+i*24)];if(tr)drawDrone(tr.x-9,tr.y,i)}drawShip(p.x,p.y,p.angle,p.invul);
+for(let i=G.levels[4]-1;i>=0;i--){let tr=G.trail[Math.min(G.trail.length-1,17+i*24)];if(tr)drawDrone(tr.x-9,tr.y,i)}drawShip(p.x,p.y,p.angle,p.invul);drawBossStatus();
 /* Visual-only cap: simulation and gameplay remain unchanged. */
 const MAX_DRAW_PARTICLES=260;
 for(let i=Math.max(0,G.particles.length-MAX_DRAW_PARTICLES);i<G.particles.length;i++){const q=G.particles[i];c.save();c.globalAlpha=cl(q.life/q.maxLife,0,1);
