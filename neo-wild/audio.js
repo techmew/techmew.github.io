@@ -47,6 +47,8 @@ const voiceAlias=Object.freeze({strayCat:"cat",wildFox:"fox",alpha:"wolf",oneEye
 const VOCAL_SOURCE="https://sfxmint.com/dl/";
 const voiceBuffers=Object.create(null),voiceLoads=Object.create(null),voiceFailures=new Set(),synthBuffers=Object.create(null);
 const voicePlayedAt=Object.create(null),voiceVariants=Object.create(null);
+// Local recording failures can be temporary (offline, cache eviction, decode error).
+const localVoiceRetryAt=Object.create(null),localVoiceAttempts=Object.create(null);
 const LOCAL_RECORDED_VOICES=Object.freeze({wolf:"wolf-howl.ogg",crow:"crow-caw.mp3"});
 function voiceRate(type,kind,variant){
  const n=Math.max(0,Math.floor(variant||0));
@@ -87,16 +89,33 @@ function preloadAnimal(type){
  type=voiceType(type);
  if(type==="cat"||type==="dog")return !!recordedCatBuffer(enabled?ensure():null,type);
  const local=LOCAL_RECORDED_VOICES[type],file=local||ANIMAL_VOCALS[type]?.[0];
- if(!enabled||!file||voiceBuffers[file]||voiceLoads[file]||voiceFailures.has(file)||(!local&&Object.keys(voiceLoads).length>=2))return false;
+ if(!enabled||!file||voiceBuffers[file]||voiceLoads[file]||(!local&&voiceFailures.has(file))||(!local&&Object.keys(voiceLoads).length>=2))return false;
  const ac=ensure();if(!ac||!started)return false;
+ if(local&&ac.currentTime<(localVoiceRetryAt[file]??0))return false;
  const url=local?"./voices/"+local:VOCAL_SOURCE+file+".mp3";
- voiceLoads[file]=fetch(url,{mode:"cors",credentials:"omit"})
+ voiceLoads[file]=Promise.resolve()
+  .then(()=>fetch(url,{mode:"cors",credentials:"omit"}))
   .then(response=>{if(!response.ok)throw Error("animal vocal HTTP "+response.status);return response.arrayBuffer()})
   .then(bytes=>ac.decodeAudioData(bytes))
-  .then(buffer=>{voiceBuffers[file]=buffer;return buffer})
-  .catch(()=>{voiceFailures.add(file);return null})
+  .then(buffer=>{
+   if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0||!voiceSegment(buffer,1,1))throw Error("invalid animal vocal");
+   voiceBuffers[file]=buffer;delete localVoiceRetryAt[file];delete localVoiceAttempts[file];return buffer;
+  })
+  .catch(()=>{
+   if(local){
+    const attempts=Math.min(5,(localVoiceAttempts[file]||0)+1);
+    localVoiceAttempts[file]=attempts;
+    localVoiceRetryAt[file]=ac.currentTime+Math.min(30,2**attempts);
+   }else voiceFailures.add(file);
+   return null;
+  })
   .finally(()=>{delete voiceLoads[file]});
  return true;
+}
+function retryLocalVoices(){
+ // Only the same-species bundled recordings are retried automatically.
+ // No third-party requests are launched by this recovery loop.
+ for(const type of Object.keys(LOCAL_RECORDED_VOICES))preloadAnimal(type);
 }
 // Cache bounded PCM cues. Noise-dominant hisses, bill clicks and grunts avoid
 // the old uniform sawtooth/electronic pitch sweep across unrelated animals.
@@ -256,6 +275,7 @@ function setVolume(channel,value){
  const level=Math.round(clamp(Number(value),0,100));levels[channel]=level;
  try{localStorage.setItem(levelKey(channel),String(level))}catch(_){}
  for(const node of channelNodes[channel])node.gain.setTargetAtTime(level/100,context.currentTime,.035);
+ if(level===0&&(channel==="voice"||channel==="master")&&context)stopAnimalVoice(context.currentTime);
  return level;
 }
 const getMusicVolume=()=>getVolume("music"),setMusicVolume=value=>setVolume("music",value);
@@ -567,6 +587,7 @@ function update(conditions){
  const area=Number(scene.area||0),danger=!!scene.danger,storm=scene.weather==="THUNDER",rain=scene.weather==="RAIN"||storm;
  const forest=area===5||area===2||area===4,clock=context.currentTime;
  const paused=scene.mode&&scene.mode!=="play";
+ if(!paused&&scene.mode==="play")retryLocalVoices();
  if(!paused){
   if(scene.ufoNear>.05&&scene.ufoStage!==previous.ufoStage&&["warp-in","depart"].includes(scene.ufoStage))play("warp",{volume:.28*scene.ufoNear});
   if(scene.ufoLock&&!previous.ufoLock)play("beam",{volume:.28});
