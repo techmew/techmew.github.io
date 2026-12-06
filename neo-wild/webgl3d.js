@@ -773,12 +773,12 @@ function drawCommonAnimal3D(m,clock){
   orb(r*.69,0,r*.35+bob,r*.42,r*.37,r*.35,fur);
   orb(r*1.04,0,r*.22,r*.32,r*.23,r*.19,belly);
   for(const side of [-1,1]){
-   orb(r*.63,side*r*.34,r*.68,r*.22,r*.12,r*.22,"#bd9892");
-   orb(r*.94,side*r*.23,r*.46,r*.09,r*.07,r*.085,"#171c1a");
-   for(let k=-1;k<=1;k++)orb(r*1.17,side*(r*.18+k*r*.13),r*.19,r*.20,r*.018,r*.018,"#ddd0bd");
+   orb(r*.63,side*r*.34,r*.68,r*.22,r*.12,r*.22,"#bd9892",-1);
+   orb(r*.94,side*r*.23,r*.46,r*.09,r*.07,r*.085,"#171c1a",-1);
+   for(let k=-1;k<=1;k++)orb(r*1.17,side*(r*.18+k*r*.13),r*.19,r*.20,r*.018,r*.018,"#ddd0bd",-1);
   }
-  orb(r*1.31,0,r*.19,r*.10,r*.10,r*.08,"#d49e9b");
-  for(let k=0;k<7;k++)orb(-r*(1.04+k*.32),Math.sin(k*.47+clock*(startled?2.3:.8))*r*.11,r*(.25-k*.021),r*(.20-k*.017),r*.07,r*.075,"#c49d96");
+  orb(r*1.31,0,r*.19,r*.10,r*.10,r*.08,"#d49e9b",-1);
+  for(let k=0;k<7;k++)orb(-r*(1.04+k*.32),Math.sin(k*.47+clock*(startled?2.3:.8))*r*.11,r*(.25-k*.021),r*(.20-k*.017),r*.07,r*.075,"#c49d96",-1);
  }else if(t==="chimpanzee"){
   // Upright heavy torso, long grasping arms and broad bare face: not a
   // recoloured four-legged animal. Branch/stone props follow real AI state.
@@ -789,22 +789,22 @@ function drawCommonAnimal3D(m,clock){
   orb(-r*.16,0,r*.93,r*.93,r*.77,r*.82,fur);
   orb(r*.52,0,r*1.26,r*.62,r*.68,r*.62,fur);
   orb(r*.92,0,r*1.58,r*.68,r*.59,r*.57,fur);
-  orb(r*1.28,0,r*1.49,r*.42,r*.42,r*.40,skin);
-  orb(r*1.54,0,r*1.29,r*.29,r*.29,r*.18,palm);
+  orb(r*1.28,0,r*1.49,r*.42,r*.42,r*.40,skin,-1);
+  orb(r*1.54,0,r*1.29,r*.29,r*.29,r*.18,palm,-1);
   for(const side of [-1,1]){
    orb(r*.94,side*r*.60,r*1.64,r*.19,r*.19,r*.23,fur);
-   orb(r*1.30,side*r*.33,r*1.70,r*.075,r*.075,r*.075,"#161a1a");
+   orb(r*1.30,side*r*.33,r*1.70,r*.075,r*.075,r*.075,"#161a1a",-1);
    orb(r*.21,side*r*.75,r*1.22,r*.36,r*.30,r*.39,fur);
    const raised=side<0&&ready,handZ=raised?r*2.34:r*(.33+armSwing*side);
    orb(r*.29,side*r*.89,(handZ+r*1.18)*.5,r*.23,r*.23,Math.abs(handZ-r*1.18)*.56+r*.19,fur);
-   orb(r*.39,side*r*.98,handZ,r*.29,r*.24,r*.18,palm);
+   orb(r*.39,side*r*.98,handZ,r*.29,r*.24,r*.18,palm,-1);
    orb(-r*.65,side*r*.50,r*.51,r*.32,r*.29,r*.48,fur);
-   orb(-r*.76,side*r*.57,r*.16,r*.32,r*.27,r*.16,palm);
+   orb(-r*.76,side*r*.57,r*.16,r*.32,r*.27,r*.16,palm,-1);
   }
   if(club){
-   orb(r*.52,-r*1.00,r*2.60,r*.12,r*.12,r*.72,"#856342");
-   orb(r*.53,-r*1.00,r*3.22,r*.18,r*.16,r*.25,"#a27b4c");
-  }else if(rock)orb(r*.42,-r*.99,r*2.56,r*.24,r*.23,r*.21,"#aaa398");
+   orb(r*.52,-r*1.00,r*2.60,r*.12,r*.12,r*.72,"#856342",-1);
+   orb(r*.53,-r*1.00,r*3.22,r*.18,r*.16,r*.25,"#a27b4c",-1);
+  }else if(rock)orb(r*.42,-r*.99,r*2.56,r*.24,r*.23,r*.21,"#aaa398",-1);
  }else if(t==="macaque"){
   // Dedicated macaque: expressive pink face, ears, four grasping limbs, short tail.
   const climbing=Math.max(0,m.treeHeight||0),preparing=(m.macaqueTell||0)>0||(m.macaqueThrowPose||0)>.28,throwing=(m.swing||0)>0&&!preparing;
@@ -813,23 +813,23 @@ function drawCommonAnimal3D(m,clock){
   orb(-r*.20,0,r*.89,r*.80,r*.62,r*.72,fur);
   orb(r*.45,0,r*1.09,r*.52,r*.49,r*.55,fur);
   orb(r*.86,0,r*1.34,r*.59,r*.55,r*.52,fur);
-  orb(r*1.22,0,r*1.21,r*.34,r*.37,r*.35,pink);
-  orb(r*1.45,0,r*1.04,r*.21,r*.25,r*.16,hand);
+  orb(r*1.22,0,r*1.21,r*.34,r*.37,r*.35,pink,-1);
+  orb(r*1.45,0,r*1.04,r*.21,r*.25,r*.16,hand,-1);
   for(const side of [-1,1]){
    orb(r*.77,side*r*.53,r*1.43,r*.21,r*.16,r*.23,fur);
-   orb(r*.91,side*r*.58,r*1.43,r*.13,r*.10,r*.14,pink);
-   orb(r*1.31,side*r*.26,r*1.34,r*.085,r*.075,r*.09,"#242a29");
+   orb(r*.91,side*r*.58,r*1.43,r*.13,r*.10,r*.14,pink,-1);
+   orb(r*1.31,side*r*.26,r*1.34,r*.085,r*.075,r*.09,"#242a29",-1);
    orb(r*.21,side*r*.57,r*.92,r*.28,r*.24,r*.31,fur);
    const raised=side<0&&(preparing||throwing),foreZ=raised?r*(preparing?2.15:1.85):r*(.52+motion*side);
    orb(r*.50,side*r*.69,(foreZ+r*.96)*.5,r*.18,r*.18,Math.abs(foreZ-r*.96)*.56+r*.16,fur);
-   orb(r*.62,side*r*.76,foreZ,r*.19,r*.17,r*.15,hand);
+   orb(r*.62,side*r*.76,foreZ,r*.19,r*.17,r*.15,hand,-1);
    orb(-r*.67,side*r*.47,r*(.48-motion*side),r*.26,r*.24,r*.47,fur);
-   orb(-r*.82,side*r*.55,r*.16,r*.31,r*.24,r*.14,hand);
+   orb(-r*.82,side*r*.55,r*.16,r*.31,r*.24,r*.14,hand,-1);
   }
   orb(-r*1.04,0,r*.77,r*.30,r*.17,r*.16,fur);
   orb(-r*1.28,r*.11,r*.72,r*.22,r*.14,r*.14,fur);
-  if(preparing)orb(r*.62,-r*.76,r*2.22,r*.21,r*.19,r*.20,"#918b7c");
-   if(!preparing&&(m.macaqueThrowPose||0)>.05)orb(r*1.10,-r*.85,r*1.63,r*.12,r*.12,r*.12,"#a69c8c");
+  if(preparing)orb(r*.62,-r*.76,r*2.22,r*.21,r*.19,r*.20,"#918b7c",-1);
+   if(!preparing&&(m.macaqueThrowPose||0)>.05)orb(r*1.10,-r*.85,r*1.63,r*.12,r*.12,r*.12,"#a69c8c",-1);
  }else if(t==="snake"){
   const ready=(m.windup||0)>0,striking=(m.swing||0)>0;
   const lift=ready?r*.48:striking?r*.24:0;
@@ -900,7 +900,7 @@ function drawCommonAnimal3D(m,clock){
    orb(x+swing*.17+pose.dx*.13,y,r*.59+lift*.16,r*.17,r*.16,r*.33,fur);
    orb(kneeX,y,r*.33+lift*.50,r*.14,r*.14,r*.24,"#73583f");
    orb(hoofX,y,r*.13+lift+pose.dz,r*.13,r*.14,r*.17,fur);
-   orb(hoofX+swing*.15,y,r*.065+lift+pose.dz,r*.19,r*.18,r*.09,"#3d3931");
+   orb(hoofX+swing*.15,y,r*.065+lift+pose.dz,r*.19,r*.18,r*.09,"#3d3931",-1);
   }
   const alarm=m.flee>0||m.alert>0;
   const feeding=!alarm&&(m.foragePose>0||m.drinkPose>0);
@@ -912,16 +912,16 @@ function drawCommonAnimal3D(m,clock){
   orb(r*.81,0,neck,r*.34,r*.27,r*(.54+raise*.3),fur);
   orb(r*1.08,0,head,r*.42,r*.29,r*.31,fur);
   orb(r*1.43,0,nose,r*.31,r*.21,r*.18,belly);
-  orb(r*1.66,0,nose+r*.035,r*.11,r*.17,r*.105,"#36322d");
+  orb(r*1.66,0,nose+r*.035,r*.11,r*.17,r*.105,"#36322d",-1);
   for(const side of [-1,1]){
    const earY=alarm?.28:.40;
    orb(r*.90,side*r*earY,head+r*(alarm?.34:.23),r*.14,r*.13,r*(alarm?.28:.21),fur);
-   orb(r*1.27,side*r*.235,head+r*.075,r*.075,r*.055,r*.07,"#28251e");
+   orb(r*1.27,side*r*.235,head+r*.075,r*.075,r*.055,r*.07,"#28251e",-1);
    // Joined main beam and tines share the head pose while feeding and fleeing.
    for(let k=0;k<3;k++){
     const dx=r*(.96-k*.09),dy=side*r*(.22+k*.10),z=head+r*(.20+k*.24);
-    orb(dx,dy,z,r*.105,r*.09,r*.20,"#a88a62");
-    if(k>0)horn(dx+r*.065,dy,z+r*.08,r*.075,r*.065,r*(.19+k*.06),"#d5bc91");
+    orb(dx,dy,z,r*.105,r*.09,r*.20,"#a88a62",-1);
+    if(k>0)horn(dx+r*.065,dy,z+r*.08,r*.075,r*.065,r*(.19+k*.06),"#d5bc91",-1);
    }
   }
   orb(-r*1.17,0,r*(alarm?1.23:1.04),r*.26,r*.15,r*(alarm?.26:.16),belly);
@@ -987,7 +987,7 @@ function drawCommonAnimal3D(m,clock){
    orb(x+swing*.15,y,r*.96+raise*.12,r*.175,r*.16,r*.35,fur);
    orb(kneeX,y,r*.64+raise*.43,r*.145,r*.14,r*.30,fur);
    orb(ankleX,y,r*.33+raise*.80,r*.13,r*.13,r*.29,fur);
-   orb(x+swing*1.11,y,r*.11+raise,r*.21,r*.18,r*.12,"#574332");
+   orb(x+swing*1.11,y,r*.11+raise,r*.21,r*.18,r*.12,"#574332",-1);
   }
   const attacking=(m.windup||0)>0||(m.swing||0)>0;
   const hit=(m.swing||0)>0;
@@ -1003,7 +1003,7 @@ function drawCommonAnimal3D(m,clock){
   orb(r*1.48+headDrive,headSway,r*2.97-headDip,r*.27,r*.19,r*.18,belly);
   for(const side of [-1,1]){
    orb(r*1.10+headDrive,headSway+side*r*.20,r*3.35-headDip,r*.10,r*.12,r*.15,fur);
-   pyramid(fx(r*1.03+headDrive,headSway+side*r*.17),fy(r*1.03+headDrive,headSway+side*r*.17),r*3.37-headDip,r*.10,r*.10,r*.31,"#876643");
+   horn(r*1.03+headDrive,headSway+side*r*.17,r*3.37-headDip,r*.10,r*.10,r*.31,"#876643",-1);
   }
   orb(-r*1.35,0,r*1.55,r*.23,r*.13,r*.14,"#6a533e");
  }else if(t==="zebra"){
@@ -1016,13 +1016,13 @@ function drawCommonAnimal3D(m,clock){
    orb(hip+stride*.13,lat,r*.76+up*.13,r*.23,r*.20,r*.33,"#e0e0d7");
    orb(hip+stride*.52,lat,r*.43+up*.47,r*.16,r*.16,r*.26,"#585854");
    orb(hip+stride*.86,lat,r*.20+up*.83,r*.125,r*.14,r*.20,"#e6e4db");
-   orb(hip+stride,lat,r*.085+up,r*.20,r*.18,r*.11,"#282d2d");
+   orb(hip+stride,lat,r*.085+up,r*.20,r*.18,r*.11,"#282d2d",-1);
   }
   orb(-r*.18,0,r*.96,r*1.20,r*.56,r*.53,fur);
   for(let k=0;k<8;k++){const xx=(-1.0+k*.25)*r;orb(xx,0,r*1.38,r*.10,r*.53,r*.065,"#363c3c");}
   orb(r*.66,0,r*1.15,r*.44,r*.33,r*.66,fur);
   for(let k=0;k<3;k++)orb(r*.62+(k%2)*r*.12,0,r*(1.07+k*.31),r*.08,r*.32,r*.09,"#3d4140");
-  orb(r*1.05,0,r*1.53,r*.44,r*.29,r*.37,fur);orb(r*1.43,0,r*1.35,r*.30,r*.25,r*.20,"#454847");
+  orb(r*1.05,0,r*1.53,r*.44,r*.29,r*.37,fur);orb(r*1.43,0,r*1.35,r*.30,r*.25,r*.20,"#454847",-1);
   for(const side of [-1,1])pyramid(fx(r*1.01,side*r*.23),fy(r*1.01,side*r*.23),r*1.86,r*.15,r*.14,r*.33,fur);
   for(let k=0;k<5;k++)orb(-r*(1.18+k*.26),0,r*(.93-k*.12),r*.11,r*.10,r*.13,k%2?"#343b3b":fur);
  }else if(t==="lion"){
@@ -1037,14 +1037,14 @@ function drawCommonAnimal3D(m,clock){
    orb(hip+stride,lat,r*.11+up,r*.29,r*.27,r*.15,"#c5a26c");
   }
   orb(-r*.17,0,r*.89,r*1.28,r*.66,r*.67,fur);
-  orb(r*.71,0,r*1.08,r*.77,r*.79,r*.90,"#8d663d");
-  for(let k=0;k<11;k++){const a=k*TAU/11;orb(r*.70,Math.cos(a)*r*.68,r*1.08+Math.sin(a)*r*.66,r*.26,r*.19,r*.22,"#a67a47");}
+  orb(r*.71,0,r*1.08,r*.77,r*.79,r*.90,"#8d663d",26);
+  for(let k=0;k<11;k++){const a=k*TAU/11;orb(r*.70,Math.cos(a)*r*.68,r*1.08+Math.sin(a)*r*.66,r*.26,r*.19,r*.22,"#a67a47",26);}
   orb(r*1.13,0,r*1.10,r*.50,r*.38,r*.43,fur);orb(r*1.47,0,r*.87,r*.30,r*.27,r*.18,belly);
-  for(const side of [-1,1])orb(r*1.20,side*r*.29,r*1.25,r*.09,r*.09,r*.09,"#352c24");
+  for(const side of [-1,1])orb(r*1.20,side*r*.29,r*1.25,r*.09,r*.09,r*.09,"#352c24",-1);
    if((m.lionRoarPose||0)>0){const roar=Math.min(1,m.lionRoarPose);
-    orb(r*1.50,0,r*.66,r*.32,r*.29,r*.13,"#382b24");
+    orb(r*1.50,0,r*.66,r*.32,r*.29,r*.13,"#382b24",-1);
     orb(r*1.48,0,r*(.52-roar*.10),r*.26,r*.22,r*.11,belly);
-    for(const side of [-1,1])pyramid(fx(r*1.51,side*r*.18),fy(r*1.51,side*r*.18),r*.69,r*.06,r*.06,r*.14,"#efe2c9");}
+    for(const side of [-1,1])horn(r*1.51,side*r*.18,r*.69,r*.06,r*.06,r*.14,"#efe2c9",-1);}
   for(let k=0;k<5;k++)orb(-r*(1.13+k*.26),0,r*(.82-k*.07),r*.14,r*.11,r*.11,k===4?"#584734":fur);
  }else if(t==="elephant"){
   // Heavy lateral walk: four independently planted pillar legs and broad toenails.
@@ -1056,13 +1056,13 @@ function drawCommonAnimal3D(m,clock){
    orb(hip+step*.18,lat,r*.77+lift*.13,r*.41,r*.39,r*.37,"#798680");
    orb(hip+step*.57,lat,r*.44+lift*.43,r*.35,r*.35,r*.34,"#66746d");
    orb(hip+step,lat,r*.12+lift,r*.41,r*.39,r*.15,"#59665f");
-   for(let toe=-1;toe<=1;toe++)orb(hip+step+r*.24,lat+toe*r*.19,r*.08+lift,r*.10,r*.085,r*.055,"#a9a99a");
+   for(let toe=-1;toe<=1;toe++)orb(hip+step+r*.24,lat+toe*r*.19,r*.08+lift,r*.10,r*.085,r*.055,"#a9a99a",-1);
   }
   orb(-r*.23,0,r*1.22,r*1.41,r*1.01,r*1.11,fur);orb(r*.80,0,r*1.28,r*.89,r*.81,r*.98,belly);
   for(const side of [-1,1]){
    orb(r*.84,side*r*.82,r*1.40,r*.55,r*.31,r*.75,"#798983");
-   pyramid(fx(r*1.49,side*r*.38),fy(r*1.49,side*r*.38),r*.55,r*.13,r*.11,r*1.05,"#e7dfc7");
-   orb(r*1.25,side*r*.30,r*1.50,r*.10,r*.10,r*.10,"#313b37");
+   horn(r*1.49,side*r*.38,r*.55,r*.13,r*.11,r*1.05,"#e7dfc7",-1);
+   orb(r*1.25,side*r*.30,r*1.50,r*.10,r*.10,r*.10,"#313b37",-1);
   }
   for(let k=0;k<6;k++){
     const trunk=Math.sin(Math.PI*Math.min(1,m.elephantStompPose||0))*r*.25*(1-k/7);
