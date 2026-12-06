@@ -1732,7 +1732,7 @@ function drawJapaneseForestMammals3D(m,clock){
   for(const front of [-1,1])for(const side of [-1,1]){
    const beat=Math.sin(cycle+(front===side?0:Math.PI))*motion,pose=combatLimbPose(m,front,side,r);
    orb(front*r*.53+beat*r*.21+pose.dx*.38,side*r*.46,r*.23+Math.max(0,beat)*r*.13+pose.dz*.34,r*.19,r*.18,r*.28,"#423b33");
-   orb(front*r*.56+beat*r*.32+pose.dx,side*r*.47,r*.09+Math.max(0,beat)*r*.18+pose.dz,r*.21,r*.17,r*.11,"#292927");
+   orb(front*r*.56+beat*r*.32+pose.dx,side*r*.47,r*.11*sz+Math.max(0,beat)*r*.18+Math.max(0,pose.dz),r*.21,r*.17,r*.11,"#292927");
   }
   orb(-r*.15,0,r*.62,r*1.04*breathe,r*.69,r*.64,"#756b58");
   orb(r*.53,0,r*.75,r*.52,r*.59,r*.51,"#5a5549");
@@ -1755,7 +1755,7 @@ function drawJapaneseForestMammals3D(m,clock){
    const pose=combatLimbPose(m,front,side,r),swing=beat*r*.34+pose.dx,up=Math.max(0,beat)*r*.29+pose.dz;
    orb(front*r*.55+swing*.20,side*r*.35,r*.69+up*.12,r*.19,r*.17,r*.37,"#6e6556");
    orb(front*r*.55+swing*.60,side*r*.35,r*.35+up*.53,r*.13,r*.13,r*.30,"#857768");
-   orb(front*r*.55+swing,side*r*.35,r*.09+up,r*.17,r*.16,r*.11,"#302f2c");
+   orb(front*r*.55+swing,side*r*.35,r*.11*sz+Math.max(0,up),r*.17,r*.16,r*.11,"#302f2c");
   }
   orb(-r*.10,0,r*1.14,r*.93*breathe,r*.53,r*.60,"#827c6d");
   orb(r*.54,0,r*1.24,r*.51,r*.56,r*.65,"#777164");
@@ -1785,6 +1785,7 @@ function drawForestPlayable3D(m,clock){
  const fx=(a,b)=>m.x+a*c-b*s,fy=(a,b)=>m.y+a*s+b*c;
  const orb=(a,b,z,rx,ry,rz,col)=>ellipsoid(fx(a,b),fy(a,b),z,rx,ry,rz,col,dir,10,6);
  const sp=(a,b,z,rx,ry,h,col)=>pyramid(fx(a,b),fy(a,b),z,rx,ry,h,col);
+ const plainClaw=(a,b,z,rx,ry,h,col)=>{const scope=actorDetail;if(!scope)return sp(a,b,z,rx,ry,h,col);const id=scope.id;scope.id=-1;try{return sp(a,b,z,rx,ry,h,col)}finally{scope.id=id;}};
  const running=Math.min(1,Math.hypot(Number(m.vx)||0,Number(m.vy)||0)/(type==="badger"?165:135));
  const stride=(m.steps||m.step||0)*2.5;
  const fur=type==="badger"?"#77736a":"#343332",belly=type==="badger"?"#a49a88":"#554b49";
@@ -1793,10 +1794,14 @@ function drawForestPlayable3D(m,clock){
   // Badger: low, wedge-shaped body, digging forearms, striped face and heavy paws.
   for(const front of [-1,1])for(const side of [-1,1]){
    const k=Math.sin(stride+(front===side?0:Math.PI))*running;
-   const reach=front>0?attack*r*.19:0;
-   orb(front*r*.59+k*r*.10+reach,side*r*.48,r*.24+Math.max(0,k)*r*.13,r*.26,r*.22,r*.25,"#514d46");
-   orb(front*r*.78+k*r*.11+reach,side*r*.53,r*.12,r*.29,r*.21,r*.12,"#383532");
-   if(front>0)for(let n=-1;n<=1;n++)sp(r*(1.01+k*.11)+reach,side*r*.53+n*r*.09,r*.10,r*.07,r*.045,r*.24,"#e1d5bd");
+   const pose=combatLimbPose(m,front,side,r);
+   const reach=(front>0?attack*r*.19:0)+pose.dx;
+   const lift=Math.max(0,k)*r*.13+Math.max(0,pose.dz);
+   const pawX=front*r*.78+k*r*.11+reach,pawY=side*r*.53;
+   orb(front*r*.59+k*r*.10+reach*.55,side*r*.48,r*.25+lift*.65,r*.26,r*.22,r*.25,"#514d46");
+   orb(pawX,pawY,r*.12+lift,r*.29,r*.21,r*.12,"#383532");
+   // Claw roots and tips follow the same moving paw, not the ground.
+   if(front>0)for(let n=-1;n<=1;n++)plainClaw(pawX+r*.23,pawY+n*r*.09,r*.10+lift,r*.07,r*.045,r*.16,"#e1d5bd");
   }
   orb(-r*.18,0,r*.52,r*1.20,r*.67,r*.54,fur);
   orb(r*.64,0,r*.53,r*.66,r*.52,r*.44,"#9f998f");
@@ -1812,9 +1817,12 @@ function drawForestPlayable3D(m,clock){
   // Japanese black bear: high shoulder mass, rounded ears, visible chest crescent.
   for(const front of [-1,1])for(const side of [-1,1]){
    const k=Math.sin(stride+(front===side?0:Math.PI))*running;
-   orb(front*r*.59+k*r*.12,side*r*.60,r*.43+Math.max(0,k)*r*.12,r*.34,r*.31,r*.48,fur);
-   orb(front*r*.74+k*r*.13,side*r*.61,r*.10,r*.33,r*.31,r*.14,"#302e2c");
-   if(front>0)for(let n=-1;n<=1;n++)sp(r*(1.02+k*.13),side*r*.60+n*r*.13,r*.10,r*.055,r*.042,r*.21,"#ddd6c2");
+   const pose=combatLimbPose(m,front,side,r);
+   const lift=Math.max(0,k)*r*.12+Math.max(0,pose.dz),reach=pose.dx;
+   const pawX=front*r*.74+k*r*.13+reach,pawY=side*r*.61;
+   orb(front*r*.59+k*r*.12+reach*.55,side*r*.60,r*.48+lift*.65,r*.34,r*.31,r*.48,fur);
+   orb(pawX,pawY,r*.14+lift,r*.33,r*.31,r*.14,"#302e2c");
+   if(front>0)for(let n=-1;n<=1;n++)plainClaw(pawX+r*.28,pawY+n*r*.13,r*.10+lift,r*.055,r*.042,r*.16,"#ddd6c2");
   }
   orb(-r*.20,0,r*.95,r*1.26,r*.91,r*.85,fur);
   orb(r*.48,0,r*1.22,r*.91,r*.85,r*.90,"#302e2d");
