@@ -1184,7 +1184,7 @@ function drawDistinctWildlife3D(m,clock){
  const young=m.age==="若い"||m.ageStage==="young",size=young?.84:1;
  const male=m.sex==="オス"||m.sex==="male";
  const x=(a,b)=>m.x+a*c-b*sn,y=(a,b)=>m.y+a*sn+b*c;
- const orb=(a,b,z,rx,ry,rz,col)=>ellipsoid(x(a,b),y(a,b),z,rx*size,ry*size,rz*size,col,dir,10,6);
+ const orb=(a,b,z,rx,ry,rz,col,id)=>{const scope=actorDetail,prev=scope?.id;if(scope&&id!==undefined)scope.id=id;try{return ellipsoid(x(a,b),y(a,b),z,rx*size,ry*size,rz*size,col,dir,10,6)}finally{if(scope&&id!==undefined)scope.id=prev;}};
  const cone=(a,b,z,w,h,col)=>pyramid(x(a,b),y(a,b),z,w*size,w*size,h*size,col);
  const gait=(front,side)=>Math.sin(phase+(front*side>0?0:Math.PI))*moving;
  if(t==="armadillo"){
@@ -1200,7 +1200,7 @@ function drawDistinctWildlife3D(m,clock){
   }
   // Armoured low-slung body: segmented transverse bands and long tapered tail.
   for(const front of [-1,1])for(const side of [-1,1]){
-   const g=gait(front,side),pose=combatLimbPose(m,front,side,r);orb(front*r*.55+g*r*.15+pose.dx,side*r*.46,r*.22+Math.max(0,g)*r*.13+pose.dz,r*.17,r*.16,r*.25,"#706b57");
+   const g=gait(front,side),pose=combatLimbPose(m,front,side,r);orb(front*r*.55+g*r*.15+pose.dx,side*r*.46,r*.25*size+Math.max(0,g)*r*.13+Math.max(0,pose.dz),r*.17,r*.16,r*.25,"#706b57");
   }
   orb(0,0,r*.47,r*.98,r*.59,r*.49,"#827964");
   for(let i=-3;i<=3;i++){
@@ -1209,17 +1209,21 @@ function drawDistinctWildlife3D(m,clock){
   }
   orb(r*.89,0,r*.42,r*.35,r*.28,r*.24,"#9a8971");
   orb(r*1.16,0,r*.32,r*.18,r*.16,r*.15,"#ad9a7d");
-  for(const side of [-1,1])cone(r*.76,side*r*.20,r*.54,r*.10,r*.29,"#7d715d");
+  for(const side of [-1,1]){
+   cone(r*.76,side*r*.20,r*.54,r*.10,r*.29,"#7d715d");
+   orb(r*1.02,side*r*.23,r*.50,r*.055,r*.043,r*.055,"#252725",-1);
+  }
+  orb(r*1.32,0,r*.32,r*.07,r*.085,r*.065,"#40382f",-1);
   for(let i=0;i<5;i++)orb(-r*(.94+i*.24),Math.sin(i*.3)*r*.07,r*(.40-i*.055),r*.20*(1-i*.14),r*.15*(1-i*.13),r*.15*(1-i*.13),"#746b5a");
  }else if(t==="hedgehog"){
   const quill=clamp(Number(m.quillPose)||0,0,1);
   for(const front of [-1,1])for(const side of [-1,1]){
-   const g=gait(front,side),pose=combatLimbPose(m,front,side,r);orb(front*r*.42+g*r*.12+pose.dx,side*r*.37,r*.19+Math.max(0,g)*r*.10+pose.dz,r*.15,r*.15,r*.20,"#746354");
+   const g=gait(front,side),pose=combatLimbPose(m,front,side,r);orb(front*r*.42+g*r*.12+pose.dx,side*r*.37,r*.20*size+Math.max(0,g)*r*.10+Math.max(0,pose.dz),r*.15,r*.15,r*.20,"#746354");
   }
   orb(0,0,r*.42,r*.82,r*.64,r*.48,"#806d5a");
   orb(r*.65,0,r*.43,r*.43,r*.37,r*.34,"#b9a58a");
-  orb(r*.99,0,r*.35,r*.14,r*.17,r*.12,"#40362e");
-  for(const side of [-1,1])orb(r*.76,side*r*.29,r*.55,r*.085,r*.08,r*.09,"#302c2a");
+  orb(r*.99,0,r*.35,r*.14,r*.17,r*.12,"#40362e",-1);
+  for(const side of [-1,1])orb(r*.76,side*r*.29,r*.55,r*.085,r*.08,r*.09,"#302c2a",-1);
   // Radial quill field follows the spine and flanks, leaving the face clear.
   for(let i=0;i<11;i++)for(let j=-4;j<=4;j++){
    const a=-r*.78+i*r*.135,b=j*r*.14;
@@ -1230,14 +1234,24 @@ function drawDistinctWildlife3D(m,clock){
  }else{
   // Hyena: sloping back, raised shoulders, shorter hindquarters and spotted coat.
   for(const front of [-1,1])for(const side of [-1,1]){
-   const g=gait(front,side),h=front>0?r*.83:r*.56;
-   orb(front*r*.57+g*r*.27,side*r*.45,h*.46+Math.max(0,g)*r*.15,r*.19,r*.17,h*.52,"#9d8662");
+   const g=gait(front,side),h=front>0?r*.83:r*.56,pose=combatLimbPose(m,front,side,r);
+   const lift=Math.max(0,g)*r*.15+Math.max(0,pose.dz);
+   const px=front*r*.57+g*r*.27+pose.dx,py=side*r*.45;
+   // Two connected joints with a distinct paw, sharing the combat displacement.
+   orb(front*r*.57+g*r*.14+pose.dx*.45,py,h*.72+lift*.55,r*.20,r*.18,h*.30,"#9d8662");
+   orb(px,py,h*.31+lift,r*.15,r*.14,h*.31,"#9d8662");
+   orb(px+r*.10,py,r*.115*size+lift,r*.24,r*.19,r*.115,"#53483a");
   }
   orb(-r*.08,0,r*.94,r*1.08,r*.52,r*.57,"#9b8462");
   orb(r*.39,0,r*1.14,r*.56,r*.60,r*.61,"#857258");
   orb(r*.96,0,r*1.14,r*.43,r*.37,r*.37,"#ad9570");
   orb(r*1.28,0,r*.98,r*.36,r*.25,r*.23,"#5d4d3e");
-  for(const side of [-1,1])cone(r*.92,side*r*.28,r*1.44,r*.17,r*.34,"#6b5946");
+  for(const side of [-1,1]){
+   cone(r*.92,side*r*.28,r*1.44,r*.17,r*.34,"#6b5946");
+   orb(r*1.18,side*r*.29,r*1.23,r*.077,r*.06,r*.07,"#b99b65",-1);
+   orb(r*1.22,side*r*.31,r*1.23,r*.036,r*.034,r*.043,"#252725",-1);
+  }
+  orb(r*1.60,0,r*.98,r*.10,r*.14,r*.09,"#302923",-1);
   for(let i=0;i<16;i++){
    const a=-r*.83+(i%8)*r*.22,b=(i<8?-1:1)*r*(.22+.12*(i%3)/3);
    orb(a,b,r*(1.12+.10*Math.sin(i)),r*.072,r*.065,r*.065,"#53483a");
