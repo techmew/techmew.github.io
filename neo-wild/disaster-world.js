@@ -767,9 +767,13 @@ function drawQuakeMotion(ctx,ground,year){
  ctx.restore();
 }
 function draw(ctx,project,year,webglActive=false,ground=project,width=Infinity,height=Infinity){
+ // Cull only fully off-screen fixed-pixel overlay geometry. Warnings,
+ // moving quake debris and flood contours retain their own drawing paths.
+ const onScreen=(p,margin)=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&
+  p.x>=-margin&&p.x<=width+margin&&p.y>=-margin&&p.y<=height+margin;
  // Weather-driven rubble is a real world-space obstacle, shared by WebGL and 2D.
  for(const e of events)if(e.kind==="landslide"&&active(e,year)){
-  const p=project(e.x,e.y);if(!p)continue;
+  const p=project(e.x,e.y);if(!onScreen(p,Math.max(Math.abs(e.rx||0),Math.abs(e.ry||0))+120))continue;
   const dust=Math.max(0,1-(year-e.year)*120/7);
   ctx.save();
   // WebGL already has cached raised rock meshes; avoid painting a flat opaque
@@ -802,7 +806,7 @@ function draw(ctx,project,year,webglActive=false,ground=project,width=Infinity,h
 
  // Surface markers share the existing world-overlay canvas in 2D and WebGL.
  for(const e of craters)if(year>=e.year){
-  const p=project(e.x,e.y);if(!p)continue;
+  const p=project(e.x,e.y);if(!onScreen(p,Math.abs(e.radius||0)+120))continue;
   ctx.save();ctx.fillStyle="rgba(32,29,28,.86)";ctx.strokeStyle="#80614b";ctx.lineWidth=5;
   ctx.beginPath();ctx.ellipse(p.x,p.y,e.radius*.92,e.radius*.52,-.16,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.strokeStyle="rgba(196,130,76,.65)";ctx.lineWidth=2;
@@ -822,7 +826,7 @@ function draw(ctx,project,year,webglActive=false,ground=project,width=Infinity,h
   }
  }
  if(!webglActive)for(const t of standingTrees(year)){
-  const p=project(t.x,t.y);if(!p)continue;
+  const p=project(t.x,t.y);if(!onScreen(p,200))continue;
   ctx.save();ctx.translate(p.x,p.y);
   ctx.fillStyle="rgba(12,32,21,.28)";ctx.beginPath();ctx.ellipse(25,14,67,24,-.25,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle="#65503b";ctx.lineWidth=22;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(-7,-105);ctx.stroke();
@@ -834,7 +838,7 @@ function draw(ctx,project,year,webglActive=false,ground=project,width=Infinity,h
   ctx.restore();
  }
  for(const e of events)if(e.kind==="wildfire"&&active(e,year)){
-  const p=project(e.x,e.y);if(!p)continue;
+  const p=project(e.x,e.y);if(!onScreen(p,Math.abs(e.radius||0)+120))continue;
   ctx.save();ctx.fillStyle="rgba(235,87,22,.23)";ctx.strokeStyle="#f9a044";ctx.lineWidth=2;
   ctx.beginPath();ctx.ellipse(p.x,p.y,e.radius*.84,e.radius*.5,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle="#ffe5b3";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
