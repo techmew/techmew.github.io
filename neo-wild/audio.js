@@ -163,16 +163,35 @@ function synthAnimalVoice(type,hurt=false){
 // Voice priorities: a player injury must not be swallowed by an enemy or ambient call.
 const voiceStats=new WeakMap();
 function voiceSegment(buffer,rate,limit){
+ if(!buffer||!Number.isFinite(rate)||rate<=0||!Number.isFinite(limit)||limit<=0)return null;
  let info=voiceStats.get(buffer);
  if(!info){
-  const a=buffer.getChannelData(0),sr=buffer.sampleRate||a.length/buffer.duration;
-  if(!Number.isFinite(sr)||sr<=0||!a.length)return null;
-  let peak=0;for(let i=0;i<a.length;i++)peak=Math.max(peak,Math.abs(a[i]));
-  if(!Number.isFinite(peak)||peak<.008)return null;
-  const threshold=Math.max(.008,peak*.045);let first=0,last=a.length-1;
-  while(first<last&&Math.abs(a[first])<threshold)first++;
-  while(last>first&&Math.abs(a[last])<threshold)last--;
-  const offset=Math.max(0,first/sr-.025),end=Math.min(buffer.duration,last/sr+.035);
+  // Inspect every channel: a quiet left channel must not hide a valid right
+  // channel, and normalization must use the loudest actual channel.
+  const sr=buffer.sampleRate,duration=buffer.duration,channels=buffer.numberOfChannels??1;
+  if(!Number.isFinite(sr)||sr<8000||sr>192000||!Number.isFinite(duration)||duration<=0||duration>30||!Number.isInteger(channels)||channels<1||channels>8)return null;
+  const data=[];let peak=0,length=0;
+  for(let ch=0;ch<channels;ch++){
+   let samples;try{samples=buffer.getChannelData(ch)}catch(_){return null;}
+   if(!samples||!samples.length||samples.length>sr*30||(ch>0&&samples.length!==length))return null;
+   length=samples.length;data.push(samples);
+   for(let i=0;i<length;i++){
+    const v=Math.abs(samples[i]);if(!Number.isFinite(v))return null;
+    if(v>peak)peak=v;
+   }
+  }
+  if(peak<.008)return null;
+  const threshold=Math.max(.008,peak*.045);let first=length,last=-1;
+  for(const samples of data){
+   let lo=0,hi=length-1;
+   while(lo<length&&Math.abs(samples[lo])<threshold)lo++;
+   if(lo===length)continue;
+   while(hi>lo&&Math.abs(samples[hi])<threshold)hi--;
+   first=Math.min(first,lo);last=Math.max(last,hi);
+  }
+  if(last<first)return null;
+  const offset=Math.max(0,first/sr-.025),end=Math.min(duration,last/sr+.035);
+  if(end<=offset)return null;
   info={offset,end,peak};voiceStats.set(buffer,info);
  }
  const seconds=Math.min((info.end-info.offset)/rate,limit);
