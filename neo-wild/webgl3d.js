@@ -1571,7 +1571,7 @@ function drawPenguinPlayable3D(m,clock){
  const headDrive=r*.24*jab;
  const bodyZ=r*(.96-.56*slidePose),bodyHeight=r*(.81-.30*slidePose);
  for(const side of [-1,1]){
-  const slideKick=Math.sin(clock*24+side*Math.PI)*slidePose*Math.min(1,speed/90);
+  const slideKick=Math.sin(clock*24+(side<0?0:Math.PI))*slidePose*Math.min(1,speed/90);
   const motion=beat*side,forward=motion*r*(slidePose>.1?.07:.26)-slideKick*r*.22,lift=slidePose>.1?Math.max(0,slideKick)*r*.055:Math.max(0,motion)*r*.20;
   orb(-r*.47+forward,side*r*.43,r*.14+lift,r*.29,r*.23,r*.14,"#d69b51");
   orb(-r*.35+forward*.5,side*r*.43,r*.32+lift*.48,r*.17,r*.18,r*.27,"#243942");
@@ -2069,11 +2069,11 @@ function animalGeometry(m,player,clock){
  if(drawPlayableBird3D(m,clock)){animalLift=0;animalCollapseTransform=null;return;}
  if(drawAquaticPlayable3D(m,clock)){animalLift=0;animalCollapseTransform=null;return;}
  if(drawForestPlayable3D(m,clock)){animalLift=0;animalCollapseTransform=null;return;}
+ if(drawPenguinPlayable3D(m,clock)){animalLift=0;animalCollapseTransform=null;return;}
  if(drawDistinctWildlife3D(m,clock)){animalLift=0;animalCollapseTransform=null;return;}
  if(drawJapaneseForestMammals3D(m,clock)){animalLift=0;animalCollapseTransform=null;return;}
  if(drawPlayableFrog3D(m,clock)){animalLift=0;animalCollapseTransform=null;return;}
  if(drawRarePlayable3D(m,clock)){animalLift=0;animalCollapseTransform=null;return;}
- if(drawPenguinPlayable3D(m,clock)){animalLift=0;animalCollapseTransform=null;return;}
  if((type==="crocodile"||type==="rhino")&&drawStrongAnimal3D({...m,type:type==="crocodile"?"giantCrocodile":"rhino",color:base,belly,step:m.steps||m.step||0},clock)){animalLift=0;animalCollapseTransform=null;return;}
   if(drawWorldSquadSpecies3D(m,clock)){animalLift=0;animalCollapseTransform=null;return;}
   // Owned boss actors must use the same species-specific 3D mesh as wild bosses.
