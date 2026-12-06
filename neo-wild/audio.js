@@ -144,9 +144,13 @@ function synthAnimalVoice(type,hurt=false){
  const b=context.createBuffer(1,n,sr),out=b.getChannelData(0);
  let phase=0,low=0,mid=0;
  const noiseOnly=["hiss","snuffle","clatter"].includes(style);
+ // Use a private deterministic stream: creating a voice must not advance music RNG.
+ let voiceSeed=2166136261;
+ for(const c of key)voiceSeed=Math.imul(voiceSeed^c.charCodeAt(0),16777619)>>>0;
  let flutter=0;
  for(let i=0;i<n;i++){
-  const t=i/sr,u=i/n,noise=rand()*2-1;
+  voiceSeed=(Math.imul(voiceSeed,1664525)+1013904223)>>>0;
+  const t=i/sr,u=i/n,noise=voiceSeed/4294967296*2-1;
   low=.975*low+.025*noise;mid=.72*mid+.28*noise;flutter=.997*flutter+.003*noise;
   let contour=1,env=Math.min(1,t/.023)*Math.min(1,(length-t)/.045),v=0;
   switch(style){
@@ -156,10 +160,38 @@ function synthAnimalVoice(type,hurt=false){
    case "whistle":contour=.80+.46*Math.sin(Math.PI*u);break;
    case "bark":case "yelp":contour=1.45-.55*u;env*=Math.exp(-2.2*u);break;
    case "coo":contour=1+.06*Math.sin(t*23);env*=.3+.7*Math.sin(Math.PI*u*2.5)**2;break;
-   case "caw":case "chatter":case "croak":case "bray":env*=.20+.80*Math.sin(Math.PI*u*(style==="bray"?2.5:3.5))**2;contour=1-.15*u+.09*Math.sin(t*25);break;
+   // Separate temporal shapes for animals that previously shared a single pulse.
+   // Stylized cues only; replace with verified recordings when available.
+   case "caw":
+    env*=Math.pow(Math.sin(Math.PI*u),.55)*(.84+.16*Math.sin(t*31));
+    contour=1.13-.37*u+.045*Math.sin(t*33);break;
+   case "chatter":{
+    const pulses=type==="hyena"?4.5:type==="macaque"?5.5:type==="chimpanzee"?3.5:2.5;
+    const pulse=Math.sin(Math.PI*u*pulses);
+    env*=.12+.88*pulse*pulse;
+    contour=(type==="hyena"?1.32-.50*u:1.10-.20*u)+.12*Math.sin(Math.PI*u*pulses*2);break;
+   }
+   case "croak":
+    env*=(.28+.72*Math.sin(Math.PI*u)**2)*(.55+.45*Math.sin(t*54)**2);
+    contour=1.04-.16*u+.045*Math.sin(t*67);break;
+   case "bray":
+    if(type==="zebra"){
+     env*=.13+.87*Math.sin(Math.PI*u*2)**2;
+     contour=(u<.5?1.22-.52*u:.80+.34*(u-.5))+.08*Math.sin(t*31);
+    }else{
+     env*=.18+.82*Math.sin(Math.PI*u*3)**2;
+     contour=1.08-.22*u+.13*Math.sin(t*37);
+    }break;
    case "bleat":contour=1+.13*Math.sin(t*42)-.12*u;break;
    case "trumpet":contour=.8+.5*Math.sin(Math.PI*u);break;
-   case "growl":case "roar":case "grunt":contour=1-.26*u+.12*Math.sin(t*38);env*=.5+.5*Math.sin(t*22)**2;break;
+   case "growl":
+    contour=1.06-.24*u+.10*Math.sin(t*38);env*=.72+.28*Math.sin(t*22)**2;break;
+   case "roar":
+    contour=.83+.40*Math.sin(Math.PI*u)-.12*u;
+    env*=Math.pow(Math.sin(Math.PI*u),.5)*(.78+.22*Math.sin(t*29)**2);break;
+   case "grunt":
+    contour=1.16-.40*u+.065*Math.sin(t*41);
+    env*=Math.exp(-1.8*u)*(.70+.30*Math.sin(t*26)**2);break;
    case "hiss":v=(noise-mid)*.65;break;
    case "snuffle":v=mid*.7+low*1.8;env*=Math.exp(-2*u);break;
    case "clatter":{const q=(t*15)%1;v=(noise-mid)*Math.exp(-q*22)*.82+Math.sin(t*base*6.283)*Math.exp(-q*28)*.22;break;}
