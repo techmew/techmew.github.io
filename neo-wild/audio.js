@@ -254,13 +254,18 @@ function playAnimal(type,options={}){
  type=voiceType(type);
  const p=localCalls[type],kind=options.ultimate?"special":options.kind||"attack",player=options.player===true;
  if(!p||p[2]==="silent"||!enabled||levels.voice<=0||levels.master<=0||deathFade)return false;
- if(kind==="ambient"&&(!p[3]||scene.mode!=="play"||scene.danger||scene.indoors))return false;
+ if(kind==="ambient"&&(!p[3]||scene.mode!=="play"||scene.danger||scene.indoors||scene.weather==="THUNDER"))return false;
  if(scene.mode!=="play"||!unlock()||!context||!sfxBus)return false;
  const now=context.currentTime,hurt=kind==="hurt",ambient=kind==="ambient",special=kind==="special";
  const priority=player?(hurt?5:special?4:3):ambient?0:hurt?1:2;
  const key=(player?"player:":"npc:")+type+":"+kind;
  const interval=player?(hurt?1.45:special?3.8:2.1):ambient?32:hurt?5:8;
  if(now-(voicePlayedAt[key]??-100)<interval)return false;
+ // Across different attack types and species, avoid rapid successive player
+ // calls. A genuine injury can interrupt an attack immediately, but repeated
+ // injuries (even after changing avatars) still share the injury cooldown.
+ if(player&&kind!=="hurt"&&now-(voicePlayedAt["player:last"]??-100)<.85)return false;
+ if(player&&hurt&&now-(voicePlayedAt["player:lastHurt"]??-100)<1.45)return false;
  if(!player&&now-lastNPCVoice<(ambient?8:3.8))return false;
  if(ambient&&now-lastAmbientVoice<22)return false;
  if(activeVoice&&activeVoice.until>now&&priority<=activeVoice.priority)return false;
@@ -296,6 +301,7 @@ function playAnimal(type,options={}){
   const v={src,gain,priority,until:at+seconds,player,hurt};activeVoice=v;
   src.onended=()=>{if(activeVoice===v)activeVoice=null;try{src.disconnect();gain.disconnect()}catch(_){}};
   voicePlayedAt[key]=now;voiceVariants[key]=variation+1;
+  if(player){voicePlayedAt["player:last"]=now;if(hurt)voicePlayedAt["player:lastHurt"]=now;}
   if(!player)lastNPCVoice=now;
   if(ambient)lastAmbientVoice=now;
   return true;
