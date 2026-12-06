@@ -90,23 +90,39 @@ function preloadAnimal(type){
  if(type==="cat"||type==="dog")return !!recordedCatBuffer(enabled?ensure():null,type);
  const local=LOCAL_RECORDED_VOICES[type],file=local||ANIMAL_VOCALS[type]?.[0];
  if(!enabled||!file||voiceBuffers[file]||voiceLoads[file]||(!local&&voiceFailures.has(file))||(!local&&Object.keys(voiceLoads).length>=2))return false;
+ // The local recordings may still be served from cache while offline.
+ // Remote effects must not consume a request or poison their retry state.
+ if(!local&&typeof navigator!=="undefined"&&navigator.onLine===false)return false;
  const ac=ensure();if(!ac||!started)return false;
- if(local&&ac.currentTime<(localVoiceRetryAt[file]??0))return false;
+ if(ac.currentTime<(localVoiceRetryAt[file]??0))return false;
  const url=local?"./voices/"+local:VOCAL_SOURCE+file+".mp3";
  voiceLoads[file]=Promise.resolve()
-  .then(()=>fetch(url,{mode:"cors",credentials:"omit"}))
-  .then(response=>{if(!response.ok)throw Error("animal vocal HTTP "+response.status);return response.arrayBuffer()})
+  .then(()=>{
+   const opts={mode:"cors",credentials:"omit"};
+   if(typeof AbortSignal!=="undefined"&&typeof AbortSignal.timeout==="function")opts.signal=AbortSignal.timeout(10000);
+   return fetch(url,opts);
+  })
+  .then(response=>{
+   if(!response.ok){
+    // Missing remote assets cannot be fixed by repeatedly requesting them.
+    if(!local&&(response.status===404||response.status===410))voiceFailures.add(file);
+    throw Error("animal vocal HTTP "+response.status);
+   }
+   return response.arrayBuffer();
+  })
   .then(bytes=>ac.decodeAudioData(bytes))
   .then(buffer=>{
    if(!buffer||!Number.isFinite(buffer.duration)||buffer.duration<=0||buffer.duration>30||!voiceSegment(buffer,1,1))throw Error("invalid animal vocal");
    voiceBuffers[file]=buffer;delete localVoiceRetryAt[file];delete localVoiceAttempts[file];return buffer;
   })
   .catch(()=>{
-   if(local){
+   if(local||!voiceFailures.has(file)){
     const attempts=Math.min(5,(localVoiceAttempts[file]||0)+1);
     localVoiceAttempts[file]=attempts;
-    localVoiceRetryAt[file]=ac.currentTime+Math.min(30,2**attempts);
-   }else voiceFailures.add(file);
+    // Remote effects only retry on a future explicit call, never from the
+    // local recovery loop. The synthesized same-species cue remains available.
+    localVoiceRetryAt[file]=ac.currentTime+Math.min(local?30:120,(local?2:15)*2**(attempts-1));
+   }
    return null;
   })
   .finally(()=>{delete voiceLoads[file]});
