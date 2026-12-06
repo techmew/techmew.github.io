@@ -13,10 +13,10 @@ Fight through eight sectors of hostile space in a side-scrolling arcade shooter.
 - Eight sectors, 17 boss encounters, three difficulty settings. Each boss has 10 assigned attack variations across signature moves, choreography and status tactics.
 - Six upgrade systems, passive bonuses and route choices.
 - 300 collectible trophies and four medals.
-- Gamepad and keyboard controls; automatic fire.
+- Gamepad, touch (mobile browser) and keyboard controls; automatic fire. Controller compatibility depends on the device, OS and browser.
 - English and Japanese UI.
 - Bonus modes: 17-boss Boss Mode with ordered/random sequences and checkpoint resume and three-minute fixed-seed Score Attack with separate records.
-- Offline play; portable JSON save export/import. Online access is required only for external social sharing.
+- Offline play on Windows; mobile browser edition requires internet access. Portable JSON save export/import.
 
 Controls: WASD or arrow keys to move; Z to upgrade; Space for NOVA; P to pause. Standard controller: left stick/D-pad, A upgrade, B NOVA, START pause/resume.
 Windows x64: extract the entire ZIP and run STAR-FIGHTER.exe. Keep the save folder when updating. No separate Node.js installation required.
@@ -28,7 +28,7 @@ Minimum Windows version, hardware, disk size and tested controllers: fill only a
 本商品は開発中の有料トライアル版です。不具合や難易度の調整不足が残る場合があります。不具合は販売者へのお問い合わせから、バージョン・機種・発生場面・再現手順を添えてご報告ください。正式版ではありません。
 
 敵弾をかわし、カプセルで機体を強化しながら全8ステージを攻略。17体のボス（各10種の攻撃割当・15系統の状態異常）、進路・報酬選択、3段階の難易度に挑戦できます。
-自動射撃で移動と強化に集中。300種類のトロフィー、4種類の記章、全17体ボスモード（順番・ランダム・途中再開）、180秒スコアアタックを収録予定。日本語・英語の切替、キーボード・ゲームパッド操作、オフラインプレイ、JSONセーブ移行に対応。
+自動射撃で移動と強化に集中。300種類のトロフィー、4種類の記章、全17体ボスモード（順番・ランダム・途中再開）、180秒スコアアタックを収録予定。日本語・英語の切替、ゲームパッド・キーボード・タッチ操作（スマホ版）に対応。Windows版はオフラインプレイ可能。スマホ版はインターネット接続が必要。JSONセーブ移行に対応。ゲームパッドの接続・動作は端末・OS・ブラウザに依存し、全機種の動作は保証しません。
 
 操作：WASD／矢印キーで移動、Zで強化、Spaceでノヴァ、Pで一時停止。ゲームパッドは左スティック／十字キー、A強化、Bノヴァ、START一時停止。
 ZIPをすべて展開しSTAR-FIGHTER.exeを起動してください。必要OS・容量・推奨環境・対応コントローラーは実機確認後に確定。
@@ -49,4 +49,6 @@ The paid trial is not a final release. Publish only a tested package with accura
 Do not advertise mobile access as available before the HTTPS buyer service passes physical Android/iOS testing. Once verified, disclose manual access-code delivery timing, supported browsers, separate save origins and the actual shop support channel. Windows ZIP is delivered via the store. The buyer code is issued privately after order verification, not included as a shared code in the ZIP.
 
 ## 2026-12-06 JST — automatic mobile delivery (supersedes previous manual fulfillment plan)
-BOOTH 300円の同一有料商品にWindows ZIPと販売者専用ページからダウンロードした STAR-FIGHTER-MOBILE.txt を登録。購入後BOOTHが自動配布し、購入者はファイルのリンクを開くかコードを入力して開始。購入ごとの販売者対応不要。個別認証発行ではなく共有コード方式、再配布防止は保証不可。個別発行は予備手段。購入者ファイルは非公開、GitHubや商品公開説明欄にコードを掲載しない。Render修正コード・QA commit 0447b0a2b53244c485c40962708260a12787e641、ビルド内HTTP試験2/2 PASS。実機スマホとBOOTHの実購入試験、商品公開、ライセンス確認は未完。海外販売についても決済後のファイル配布方式を利用できるが、itch.io公式購入照合は未実装。既存公開版は変更しない。
+BOOTH 300円の同一有料商品にWindows ZIPと販売者専用ページからダウンロードした STAR-FIGHTER-MOBILE.html を登録（TXTは予備）。購入後BOOTHが自動配布し、購入者はファイルのリンクを開くかコードを入力して開始。購入ごとの販売者対応不要。個別認証発行ではなく共有コード方式、再配布防止は保証不可。個別発行は予備手段。購入者ファイルは非公開、GitHubや商品公開説明欄にコードを掲載しない。Render修正コード・QA commit 0447b0a2b53244c485c40962708260a12787e641、ビルド内HTTP試験2/2 PASS。実機スマホとBOOTHの実購入試験、商品公開、ライセンス確認は未完。海外販売についても決済後のファイル配布方式を利用できるが、itch.io公式購入照合は未実装。既存公開版は変更しない。
+
+2026-12-06 JST: 購入者HTMLにゲームパッド対応・標準操作表・タッチ操作・キーボード・機種別動作保証なしの案内を追加。購入者本人によるHTML取得とゲーム起動は確認報告あり。実機コントローラーの全機種検証は未完。
