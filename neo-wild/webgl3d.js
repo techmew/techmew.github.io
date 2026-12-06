@@ -2055,6 +2055,11 @@ function animalGeometry(m,player,clock){
  // Deer uses the dedicated species model for both wildlife and the controlled player.
  if((!player||["deer","macaque","lion","elephant","cheetah","giraffe","zebra","hippo"].includes(type))&&drawCommonAnimal3D(player?{...m,color:base,belly,step:m.steps||0}:m,clock)){animalLift=0;animalCollapseTransform=null;return;}
 
+ // Explicit material scopes for smooth details; geometry arguments stay unchanged.
+ const surfacePart=(id,draw)=>{const scope=actorDetail;if(!scope)return draw();const previous=scope.id;scope.id=id;try{return draw()}finally{scope.id=previous;}};
+ const surfaceOrb=(id,...args)=>surfacePart(id,()=>ellipsoid(...args));
+ const surfacePyramid=(id,...args)=>surfacePart(id,()=>pyramid(...args));
+ const surfaceTriangle=(id,...args)=>surfacePart(id,()=>triangle(...args));
  // Feet and real joints are below the torso, and each species has its own proportions.
  for(const s of [-1,1])for(const k of [-1,1]){
   const front=k>0,lead=cat?(s<0?1:.60):fox?.9:large?.53:.65;
@@ -2103,29 +2108,29 @@ function animalGeometry(m,player,clock){
    const earWidth=rabbit?r*.14:rat?r*.22:r*.20;
    if(type==="dog")ellipsoid(fx(neck-r*.22,side*r*.54),fy(neck-r*.22,side*r*.54),h+r*.66,r*.20,r*.14,r*.26,base,dir,7,4);
    else pyramid(fx(neck-r*.18,side*r*(cat?.23:.40)),fy(neck-r*.18,side*r*(cat?.23:.40)),h+r*.79,earWidth,r*.13,earLength,torso);
-   if(rabbit)pyramid(fx(neck-r*.16,side*r*.40),fy(neck-r*.16,side*r*.40),h+r*.82,r*.075,r*.06,earLength*.82,"#dfaa9c");
+   if(rabbit)surfacePyramid(-1,fx(neck-r*.16,side*r*.40),fy(neck-r*.16,side*r*.40),h+r*.82,r*.075,r*.06,earLength*.82,"#dfaa9c");
   }
  }
  if(type==="boar"){
   for(let k=0;k<4;k++)pyramid(fx(r*(.48-k*.27),0),fy(r*(.48-k*.27),0),
    h+r*(.88-k*.035),r*.17,r*.12,r*(.22+attackPrep*.20),"#57473c");
-  ellipsoid(fx(neck+r*.48,0),fy(neck+r*.48,0),h+r*.32-attackReach*r*.08,r*.35,r*.42,r*.31,"#ba9a83",dir,8,5);
-  for(const side of [-1,1])pyramid(fx(neck+r*.52,side*r*.34),fy(neck+r*.52,side*r*.34),h+r*.40-attackReach*r*.08,r*.12,r*.13,r*.36,"#e9d7ad");
+  surfaceOrb(-1,fx(neck+r*.48,0),fy(neck+r*.48,0),h+r*.32-attackReach*r*.08,r*.35,r*.42,r*.31,"#ba9a83",dir,8,5);
+  for(const side of [-1,1])surfacePyramid(-1,fx(neck+r*.52,side*r*.34),fy(neck+r*.52,side*r*.34),h+r*.40-attackReach*r*.08,r*.12,r*.13,r*.36,"#e9d7ad");
  }else if(pigeon){
   for(const side of [-1,1])ellipsoid(fx(-r*.15,side*r*.55),fy(-r*.15,side*r*.55),h+r*.55,r*.60,r*.16,r*.25,"#aec3b8",dir,7,4);
  }else{
   ellipsoid(fx(neck+r*.39,0),fy(neck+r*.39,0),h+r*.42-attackReach*r*.04,fox?r*.60:rat?r*.24:r*.31,fox?r*.15:r*.23,fox?r*.16:r*.19,belly,dir,8,4);
  }
  if(pigeon){
-  pyramid(fx(r*.95,0),fy(r*.95,0),h+r*.46,r*.23,r*.17,r*.27,"#d6b46c");
+  surfacePyramid(-1,fx(r*.95,0),fy(r*.95,0),h+r*.46,r*.23,r*.17,r*.27,"#d6b46c");
  }else if(rat){
   // Long tapered naked tail, unlike the cat's segmented raised tail.
   for(let i=0;i<5;i++){
    const t=i/5;
-   ellipsoid(fx(-r*(.9+i*.35),Math.sin(i*.4)*r*.15),fy(-r*(.9+i*.35),Math.sin(i*.4)*r*.15),h*.25,r*(.29-t*.22),r*.075,r*.08,"#ba928b",dir,6,3);
+   surfaceOrb(-1,fx(-r*(.9+i*.35),Math.sin(i*.4)*r*.15),fy(-r*(.9+i*.35),Math.sin(i*.4)*r*.15),h*.25,r*(.29-t*.22),r*.075,r*.08,"#ba928b",dir,6,3);
   }
  }else if(rabbit){
-  ellipsoid(fx(-r*.94,0),fy(-r*.94,0),h+r*.43,r*.35,r*.34,r*.36,"#f6efe0",dir,7,4);
+  surfaceOrb(31,fx(-r*.94,0),fy(-r*.94,0),h+r*.43,r*.35,r*.34,r*.36,"#f6efe0",dir,7,4);
  }else if(type==="dog"){
   // Drooping ears and long muzzle make dogs distinct from wolves.
   for(const side of [-1,1])ellipsoid(fx(neck-r*.16,side*r*.51),fy(neck-r*.16,side*r*.51),h+r*.57,r*.25,r*.19,r*.36,torso,dir,7,4);
@@ -2146,25 +2151,25 @@ function animalGeometry(m,player,clock){
    }
    lastRing=ring;
   }
-  ellipsoid(fx(neck+r*.63,0),fy(neck+r*.63,0),h+r*.45,r*.095,r*.115,r*.071,"#b27672",dir,7,3);
+  surfaceOrb(-1,fx(neck+r*.63,0),fy(neck+r*.63,0),h+r*.45,r*.095,r*.115,r*.071,"#b27672",dir,7,3);
   for(const side of [-1,1]){
    const inside=(dx,dy,dz)=>collapseVertex([fx(neck+dx*r,side*dy*r),fy(neck+dx*r,side*dy*r),animalLift+h+dz*r]);
-   triangle(inside(-.04,.18,.87),inside(-.13,.27,1.09),inside(-.09,.36,.86),color("#c69590"));
-   for(let k=0;k<3;k++)triangle(inside(.45,.15,.40+k*.032),inside(.43,.17,.42+k*.032),
+   surfaceTriangle(-1,inside(-.04,.18,.87),inside(-.13,.27,1.09),inside(-.09,.36,.86),color("#c69590"));
+   for(let k=0;k<3;k++)surfaceTriangle(-1,inside(.45,.15,.40+k*.032),inside(.43,.17,.42+k*.032),
     inside(.43-k*.10,.68+k*.04,.38+k*.085),color("#dedbcb"));
   }
  }else if(fox){
   const sway=Math.sin(clock*3.1+phase*.13)*r*.22*(.45+.55*moving);
   ellipsoid(fx(-r*1.40,sway*.34),fy(-r*1.40,sway*.34),h+r*.48,r*.60,r*.30,r*.28,torso,dir,8,4);
   ellipsoid(fx(-r*1.93,sway),fy(-r*1.93,sway),h+r*.49,r*.80,r*.48,r*.43,"#c77742",dir,10,5);
-  ellipsoid(fx(-r*2.57,sway*1.17),fy(-r*2.57,sway*1.17),h+r*.50,r*.35,r*.31,r*.31,"#f1dfbf",dir,8,5);
+  surfaceOrb(31,fx(-r*2.57,sway*1.17),fy(-r*2.57,sway*1.17),h+r*.50,r*.35,r*.31,r*.31,"#f1dfbf",dir,8,5);
  }else if(wolf){
   const tailY=Math.sin(clock*2.1+phase*.20)*r*.10;
   ellipsoid(fx(-r*1.18,tailY),fy(-r*1.18,tailY),h+r*.43,r*.56,r*.31,r*.30,torso,dir,8,4);
  }
  if(attackReach>.01&&(fox||wolf||type==="dog")&&(!player||rushPose===3||rushPose===5)){
   // Cat uses its existing forepaw; canids open the jaw along the moving skull.
-  ellipsoid(fx(neck+r*.37,0),fy(neck+r*.37,0),h+r*(.22-attackReach*.06),r*.37,r*.25,r*.12,"#28302b",dir,8,4);
+  surfaceOrb(-1,fx(neck+r*.37,0),fy(neck+r*.37,0),h+r*(.22-attackReach*.06),r*.37,r*.25,r*.12,"#28302b",dir,8,4);
   ellipsoid(fx(neck+r*.43,0),fy(neck+r*.43,0),h+r*(.14-attackReach*.06),r*.32,r*.24,r*.10,belly,dir,8,4);
  }
  // Sparse coat patches follow torso articulation without per-hair GPU overload.
@@ -2200,8 +2205,8 @@ function animalGeometry(m,player,clock){
  }
  // Eyes distinguish living characters from scenery at oblique camera distance.
  for(const side of [-1,1]){
-  ellipsoid(fx(neck+r*.32,side*headR*.53),fy(neck+r*.32,side*headR*.53),h+r*.58,r*.105,r*.08,r*.09,cat?"#d1f18e":"#edcc88",dir,5,3);
-  ellipsoid(fx(neck+r*.37,side*headR*.57),fy(neck+r*.37,side*headR*.57),h+r*.587,r*.037,r*.034,r*.047,"#172420",dir,5,3);
+  surfaceOrb(-1,fx(neck+r*.32,side*headR*.53),fy(neck+r*.32,side*headR*.53),h+r*.58,r*.105,r*.08,r*.09,cat?"#d1f18e":"#edcc88",dir,5,3);
+  surfaceOrb(-1,fx(neck+r*.37,side*headR*.57),fy(neck+r*.37,side*headR*.57),h+r*.587,r*.037,r*.034,r*.047,"#172420",dir,5,3);
  }
  animalLift=0;animalCollapseTransform=null;
 }
