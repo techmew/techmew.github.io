@@ -3095,7 +3095,15 @@ function render(o){
    const water=typeof o.waterAt==="function"?o.waterAt:null;
    const snowZ=1.15+renderSnow*.48;
    // Smooth lattice noise is stable across cells and camera movement.
-   const hash=(ix,iy)=>detailNoise(ix*17.13+iy*43.71);
+   // Deterministic lattice values are shared within the frame's batch.
+   const lattice=new Map();
+   const hash=(ix,iy)=>{
+    let row=lattice.get(ix);
+    if(!row){row=new Map();lattice.set(ix,row);}
+    let v=row.get(iy);
+    if(v===undefined){v=detailNoise(ix*17.13+iy*43.71);row.set(iy,v);}
+    return v;
+   };
    const smooth=(v)=>v*v*(3-2*v);
    const field=(px,py)=>{
     const key=sampleKey(px,py);
@@ -3172,6 +3180,7 @@ function render(o){
    if(!Number.isFinite(build.x)){build.x=firstX;build.y=firstY;}
    // Maximum snow tiles generated in a single rendered frame.
    let budget=dpr>=1.25?72:120;
+   const tint=color("#f4f6f3");
    snowRows: for(let x=build.x;x<endX;x+=step){
     for(let y=x===build.x?build.y:firstY;y<endY;y+=step){
      if(budget--<=0){
@@ -3188,9 +3197,14 @@ function render(o){
     const sampled=vertices.map(p=>[p[0],p[1],field(p[0],p[1])]);
     // Constant snow albedo across cells: center-based tint caused visible
     // 32-unit square seams even where the clipped surface was continuous.
-    const tint=color("#f4f6f3");
+    // Only boundary triangles need contour clipping.
+    const center=sampled[8];
     for(let edge=0;edge<8;edge++){
-     const poly=clip([sampled[8],sampled[edge],sampled[(edge+1)%8]]);
+     const a=sampled[edge],b=sampled[(edge+1)%8];
+     const positive=(center[2]>=0?1:0)+(a[2]>=0?1:0)+(b[2]>=0?1:0);
+     if(positive===0)continue;
+     if(positive===3){triangle(surface(center),surface(a),surface(b),tint);continue;}
+     const poly=clip([center,a,b]);
      if(poly.length<3)continue;
      const base=surface(poly[0]);
      for(let i=1;i<poly.length-1;i++)triangle(base,surface(poly[i]),surface(poly[i+1]),tint);

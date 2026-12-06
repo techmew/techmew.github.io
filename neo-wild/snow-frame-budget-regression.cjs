@@ -70,7 +70,7 @@ let contours=0,painted=0,paints=0;
 const fallback={save(){},restore(){},beginPath(){contours=0},moveTo(){contours++},
  lineTo(){},closePath(){},fill(){painted=contours;paints++}};
 const drawFallback=new Function("env","with(env){"+game.slice(drawStart,drawEnd)+";return drawWorldSnow2D}")({
- ctx:fallback,MOUNTAIN:null,WORLD:{w:192,h:128},vw:192,vh:128,visible:()=>true,
+ ctx:fallback,MOUNTAIN:null,cameraZoom:.8,WORLD:{w:192,h:128},vw:192,vh:128,visible:()=>true,
  window:{},elapsed:0,noise:()=>0,waterDepth:(x)=>x>=192?1:0,
  snowTiles2D:new Map(),tileSnowAmount:-1
 });
