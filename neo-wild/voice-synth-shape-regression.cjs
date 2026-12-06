@@ -36,5 +36,5 @@ for(const [x,y] of [["hyena","macaque"],["macaque","chimpanzee"],["zebra","pengu
  assert(p.reduce((sum,v,i)=>sum+Math.abs(v-q[i]),0)>.4);
 }
 assert(s.includes('if(recorded)return false;'));
-assert(s.includes('wolf:"wolf-howl.ogg",crow:"crow-caw.mp3",frog:"frog-common.wav"'));
+assert(s.includes('wolf:"wolf-howl.ogg",crow:"crow-caw.mp3",frog:"frog-common.wav",pigeon:"pigeon-rocka.mp3"'));
 console.log("PASS",checked,"PCM profiles, deterministic independent RNG, cache, silence, species envelope differences");

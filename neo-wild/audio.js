@@ -8,7 +8,7 @@
 const ANIMAL_VOCALS=Object.freeze({
  dog:["animal-dog-bark-25",1],fox:["fox-01",1],
  wolf:["wolf-growl-01",1],deer:["deer-call-01",1],boar:["boar-grunt-02",1],
- crow:["crow-caw-01",1],pigeon:["pigeon-coo-01",1],macaque:["monkey-chatter-01",1],
+ crow:["crow-caw-01",1],macaque:["monkey-chatter-01",1],
  blackBear:["bear-growl-01",.97],lion:["lion-roar-02",1],tiger:["short-tiger-roar-01",1],
  elephant:["elephant-trumpet-01",1],hippo:["hippo-04",1],zebra:["zebra-02",1],
  hyena:["hyena-laugh-10",1],hedgehog:["hedgehog-07",1],
@@ -49,7 +49,7 @@ const voiceBuffers=Object.create(null),voiceLoads=Object.create(null),voiceFailu
 const voicePlayedAt=Object.create(null),voiceVariants=Object.create(null);
 // Local recording failures can be temporary (offline, cache eviction, decode error).
 const localVoiceRetryAt=Object.create(null),localVoiceAttempts=Object.create(null);
-const LOCAL_RECORDED_VOICES=Object.freeze({wolf:"wolf-howl.ogg",crow:"crow-caw.mp3",frog:"frog-common.wav"});
+const LOCAL_RECORDED_VOICES=Object.freeze({wolf:"wolf-howl.ogg",crow:"crow-caw.mp3",frog:"frog-common.wav",pigeon:"pigeon-rocka.mp3"});
 function voiceRate(type,kind,variant){
  const n=Math.max(0,Math.floor(variant||0));
  if(type==="cat"){
