@@ -246,16 +246,18 @@ function terrainTile(t,nz){
  }
  return id;
 }
-function detailCoordinates(p,nx,ny,nz,t){
+// Reuse output storage: mesh writers copy the values immediately.
+function setDetail(out,u,v,id){out[0]=u;out[1]=v;out[2]=id;return out;}
+function detailCoordinates(p,nx,ny,nz,t,out){
  if(actorDetail){
   const a=actorDetail,id=a.id;
-  if(id<0||t===color("#1c302b")||(id===61&&Math.max(t[0],t[1],t[2])>.27))return [0,0,0];
+  if(id<0||t===color("#1c302b")||(id===61&&Math.max(t[0],t[1],t[2])>.27))return setDetail(out,0,0,0);
   const dx=p[0]-a.x,dy=p[1]-a.y,lx=dx*a.cos+dy*a.sin,ly=-dx*a.sin+dy*a.cos;
-  return [(lx+ly*.37)/a.scale,(p[2]-animalLift+ly*.58)/a.scale,id+1];
+  return setDetail(out,(lx+ly*.37)/a.scale,(p[2]-animalLift+ly*.58)/a.scale,id+1);
  }
  if(buildingDetail){
   const b=buildingDetail;
-  if(nz>.5)return [p[0]/86,p[1]/86,2];
+  if(nz>.5)return setDetail(out,p[0]/86,p[1]/86,2);
   const xface=Math.abs(nx)>Math.abs(ny);
   const side=xface?(nx>0?0:1):(ny>0?2:3);
   // Ivy appears on both outward-facing faces of every exterior; other sides
@@ -263,19 +265,20 @@ function detailCoordinates(p,nx,ny,nz,t){
   const faceTile=side===0||side===2?(b.seed%3):(side===1?4+b.seed%4:(b.broken?12+b.seed%4:8+b.seed%4));
   const id=b.interior?1:64+faceTile;
   const u=xface?(p[1]-b.y)/b.h:(p[0]-b.x)/b.w;
-  return [clamp(u,0,.999),clamp(1-(p[2]-b.z)/b.height,0,.999),id+1];
+  return setDetail(out,clamp(u,0,.999),clamp(1-(p[2]-b.z)/b.height,0,.999),id+1);
  }
- if(!detailScope&&forcedDetail<0)return [0,0,0];
+ if(!detailScope&&forcedDetail<0)return setDetail(out,0,0,0);
  const id=forcedDetail>=0?forcedDetail:detailScope===2?15:terrainTile(t,nz);
  const scale=id===13?95:id===8?72:id===11?52:85;
  const side=Math.abs(nz)<.55;
- return [(side&&Math.abs(nx)>Math.abs(ny)?p[1]:p[0])/scale,(side?-p[2]:p[1])/scale,id+1];
+ return setDetail(out,(side&&Math.abs(nx)>Math.abs(ny)?p[1]:p[0])/scale,(side?-p[2]:p[1])/scale,id+1);
 }
-function writeVertex(p,nx,ny,nz,t){
+const detailScratch=[0,0,0];
+function writeVertex(p,nx,ny,nz,t,prepared){
  meshData[meshLength++]=p[0];meshData[meshLength++]=p[1];meshData[meshLength++]=p[2];
  meshData[meshLength++]=nx;meshData[meshLength++]=ny;meshData[meshLength++]=nz;
  meshData[meshLength++]=t[0];meshData[meshLength++]=t[1];meshData[meshLength++]=t[2];
- const detail=detailCoordinates(p,nx,ny,nz,t);meshData[meshLength++]=detail[0];meshData[meshLength++]=detail[1];meshData[meshLength++]=detail[2];
+ const detail=prepared||detailCoordinates(p,nx,ny,nz,t,detailScratch);meshData[meshLength++]=detail[0];meshData[meshLength++]=detail[1];meshData[meshLength++]=detail[2];
 }
  // Static district geometry is rebuilt only when the camera enters a new region.
  // Animal and vegetation animation still update every frame.
@@ -325,22 +328,22 @@ function pyramid(x,y,z,rx,ry,h,col){z+=animalLift;
 }
 // A sphere grid is shared by every limb with the same tessellation.
 const sphereGrids=new Map();
-function smoothTriangle(points,normals,c,a,b,d){
+function smoothTriangle(points,normals,details,c,a,b,d){
  reserveTriangle();
- let n=normals[a];writeVertex(points[a],n[0],n[1],n[2],c);
- n=normals[b];writeVertex(points[b],n[0],n[1],n[2],c);
- n=normals[d];writeVertex(points[d],n[0],n[1],n[2],c);
+ let n=normals[a];writeVertex(points[a],n[0],n[1],n[2],c,details[a]);
+ n=normals[b];writeVertex(points[b],n[0],n[1],n[2],c,details[b]);
+ n=normals[d];writeVertex(points[d],n[0],n[1],n[2],c,details[d]);
 }
 function ellipsoid(x,y,z,rx,ry,rz,col,heading=0,segments=9,rings=5){z+=animalLift;
  const key=segments*256+rings;
  let grid=sphereGrids.get(key);
  if(!grid){
-  grid={unit:[],world:[],normals:[]};
+  grid={unit:[],world:[],normals:[],details:[]};
   for(let j=0;j<=rings;j++)for(let i=0;i<=segments;i++){
    const phi=-Math.PI/2+j*Math.PI/rings,theta=i*TAU/segments;
    const radial=(j===0||j===rings)?0:Math.cos(phi);
    grid.unit.push([radial*Math.cos(theta),radial*Math.sin(theta),Math.sin(phi)]);
-   grid.world.push([0,0,0]);grid.normals.push([0,0,0]);
+   grid.world.push([0,0,0]);grid.normals.push([0,0,0]);grid.details.push([0,0,0]);
   }
   sphereGrids.set(key,grid);
  }
@@ -358,11 +361,13 @@ function ellipsoid(x,y,z,rx,ry,rz,col,heading=0,segments=9,rings=5){z+=animalLif
    const shift=side*t.ct+height*t.st-side;
    norm[0]-=shift*t.sin;norm[1]+=shift*t.cos;norm[2]=height*t.ct-side*t.st;
   }
+  // Shared smooth vertices have identical position, normal, color and scope.
+  detailCoordinates(v,norm[0],norm[1],norm[2],c,grid.details[i]);
  }
  for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){
   const a=j*(segments+1)+i,b=a+segments+1;
-  if(j>0)smoothTriangle(points,grid.normals,c,a,a+1,b+1);
-  if(j<rings-1)smoothTriangle(points,grid.normals,c,a,b+1,b);
+  if(j>0)smoothTriangle(points,grid.normals,grid.details,c,a,a+1,b+1);
+  if(j<rings-1)smoothTriangle(points,grid.normals,grid.details,c,a,b+1,b);
  }
 }
 
