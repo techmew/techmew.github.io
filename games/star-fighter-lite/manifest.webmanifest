@@ -1,0 +1,23 @@
+{
+  "name": "STAR FIGHTER LITE",
+  "short_name": "STAR FIGHTER LITE",
+  "description": "STAR FIGHTER 無料版・全2ステージ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#050914",
+  "theme_color": "#050914",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
