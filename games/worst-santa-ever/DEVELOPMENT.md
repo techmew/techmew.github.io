@@ -19,3 +19,10 @@
 - Game commit: b3a44d325daa3e8d06319a87d7531ef856bced9b
 - JavaScript syntax passed; remote blob verified: true. Browser/device FPS and touch tests not performed.
 - Next: profile actual mobile FPS, improve impact physics and animation synchronization; tune stunt balance.
+
+## 2026-12-07 JST — 0.13
+- Reduced touch controls to four face buttons. Triangle/square alternate left/right punches/kicks per tap; rapid taps accelerate queued strikes. Extended arm segments. Mount/dismount via triangle+square near a vehicle; full stick for 0.55s enables sprint. Keyboard/gamepad auxiliary inputs remain.
+- Changed the story objective to delivering gifts to all eight pedestrians within four minutes. Residents catch parcels, celebrate and carry gifts; chimney deliveries/dunks give optional bonuses. Added charged Christmas Wave with visible hand charge, blue projectile aura, predictive aim and swept NPC hit checks. Non-damaging gift catches count once per resident.
+- Game commits: 6c5a75e8832fb2f6cc23e5e0d4588baf21c5f8d9, aa846ad31ee6c31124d2cd3353058727ab707ba9, be3040ea90a58847d1485853b75a06acadb15c9f.
+- Syntax, isolated alternating-strike/rapid-tap and segment collision tests passed; remote blob verified: true. Four touch buttons confirmed. Browser/device render, full round and touch tests not performed.
+- Next: test gift catches and movement in actual browser; tune attack poses, collision and charge feedback. Preserve the four-button layout and resident delivery goal.
