@@ -21,7 +21,7 @@ for(const context of [ctx,mc,bm]){
  context.strokeText=function(text,...args){return stroke(localizedCanvasLabel(text),...args)};
 }
 const MOUNTAIN=window.WildMountain;
-const TWO=Math.PI*2, WORLD={w:Math.max(10100,MOUNTAIN?.EAST||10100),h:6000}, CITY_WIDTH=8400;
+const TWO=Math.PI*2, WORLD={w:Math.max(10100,MOUNTAIN?.EAST||10100),h:window.WildCoast?.END||6000}, CITY_WIDTH=8400;
 const animals={
  fox:{name:"アカギツネ",hp:110,speed:285,damage:22,rate:.39,r:19,color:"#d97947",belly:"#f4d3a0",ear:"#c06e42"},
  cat:{name:"ノラネコ",hp:85,speed:320,damage:16,rate:.28,r:16,color:"#abaf9d",belly:"#e7e7da",ear:"#8e998a"},
@@ -1829,7 +1829,7 @@ function waterDepth(x,y){
   const offset=Math.abs(y-canalAxis(x));
   if(offset<100&&!roadsX.some(rx=>Math.abs(x-rx)<80))depth=Math.max(depth,Math.min(1,(100-offset)/55));
  }
- return Math.max(depth,window.WildEastExpedition?.surfaceDepth?.(x,y)||0);
+ return Math.max(depth,window.WildEastExpedition?.surfaceDepth?.(x,y)||0,window.WildCoast?.depth(x,y)||0);
 }
 function swimWaterDepth(x,y){return Math.max(waterDepth(x,y),window.WildEastExpedition?.aquaticDepth?.(x,y)||0);}
 function shallowWater(x,y){return waterDepth(x,y)>0;}
@@ -1865,7 +1865,8 @@ function nearestDryBank(x,y,r){
 function waterSoundAt(x,y){
  const river=y>=0&&y<2600&&x>=6300?clamp(1-Math.max(0,Math.abs(x-riverAxis(y))-133)/350,0,1):0;
  const canal=x>=5600&&x<8400&&y>=2600?clamp(1-Math.max(0,Math.abs(y-canalAxis(x))-100)/330,0,1):0;
- return {waterKind:river>=canal?"river":"canal",waterNear:Math.max(river,canal)};
+ const coast=y>=5700?clamp(1-Math.abs(y-(window.WildCoast?.shore(x)||6580))/600,0,1):0;
+ return {waterKind:coast>Math.max(river,canal)?"ocean":river>=canal?"river":"canal",waterNear:Math.max(river,canal,coast)};
 }
 
 function generateWorld(){
@@ -1880,7 +1881,7 @@ function generateWorld(){
   if(EXPLORE_SITES.some(site=>Math.hypot(site.x-x,site.y-y)<255))return;
   const n=noise(seed,17),w=biome===5?135+120*n:biome===4?155+95*n:205+155*n;
   const h=biome===5?105+92*noise(seed,4):175+155*noise(seed,4);
-  if(x+w>WORLD.w-35||y+h>WORLD.h-35)return;
+  if(x+w>WORLD.w-35||y+h>Math.min(6000,WORLD.h)-35)return;
   const roadCollision=roadsX.some(rx=>rx>x-42&&rx<x+w+42)||roadsY.some(ry=>ry>y-42&&ry<y+h+42);
   if(roadCollision||nearBuilding(x+w*.5,y+h*.5,Math.min(w,h)*.35)||buildingOverlapsWater(x,y,w,h))return;
   const roofZ=seed%7===0?70:seed%3===0?50:seed%4===0?32:0;
@@ -1907,7 +1908,7 @@ function generateWorld(){
   }
  }
  for(let i=0;i<780;i++){
-  const x=120+rnd(0,WORLD.w-240),y=2450+rnd(0,WORLD.h-2580);
+  const x=120+rnd(0,WORLD.w-240),y=2450+rnd(0,Math.min(6000,WORLD.h)-2580);
   if(nearBuilding(x,y,45)||waterBlocksLand(x,y)||x>=CITY_WIDTH)continue;
   const biome=regionAt(x,y),forest=biome===5,shrubs=forest?.46:biome===7?.24:.15;
   plants.push({x,y,r:Math.random()<shrubs?rnd(34,65):rnd(7,24),
@@ -1918,7 +1919,7 @@ function generateWorld(){
   if(x<CITY_WIDTH&&!nearBuilding(x,y,48)&&!waterBlocksLand(x,y))plants.push({x,y,r:rnd(8,46),type:i%5===0?2:i%3===0?1:0,phase:rnd(0,TWO),hue:Math.random()});
  }
  for(let i=0;i<520;i++){
-  const x=rnd(80,WORLD.w-80),y=rnd(2500,WORLD.h-70);
+  const x=rnd(80,WORLD.w-80),y=rnd(2500,Math.min(6000,WORLD.h)-70);
   if(x<CITY_WIDTH&&!nearBuilding(x,y,12)&&!waterBlocksLand(x,y))debris.push({x,y,r:rnd(2,12),a:rnd(0,TWO),kind:i%4});
  }
  for(const site of EXPLORE_SITES){
@@ -1933,12 +1934,12 @@ function generateWorld(){
   {x:2085,y:765,w:85,h:60,seed:93,kind:3,sign:false,broken:false,roofZ:52}
  ];
  buildings.push(...alley); // wall-kick training alley; also serves open-city roof exploration.
- for(let i=0;i<400;i++){let x=rnd(30,WORLD.w-30),y=rnd(30,WORLD.h-30);
+ for(let i=0;i<400;i++){let x=rnd(30,WORLD.w-30),y=rnd(30,Math.min(6000,WORLD.h)-30);
    if(nearBuilding(x,y,28)||waterBlocksLand(x,y)||x>=CITY_WIDTH)continue;
    plants.push({x,y,r:rnd(5,17),type:Math.random()<.23?1:0,phase:rnd(0,6),hue:Math.random()});}
- for(let i=0;i<75;i++){const x=rnd(65,WORLD.w-65),y=rnd(65,WORLD.h-65);
+ for(let i=0;i<75;i++){const x=rnd(65,WORLD.w-65),y=rnd(65,Math.min(6000,WORLD.h)-65);
   if(x<CITY_WIDTH&&!nearBuilding(x,y,70)&&!waterBlocksLand(x,y))plants.push({x,y,r:rnd(34,67),type:2,phase:rnd(0,6)});}
- for(let i=0;i<330;i++){let x=rnd(0,WORLD.w),y=rnd(0,WORLD.h);
+ for(let i=0;i<330;i++){let x=rnd(0,WORLD.w),y=rnd(0,Math.min(6000,WORLD.h));
    if(nearBuilding(x,y,8)||waterBlocksLand(x,y)||x>=CITY_WIDTH)continue;
    debris.push({x,y,r:rnd(2,10),a:rnd(0,7),kind:i%4});}
  for(const x of roadsX)for(const y of roadsY)for(const dx of [-100,100])for(const dy of [-87,87])lamps.push({x:x+dx,y:y+dy});
@@ -1951,7 +1952,7 @@ function generateWorld(){
   if(Math.hypot(x-SAFE_DEN.x,y-SAFE_DEN.y)>210&&!nearBuilding(x,y,44)&&!waterBlocksLand(x,y))
    streetProps.push({x,y,type,r,dir:along?0:Math.PI/2,seed:i});
  }
- for(let i=0;i<28;i++)birdFlocks.push({x:180+(i*941)%(WORLD.w-400),y:220+(i*677)%(WORLD.h-410),z:55+(i%4)*23,
+ for(let i=0;i<28;i++)birdFlocks.push({x:180+(i*941)%(WORLD.w-400),y:220+(i*677)%(Math.min(6000,WORLD.h)-410),z:55+(i%4)*23,
   dir:i%2?3.0:.13,speed:56+i%4*19,wing:i*1.7,fright:0,type:i%3===0?"crow":"pigeon"});
  for(let i=0;i<85;i++)rain.push({x:rnd(0,2000),y:rnd(0,1200),s:rnd(320,730),z:rnd(9,21)});
  buildScenicProps();
@@ -3924,6 +3925,7 @@ function landOnSurface(){
 function collides(x,y,r,actor=null,ignoreWater=false,mountainIgnore=null){
  if(x<r+12||y<r+12||x>WORLD.w-r-12||y>WORLD.h-r-12)return true;
  const aerial=!!actor&&actor===P&&actor.flying&&actor.flightAltitude>=42;
+ if(!aerial&&window.WildCoast?.blocked(x,y,r))return true;
  if(MOUNTAIN?.blocked(x,y,r,mountainIgnore,
   !!actor&&WATER_PLAYABLES.has(actor.type)&&(actor.type==="carp"?swimWaterDepth(x,y)>.035:waterDepth(x,y)>.035||window.WildEastExpedition?.streamBank(x,y,r)))&&!aerial)return true;
  if(window.WildDisaster?.blocked(x,y,r,elapsed/120,actor===P?actor:null)&&!aerial)return true;
@@ -8178,12 +8180,9 @@ function maintainLocalWildlife(){
 function updateWeather(dt){
  const target=debugWeatherOverride||tokyoWeatherAt(elapsed);
  if(weather!==target){
-  const previous=weather;weather=target;windDirection=rnd(0,TWO);
-  if(weather==="THUNDER")thunderTimer=rnd(5,11);else lightningStrike=null;
-  if(weather==="SNOW"&&previous!=="SNOW")notify("雪が降り始めた。凍った地面では滑る");
-  else if(weather==="THUNDER"&&previous!=="RAIN")notify("遠雷と雨雲が近づいている");
-  else if(weather==="RAIN"&&previous!=="THUNDER")notify("天候変化：雨");
-  else notify("天候変化："+WEATHER_NAMES[weather]);
+  weather=target;windDirection=rnd(0,TWO);
+  if(weather==="THUNDER"){thunderTimer=rnd(5,11);notify("遠雷と雨雲が近づいている");}else lightningStrike=null;
+  // Routine weather changes are visible through scenery/HUD; no toast.
  }
  // Legacy save fields remain for compatibility, but no longer drive rain odds.
  weatherTimer=85-(elapsed%85);nextWeather=null;
@@ -9589,6 +9588,8 @@ function nearbyWaterLabel(actor){
  const disaster=window.WildDisaster,year=elapsed/120;
  const depth=disaster?.floodDepth?.(actor.x,actor.y,year)||0;
  if(depth>.0001)return depth>.24?"冠水・深水":"冠水・浅水";
+ const coast=window.WildCoast?.area(actor.x,actor.y);
+ if(coast){const en=window.WildI18n?.locale==="en";return (en?{beach:"Beach",port:"Harbor",shallows:"Shallows",ocean:"Deep sea"}:{beach:"砂浜",port:"港",shallows:"浅瀬",ocean:"沖合"})[coast];}
  const ahead=(actor.r||16)+28,angle=actor.dir||0;
  if(disaster?.floodDepth?.(actor.x+Math.cos(angle)*ahead,actor.y+Math.sin(angle)*ahead,year)>.0001)return "前方に冠水";
  for(const deck of cityBridges){
@@ -9736,6 +9737,7 @@ function drawWorldMap(){
   bm.fillStyle=b.roofZ?"#8277a4":"#394b4e";
   bm.fillRect(X(b.x),Y(b.y),Math.max(2,X(b.w)),Math.max(2,Y(b.h)));
  }
+ window.WildCoast?.drawMap(bm,X,Y);
  // Connected east route (8 physically passable checkpoints), unlike unrelated discovery points.
  window.WildEastExpedition?.drawMap?.(bm,X,Y,eastTrailMask,true,eastWaterMask);
  const mark=(x,y,color,r=6)=>{
@@ -9841,6 +9843,7 @@ function drawMiniBase(w,h,span){
   base.fillRect(X(b.x),Y(b.y),Math.max(2,b.w/span*w),Math.max(2,b.h/span*w));
   if(b.interior){base.fillStyle="#152d29";base.fillRect(X(b.x+16),Y(b.y+16),Math.max(2,(b.w-32)/span*w),Math.max(2,(b.h-32)/span*w))}
  }
+ window.WildCoast?.drawMap(base,X,Y,(x,y,r=0)=>Math.abs(x-centerX)<reach+r&&Math.abs(y-centerY)<reach+r);
  miniBase={canvas,x:centerX,y:centerY,w,h,span,buildings,count:buildings.length};
  mc.drawImage(canvas,pad,pad,w,h,0,0,w,h);
 }
@@ -9927,10 +9930,10 @@ function visible(x,y,r=50){const q=project(x,y),m=Math.max(100,r*1.9);return q.x
 function roadDraw(){
  ctx.fillStyle="#273639";
  for(const y of roadsY){ctx.fillRect(0,y-75,CITY_WIDTH,150);ctx.fillStyle="#576460";ctx.fillRect(0,y-77,CITY_WIDTH,5);ctx.fillRect(0,y+73,CITY_WIDTH,5);ctx.fillStyle="#273639"}
- for(const x of roadsX){ctx.fillRect(x-76,0,152,WORLD.h);ctx.fillStyle="#576460";ctx.fillRect(x-78,0,5,WORLD.h);ctx.fillRect(x+74,0,5,WORLD.h);ctx.fillStyle="#273639"}
+ for(const x of roadsX){ctx.fillRect(x-76,0,152,Math.min(6000,WORLD.h));ctx.fillStyle="#576460";ctx.fillRect(x-78,0,5,Math.min(6000,WORLD.h));ctx.fillRect(x+74,0,5,Math.min(6000,WORLD.h));ctx.fillStyle="#273639"}
  ctx.save();ctx.setLineDash([24,22]);ctx.strokeStyle="#b1a98357";ctx.lineWidth=3;
  for(const y of roadsY){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(CITY_WIDTH,y);ctx.stroke()}
- for(const x of roadsX){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,WORLD.h);ctx.stroke()}ctx.restore();
+ for(const x of roadsX){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,Math.min(6000,WORLD.h));ctx.stroke()}ctx.restore();
  for(const x of roadsX)for(const y of roadsY){if(!visible(x,y,240))continue;ctx.strokeStyle="#b9bdab";ctx.lineWidth=9;
   for(const side of [-1,1])for(let i=-3;i<=3;i++){
    const off=i*18,edge=side*101,len=24+noise(i+7,x+y)*7;
@@ -11339,6 +11342,7 @@ function drawScene(){
  }
  roadDraw();
  drawWater2D();
+ window.WildCoast?.draw2D(ctx,visible);
   ctx.beginPath();
   window.WildEastExpedition?.eachRapid(P,elapsed,weather,(x,y,xx,yy)=>{
    if(visible(x,y,55)){ctx.moveTo(x,y);ctx.lineTo(xx,yy);}
@@ -11558,6 +11562,7 @@ function drawScene(){
   if(mode==="play"&&P)window.WildDodgeCounter?.draw(ctx,P,elapsed,projectGroundLabel,pos=>{
    ctx.translate(pos.x,pos.y);ctx.transform(VIEW.a,VIEW.b,VIEW.c,VIEW.d,0,0);ctx.translate(-P.x,-P.y);drawCreature(P,true);
   });
+  window.WildCoast?.drawWaves(ctx,{P,elapsed,project:projectGroundLabel,vw,vh});
   window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
   window.WildTornado?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed});
   drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
@@ -12879,6 +12884,7 @@ function debugCaseList(){
  for(const [id,label] of Object.entries({poison:"毒",wound:"重傷",stun:"麻痺",exhaust:"持久力0",starve:"空腹0",heal:"全回復",hide:"茂みに潜伏",carry:"肉をくわえる",nearDeath:"HP1",death:"死亡・リトライ",level2:"LV2",level10:"LV10",level20:"LV20",oldAge:"寿命直前",invincible:"無敵6秒"}))add("自キャラ状態","player:"+id,label);
  for(let i=0;i<8;i++)add("地域移動","area:"+i,districts[i]);
  for(const [id,label] of Object.entries({foothill:"山麓",slope:"山腹",summit:"山頂",cave:"洞窟"}))add("地域移動","mountain:"+id,label);
+ add("地域移動","coast:beach","南の砂浜");add("地域移動","coast:port","南の港");add("地域移動","coast:east","山岳南の港");
  for(const label of DEBUG_MISSING_FEATURES)out.push({group:"未実装",id:"missing:"+label,label,available:false});
  return out;
 }
@@ -13042,6 +13048,11 @@ function debugRunCase(id){
   const i=Number(key);if(!Number.isInteger(i)||i<0||i>7)return no("地区が不正");
   const [x,y,w,h]=BIOME_AREAS[i];
   return debugTeleport(x+w/2,y+h/2,(xx,yy)=>regionAt(xx,yy)===i)?ok(districts[i]+"へ移動"):no("安全な到達地点がありません");
+ }
+ if(group==="coast"){
+  const site={beach:[3500,6300],port:[6350,6650],east:[10450,6650]}[key];
+  if(!site||P.type==="carp")return no("陸上の移動地点を選べません");
+  return debugTeleport(...site,(x,y)=>y>=6000)?ok("海岸・港へ移動"):no("安全な地点がありません");
  }
  if(group==="mountain"){
   const xx={foothill:MOUNTAIN?.CITY_EDGE+650,slope:MOUNTAIN?.FOOTHILL_END+520,

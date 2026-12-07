@@ -2763,10 +2763,10 @@ function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges
   }
  }
  for(const x of roadsX){
-  materialBox(4,x-80,0,.18,160,w.h,1,"#323d3e","#344145");
-  materialBox(1,x-86,0,.18,6,w.h,2,"#565d54","#717e68");
-  materialBox(1,x+80,0,.18,6,w.h,5,"#565d54","#717e68");
-  for(let y=150;y<w.h;y+=280){
+  materialBox(4,x-80,0,.18,160,Math.min(w.h,6000),1,"#323d3e","#344145");
+  materialBox(1,x-86,0,.18,6,Math.min(w.h,6000),2,"#565d54","#717e68");
+  materialBox(1,x+80,0,.18,6,Math.min(w.h,6000),5,"#565d54","#717e68");
+  for(let y=150;y<Math.min(w.h,6000);y+=280){
    if(!isVisible(x,y,850))continue; // Nearby details return after camera region changes.
    box(x-2,y,1.18,4,70,.8,"#697066","#8d9285");
    if(detailNoise(x+y)>.45)pyramid(x+84,y+82,2,13,11,16,"#536e54");
@@ -2891,6 +2891,27 @@ function render(o){
    const staticVisible=(x,y,margin=150)=>isVisible(x,y,margin+150);
    meshLength=0;detailScope=1;terrain(WORLD,o.roadsX||[530,1410,2320,3270],o.roadsY||[465,1170,1890],staticVisible,buildings,o.cityWater,o.cityBridges);
    mountainTerrain(staticVisible);
+   const coast=window.WildCoast;
+   coast?.eachSurface((p,c,z)=>quad([...p[0],z],[...p[1],z],[...p[2],z],[...p[3],z],color(c)),staticVisible);
+   for(const p of coast?.props||[]){
+    if(!staticVisible(p.x+p.w/2,p.y+p.h/2,300))continue;
+    const {x,y,w,h,hz,col,kind}=p,z=kind==="boat"?2:3;
+    if(kind==="crane"){
+     box(x,y,z,w,h,9,"#777c73");
+     box(x+w*.32,y+h*.30,z+9,w*.36,h*.40,hz-9,col);
+     box(x+w*.32,y+h*.30,z+hz,15,160,10,col);
+     box(x+w*.32,y+h*.30+150,z+hz-72,5,5,72,"#444b4c");
+    }else if(kind==="lighthouse"){
+     box(x,y,z,w,h,14,"#a8a69a");box(x+8,y+8,z+14,w-16,h-16,hz-35,col);
+     box(x+7,y+7,z+hz*.55,w-14,h-14,12,"#a74d41");
+     box(x+3,y+3,z+hz-21,w-6,h-6,16,"#e0d8a0");box(x,y,z+hz-5,w,h,5,"#8f493e");
+    }else{
+     box(x,y,z,w,h,hz,col,kind==="warehouse"?"#b9b3a4":col);
+     if(kind==="container")for(let dx=10;dx<w-5;dx+=14)box(x+dx,y-.6,z+3,3,1,hz-5,"#bbb9a5");
+     if(kind==="warehouse")box(x+w*.28,y+h-.8,z+1,w*.44,1,28,"#3c4b50");
+     if(kind==="boat"){box(x+w*.23,y+h*.18,z+hz,w*.38,h*.64,28,"#d2d5cf");box(x+w*.40,y+h*.43,z+hz+28,6,6,30,"#8a8f88");}
+    }
+   }
    for(const site of o.landmarks||[])if(staticVisible(site.x,site.y,600))landmarkMesh(site);
    // Light decorative rewilding; keep it out of physics and saved plants[].
    for(const p of o.scenicProps||[]){

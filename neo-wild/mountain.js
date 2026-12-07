@@ -26,7 +26,7 @@ const meadowAt=(x,y)=>x>=10620&&x<=11530&&y>center(x)+590&&y<center(x)+southReac
 const active=(x,y)=>northWood(x,y)||northPass(x,y)||(x>=WEST&&x<=EAST&&y>=2600&&y<=5100);
 // Shared, continuously graded slope between northern forest and mountains.
 function height(x,y){
- if(x<=WEST)return 0;
+ if(x<=WEST||y>=6000)return 0;
  const p=clamp((Math.min(x,FOOTHILL_END)-WEST)/(FOOTHILL_END-WEST),0,1);
  const lateral=clamp(Math.abs(y-center(x))/740,0,1);
  const foot=90*smooth(p)+19*p*lateral+4*p*Math.sin(x/210)*Math.cos(y/245);
@@ -59,7 +59,7 @@ function height(x,y){
   const bed=headwaterBed(x);
   z+=(bed-z)*bank;
  }
- return z;
+ return z*(1-smooth(clamp((y-5150)/850,0,1)));
 }
 // Source in the eastern highland, ford through the north pass, confluence
 // with the pre-existing western creek; all coordinates are persistent world XY.
@@ -288,7 +288,7 @@ function fitTrailScenery(project){
  }
 }
  function blocked(x,y,r=0,sourceTree=null,swimmer=false){
- if(x<CITY_EDGE)return false;
+ if(x<CITY_EDGE||y>=6000)return false;
  // The actual lowland-to-headwater river is a navigable water trench for carp.
  // Land creatures still obey every slope, bank, rock and forest boundary.
  if(swimmer&&(window.WildEastExpedition?.channelDepth?.(x,y)||0)>.09){

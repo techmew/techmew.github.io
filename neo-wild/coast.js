@@ -1,0 +1,75 @@
+/* WR-18: southward coast expansion. One deterministic shoreline is used
+ * by collision, both renderers and both maps; no old world coordinates move. */
+(function(root){"use strict";
+const START=6000,END=8100,WIDTH=13600,STEP=200;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const sample=x=>6580+96*Math.sin(x/590)+47*Math.sin(x/211);
+function shore(x){const k=Math.floor(clamp(x,0,WIDTH)/STEP)*STEP,t=(clamp(x,0,WIDTH)-k)/STEP;return sample(k)*(1-t)+sample(k+STEP)*t;}
+const piers=Object.freeze([
+ {x:5950,y:6250,w:820,h:740},{x:6900,y:6380,w:230,h:690},
+ {x:10160,y:6250,w:670,h:730},{x:10970,y:6400,w:205,h:610}
+].map(Object.freeze));
+const props=Object.freeze([
+ {kind:"warehouse",x:6030,y:6280,w:220,h:120,hz:58,col:"#9a8876"},
+ {kind:"warehouse",x:6460,y:6280,w:210,h:120,hz:52,col:"#77888b"},
+ {kind:"container",x:6035,y:6455,w:120,h:43,hz:37,col:"#a9513f"},
+ {kind:"container",x:6035,y:6510,w:120,h:43,hz:38,col:"#3d7d83"},
+ {kind:"container",x:6180,y:6510,w:120,h:43,hz:69,col:"#b69b4d"},
+ {kind:"crane",x:6570,y:6750,w:48,h:45,hz:155,col:"#c1a45a"},
+ {kind:"lighthouse",x:6970,y:6920,w:62,h:62,hz:138,col:"#e1ded0"},
+ {kind:"warehouse",x:10200,y:6280,w:210,h:125,hz:55,col:"#9a8876"},
+ {kind:"container",x:10520,y:6460,w:135,h:45,hz:42,col:"#a9513f"},
+ {kind:"container",x:10520,y:6518,w:135,h:45,hz:76,col:"#407d86"},
+ {kind:"crane",x:10680,y:6750,w:48,h:45,hz:160,col:"#c1a45a"},
+ {kind:"lighthouse",x:11030,y:6880,w:62,h:62,hz:130,col:"#ddd9c8"},
+ {kind:"boat",x:6810,y:7135,w:240,h:92,hz:25,col:"#5c747d"},
+ {kind:"boat",x:10740,y:7140,w:300,h:112,hz:30,col:"#5c747d"}
+].map(Object.freeze));
+const within=(p,x,y)=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h;
+function depth(x,y){if(y<START||y>END||x<0||x>WIDTH||piers.some(p=>within(p,x,y)))return 0;const d=y-shore(x);return d>0?clamp(d/235,.001,1):0;}
+function blocked(x,y,r=0){if(y<START-90)return false;return props.some(p=>x>p.x-r*.8&&x<p.x+p.w+r*.8&&y>p.y-r*.8&&y<p.y+p.h+r*.8);}
+function area(x,y){if(y<START)return null;if(piers.some(p=>within(p,x,y)))return "port";const d=depth(x,y);return d>.65?"ocean":d>0?"shallows":"beach";}
+function eachSurface(visit,visible=()=>true){
+ for(let x=0;x<WIDTH;x+=STEP){
+  const x2=Math.min(WIDTH,x+STEP),a=shore(x),b=shore(x2);
+  const bounds=[[START,START,a-100,b-100,"#a69c79"],[a-100,b-100,a,b,"#d9c59a"],[a,b,a+34,b+34,"#7cb7b4"],[a+34,b+34,a+235,b+235,"#397f94"],[a+235,b+235,END,END,"#24516b"]];
+  for(const [y0,y1,y2,y3,col] of bounds){
+   if(!visible((x+x2)/2,(y0+y1+y2+y3)/4,Math.max(STEP,(y2-y0)/2+120)))continue;
+   visit([[x,y0],[x2,y1],[x2,y3],[x,y2]],col,1.2);
+  }
+ }
+ for(const p of piers)if(visible(p.x+p.w/2,p.y+p.h/2,Math.max(p.w,p.h)/2+120))
+  visit([[p.x,p.y],[p.x+p.w,p.y],[p.x+p.w,p.y+p.h],[p.x,p.y+p.h]],"#96958a",3);
+}
+function drawMap(ctx,X,Y,visible=()=>true){
+ ctx.save();eachSurface((p,c)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.closePath();ctx.fill();},visible);
+ for(const p of props){if(!visible(p.x+p.w/2,p.y+p.h/2,Math.max(p.w,p.h)))continue;ctx.fillStyle=p.kind==="boat"?"#ced8d4":"#555f5c";ctx.fillRect(X(p.x),Y(p.y),X(p.x+p.w)-X(p.x),Y(p.y+p.h)-Y(p.y));}
+ ctx.restore();
+}
+function draw2D(ctx,visible){
+ drawMap(ctx,x=>x,y=>y,visible);
+ for(const p of props){
+  if(!visible(p.x+p.w/2,p.y+p.h/2,240))continue;
+  ctx.save();ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.strokeStyle="#3d4445";ctx.lineWidth=3;ctx.strokeRect(p.x,p.y,p.w,p.h);
+  if(p.kind==="container"){ctx.strokeStyle="#ffffff45";ctx.lineWidth=2;for(let x=p.x+9;x<p.x+p.w-5;x+=12){ctx.beginPath();ctx.moveTo(x,p.y+3);ctx.lineTo(x,p.y+p.h-3);ctx.stroke();}}
+  if(p.kind==="warehouse"){ctx.fillStyle="#c1b6a2";ctx.fillRect(p.x+6,p.y+8,p.w-12,14);ctx.fillStyle="#35464b";ctx.fillRect(p.x+p.w*.3,p.y+p.h-22,p.w*.4,19);}
+  if(p.kind==="crane"){ctx.fillStyle="#dbbd68";ctx.fillRect(p.x+p.w/2-6,p.y-5,12,p.h+130);ctx.fillStyle="#494e50";ctx.fillRect(p.x+p.w/2-3,p.y+p.h+110,6,16);}
+  if(p.kind==="lighthouse"){ctx.fillStyle="#aa4d3e";ctx.fillRect(p.x+4,p.y+p.h*.38,p.w-8,p.h*.24);ctx.fillStyle="#f8e9a9";ctx.fillRect(p.x+17,p.y+17,p.w-34,p.h-34);}
+  if(p.kind==="boat"){ctx.fillStyle="#d5d8d1";ctx.fillRect(p.x+p.w*.25,p.y+12,p.w*.35,p.h-24);}
+  ctx.restore();
+ }
+}
+function drawWaves(ctx,{P,elapsed,project,vw,vh}){
+ if(!P||P.y<START-900)return;
+ const start=Math.max(0,Math.floor((P.x-1100)/STEP)*STEP),end=Math.min(WIDTH,P.x+1100);
+ ctx.save();ctx.lineCap="round";
+ for(let x=start;x<end;x+=STEP)for(let j=0;j<3;j++){
+  const d=8+((elapsed*23+j*52+x*.04)%156),y=shore(x)+d;
+  if(depth(x+45,y)<.001||depth(x+150,shore(x+150)+d)<.001)continue;
+  const a=project(x+20,shore(x+20)+d,4),b=project(x+175,shore(x+175)+d+5,4);
+  if(Math.max(a.x,b.x)<-40||Math.min(a.x,b.x)>vw+40||Math.max(a.y,b.y)<-40||Math.min(a.y,b.y)>vh+40)continue;
+  ctx.strokeStyle=j===0?"rgba(234,245,230,.66)":"rgba(178,224,224,.32)";ctx.lineWidth=j===0?2.2:1.1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+ }ctx.restore();
+}
+root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,blocked,area,eachSurface,drawMap,draw2D,drawWaves});
+})(typeof window!=="undefined"?window:globalThis);
