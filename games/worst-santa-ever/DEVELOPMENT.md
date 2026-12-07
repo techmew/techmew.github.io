@@ -174,3 +174,7 @@
 ## 2026-12-08 04:02 JST — 0.46: physical explosion chains
 - Destroyed barrels and cars now enqueue delayed damaging shockwaves, allowing nearby props and buildings to trigger cascading destruction rather than cosmetic explosions. Barrel radius 7/force 18; car radius 4.5/force 10, provisional balance. Existing 18-entry blast queue cap and broken-object guard prevent unbounded recursion. No other game changed.
 - Code commit cb1452bc76df774a3a02b7a377b096016414662b. Full module syntax compilation and isolated test of barrel/car enqueue, duplicate destruction and queue cap passed. Browser, touch, actual chain collisions, frame rate and balance unverified. Next: browser full route/finale and mobile sustained performance; tune explosion force after playtesting.
+
+## 2026-12-08 04:57 JST — 0.47: grab impact consistency
+- Prevent overlapping grab swings during the existing 0.27s animation, apply traffic impulse to struck cars, and add 35ms hit stop on successful contact. Timing is provisional. Preserve four swing patterns and existing object caps.
+- Code commit c1e301deb2f2cea5e67949b722a47eb40bd794f6. Module syntax and four isolated rejection checks passed. Browser, actual collision motion, touch, FPS and full route/finale remain unverified. Next priority: full browser regression and mobile sustained performance. No other games changed.
