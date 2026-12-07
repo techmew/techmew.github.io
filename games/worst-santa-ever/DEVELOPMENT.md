@@ -178,3 +178,7 @@
 ## 2026-12-08 04:57 JST — 0.47: grab impact consistency
 - Prevent overlapping grab swings during the existing 0.27s animation, apply traffic impulse to struck cars, and add 35ms hit stop on successful contact. Timing is provisional. Preserve four swing patterns and existing object caps.
 - Code commit c1e301deb2f2cea5e67949b722a47eb40bd794f6. Module syntax and four isolated rejection checks passed. Browser, actual collision motion, touch, FPS and full route/finale remain unverified. Next priority: full browser regression and mobile sustained performance. No other games changed.
+
+## 2026-12-08 06:01 JST — 0.48: delivery recovery and snow CPU budget
+- Prevent gift depletion from blocking ordered delivery: grant one emergency gift within five units of current destination when stock is empty and no parcel or dunk is active. Preserve normal sleigh refills. Skip snow geometry updates during bullet time; under mobile load (average frame interval above 30ms), update every fourth frame instead of every second. Threshold and refill distance are provisional.
+- Code commit 862be9fb555e483f4f3317630fd53ef893e5e24a. Module syntax and five isolated reserve checks passed. Browser, touch, actual FPS, visual snow cadence and full route/finale remain unverified. Next priority: browser full route and finale, sustained mobile performance. Only target game modified.
