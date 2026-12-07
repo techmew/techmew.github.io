@@ -26,3 +26,9 @@
 - Game commits: 6c5a75e8832fb2f6cc23e5e0d4588baf21c5f8d9, aa846ad31ee6c31124d2cd3353058727ab707ba9, be3040ea90a58847d1485853b75a06acadb15c9f.
 - Syntax, isolated alternating-strike/rapid-tap and segment collision tests passed; remote blob verified: true. Four touch buttons confirmed. Browser/device render, full round and touch tests not performed.
 - Next: test gift catches and movement in actual browser; tune attack poses, collision and charge feedback. Preserve the four-button layout and resident delivery goal.
+
+## 2026-12-07 JST — 0.14
+- Added 15/30/60-second score challenges, daily 60-second rule rotation, per-mode and per-day local top-five records, contextual titles and bilingual X share intents with mode-specific links.
+- Added 1200x675 result cards using captured highlights, optional native image sharing/download, 15-second opt-in canvas recording/export where browser supports MediaRecorder, and blog/free-game navigation. No automatic social posting. Four touch action buttons and eight-person story objective retained.
+- Game commit: 551a85c42fa0530d75e88a9f911b8bb3eceb9469
+- Syntax, mode-limit/daily-rule/title tests passed; remote blob verified: true. URL/X intent, image export, video and browser/device performance not tested; test sandbox lacks browser URL API. Rankings are device-local only, not global; daily rule shared but gameplay is not seeded. Clips are video-only and require opt-in REC. Next: browser QA, link preview image, persistent achievement collection, secure server-backed global leaderboard and shareable highlights. Do not invent rankings or impressions.
