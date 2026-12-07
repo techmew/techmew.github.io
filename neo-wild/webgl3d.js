@@ -2049,7 +2049,7 @@ function animalGeometry(m,player,clock){
    }
   }
  }
- animalLift=terrainZ+(player?Math.max(0,m.jumpHeight||0):Math.max(0,m.type==="giantEagle"?m.airHeight||125:m.evadeHeight||0));
+ animalLift=terrainZ+(player?Math.max(0,m.jumpHeight||0):Math.max(0,m.type==="giantEagle"?m.airHeight||125:m.evadeHeight||0))+(window.WildTornado?.lift(m)||0);
  if(player&&m.deathReason==="fissure")animalLift-=r*(m.deathPose||0)*1.4;
  if(!player&&type==="frog")animalLift+=Math.max(0,Number(m.wetLeapLift)||0); // NPC feet and body rise during a real emergency leap.
  if(player&&(type==="giantTreeFrog"||type==="pacmanFrog"))animalLift+=Math.max(0,Number(m.frogHopLift)||0);

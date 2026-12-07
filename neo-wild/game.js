@@ -4263,7 +4263,7 @@ function applyDirectionalInput(actor,axis,targetSpeed,dt,foxTurbo=false){
 }
 
 function isGhostPossessed(){return !!(P&&P.ghostPossessedUntil>0)}
-function isControlBlocked(){return isGhostPossessed()||!!P?._ufoAbducting}
+function isControlBlocked(){return isGhostPossessed()||!!P?._ufoAbducting||!!window.WildTornado?.captured(P)}
 function getAxes(){
  const keyboardX=(keys.has("d")||keys.has("arrowright")?1:0)-(keys.has("a")||keys.has("arrowleft")?1:0);
  const keyboardY=(keys.has("s")||keys.has("arrowdown")?1:0)-(keys.has("w")||keys.has("arrowup")?1:0);
@@ -7249,6 +7249,7 @@ function survivalReport(reason){
  if(reason==="starvation")return "餓死。空腹ゲージが減ったら、地図の食料目印へ。食べ物のそばで○／E。";
  if(reason==="poison")return "毒で力尽きた。毒が残っている間は、敵から離れて食事で生命を補おう。";
  if(reason==="fissure")return "地割れに落ちた。揺れたら亀裂から離れよう。";
+ if(reason==="竜巻の落下")return "竜巻に巻き上げられ落下した。渦の進路から離れ、建物に避難しよう。";
  if(reason==="ufo")return "UFOに捕獲された。吸引光の外へ走ろう。";
  if(typeof reason==="string"&&reason.endsWith("の突進"))return reason+"。進行方向を横切るようにかわそう。";
  if(typeof reason==="string"&&reason.endsWith("の攻撃"))return reason+"。攻撃前の構えが見えたら、一歩引いて隙を待とう。";
@@ -8603,6 +8604,19 @@ function update(dt){
  const phase=elapsed%85;const hr=(6+Math.floor(phase/85*24))%24;
  updateWeather(dt);
  updateLightning(dt);
+ window.WildTornado?.tick(dt,{P,mobs,elapsed,weather,WORLD,windDirection,move,notify,insideShelter,
+  cover:(o,e)=>naturalCover(o)||lineBlocked(o,e),
+  onCapture:o=>{
+   o.vx=0;o.vy=0;o.stun=Math.max(o.stun||0,3.5);o.windup=0;o.chargeTime=0;
+   if(o===P){interruptRush();resetControls();P.jumpTime=0;P.pounceTime=0;P.fallTime=0;P.dashTime=0;P.flying=false;P.flightAltitude=0;P.jumpHeight=P.groundZ||0;P.hidden=false;notify("竜巻に巻き込まれた！");shake=Math.max(shake,3);try{navigator.vibrate?.(120)}catch{}}
+  },
+  onLand:(o,damage)=>{
+   o.hp=Math.max(0,o.hp-damage);hurtVoice(o,damage);o.stun=Math.max(o.stun||0,.55);
+   label(o.x,o.y-35,"落下 -"+damage,"#ffb394");playEffect("impact",{volume:o===P?.52:.22});
+   if(o===P){shake=Math.max(shake,4);if(o.hp<=0)o.deathReason="竜巻の落下";}
+   else if(o.hp<=0&&species[o.type]&&!o.squadIndividualId)carcasses.push(animalRemains(o));
+  }});
+ if(P.hp<=0){beginDeath();return;}
  window.WildSevereWeather?.tick(dt,{P,mobs,elapsed,weather,windDirection,move,insideShelter,
   cover:(o,g)=>naturalCover(o)||(!o.flying&&lineBlocked(o,{x:o.x-g.x*95,y:o.y-g.y*95}))});
  window.WildDisaster?.tick?.(dt,{P,mobs,elapsed,mode,notify,collides,WORLD,roadsX,roadsY,buildings,riverAxis,canalAxis,weather,
@@ -8785,7 +8799,7 @@ function update(dt){
   P.ghostPossessedUntil=Math.max(0,P.ghostPossessedUntil-dt);
   if(P.ghostPossessedUntil===0){resetControls();notify("霊が離れた。操作を取り戻した");}
  }
- const a=P.stun>0||P._ufoAbducting?{x:0,y:0}:getAxes(),sneaking=keys.has("c")||keys.has("control");
+ const a=P.stun>0||P._ufoAbducting||window.WildTornado?.captured(P)?{x:0,y:0}:getAxes(),sneaking=keys.has("c")||keys.has("control");
   const boarStartX=P.x,boarStartY=P.y,wasAirborne=wasFalling||P.jumpTime>0||P.pounceTime>0;
   let boarDashActive=false;
   if(P.jumpTime>0){
@@ -8953,6 +8967,7 @@ function update(dt){
    }
    continue;
   }
+  if(window.WildTornado?.captured(m))continue;
   // Advance visual strikes before feeding, interception or far-AI early returns.
   tickSpecialistCombatPose(m,dt);
   if(m.companion){updateCompanion(m,dt);continue;}
@@ -10607,6 +10622,7 @@ function drawWorldEnd2D(o){
  ctx.restore();
 }
 function drawCreature(o,isPlayer){
+ const tornadoLift=window.WildTornado?.lift(o)||0;
  if(!isPlayer&&o.hitRecoilUntil>elapsed&&Number.isFinite(o.hitBearing)){
   const kick=Math.sin(Math.PI*clamp((o.hitRecoilUntil-elapsed)/.16,0,1))*Math.min(5,o.r*.22);
   o={...o,x:o.x+Math.cos(o.hitBearing)*kick,y:o.y+Math.sin(o.hitBearing)*kick};
@@ -10656,6 +10672,7 @@ function drawCreature(o,isPlayer){
  if(isPlayer&&P.jumpHeight>baseZ)lift2D(P.jumpHeight-baseZ);
  if(isPlayer&&P.frogHopLift>0)lift2D(P.frogHopLift);
  if(!isPlayer&&(o.evadeHeight||0)>0)lift2D(o.evadeHeight);
+ if(tornadoLift>0)lift2D(tornadoLift);
  if(!isPlayer&&o.type==="frog"&&(o.wetLeapLift||0)>0)lift2D(o.wetLeapLift);
  // A grounded ring shows where the frog actually landed; fade independent of
  // body pose so the water escape has readable feedback in Canvas2D.
@@ -11542,6 +11559,7 @@ function drawScene(){
    ctx.translate(pos.x,pos.y);ctx.transform(VIEW.a,VIEW.b,VIEW.c,VIEW.d,0,0);ctx.translate(-P.x,-P.y);drawCreature(P,true);
   });
   window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
+  window.WildTornado?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed});
   drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
   if(mode==="play"&&P)window.WildPackTactics?.draw?.(ctx,project(P.x,P.y),dpr,elapsed);
  }else if(deathSharePending){
@@ -12853,7 +12871,7 @@ function debugCaseList(){
  for(const y of [20,50,100,200,300])add("世界時計・季節","year:"+y,"世界"+y+"年へ");
  for(const [m,label] of [[1,"冬"],[4,"春"],[7,"夏"],[10,"秋"]])add("世界時計・季節","season:"+m,label+"へ進める");
  for(const [id,label] of Object.entries({CLEAR:"晴",CLOUDY:"曇",RAIN:"雨",THUNDER:"雷雨",WIND:"強風",FOG:"霧",SNOW:"雪・凍結",auto:"自動"}))add("天候・災害","weather:"+id,label);
- for(const [id,label] of Object.entries({lightning:"落雷（予兆→着弾）",quake:"地震・倒木",flood:"洪水・冠水",fire:"山火事",clear:"進行中の災害を解除"}))add("天候・災害","disaster:"+id,label);
+ for(const [id,label] of Object.entries({lightning:"落雷（予兆→着弾）",tornado:"竜巻（吸引・巻き上げ・落下）",quake:"地震・倒木",flood:"洪水・冠水",fire:"山火事",clear:"進行中の災害を解除"}))add("天候・災害","disaster:"+id,label);
  for(const [id,label] of Object.entries({ufo:"UFO接近と拉致",ghost:"憑依霊をランダムに呼ぶ",resetUFO:"UFO退去",resetGhost:"亡霊消去"}))add("異常存在","anomaly:"+id,label);
  for(const [id,[name]] of Object.entries(window.WildApparitions?.specs||{}))add("異常存在","anomaly:ghost-"+id,name);
  for(const [id,label] of Object.entries({pack:"群れ生成",prey:"獲物生成",food:"食草生成",corpse:"死骸・腐敗・骨化",migration:"生態圧・地域移住",alert:"動物を警戒させる",flee:"動物を逃走させる",rest:"動物を休息させる",feed:"動物を採食させる",injure:"動物を負傷させる"}))add("動物・生態","ecology:"+id,label);
@@ -12923,7 +12941,8 @@ function debugRunCase(id){
   return window.WildDebugBridge.setWeather(target)?ok("天候："+(target||"自動")):no("設定できない天候です");
  }
  if(group==="disaster"){
-  if(key==="clear")return window.WildDisaster?.debugClear?.()?ok("進行中の災害と予兆を解除（履歴は保持）"):no("災害を解除できません");
+  if(key==="tornado")return window.WildTornado?.force({P,WORLD,elapsed,windDirection,notify})?ok("竜巻の予兆を発生"):no("竜巻は進行中");
+  if(key==="clear"){window.WildTornado?.clear();return window.WildDisaster?.debugClear?.()?ok("進行中の災害と予兆を解除（履歴は保持）"):no("災害を解除できません");}
   if(key==="lightning"){
    debugWeatherOverride="THUNDER";updateWeather(0);
    lightningStrike={x:clamp(P.x+Math.cos(P.dir)*110,25,WORLD.w-25),
