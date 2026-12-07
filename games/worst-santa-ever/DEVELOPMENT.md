@@ -166,3 +166,7 @@
 ## 2026-12-08 01:58 JST — 0.44: chimney trajectory and finale safeguards
 - Aim ordered gift throws at the actual rooftop chimney rather than the front door; update mission immediately on successful landing. Reject null delivery targets. Exclude dead actors from remaining destruction count and guidance to prevent an impossible finale.
 - Code commit d5a98527d8a6a48f4b183e9a45c619d54fe016fe. Full module syntax and two isolated null-target/dead-target regression checks passed. Browser, touch, trajectory visuals and FPS unverified. Next priority: full route and finale browser regression, then mobile performance. No other games changed.
+
+## 2026-12-08 03:05 JST — 0.45: aim alignment and adaptive mobile cadence
+- Align aiming reticle with current ordered chimney rather than unrelated NPC; suppress it during bullet time and explosive finale. Mobile rendering can run at display cadence when measured frame interval average is below 21ms, otherwise retain approximately 30 FPS cap; bullet-time rendering uses 15ms minimum interval for smoother dodges. Thresholds are provisional tuning, not measured device FPS. Existing simulation, quality scaling and object limits retained.
+- Code commit cdd2edba2b8677ab91419a4ce4d0f5df20f8414d. Full module syntax and three isolated render cadence checks passed. Browser, actual mobile FPS, thermal load, reticle alignment and bullet-time recovery unverified. Next priority: browser/device full route and finale, sustained performance and grab/throw regression. No other game changed.
