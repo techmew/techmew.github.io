@@ -275,7 +275,9 @@ function scheduleLightning(){
  const candidates=[{x:P.x+rnd(-235,235),y:P.y+rnd(-235,235),kind:"ground"}];
  for(const m of mobs)if(m.hp>0&&dist(P,m)<480)candidates.push({x:m.x,y:m.y,kind:"animal"});
  const tree=window.WildStormCover?.target(P,window.WildDisaster?.standingTrees?.()||[]);
- const target=tree&&Math.random()<.55?{x:tree.x,y:tree.y,kind:"tree"}:candidates[Math.floor(Math.random()*candidates.length)];
+ const exposed=P.hp>0&&!insideShelter(P)&&elapsed>=240;
+ const target=exposed&&Math.random()<.24?{x:P.x,y:P.y,kind:"animal"}:
+  tree&&Math.random()<.55?{x:tree.x,y:tree.y,kind:"tree"}:candidates[Math.floor(Math.random()*candidates.length)];
  if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y))return;
  lightningStrike={x:clamp(target.x,24,WORLD.w-24),y:clamp(target.y,24,WORLD.h-24),kind:target.kind,countdown:1.65,afterglow:0};
  notify("落雷予兆！ 地面の光から離れろ",1.8);
@@ -328,17 +330,7 @@ function drawLightning(){
  ctx.save();ctx.lineWidth=3;ctx.strokeStyle=e.countdown>0?"#ffe47a":"#e6f7ff";
  ctx.fillStyle=e.countdown>0?"rgba(255,201,62,.24)":"rgba(230,247,255,.35)";
  const radius=65*cameraZoom;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,TWO);ctx.fill();ctx.stroke();
- if(e.countdown<=0&&e.afterglow>.4){
-  ctx.save();ctx.globalAlpha=Math.min(1,(e.afterglow-.4)*5);ctx.lineJoin="round";ctx.beginPath();
-  const top=Math.min(-20,p.y-150);
-  for(let i=0;i<=8;i++){
-   const y=top+(p.y-top)*i/8,x=p.x+(i===8?0:Math.sin(e.x*.1+i*11)*(20+i));
-   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-   if(i===4){ctx.lineTo(x+32,y-16);ctx.lineTo(x+48,y-46);ctx.moveTo(x,y);}
-  }
-  ctx.strokeStyle="#8cb7ff";ctx.lineWidth=7;ctx.stroke();
-  ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.stroke();ctx.restore();
- }
+ window.WildSevereWeather?.lightningColumn?.(ctx,p,e,cameraZoom);
  ctx.textAlign="center";ctx.font="bold 13px sans-serif";ctx.fillStyle="#fff4c7";
  localizedCanvasText(ctx,"fillText",e.countdown>0?"落雷予兆！ 逃げろ":"落雷！",p.x,p.y-radius-12);ctx.restore();
 }
@@ -8611,6 +8603,8 @@ function update(dt){
  const phase=elapsed%85;const hr=(6+Math.floor(phase/85*24))%24;
  updateWeather(dt);
  updateLightning(dt);
+ window.WildSevereWeather?.tick(dt,{P,mobs,elapsed,weather,windDirection,move,insideShelter,
+  cover:(o,g)=>naturalCover(o)||(!o.flying&&lineBlocked(o,{x:o.x-g.x*95,y:o.y-g.y*95}))});
  window.WildDisaster?.tick?.(dt,{P,mobs,elapsed,mode,notify,collides,WORLD,roadsX,roadsY,buildings,riverAxis,canalAxis,weather,
   onTreeImpact:tree=>{if(dist(P,tree)<650){playEffect("impact",{volume:.18,rate:.72});try{navigator.vibrate?.(65)}catch{}}},
   onQuake:()=>{try{navigator.vibrate?.([65,55,90,85,45])}catch{}},
@@ -11547,6 +11541,7 @@ function drawScene(){
   if(mode==="play"&&P)window.WildDodgeCounter?.draw(ctx,P,elapsed,projectGroundLabel,pos=>{
    ctx.translate(pos.x,pos.y);ctx.transform(VIEW.a,VIEW.b,VIEW.c,VIEW.d,0,0);ctx.translate(-P.x,-P.y);drawCreature(P,true);
   });
+  window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
   drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
   if(mode==="play"&&P)window.WildPackTactics?.draw?.(ctx,project(P.x,P.y),dpr,elapsed);
  }else if(deathSharePending){
