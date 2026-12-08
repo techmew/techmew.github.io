@@ -382,3 +382,9 @@
 
 ## 2026-12-08 JST — 1.00: free-roam checkpoint race
 - Add six ordered gold checkpoints, 65-second challenge, timed reward, minimap target, race cooldown and two trophies (29 total). Free mode only; cancels on dismount and does not interfere with explosive Santa's ending. Add result count and protect result display from screenshot generation failure. 126 synthetic reward/geometry checks pass; both scripts parse. Code 40b671b3742b780704621d61c1596c984ef107a3. Remote source verified. Subjective development completion 94%; version 1.00 is not a release certification. User performs mobile gameplay testing; race/vehicle visuals and actual Pages deployment remain independently unverified.
+
+## 2026-12-08 JST — 1.01: expanded event and challenge systems
+- Six new chaos events: gift meteors with visible landing warnings, slippery streets, turbo festival, magnetic traffic, destruction jackpot and twin giant snowmen. 36 events total. Five additional side challenges (circuit, police evasion, special attacks, event encounters and enemy swings), 22 total. Add 36-event collection trophy. 207 synthetic meteor-height/catalog checks and script parsing pass. Code 7d686dd88bcda824ddf5c7ed87c6b2308398977b.
+
+## 2026-12-08 JST — 1.02: exploration and hidden gifts
+- Free-mode treasure hunt, up to eight hidden golden gifts across four quadrants, four randomized anchor layouts, proximity hints on radar, health/supply and scoring rewards, completion bonus and three trophies. Preserve ordered deliveries and rampage ending, disable collection during rampage. Add two result titles and persistent exploration statistics. 432 synthetic placement/reward/collection checks and script parsing pass. Code 9f6b3a4bc6989a3e12367541d089dcbfa6c34abb. Remote source verified. Development estimate 95% (subjective, not release certification); smartphone gameplay tested by user, not independently verified here; Pages deployment unverified.
