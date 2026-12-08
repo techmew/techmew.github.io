@@ -357,3 +357,10 @@
 ## v0.92 — Vehicle combat
 - Earliest swept cannon impacts against buildings, props, police and event objects; projectile lifetime increased from 0.65 to 0.85 seconds; owner exclusion; helicopter bomb rotation and interpolated ground impact; ground police damage and blast effects.
 - Code commit d50156190ee635fb7ade3f7d1e451df1aa15024a. Syntax and 10,012 synthetic geometry checks passed. Browser gameplay, mobile FPS and Pages deployment unverified. Estimated completion 82%.
+
+## 2026-12-08 JST — 0.93: expanded chaos and rampage
+- Add six combined events: snowball bowling, alien traffic jam, Santa battle, reindeer rodeo, snowman roadblock and explosive gift festival. 30 total events, with bounded existing spawn helpers. Expand free-mode side jobs from 11 to 17 (swings, drifting, rams, knockbacks, mounted weapons and attacks). Add 25/50/75% destruction milestones and bonuses in explosive Santa; display remaining/initial targets. Preserve original delivery order and ending conditions.
+- Code abce275621eaa42b52bc74fd5899dd2c263e7274. Both scripts parse; 31,631 synthetic progression and event wiring checks pass. Remote source verified through v0.94.
+
+## 2026-12-08 JST — 0.94: career and replay value
+- Add 20 persistent local trophies, cumulative career counters, 30-event collection, seven result-title categories and detailed round stats. Track newly unlocked trophies on completed rounds; no changes to score from awards. Preserve existing records and share functions. 100 synthetic round accumulation checks, award completion and storage normalization checks pass; both scripts parse. Code 43765fa26f53597ba1687e40281e3dea2622078e. Remote source verified. Development completion estimate 86% (subjective, reflecting expanded content; not device QA). User performs smartphone playtesting; visual/gameplay and Pages deployment not independently verified by this development run.
