@@ -209,3 +209,7 @@
 ## 2026-12-08 JST — 0.55: official title rename
 - User selected 暴走聖夜 夜露死苦 〜サンタ、もう帰れ〜, with English CHRISTMAS RAMPAGE: GO HOME, SANTA!; retain Japanese brand logo even in default English mode. Replace title screen text with responsive red/gold, skewed impact typography and explosive decorative CSS; update browser title, Open Graph, results, share text, hashtags, screenshot labels, and export filenames. Preserve public URL, saved data keys, free access and gameplay. No external image/font dependency added.
 - Code commit 4323e3e978ae06beb6df638b90d52a63bd70f998. Module and bootstrap syntax compiled; title constant/localization and branding checks passed. Remote blob verified. Actual browser rendering, mobile landscape/portrait fit, social preview and Web Share unverified. Next: mobile visual and startup regression. Only target game modified.
+
+## 2026-12-08 JST — 0.56: title localization
+- English mode now renders CHRISTMAS / RAMPAGE / GO HOME, SANTA! in the main logo, with responsive impact typography; Japanese mode retains the Japanese logo. Default HTML tab title and social preview now use English; language switch updates tab title. Preserve URL, game mechanics, save keys and free access.
+- Code commit ff0513619dc2bb7fd25622115f42d55cc48381db. Module/bootstrap syntax and two isolated title DOM generation tests passed (English/Japanese). Remote code verified. Actual browser/mobile rendering and Pages deployment not verified. Next: mobile layout and boot regression. Only target game modified.
