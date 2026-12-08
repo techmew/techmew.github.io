@@ -432,3 +432,7 @@
 
 ## 2026-12-09 04:55 JST — 1.15: wish effect stability
 - Prevent duplicate shock from thunder-road visual helper; retain explicit stronger shock. Guard vehicle grant to one successful spawn per wish using per-activation state, without mutating catalog. Both scripts parse; isolated thunder test verifies one shock moving and zero stationary. Vehicle guard inspected, not runtime tested. Commit a0cda386f1cb2b2b2b5d0577a4109e5ae61ab3e5. Remote verified: true. Browser/mobile, FPS, full rampage and deployment unverified. Next: real wish-to-rampage regression.
+
+## 2026-12-09 05:56 JST — 1.16: dragon farewell subtitles
+- Fix granted-wish dialogue disappearing because the dragon is marked dead before its farewell. Permit only explicitly flagged wish farewell subtitles until the existing speech timeout; hide during pause, wish menu, bullet time and death. No change to combat or wish probabilities.
+- Game commit: 00acaade9c96cc91deaf25cea2d108238a979a0e. Both scripts parse; 65 isolated visibility cases passed. Remote source verified: true. Browser, mobile, audio, FPS, rampage and deployment unverified. Next: full wish-to-rampage playthrough and touch regression.
