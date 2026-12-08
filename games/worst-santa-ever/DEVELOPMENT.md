@@ -436,3 +436,7 @@
 ## 2026-12-09 05:56 JST — 1.16: dragon farewell subtitles
 - Fix granted-wish dialogue disappearing because the dragon is marked dead before its farewell. Permit only explicitly flagged wish farewell subtitles until the existing speech timeout; hide during pause, wish menu, bullet time and death. No change to combat or wish probabilities.
 - Game commit: 00acaade9c96cc91deaf25cea2d108238a979a0e. Both scripts parse; 65 isolated visibility cases passed. Remote source verified: true. Browser, mobile, audio, FPS, rampage and deployment unverified. Next: full wish-to-rampage playthrough and touch regression.
+
+## 2026-12-09 07:04 JST — 1.17: retry blocked wish vehicle delivery
+- Vehicle wishes previously failed for the entire duration when initial parking was blocked (30s interval equals wish duration). Retry every 0.75 simulation seconds until successful or expired; preserve one-vehicle guard and normal interval after success. No new controls.
+- Game commit: 8069d800ea03ddb67f60ce42676cf6a3ac3aff60. Both inline scripts parsed; isolated blocked/blocked/success, duplicate suppression and expiry scheduler test passed. Remote source verified: true. Browser, actual parking geometry, smartphone, FPS, deployment and full rampage unverified. Next: full wish-to-rampage playthrough.
