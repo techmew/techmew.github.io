@@ -407,3 +407,7 @@
 ## 2026-12-08 22:59 JST — 1.08: rampage completion fix
 - Address user report of endless destruction mode: snapshot unique living destructible targets, exclude permanent dragon weapon, show exact remaining count and percentage, guide to held/thrown targets too. Last 12 targets can be aimed at automatically using gift attack within 24 units; direct damage resolves held, mounted, airborne and out-of-bounds target states. No timer or automatic victory; actual destruction or HP zero remains the ending condition. Existing no-respawn policy retained.
 - Code 4b362f7e196a6ab60500613a47891b9f3eda3ad2. Both scripts parse; mocked targeting, held house, mounted sleigh, thrown crate cleanup and zero remaining checks passed. Remote code verified. Actual mobile full rampage playthrough, rendering/FPS, Pages deployment and other input regressions unverified. Next priority: full rampage clear and mobile input regression. Completion percentage not increased without real playtest.
+
+## 2026-12-08 JST — 1.09: final rampage targeting
+- Remove 24-unit range cap for last 12 destructible targets so distant targets can be hit with gift attacks. Actual destruction remains required; no automatic victory.
+- Code commit: afc2bb1829895ae768ea8697c07beac826515dc2. Isolated targeting model test passed for opposite map corners and broken target exclusion. Remote source verified: true. Full syntax, browser, mobile and Pages deployment unverified. Next: full rampage playthrough and input regression.
