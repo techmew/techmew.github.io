@@ -182,3 +182,7 @@
 ## 2026-12-08 06:01 JST — 0.48: delivery recovery and snow CPU budget
 - Prevent gift depletion from blocking ordered delivery: grant one emergency gift within five units of current destination when stock is empty and no parcel or dunk is active. Preserve normal sleigh refills. Skip snow geometry updates during bullet time; under mobile load (average frame interval above 30ms), update every fourth frame instead of every second. Threshold and refill distance are provisional.
 - Code commit 862be9fb555e483f4f3317630fd53ef893e5e24a. Module syntax and five isolated reserve checks passed. Browser, touch, actual FPS, visual snow cadence and full route/finale remain unverified. Next priority: browser full route and finale, sustained mobile performance. Only target game modified.
+
+## 2026-12-08 13:00 JST — 0.49: touch capture lifecycle
+- Reset action and joystick pointer ownership and release captures on pause, reset and bullet-time transitions; clear pending context choice, camera pointers and held styling. Reject joystick/context presses outside active gameplay and reject a second joystick pointer. Existing kick timing retained.
+- Code commit 184047b92fda45cc39d6b3a3b3a6c63aa97102f6. Full module syntax compilation and isolated reset-state test passed; remote code blob verified. Browser/device pointer capture behavior, gamepad, full route/finale and FPS unverified. Next: browser touch regression including pause/resume and bullet-time, sustained performance. Only target game changed.
