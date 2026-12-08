@@ -364,3 +364,9 @@
 
 ## 2026-12-08 JST — 0.94: career and replay value
 - Add 20 persistent local trophies, cumulative career counters, 30-event collection, seven result-title categories and detailed round stats. Track newly unlocked trophies on completed rounds; no changes to score from awards. Preserve existing records and share functions. 100 synthetic round accumulation checks, award completion and storage normalization checks pass; both scripts parse. Code 43765fa26f53597ba1687e40281e3dea2622078e. Remote source verified. Development completion estimate 86% (subjective, reflecting expanded content; not device QA). User performs smartphone playtesting; visual/gameplay and Pages deployment not independently verified by this development run.
+
+## 2026-12-08 JST — 0.95: expanded superpowers and collection
+- Six distinct powers (pinball, frost, firecracker, turbo, healer and jackhammer), 26 total including rare God Santa. Add persistent power discoveries, event/power encyclopedia and three collection trophies (23 total); preserve old career data. Both scripts parse; 26 cumulative collection checks pass. Code b37da91660f19c68594d99f636620f9bd5cca3ae.
+
+## 2026-12-08 JST — 0.96: explosive Santa expansion
+- Destruction charges a 100-point overdrive meter; seven-second surge improves blast radius, force, movement and aura, with 15 HP recovery. Charged gifts produce stronger explosions and a second blast at high charge. Add explosive landing and four-direction special attack (existing keyboard/gamepad special input); preserve vehicle-specific abilities and existing mobile buttons. 2,262 synthetic gauge/blast parameter checks pass; both scripts parse; remote source verified. Code dd1937ba88e1fcd1cde39238dd0fac3906b57b18. Subjective development completion 89%, not a QA metric. Smartphone playtesting by user; actual rendering and Pages deployment not independently verified.
