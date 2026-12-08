@@ -429,3 +429,6 @@
 
 ## 2026-12-09 02:59 JST — 1.14: interactive thunder road
 - Dragon thunder-road wish previously produced only a visual bolt. Add bounded shock damage/knockback and sound ahead of moving Santa, retaining existing effect cap and pulse interval. Commit b08cce2b04fe7d457eb97f20f9df1479e889583c. Both inline scripts parse; isolated moving/stationary and map-edge test passed. Remote source verified: true. Browser/mobile, sound, FPS and deployment unverified. Next: real wish-to-rampage playthrough and mobile controls.
+
+## 2026-12-09 04:55 JST — 1.15: wish effect stability
+- Prevent duplicate shock from thunder-road visual helper; retain explicit stronger shock. Guard vehicle grant to one successful spawn per wish using per-activation state, without mutating catalog. Both scripts parse; isolated thunder test verifies one shock moving and zero stationary. Vehicle guard inspected, not runtime tested. Commit a0cda386f1cb2b2b2b5d0577a4109e5ae61ab3e5. Remote verified: true. Browser/mobile, FPS, full rampage and deployment unverified. Next: real wish-to-rampage regression.
