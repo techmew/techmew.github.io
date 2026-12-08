@@ -345,3 +345,7 @@
 ## 2026-12-08 JST — 0.89: escalating combo feedback
 - Add five combo feedback tiers at 5, 10, 25, 50 and 100 hits with escalating colors, milestone sound effects and highlight priority. Replace per-hit combo audio spam with milestone-only sounds. Add short HUD entrance pulse with reduced-motion opt-out. Preserve damage, combo count/expiry, scoring, controls, 100 swing variants, object counts and camera settings.
 - Code commit 7596ac449b850b7a96220e0a990311c6230a0dce. Both inline scripts pass syntax parsing; 27 deterministic combo boundary, crossing and expiry tests pass. Remote source verified. Actual browser visual/audio behavior, device FPS and Pages deployment are unverified. Estimated overall completion 82% pending runtime validation.
+
+## 2026-12-08 20:02 JST — 0.90: highlight refresh fix
+- Fix stale maximum highlight priority blocking subsequent lower-priority events after a successful capture. Retain maximum priority only while a request is pending; preserve existing capture cooldowns and load limits. No gameplay or control changes.
+- Code commit 154df12f9eae7150c49ba4a68067bf05c8931bfa. Both scripts parse; five isolated request and cooldown checks passed. Remote code verified. Browser rendering, mobile FPS, actual screenshot sharing and Pages deployment unverified. Estimated completion 82%, unchanged. Next: browser/mobile regression and performance validation.
