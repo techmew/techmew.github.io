@@ -2235,7 +2235,7 @@ function stopAmbience(){
  const {src,gain}=ambient;ambient=null;
  try{const ctx=audioCtx;gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setTargetAtTime(.0001,ctx.currentTime,.10);src.stop(ctx.currentTime+.42)}catch(e){}
 }
-function showScreen(mo){if(mo!=='race'){resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;human.root.position.y=.13;}if(mo!=='beasts')releaseCatalogPreview();if(mo!=='race'){if(ceremonyStage)endCeremonyStage();stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause()}mode=mo;document.body.classList.remove('menu-mode','race-mode','custom-mode','train-mode','beasts-mode');document.body.classList.add(mo+'-mode');['menu','custom','train','beasts'].forEach(x=>$(x+'Screen').classList.toggle('active',x===mo));$('bottomNav').classList.toggle('gone',mo==='race');document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===mo));$('raceHUD').style.display=mo==='race'?'flex':'none';$('raceControls').style.display=mo==='race'?'block':'none';$('resultOverlay').style.display='none';if(mo!=='race'){$('countdown').style.display='none';human.root.position.z=0;opponent.root.position.z=0;human.root.position.x=humanX;opponent.root.position.x=animalX;human.root.rotation.y=0;opponent.root.rotation.y=0;$('raceMsg').style.display='none';$('raceBanner').textContent='';}else {$('raceBanner').textContent='100m走'}if(mo==='train'){motionPreviewStart=sceneTime;renderTraining();const screen=$('trainScreen');screen.classList.remove('train-preview-only');const preview=screen.querySelector('.panelHead button[aria-expanded]');if(preview){preview.textContent='3D確認';preview.setAttribute('aria-expanded','false');}}if(mo==='custom'){$('customScreen').classList.remove('previewOnly');studioShowFull=false;camSpin=0;renderCustom();}if(mo==='beasts')renderBeasts();refreshMenu()}
+function showScreen(mo){if(mo!=='race'){resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;human.root.position.y=.13;}if(mo!=='beasts')releaseCatalogPreview();if(mo!=='race'){if(ceremonyStage)endCeremonyStage();clearResultSession();stopAmbience();if(voiceStopTimer){clearTimeout(voiceStopTimer);voiceStopTimer=null}for(const player of Object.values(loadedCalls))if(!player.paused)player.pause()}mode=mo;document.body.classList.remove('menu-mode','race-mode','custom-mode','train-mode','beasts-mode');document.body.classList.add(mo+'-mode');['menu','custom','train','beasts'].forEach(x=>$(x+'Screen').classList.toggle('active',x===mo));$('bottomNav').classList.toggle('gone',mo==='race');document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle('active',b.dataset.screen===mo));$('raceHUD').style.display=mo==='race'?'flex':'none';$('raceControls').style.display=mo==='race'?'block':'none';$('resultOverlay').style.display='none';if(mo!=='race'){$('countdown').style.display='none';human.root.position.z=0;opponent.root.position.z=0;human.root.position.x=humanX;opponent.root.position.x=animalX;human.root.rotation.y=0;opponent.root.rotation.y=0;$('raceMsg').style.display='none';$('raceBanner').textContent='';}else {$('raceBanner').textContent='100m走'}if(mo==='train'){motionPreviewStart=sceneTime;renderTraining();const screen=$('trainScreen');screen.classList.remove('train-preview-only');const preview=screen.querySelector('.panelHead button[aria-expanded]');if(preview){preview.textContent='3D確認';preview.setAttribute('aria-expanded','false');}}if(mo==='custom'){$('customScreen').classList.remove('previewOnly');studioShowFull=false;camSpin=0;renderCustom();}if(mo==='beasts')renderBeasts();refreshMenu()}
 const cost=(id)=>{const level=save.stats[id]||1;return Math.round(40+12*(level-1)+2.6*Math.pow(level-1,2))};
 const unlocked=(i)=>!!animals[i]&&(animals[i].id==='giraffe'||animals[i].group==='怪獣'||i===0||i<=save.unlockedStage||save.won.includes(animals[i-1].id));
 // Opponent-specific race briefing uses the same pace profiles as the physics.
@@ -2634,6 +2634,42 @@ function showNotice(s,seconds){$('raceMsg').textContent=s;$('raceMsg').style.dis
 
 let racePicture=null,resultText='',lastResultWon=false;
 let raceShareBlob=null,raceShareCanvas=null,manualXSharePrepared=false;
+// Result operations belong to a single race, not to persistent DOM buttons.
+// A native share sheet may remain pending after the player starts another race.
+let resultOperation=null;
+function resetResultOperations(){
+ resultOperation=null;
+ for(const id of ['downloadRace','shareRace','recaptureRace']){
+  const button=$(id);if(button)button.disabled=false;
+ }
+ const share=$('shareRace'),recapture=$('recaptureRace');
+ if(share)share.textContent='写真と結果をXで共有';
+ if(recapture)recapture.textContent='3D写真を再撮影';
+}
+function beginResultOperation(id){
+ if(mode!=='race'||race?.phase!=='results'||resultOperation)return null;
+ const token={race,id};resultOperation=token;
+ for(const key of ['downloadRace','shareRace','recaptureRace']){
+  const button=$(key);if(button)button.disabled=true;
+ }
+ return token;
+}
+function resultOperationCurrent(token){
+ return !!token&&resultOperation===token&&race===token.race&&mode==='race'&&race?.phase==='results';
+}
+function finishResultOperation(token){
+ if(resultOperation!==token)return;
+ resultOperation=null;
+ for(const id of ['downloadRace','shareRace','recaptureRace']){
+  const button=$(id);if(button)button.disabled=false;
+ }
+ const recapture=$('recaptureRace');if(recapture)recapture.textContent='3D写真を再撮影';
+}
+function clearResultSession(){
+ resetResultOperations();
+ racePicture=null;raceShareCanvas=null;raceShareBlob=null;manualXSharePrepared=false;
+ releasePodiumPreview();
+}
 function cacheRaceSharePhoto(canvas){
  raceShareCanvas=canvas;raceShareBlob=null;manualXSharePrepared=false;
  const button=$('shareRace');if(button)button.textContent='写真と結果をXで共有';
@@ -4001,7 +4037,7 @@ function finishRace(){
   }
   return;
  }
- r.phase='results';resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;human.root.position.y=.13;$('countdown').style.display='none';$('raceControls').style.display='none';$('raceHUD').style.display='none';
+ r.phase='results';clearResultSession();resetHitFx();human.skeleton.rotation.set(0,0,0);human.skeleton.position.y=0;human.root.position.y=.13;$('countdown').style.display='none';$('raceControls').style.display='none';$('raceHUD').style.display='none';
  const completed=Number.isFinite(r.hFinish);
  // An opponent still running has eFinish=null; numeric comparison with null
  // incorrectly treated it as zero and marked a first-place human as defeated.
@@ -4603,12 +4639,9 @@ async function raceImageBlob(){
  return null;
 }
 async function saveRacePhoto(){
- const resultRace=race;
- const current=()=>mode==='race'&&race===resultRace&&race?.phase==='results';
- if(!current())return false;
- const button=$('downloadRace');
- if(button.disabled||recaptureBusy||$('shareRace').disabled)return false;
- button.disabled=true;
+ const token=beginResultOperation('downloadRace');
+ if(!token)return false;
+ const current=()=>resultOperationCurrent(token);
  try{
   const photo=racePicture;
   const blob=await raceImageBlob();
@@ -4642,18 +4675,17 @@ async function saveRacePhoto(){
   if(err?.name!=='AbortError')console.warn('3D photo download failed',err);
   $('shareHelp').textContent=err?.name==='AbortError'?'保存をキャンセルしました。':'写真を保存できません。再撮影してからお試しください。';
   return false;
- }finally{button.disabled=false}
+ }finally{finishResultOperation(token)}
 }
 $('downloadRace')?.addEventListener('click',()=>{void saveRacePhoto()});
 // Recover from a blank WebGL result without replaying the entire race.
 // Rebuilds the customized human and the opponent from the finished race.
-let recaptureBusy=false;
 async function recaptureRacePhoto(){
- if(recaptureBusy||mode!=='race'||race?.phase!=='results'||$('downloadRace').disabled||$('shareRace').disabled)return false;
+ if(resultOperation||mode!=='race'||race?.phase!=='results')return false;
  if(webglUnavailable){$('shareHelp').textContent='3D描画の復旧待ちです。復旧後に再撮影してください。';return false}
- const resultRace=race;
- const isCurrent=()=>mode==='race'&&race===resultRace&&race.phase==='results';
- recaptureBusy=true;
+ const token=beginResultOperation('recaptureRace');
+ if(!token)return false;
+ const isCurrent=()=>resultOperationCurrent(token);
  // A failed recapture must never destroy the previously validated 3D photograph.
  // Keep its actual canvas pixels available for download and X sharing.
  const previousPhoto=racePicture;
@@ -4702,22 +4734,21 @@ async function recaptureRacePhoto(){
    }
    $('shareHelp').textContent='再撮影できませんでした。前の3D写真は保存・共有できます。';
   }
-  recaptureBusy=false;button.disabled=false;button.textContent='3D写真を再撮影';
+  finishResultOperation(token);
  }
 }
 $('recaptureRace')?.addEventListener('click',recaptureRacePhoto);
 $('shareRace')?.addEventListener('click',async()=>{
- const resultRace=race;
- const current=()=>mode==='race'&&race===resultRace&&race?.phase==='results';
- if(!current())return;
+ if(mode!=='race'||race?.phase!=='results'||resultOperation)return;
  const button=$('shareRace'),msg=raceCaption()+' '+raceUrl;
- if(button.disabled||recaptureBusy||$('downloadRace').disabled)return;
  // An X web-intent cannot attach files. Never silently post text-only.
  if(manualXSharePrepared){
   window.location.assign('https://twitter.com/intent/tweet?text='+encodeURIComponent(msg));
   return;
  }
- button.disabled=true;
+ const token=beginResultOperation('shareRace');
+ if(!token)return;
+ const current=()=>resultOperationCurrent(token);
  try{
   // Already-encoded image allows native share within the original tap gesture.
   const cachedPhoto=racePicture;
@@ -4759,7 +4790,9 @@ $('shareRace')?.addEventListener('click',async()=>{
   manualXSharePrepared=true;
   button.textContent='Xを開く（写真を添付）';
   $('shareHelp').textContent='写真の保存を開始しました。保存を確認してからXを開き、画像アイコンで3D写真を添付してください。';
- }finally{button.disabled=false}
+ }catch(err){
+  if(current()&&err?.name!=='AbortError')$('shareHelp').textContent='共有に失敗しました。再試行してください。';
+ }finally{finishResultOperation(token)}
 });
 $('audioBtn').addEventListener('click',()=>{sfx=!sfx;$('audioBtn').textContent=sfx?'♪':'×';if(!sfx){stopAmbience();for(const player of Object.values(loadedCalls))player.pause()}else if(mode==='race'&&race?.phase==='running')startAmbience()});$('fullBtn').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})});
 function keyFoot(code){return code==='KeyA'||code==='ArrowLeft'?'L':code==='KeyD'||code==='ArrowRight'?'R':null}
