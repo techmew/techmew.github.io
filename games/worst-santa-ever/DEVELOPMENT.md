@@ -197,3 +197,7 @@
 
 ## 2026-12-08 13:58 JST — 0.52: giant dragon interaction reliability
 - Grab range now measures all 17 animated body segments in world coordinates instead of only the head/root, retaining the threefold size and tail grip. Avoid overlapping protest speech and slow subtitle replacement to 1.35 seconds. Code commit 17a83c62318dfdedf7f97b0ed4c89e0e77880a67. Module syntax and two isolated distance/height tests passed. Browser/mobile, voice and performance remain unverified. Next: full delivery/boss playthrough and remaining event object grabs.
+
+## 2026-12-08 JST — 0.53: loading regression hotfix
+- User reported game stuck on Loading 3D. v0.52 constructed `new T.Vector3()` before the asynchronous Three.js import, throwing a TypeError before startup catch. Initialize the scratch vector lazily inside dragonGrabDistance. Preserve all dragon size, glow, speech, grip and body collision changes. Add an independent startup error/rejection/20-second timeout screen with cache-busting retry. Synchronize visible version labels.
+- Code commit 9758f525a8bc8a3142f1577a136974a25482cc90. Reproduced the exact pre-import TypeError by executing the old module prefix with stub DOM; patched prefix ran successfully to the import boundary. Module and classic guard syntax compiled. Remote code verified. Actual browser WebGL/CDN load and mobile play remain unverified. Next priority: real startup and first-round browser/device regression before adding features. Only target game modified.
