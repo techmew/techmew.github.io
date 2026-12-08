@@ -205,3 +205,7 @@
 ## 2026-12-08 16:01 JST — 0.54: startup resilience
 - Add pinned Three.js 0.160.1 alternate CDN with 7.5-second timeout per attempt; retain boot error/retry screen. Disable hardware antialias on coarse-pointer devices to reduce initial GPU load (visual tradeoff, not measured). Preserve gameplay and dragon changes.
 - Code commit 18d011cbdeb5974adfd479e1b8b47f2463265666. Module syntax passed; injected importer tests passed for primary rejection, primary timeout, and both sources failing. Remote blob verified. Real browser WebGL, actual CDN reachability, mobile FPS and playthrough remain unverified. Next: real browser startup and touch regression, tune mobile visual quality. Only target game modified.
+
+## 2026-12-08 JST — 0.55: official title rename
+- User selected 暴走聖夜 夜露死苦 〜サンタ、もう帰れ〜, with English CHRISTMAS RAMPAGE: GO HOME, SANTA!; retain Japanese brand logo even in default English mode. Replace title screen text with responsive red/gold, skewed impact typography and explosive decorative CSS; update browser title, Open Graph, results, share text, hashtags, screenshot labels, and export filenames. Preserve public URL, saved data keys, free access and gameplay. No external image/font dependency added.
+- Code commit 4323e3e978ae06beb6df638b90d52a63bd70f998. Module and bootstrap syntax compiled; title constant/localization and branding checks passed. Remote blob verified. Actual browser rendering, mobile landscape/portrait fit, social preview and Web Share unverified. Next: mobile visual and startup regression. Only target game modified.
