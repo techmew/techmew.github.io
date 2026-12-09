@@ -1843,7 +1843,7 @@ function coastPaddleAllowed(x,y,depth=waterDepth(x,y)){return !!window.WildCoast
 function coastPaddleLanding(o){
  const c=window.WildCoast;
  if(!c||c.depth(o.x,o.y)<=0||c.canPaddle(o.x,o.y,waterDepth(o.x,o.y)))return null;
- // A swimmer switched to a land animal, or a later shoreline can put an old continuation beyond the swim limit.
+ // A flooded or altered coast can leave a continued game outside ordinary coastal water.
  const lo=o.r+12,hi=WORLD.w-lo;
  for(const offset of [0,-72,72,-144,144,-216,216,-332,332]){
   const x=clamp(o.x+offset,lo,hi),y=c.shore(x)+34;
@@ -6204,6 +6204,20 @@ function resolveAttack(aerialContact=null){
      syncHUD();saveAuto();
     }
    }
+ }
+ if(!hit){
+  const facing=P.dir+(motion==="hind"&&!P.jumpDive?Math.PI:0);
+  const reach=(P.type==="shoebill"||P.type==="crocodile"?92:P.type==="elephant"?112:P.type==="cat"?48:58)+(step===5?18:0);
+  const amount=Math.max(1,Math.round(P.damage*rainStrength(P.type)*RUSH_POWER[step]*(P.type==="crocodile"?1.18:1)));
+  const sea=window.WildMarine?.strikePlayerTarget(P,elapsed,{facing,reach,arc:["beak","tongue","jaw"].includes(motion)?.82:1.16,damage:amount,lineBlocked});
+  if(sea){
+   const en=window.WildI18n?.locale==="en";
+   const names=en?{fish:"Fish",shark:"Shark",crab:"Giant crab",eel:"Electric moray",whale:"Whale",worm:"Sandworm"}:{fish:"小魚",shark:"サメ",crab:"巨大ガニ",eel:"電撃ウツボ",whale:"クジラ",worm:"サンドウォーム"};
+   label(sea.x,sea.y-34,names[sea.kind]+(sea.killed?(en?" defeated":" 撃破"):" -"+amount),"#ffda93");
+   emitCombatFX("hit",P.type,"melee",sea.x,sea.y,sea.theta,sea.killed?1.25:.86,step,16);
+   blood(sea.x,sea.y,sea.kind==="worm"?"#dcba86":"#b2e4ed",sea.killed?11:6,90);
+   P.lastCombatAt=elapsed;hit=1;
+  }
  }
  if(hit){
   shake=Math.max(shake,P.jumpDive||step===5?6:motion==="beak"||motion==="tongue"?2:4);

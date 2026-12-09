@@ -40,10 +40,10 @@ const props=Object.freeze([
 ].map(Object.freeze));
 const within=(p,x,y)=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h;
 function depth(x,y){if(y<START||y>END||x<0||x>WIDTH||piers.some(p=>within(p,x,y)))return 0;const d=y-shore(x);return d>0?clamp(d/235,.001,1):0;}
-const WADE_LIMIT=.40,SWIM_LIMIT=515,STROKE_DEPTH=.34;
+const WADE_LIMIT=.40,NEARSHORE_BAND=515,STROKE_DEPTH=.34;
 function canPaddle(x,y,total=depth(x,y)){
  const wet=depth(x,y);
- return wet>0&&y-shore(x)<=SWIM_LIMIT&&total<=wet+1e-5;
+ return wet>0&&total<=wet+1e-5;
 }
 function paddleSpeed(type){return type==="dog"||type==="wildDog"||type==="wolf"?.59:type==="cat"||type==="manul"?.47:type==="penguin"||type==="crocodile"?.78:.52;}
 function stroke(actor,time,visit){
@@ -81,16 +81,6 @@ function drawWake(ctx,{P,elapsed,project}){
  });
  ctx.restore();
 }
-function drawSwimBoundary(ctx,X,Y,visible){
- ctx.save();ctx.strokeStyle="#a2dfe8";ctx.lineWidth=1.25;ctx.setLineDash([5,4]);ctx.beginPath();
- for(let x=0;x<WIDTH;x+=STEP){
-  const x2=Math.min(WIDTH,x+STEP),y1=shore(x)+SWIM_LIMIT,y2=shore(x2)+SWIM_LIMIT;
-  if(visible((x+x2)/2,(y1+y2)/2,STEP)&&depth((x+x2)/2,(y1+y2)/2)>0){
-   ctx.moveTo(X(x),Y(y1));ctx.lineTo(X(x2),Y(y2));
-  }
- }
- ctx.stroke();ctx.restore();
-}
 function canWade(x,y,total=depth(x,y)){const wet=depth(x,y);return wet>0&&total<=WADE_LIMIT&&total<=wet+1e-5;}
 function blocked(x,y,r=0){if(y<START-90)return false;return props.some(p=>x>p.x-r*.8&&x<p.x+p.w+r*.8&&y>p.y-r*.8&&y<p.y+p.h+r*.8);}
 function area(x,y){if(y<START)return null;if(piers.some(p=>within(p,x,y)))return "port";const d=depth(x,y);return d>.65?"ocean":d>0?"shallows":"beach";}
@@ -98,7 +88,7 @@ function eachSurface(visit,visible=()=>true){
  for(let x=0;x<WIDTH;x+=STEP){
   const x2=Math.min(WIDTH,x+STEP),a=shore(x),b=shore(x2);
   const sa=Math.max(START,a-sandWidth()),sb=Math.max(START,b-sandWidth());
-  const bounds=[[START,START,sa,sb,era>=40?"#b9a17a":era>=20?"#ada17e":"#a69c79"],[sa,sb,a,b,era>=60?"#e1c99a":"#d9c59a"],[a,b,a+34,b+34,"#7cb7b4"],[a+34,b+34,a+235,b+235,"#397f94"],[a+235,b+235,a+SWIM_LIMIT,b+SWIM_LIMIT,"#306980"],[a+SWIM_LIMIT,b+SWIM_LIMIT,END,END,"#24516b"]];
+  const bounds=[[START,START,sa,sb,era>=40?"#b9a17a":era>=20?"#ada17e":"#a69c79"],[sa,sb,a,b,era>=60?"#e1c99a":"#d9c59a"],[a,b,a+34,b+34,"#7cb7b4"],[a+34,b+34,a+235,b+235,"#397f94"],[a+235,b+235,a+NEARSHORE_BAND,b+NEARSHORE_BAND,"#306980"],[a+NEARSHORE_BAND,b+NEARSHORE_BAND,END,END,"#24516b"]];
   for(const [y0,y1,y2,y3,col] of bounds){
    if(!visible((x+x2)/2,(y0+y1+y2+y3)/4,Math.max(STEP,(y2-y0)/2+120)))continue;
    visit([[x,y0],[x2,y1],[x2,y3],[x,y2]],col,1.2);
@@ -107,14 +97,13 @@ function eachSurface(visit,visible=()=>true){
  for(const p of piers)if(visible(p.x+p.w/2,p.y+p.h/2,Math.max(p.w,p.h)/2+120))
   visit([[p.x,p.y],[p.x+p.w,p.y],[p.x+p.w,p.y+p.h],[p.x,p.y+p.h]],"#96958a",3);
 }
-function drawMap(ctx,X,Y,visible=()=>true,drawLimit=true){
+function drawMap(ctx,X,Y,visible=()=>true){
  ctx.save();eachSurface((p,c)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.closePath();ctx.fill();},visible);
  for(const p of props){if(!visible(p.x+p.w/2,p.y+p.h/2,Math.max(p.w,p.h)))continue;ctx.fillStyle=p.kind==="boat"?"#ced8d4":"#555f5c";ctx.fillRect(X(p.x),Y(p.y),X(p.x+p.w)-X(p.x),Y(p.y+p.h)-Y(p.y));}
- if(drawLimit)drawSwimBoundary(ctx,X,Y,visible);
  ctx.restore();
 }
 function draw2D(ctx,visible){
- drawMap(ctx,x=>x,y=>y,visible,false);
+ drawMap(ctx,x=>x,y=>y,visible);
  for(const p of props){
   if(!visible(p.x+p.w/2,p.y+p.h/2,240))continue;
   ctx.save();ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.strokeStyle="#3d4445";ctx.lineWidth=3;ctx.strokeRect(p.x,p.y,p.w,p.h);
@@ -138,5 +127,5 @@ function drawWaves(ctx,{P,elapsed,project,vw,vh}){
   ctx.strokeStyle=j===0?"rgba(234,245,230,.66)":"rgba(178,224,224,.32)";ctx.lineWidth=j===0?2.2:1.1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
  }ctx.restore();
 }
-root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,canWade,canPaddle,paddleSpeed,stroke,drawWake,WADE_LIMIT,SWIM_LIMIT,STROKE_DEPTH,blocked,area,eachSurface,drawMap,draw2D,drawWaves,setYear,stage,roadAt,eachRoad,drawRoad});
+root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,canWade,canPaddle,paddleSpeed,stroke,drawWake,WADE_LIMIT,NEARSHORE_BAND,STROKE_DEPTH,blocked,area,eachSurface,drawMap,draw2D,drawWaves,setYear,stage,roadAt,eachRoad,drawRoad});
 })(typeof window!=="undefined"?window:globalThis);

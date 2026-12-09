@@ -44,3 +44,35 @@ const old=A.schoolState().map(a=>a.x);P.y=4100;
 for(let i=0;i<30;i++){fixture.elapsed+=.03;A.tick(.03,fixture);}
 assert.deepEqual(A.schoolState().map(a=>a.x),old,"inland simulation stays dormant");
 console.log("PASS fish scatter, water bounds, 2D/WebGL shared overlay, shark map arrows and dormant inland simulation");
+const caster={x:0,y:0,hp:125,r:17};
+function attackAt(kind){
+ A.reset(caster);
+ const a=A.state().find(s=>s.kind===kind);
+ caster.x=a.x-39;caster.y=a.y;
+ const swing={facing:0,arc:1.12,reach:51,damage:500};
+ assert.equal(A.strikePlayerTarget({...caster,flying:true},150,swing),null);
+ assert.equal(A.strikePlayerTarget(caster,150,{...swing,lineBlocked:()=>true}),null);
+ assert.equal(A.strikePlayerTarget(caster,150,{...swing,facing:Math.PI}),null);
+ const hit=A.strikePlayerTarget(caster,150,swing);
+ assert.equal(hit?.kind,kind);
+ assert(hit.killed);
+ assert.equal(A.state().find(s=>s.id===a.id).hp,0);
+ assert.equal(A.strikePlayerTarget(caster,151,swing),null,"cannot hit the same dead individual");
+}
+for(const kind of ["crab","eel","shark","whale"])attackAt(kind);
+A.reset(caster);
+const school=A.schoolState().find(s=>s.homeX===2260);
+caster.x=school.x-14;caster.y=school.y;
+const fish=A.strikePlayerTarget(caster,160,{facing:0,arc:Math.PI,reach:30,damage:22});
+assert.equal(fish?.kind,"fish");assert(fish.killed);
+assert.equal(A.schoolState().find(s=>s.homeX===2260).members,8);
+console.log("PASS coastal melee targeting, port/angle/air checks, HP and fish depletion");
+const beach={x:850,y:C.shore(850)-55,hp:85,r:16};
+A.reset(beach);
+const wormSwing={facing:0,arc:1.05,reach:45,damage:350};
+assert.equal(A.strikePlayerTarget(beach,130,wormSwing),null,"buried worm has no melee hitbox");
+for(let i=0;i<82;i++){beach.x=850+i%2*6;A.tick(.03,{P:beach,elapsed:130+i*.03});}
+const worm=A.state().find(a=>a.kind==="worm"&&a.homeX===850);
+assert(worm.splash>0);
+beach.x=worm.tx-41;beach.y=worm.ty;
+assert.equal(A.strikePlayerTarget(beach,132.48,wormSwing)?.kind,"worm","worm receives damage while above ground");

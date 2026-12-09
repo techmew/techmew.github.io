@@ -5,6 +5,7 @@ let owner=null,actors=[],schools=[],last=-1,lastX=0,lastY=0;
 const sites=[[850,7100],[2600,7140],[4200,7160],[5700,7350],[7600,7250],[9250,7190],[12050,7170],[12900,7350],[1800,7660],[4950,7690],[8100,7700],[11350,7700]];
 const predators=[["worm",850],["worm",3300],["worm",5500],["worm",9730],["worm",12400],["crab",1750],["crab",4770],["crab",7350],["crab",11270],["eel",2840],["eel",7950],["eel",11730]];
 const abilities={worm:{radius:87,range:240,warning:1.3,cooldown:9,damage:36},crab:{radius:66,range:127,warning:.81,cooldown:5,damage:18},eel:{radius:94,range:174,warning:1.05,cooldown:6,damage:24}};
+const life={shark:105,whale:290,worm:185,crab:74,eel:58};
 const colors={worm:"#d56e48",crab:"#e18659",eel:"#85dfff",shark:"#f08b73",whale:"#aad9e1"};
 function safe(x,y,r){
  const c=root.WildCoast;if(!c||x<r+25||x>c.WIDTH-r-25||y>c.END-r-25)return false;
@@ -18,14 +19,14 @@ function reset(P){
  const c=root.WildCoast;
  if(c)for(const [i,x] of [850,2260,2910,4250,5190,7590,8050,9220,12140,12840].entries()){
   const d=310+i%3*49,y=c.shore(x)+d;
-  if(schoolWater(c,x,y))schools.push({x,y,homeX:x,d,dir:i*1.71,time:i*1.58,fear:0});
+  if(schoolWater(c,x,y))schools.push({x,y,homeX:x,d,dir:i*1.71,time:i*1.58,fear:0,members:9,fishHp:16});
  }
  for(let i=0;i<sites.length;i++){
   const [x,y]=sites[i],kind=i<8?"shark":"whale",r=kind==="shark"?82:155;
-  if(safe(x,y,r))actors.push({id:i,kind,x,y,homeX:x,homeY:y,r,dir:i*2.4,clock:i*1.73,cool:0,tell:0,splash:0,breach:0,spout:0,dive:0});
+  if(safe(x,y,r))actors.push({id:i,kind,x,y,homeX:x,homeY:y,r,dir:i*2.4,clock:i*1.73,hp:life[kind],cool:0,tell:0,splash:0,breach:0,spout:0,dive:0});
  }
  for(let i=0;i<predators.length;i++){
-  const [kind,x]=predators[i],a={id:100+i,kind,x,y:0,homeX:x,r:abilities[kind].radius,dir:0,clock:0,cool:0,tell:0,splash:0};
+  const [kind,x]=predators[i],a={id:100+i,kind,x,y:0,homeX:x,r:abilities[kind].radius,dir:0,clock:0,hp:life[kind],cool:0,tell:0,splash:0};
   if(root.WildCoast&&place(a))actors.push(a);
  }
 }
@@ -88,8 +89,12 @@ function move(a,heading,speed,dt){
 }
 function schoolWater(c,x,y){return x>50&&x<c.WIDTH-50&&y<c.END-50&&c.depth(x,y)>.53&&!c.blocked(x,y,56);}
 function tickSchools(c,P,dt){
- const sharks=actors.filter(a=>a.kind==="shark");
+ const sharks=actors.filter(a=>a.kind==="shark"&&a.hp>0);
  for(const a of schools){
+  if(a.members<=0){
+   if(last>=(a.refillAt||Infinity)&&Math.hypot(a.x-P.x,a.y-P.y)>420){a.members=9;a.fishHp=16;}
+   continue;
+  }
   if(Math.hypot(a.x-P.x,a.y-P.y)>1050)continue;
   a.time+=dt;
   let closest=null,min=168;
@@ -97,9 +102,10 @@ function tickSchools(c,P,dt){
    const distance=Math.hypot(shark.x-a.x,shark.y-a.y);
    if(distance<min){closest=shark;min=distance;}
   }
-  a.fear=closest?Math.min(1,a.fear+dt*4):Math.max(0,a.fear-dt*.69);
+  const fleeing=(a.fleeUntil||0)>last;
+  a.fear=closest||fleeing?Math.min(1,a.fear+dt*4):Math.max(0,a.fear-dt*.69);
   const homeY=c.shore(a.homeX)+a.d;
-  const desired=closest?Math.atan2(a.y-closest.y,a.x-closest.x):
+  const desired=fleeing?Math.atan2(a.y-a.fleeY,a.x-a.fleeX):closest?Math.atan2(a.y-closest.y,a.x-closest.x):
    Math.atan2(homeY+Math.sin(a.time*.91)*48-a.y,a.homeX+Math.cos(a.time*.53)*108-a.x);
   const dir=turn(a.dir,desired,dt*(closest?10:3)),stride=dt*(42+a.fear*98);
   for(const offset of [0,.67,-.67,1.48,-1.48,Math.PI]){
@@ -109,16 +115,65 @@ function tickSchools(c,P,dt){
   }
  }
 }
+function fishPoint(a,i){
+ const cp=Math.cos(a.dir),sp=Math.sin(a.dir),f=-i*(5+a.fear*2.9);
+ const side=(i%3-1)*(8+a.fear*13)+Math.sin(a.time*8+i*1.23)*4;
+ return {x:a.x+cp*f-sp*side,y:a.y+sp*f+cp*side};
+}
+function strikePlayerTarget(P,t,{facing,reach,arc,damage,lineBlocked=()=>false}={}){
+ const c=root.WildCoast;
+ if(!c||!P||P.hp<=0||P.y<c.START-30||P.flying||(P.jumpHeight||0)>=22||
+    P._ufoAbducting||!Number.isFinite(damage)||damage<1)return null;
+ if(owner!==P)reset(P);
+ const wet=c.depth(P.x,P.y),isWater=k=>k==="shark"||k==="whale"||k==="eel"||k==="fish";
+ let best=null;
+ const check=(a,kind,x,y,r)=>{
+  const d=Math.hypot(x-P.x,y-P.y);
+  if(d>reach+(P.r||16)+r||c.blocked(x,y,3)||lineBlocked(P,{x,y}))return;
+  const theta=d<.001?facing:Math.atan2(y-P.y,x-P.x);
+  if(d>4&&Math.abs(Math.atan2(Math.sin(theta-facing),Math.cos(theta-facing)))>arc)return;
+  if(isWater(kind)&&(wet<=.035||c.depth(x,y)<=.12))return;
+  if(kind==="worm"&&(wet>.05||c.depth(x,y)>.05))return;
+  const n=Math.max(1,Math.ceil(d/19));
+  for(let i=1;i<n;i++){
+   const ax=P.x+(x-P.x)*i/n,ay=P.y+(y-P.y)*i/n;
+   if(c.blocked(ax,ay,5)||isWater(kind)&&c.depth(ax,ay)<=.015)return;
+  }
+  const score=d-r*.36;if(!best||score<best.score)best={a,kind,x,y,theta,score};
+ };
+ for(const a of actors){
+  if(a.hp<=0||a.kind==="worm"&&a.splash<=0||a.kind==="whale"&&a.dive>.68)continue;
+  const o=origin(a),r=a.kind==="whale"?95:a.kind==="shark"?53:a.kind==="worm"?57:a.kind==="crab"?38:33;
+  check(a,a.kind,o.x,o.y,r);
+ }
+ if(wet>.035)for(const a of schools){
+  if(!a.members||Math.hypot(a.x-P.x,a.y-P.y)>reach+(P.r||16)+130)continue;
+  for(let i=0;i<a.members;i++){const o=fishPoint(a,i);check(a,"fish",o.x,o.y,7);}
+ }
+ if(!best)return null;
+ const {a,kind,x,y,theta}=best;
+ let killed=false,remaining,max=life[kind]||16;
+ if(kind==="fish"){
+  a.fishHp-=damage;a.fear=1;a.fleeUntil=t+1.25;a.fleeX=P.x;a.fleeY=P.y;
+  killed=a.fishHp<=0;remaining=killed?0:a.fishHp;
+  if(killed){a.members--;a.fishHp=16;if(a.members===0)a.refillAt=t+65;}
+ }else{
+  a.hp=Math.max(0,a.hp-damage);remaining=a.hp;killed=a.hp===0;
+  a.hitPulse=.27;a.healthDisplay=3.5;
+  if(killed){a.reviveAt=t+72;a.tell=0;a.charge=0;a.signal=0;a.hunting=false;}
+ }
+ return {kind,x,y,theta,killed,remaining,max};
+}
 function schoolEffects(ctx,project,vw,vh){
  const c=root.WildCoast;if(!c)return;
  ctx.save();
  for(const a of schools){
+  if(!a.members)continue;
   const z=3.5,q=project(a.x,a.y,z);
   if(q.x<-92||q.y<-92||q.x>vw+92||q.y>vh+92)continue;
   const cp=Math.cos(a.dir),sp=Math.sin(a.dir);
-  for(let i=0;i<9;i++){
-   const f=-i*(5+a.fear*2.9),side=(i%3-1)*(8+a.fear*13)+Math.sin(a.time*8+i*1.23)*4;
-   const x=a.x+cp*f-sp*side,y=a.y+sp*f+cp*side;
+  for(let i=0;i<a.members;i++){
+   const {x,y}=fishPoint(a,i);
    if(c.depth(x,y)<=.4||c.blocked(x,y,2))continue;
    const n=project(x+cp*6,y+sp*6,z),l=project(x-cp*5-sp*2,y-sp*5+cp*2,z),r=project(x-cp*5+sp*2,y-sp*5-cp*2,z);
    const shine=.38+.52*Math.max(0,Math.sin(a.time*5+i*.93));
@@ -139,6 +194,13 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
  const ground=()=>P.hp>0&&!P.flying&&!P._ufoAbducting&&!P._ufoAbducted&&!root.WildTornado?.captured(P)&&(P.groundZ||0)<5&&(P.jumpHeight||0)<18;
  const wet=()=>ground()&&c.depth(P.x,P.y)>.35;
  for(const a of actors){
+  if(a.hp<=0){
+   if(elapsed>=(a.reviveAt||Infinity)&&Math.hypot(P.x-a.x,P.y-a.y)>510){
+    a.hp=life[a.kind];a.cool=1;a.tell=0;a.splash=0;a.charge=0;a.signal=0;a.healthDisplay=0;a.hitPulse=0;
+    if(abilities[a.kind])place(a);else{a.x=a.homeX;a.y=a.homeY;}
+   }else continue;
+  }
+  a.hitPulse=Math.max(0,(a.hitPulse||0)-dt);a.healthDisplay=Math.max(0,(a.healthDisplay||0)-dt);
   if(abilities[a.kind]){shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit);continue;}
   const d=Math.hypot(P.x-a.x,P.y-a.y);
   if(d>1500){a.tell=0;a.charge=0;a.hunting=false;continue;}
@@ -177,7 +239,7 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
  tickSchools(c,P,dt);
 }
 function origin(a){return a.kind==="worm"&&(a.tell>0||a.splash>0)?{x:a.tx,y:a.ty}:a;}
-function each(visible,visit){for(const a of actors){const o=origin(a);if(visible(o.x,o.y,a.r*2+200))visit(a);}}
+function each(visible,visit){for(const a of actors){if(a.hp<=0)continue;const o=origin(a);if(visible(o.x,o.y,a.r*2+200))visit(a);}}
 function shoreGeometry(a,orb,tri){
  const o=origin(a),c=Math.cos(a.dir),s=Math.sin(a.dir),pulse=a.splash;
  const pt=(x,y,z)=>[o.x+x*c-y*s,o.y+x*s+y*c,z+2];
@@ -247,6 +309,12 @@ function draw2D(ctx,visible){
 function effects(ctx,{project,vw,vh}){
  schoolEffects(ctx,project,vw,vh);
  each((x,y,r)=>{const p=project(x,y,0);return p.x>-r&&p.x<vw+r&&p.y>-r&&p.y<vh+r},a=>{
+  if(a.healthDisplay>0){
+   const o=origin(a),bar=project(o.x,o.y,(a.kind==="worm"?170:a.kind==="whale"?58:36));
+   const w=a.kind==="whale"?55:42;
+   ctx.save();ctx.fillStyle="#203638";ctx.fillRect(bar.x-w/2,bar.y-3,w,5);
+   ctx.fillStyle=a.hitPulse>0?"#ffe7a4":"#ef9c78";ctx.fillRect(bar.x-w/2+1,bar.y-2,(w-2)*a.hp/life[a.kind],3);ctx.restore();
+  }
   if(abilities[a.kind]){
    const b=abilities[a.kind];
    if(a.tell<=0&&a.splash<=0){
@@ -300,7 +368,7 @@ function drawMap(ctx,X,Y,P){
  if(!P)return;
  ctx.save();
  for(const a of actors){
-  if(a.kind==="worm"&&a.tell<=0&&a.splash<=0)continue;
+  if(a.hp<=0||a.kind==="worm"&&a.tell<=0&&a.splash<=0)continue;
   const o=origin(a);if(Math.hypot(o.x-P.x,o.y-P.y)>850)continue;
   const x=X(o.x),y=Y(o.y);
   if(a.kind==="shark"&&(a.hunting||a.tell>0||a.charge>0)){
@@ -312,5 +380,5 @@ function drawMap(ctx,X,Y,P){
  }
  ctx.restore();
 }
-root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
+root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,strikePlayerTarget,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
 })(typeof window!=="undefined"?window:globalThis);
