@@ -488,3 +488,7 @@
 ## 2026-12-10 03:57 JST — 1.29: meteor traffic crossover
 - Meteor impacts kick up to three nearby traffic vehicles using existing traffic physics; exclude mounted, held, falling and broken objects. Explosion event relays exclude peaceful/dead actors, respect thrown cap and rampage completion, and count actual relays for score and jobs. Preserve rare bullet-time cadence from 1.26.
 - Game commit: eba15dff2229ecc44991929717c3ec80b2b43a1b. Script parse and isolated meteor nearest-three/held exclusion, relay scoring/peaceful exclusion and rampage guards passed. Remote source verified: true. Browser, real touch, FPS, collision visuals and Pages deployment unverified. Next: mobile stress and collision recovery.
+
+## 2026-12-10 07:04 JST — 1.30: adaptive explosion workload
+- Low-quality rendering processes one queued shock per simulation frame rather than three; normal quality unchanged. Full queue prioritizes stronger shocks over weaker pending shocks with the same landing safety flag, preserving due shocks and 18-entry cap. Reject invalid shock coordinates/force. Rare bullet-time settings retained from 1.26 to respect prior explicit request.
+- Game commit: f507ddf869a2e606a77bbc15ba60651276abde46. Both scripts parse; isolated queue cap, priority, invalid input and complete drain tests passed. Remote source verified. Browser, touch, actual FPS and deployment unverified. Next: real mobile stress and collision recovery.
