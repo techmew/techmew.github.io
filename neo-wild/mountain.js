@@ -314,7 +314,8 @@ function fitTrailScenery(project){
   for(const p of [...trees,...rocks])if(p!==sourceTree&&Math.hypot(x-p.x,y-p.y)<p.r+r)return true;
   return false;
  }
- if(y<center(x)-720+r||y>center(x)+southReach(x)-r)return true;
+ if(y<center(x)-720+r)return true;
+ if(y>center(x)+southReach(x)-r){if(window.WildCoast?.roadAt(x,y,r))return false;return true;}
  if(x>=CAVE_START&&x<=CAVE_END&&Math.abs(y-center(x))>CAVE_HALF-r)return true;
   // Only the planked bridge is passable; the creek banks block land animals.
   if(!swimmer&&Math.abs(x-creek.xAt(y))<creek.halfWidth+r*.65&&

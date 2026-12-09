@@ -2883,7 +2883,7 @@ function render(o){
    (o.disasterEvents||[]).filter(e=>e.kind==="landslide"&&((o.elapsed||0)/120)>=e.year&&
     (e.permanent||((o.elapsed||0)/120)<e.year+e.duration))
      .map(e=>[Math.round(e.x),Math.round(e.y),Math.round(e.year*100),Math.round(e.rx||68),Math.round(e.ry||41)].join(",")).join(";"),
-   WORLD.w,WORLD.h,interiorReveal].join(":");
+   WORLD.w,WORLD.h,window.WildCoast?.stage()||0,interiorReveal].join(":");
   const dx=cam.x-staticCamX,dy=cam.y-staticCamY;
   const cameraTravel=Math.max(Math.abs(VIEW.a*dx+VIEW.c*dy),Math.abs(VIEW.b*dx+VIEW.d*dy));
   if(regionKey!==staticKey||cameraTravel>=140){
@@ -2892,6 +2892,7 @@ function render(o){
    meshLength=0;detailScope=1;terrain(WORLD,o.roadsX||[530,1410,2320,3270],o.roadsY||[465,1170,1890],staticVisible,buildings,o.cityWater,o.cityBridges);
    mountainTerrain(staticVisible);
    const coast=window.WildCoast;
+   coast?.eachRoad((x,y)=>window.WildMountain?.height(x,y)||0,(p,c)=>quad(p[0],p[1],p[2],p[3],color(c)),staticVisible);
    coast?.eachSurface((p,c,z)=>quad([...p[0],z],[...p[1],z],[...p[2],z],[...p[3],z],color(c)),staticVisible);
    for(const p of coast?.props||[]){
     if(!staticVisible(p.x+p.w/2,p.y+p.h/2,300))continue;
@@ -3072,6 +3073,7 @@ function render(o){
    staticKey=regionKey;staticRebuilds++;
   }
   meshLength=0;
+  window.WildMarine?.each(isVisible,a=>window.WildMarine.geometry(a,(x,y,z,rx,ry,rz,c,dir)=>ellipsoid(x,y,z,rx,ry,rz,c,dir,12,6),(p,q,r,c)=>{triangle(p,q,r,color(c));triangle(p,r,q,color(c));}));
   for(const e of o.disasterEvents||[])if(e.kind==="fissure"&&isVisible(e.x,e.y,210)){
    const n=window.WildDisaster.openSections(e,o.elapsed/120);if(n>0&&n<12)withDetail(10,()=>fissureMesh(e,n));
   }

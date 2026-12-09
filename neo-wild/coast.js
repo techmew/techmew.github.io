@@ -3,7 +3,20 @@
 (function(root){"use strict";
 const START=6000,END=8100,WIDTH=13600,STEP=200;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const sample=x=>6580+96*Math.sin(x/590)+47*Math.sin(x/211);
+let era=0;
+function setYear(year){era=clamp(Math.floor((Number(year)||0)/5)*5,0,100);}
+function stage(){return era;}
+const sample=x=>Math.max(6350,6580+96*Math.sin(x/590)+47*Math.sin(x/211)-Math.max(0,era-40)*2.8);
+const sandWidth=()=>100+Math.max(0,era-20)*3.4;
+const roadX=10080,roadStart=4080,roadHalf=115;
+function roadAt(x,y,r=0){return y>=roadStart&&y<=START&&Math.abs(x-roadX)<=roadHalf-Math.min(55,r);}
+function eachRoad(height,visit,visible=()=>true){
+ for(let y=roadStart;y<START;y+=70){
+  const y2=Math.min(START,y+70),a=roadX-roadHalf,b=roadX+roadHalf;
+  if(visible(roadX,(y+y2)/2,180))visit([[a,y,height(a,y)+.8],[b,y,height(b,y)+.8],[b,y2,height(b,y2)+.8],[a,y2,height(a,y2)+.8]],"#a89b79");
+ }
+}
+function drawRoad(ctx,X,Y){ctx.save();ctx.fillStyle="#a89b79";ctx.fillRect(X(roadX-roadHalf),Y(roadStart),X(roadX+roadHalf)-X(roadX-roadHalf),Y(START)-Y(roadStart));ctx.restore();}
 function shore(x){const k=Math.floor(clamp(x,0,WIDTH)/STEP)*STEP,t=(clamp(x,0,WIDTH)-k)/STEP;return sample(k)*(1-t)+sample(k+STEP)*t;}
 const piers=Object.freeze([
  {x:5950,y:6250,w:820,h:740},{x:6900,y:6380,w:230,h:690},
@@ -32,7 +45,8 @@ function area(x,y){if(y<START)return null;if(piers.some(p=>within(p,x,y)))return
 function eachSurface(visit,visible=()=>true){
  for(let x=0;x<WIDTH;x+=STEP){
   const x2=Math.min(WIDTH,x+STEP),a=shore(x),b=shore(x2);
-  const bounds=[[START,START,a-100,b-100,"#a69c79"],[a-100,b-100,a,b,"#d9c59a"],[a,b,a+34,b+34,"#7cb7b4"],[a+34,b+34,a+235,b+235,"#397f94"],[a+235,b+235,END,END,"#24516b"]];
+  const sa=Math.max(START,a-sandWidth()),sb=Math.max(START,b-sandWidth());
+  const bounds=[[START,START,sa,sb,era>=40?"#b9a17a":era>=20?"#ada17e":"#a69c79"],[sa,sb,a,b,era>=60?"#e1c99a":"#d9c59a"],[a,b,a+34,b+34,"#7cb7b4"],[a+34,b+34,a+235,b+235,"#397f94"],[a+235,b+235,END,END,"#24516b"]];
   for(const [y0,y1,y2,y3,col] of bounds){
    if(!visible((x+x2)/2,(y0+y1+y2+y3)/4,Math.max(STEP,(y2-y0)/2+120)))continue;
    visit([[x,y0],[x2,y1],[x2,y3],[x,y2]],col,1.2);
@@ -71,5 +85,5 @@ function drawWaves(ctx,{P,elapsed,project,vw,vh}){
   ctx.strokeStyle=j===0?"rgba(234,245,230,.66)":"rgba(178,224,224,.32)";ctx.lineWidth=j===0?2.2:1.1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
  }ctx.restore();
 }
-root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,blocked,area,eachSurface,drawMap,draw2D,drawWaves});
+root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,blocked,area,eachSurface,drawMap,draw2D,drawWaves,setYear,stage,roadAt,eachRoad,drawRoad});
 })(typeof window!=="undefined"?window:globalThis);

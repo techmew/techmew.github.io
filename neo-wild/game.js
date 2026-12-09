@@ -1986,7 +1986,7 @@ function start(newWorld=false){
  scoreRunId=createScoreRunId();
  // Only the first ever playthrough displays tutorial milestones; retry never repeats them.
  previouslyOnboardedAtRunStart=automaticTutorialShown;
- bossPresenceUntil=0;lastBossPresenceAt=-1e9;deathSequenceTime=0;window.WildAudio?.resetDeathFade?.();$("hud").style.opacity="";autosaveClock=0;audioTick=0;mode="play";show("");cameraYaw=0;cameraZoom=.8;guideWisp=null;guideGoal=null;updateCameraView();$("world-map").classList.add("hidden");elapsed=newWorld?NEW_WORLD_START_ELAPSED:loadWorldChronicle().elapsed;day=1+Math.floor(elapsed/85);kills=0;meals=0;hiddenHold=0;tutorialHuntBase=0;tutorialStashBase=0;expedition=1;freeStep=0;freeTarget=0;questReady=false;mission=debugTutorialSession?0:7;missionComplete=!debugTutorialSession;
+ bossPresenceUntil=0;lastBossPresenceAt=-1e9;deathSequenceTime=0;window.WildAudio?.resetDeathFade?.();$("hud").style.opacity="";autosaveClock=0;audioTick=0;mode="play";show("");cameraYaw=0;cameraZoom=.8;guideWisp=null;guideGoal=null;updateCameraView();$("world-map").classList.add("hidden");elapsed=newWorld?NEW_WORLD_START_ELAPSED:loadWorldChronicle().elapsed;window.WildCoast?.setYear(elapsed/120);day=1+Math.floor(elapsed/85);kills=0;meals=0;hiddenHold=0;tutorialHuntBase=0;tutorialStashBase=0;expedition=1;freeStep=0;freeTarget=0;questReady=false;mission=debugTutorialSession?0:7;missionComplete=!debugTutorialSession;
  // New games start in free survival, never require 4 popup quests to unlock exploration.
  gameIntroPending=!!newWorld&&(!gameIntroSeen||!!window.WildOpening?.shouldShow?.())&&!debugTutorialSession;
  firstStepsPending=!!newWorld&&!debugTutorialSession&&!window.WildFirstSteps?.done?.();
@@ -2342,7 +2342,7 @@ function restoreSnapshot(snapshot){
  P.groundZ=roof;P.jumpHeight=roof+(P.flightAltitude||0);P.jumpTime=0;P.pounceTime=0;P.pounceRemaining=0;
  P.fallTime=0;P.dashTime=0;P.pendingStrike=false;P.chargeStrike=false;P.windup=0;
  P.vx=0;P.vy=0;P.jumpDive=false;P.jumpAmbush=false;P.wallKickTime=0;P.wallKicks=0;P.wallKickLast=-1;
- elapsed=Math.max(Number(snapshot.elapsed)||0,Number(snapshot.worldChronicleElapsed)||0,loadWorldChronicle().elapsed);day=1+Math.floor(elapsed/85);
+ elapsed=Math.max(Number(snapshot.elapsed)||0,Number(snapshot.worldChronicleElapsed)||0,loadWorldChronicle().elapsed);window.WildCoast?.setYear(elapsed/120);day=1+Math.floor(elapsed/85);
  kills=snapshot.kills||0;meals=snapshot.meals||0;hiddenHold=snapshot.hiddenHold||0;
  tutorialHuntBase=Number.isFinite(snapshot.tutorialHuntBase)?clamp(snapshot.tutorialHuntBase,0,kills):kills;
  expedition=snapshot.expedition||1;freeStep=clamp(Math.floor(Number(snapshot.freeStep)||0),0,3);freeTarget=Number(snapshot.freeTarget)||0;questReady=snapshot.questVersion===1;
@@ -8561,7 +8561,7 @@ function update(dt){
  }
  for(let i=pounceStreaks.length-1;i>=0;i--){pounceStreaks[i].life-=dt;if(pounceStreaks[i].life<=0)pounceStreaks.splice(i,1)}
  const previousWorldYear=Math.floor(elapsed/120);
- elapsed+=dt;day=1+Math.floor(elapsed/85);simulateEcology(dt);
+ elapsed+=dt;window.WildCoast?.setYear(elapsed/120);day=1+Math.floor(elapsed/85);simulateEcology(dt);
  if(P){
   initializeLife(P,elapsed,true);
   // SOLO5: age is cosmetic only; no lifespan countdown or old-age warning.
@@ -9521,6 +9521,16 @@ function update(dt){
     animalVoice(m,"attack",.82);
    }
  }
+ window.WildMarine?.tick(dt,{P,elapsed,
+  onWarn:a=>{label(a.x,a.y-45,"サメ接近！","#ffb68d");playEffect("warning",{volume:.20});},
+  onHit:(a,damage,kind)=>{
+   if(P.hp<=0||P.inv>0)return;
+   P.hp=Math.max(0,P.hp-damage);P.inv=Math.max(P.inv||0,1.1);hurtVoice(P,damage);
+   P.stun=Math.max(P.stun||0,.35);shake=Math.max(shake,3);
+   const angle=Math.atan2(P.y-a.y,P.x-a.x);move(P,Math.cos(angle)*35,Math.sin(angle)*35);
+   label(P.x,P.y-36,(kind==="shark"?"サメの噛みつき":"クジラの大波")+" -"+damage,"#ffb394");playEffect("impact",{volume:.4});
+   if(P.hp<=0)P.deathReason=kind==="shark"?"サメの攻撃":"クジラの大波";
+  }});
  // Flood rescue is resolved AFTER wildlife AI, so the escorted animal really follows
  // its rescuer instead of being overridden by the next NPC movement decision.
  window.WildFloodRescue?.tick?.(dt,{P,mobs,elapsed,mode,weather,move,waterDepth,notify,lineBlocked,
@@ -9737,7 +9747,9 @@ function drawWorldMap(){
   bm.fillStyle=b.roofZ?"#8277a4":"#394b4e";
   bm.fillRect(X(b.x),Y(b.y),Math.max(2,X(b.w)),Math.max(2,Y(b.h)));
  }
+ window.WildCoast?.drawRoad(bm,X,Y);
  window.WildCoast?.drawMap(bm,X,Y);
+ window.WildMarine?.drawMap(bm,X,Y,P);
  // Connected east route (8 physically passable checkpoints), unlike unrelated discovery points.
  window.WildEastExpedition?.drawMap?.(bm,X,Y,eastTrailMask,true,eastWaterMask);
  const mark=(x,y,color,r=6)=>{
@@ -9809,7 +9821,7 @@ let miniBase=null;
 function drawMiniBase(w,h,span){
  const pad=32,scale=w/span;
  const dx=miniBase?(P.x-miniBase.x)*scale:0,dy=miniBase?(P.y-miniBase.y)*scale:0;
- if(miniBase&&miniBase.w===w&&miniBase.h===h&&miniBase.span===span&&miniBase.buildings===buildings&&miniBase.count===buildings.length&&Math.abs(dx)<pad-1&&Math.abs(dy)<pad-1){
+ if(miniBase&&miniBase.coastEra===(window.WildCoast?.stage()||0)&&miniBase.w===w&&miniBase.h===h&&miniBase.span===span&&miniBase.buildings===buildings&&miniBase.count===buildings.length&&Math.abs(dx)<pad-1&&Math.abs(dy)<pad-1){
   mc.drawImage(miniBase.canvas,pad+dx,pad+dy,w,h,0,0,w,h);return;
  }
  const canvas=miniBase?.canvas||document.createElement("canvas");
@@ -9843,8 +9855,9 @@ function drawMiniBase(w,h,span){
   base.fillRect(X(b.x),Y(b.y),Math.max(2,b.w/span*w),Math.max(2,b.h/span*w));
   if(b.interior){base.fillStyle="#152d29";base.fillRect(X(b.x+16),Y(b.y+16),Math.max(2,(b.w-32)/span*w),Math.max(2,(b.h-32)/span*w))}
  }
+ window.WildCoast?.drawRoad(base,X,Y);
  window.WildCoast?.drawMap(base,X,Y,(x,y,r=0)=>Math.abs(x-centerX)<reach+r&&Math.abs(y-centerY)<reach+r);
- miniBase={canvas,x:centerX,y:centerY,w,h,span,buildings,count:buildings.length};
+ miniBase={canvas,x:centerX,y:centerY,w,h,span,buildings,count:buildings.length,coastEra:window.WildCoast?.stage()||0};
  mc.drawImage(canvas,pad,pad,w,h,0,0,w,h);
 }
 function drawMini(){
@@ -9852,6 +9865,7 @@ function drawMini(){
  const w=mini.width,h=mini.height,span=MINI_SPANS[miniScaleIndex];
  const X=x=>(x-P.x+span/2)/span*w,Y=y=>(y-P.y+span*h/w/2)/span*w;
  drawMiniBase(w,h,span);
+ window.WildMarine?.drawMap(mc,X,Y,P);
  // Live flood boundaries are shown on the minimap, including their dry bypasses.
  for(const e of window.WildDisaster?.events?.()||[]){
   if(!["flood","wildfire"].includes(e.kind)||elapsed/120<e.year||elapsed/120-e.year>=e.duration)continue;
@@ -11337,12 +11351,14 @@ function drawScene(){
   const spread=Math.max(1,.8/cameraZoom),farLeft=Math.max(0,Math.floor((x-vw*.7*spread)/180)*180-180),farTop=Math.max(0,Math.floor((y-vh*1.3*spread)/180)*180-180);
  for(const [x,y,w,h,col] of BIOME_AREAS){ctx.fillStyle=col;ctx.fillRect(x,y,w,h);}
  MOUNTAIN?.draw2D(ctx,visible);
+ window.WildCoast?.drawRoad(ctx,x=>x,y=>y);
  for(let xx=farLeft;xx<Math.min(WORLD.w,x+vw*1.8*spread+180);xx+=180)for(let yy=farTop;yy<Math.min(WORLD.h,y+vh*2.3*spread+180);yy+=180){
   const n=noise(xx/180,yy/180);ctx.fillStyle=n>.5?"#536a4214":"#b6a8850a";ctx.beginPath();ctx.ellipse(xx+78,yy+65,75+n*30,45+n*19,n,0,TWO);ctx.fill();
  }
  roadDraw();
  drawWater2D();
  window.WildCoast?.draw2D(ctx,visible);
+ window.WildMarine?.draw2D(ctx,visible);
   ctx.beginPath();
   window.WildEastExpedition?.eachRapid(P,elapsed,weather,(x,y,xx,yy)=>{
    if(visible(x,y,55)){ctx.moveTo(x,y);ctx.lineTo(xx,yy);}
@@ -11563,6 +11579,7 @@ function drawScene(){
    ctx.translate(pos.x,pos.y);ctx.transform(VIEW.a,VIEW.b,VIEW.c,VIEW.d,0,0);ctx.translate(-P.x,-P.y);drawCreature(P,true);
   });
   window.WildCoast?.drawWaves(ctx,{P,elapsed,project:projectGroundLabel,vw,vh});
+  window.WildMarine?.effects(ctx,{project:projectGroundLabel,vw,vh});
   window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
   window.WildTornado?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed});
   drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
@@ -12937,7 +12954,7 @@ function debugRunCase(id){
   let next;
   if(group==="year"){if(n<0||n>1000)return no("範囲外");next=n*120+elapsed%120;if(next<elapsed)return no("時間の巻き戻しは不可。QAバックアップから復元してください");}
   else{if(![1,4,7,10].includes(n))return no("季節が不正");next=Math.floor(elapsed/120)*120+(n-1)*10+1;if(next<elapsed)next+=120;}
-  const jump=next-elapsed;elapsed=next;day=1+Math.floor(elapsed/85);
+  const jump=next-elapsed;elapsed=next;window.WildCoast?.setYear(elapsed/120);day=1+Math.floor(elapsed/85);
   if(Number.isFinite(P.bornAtWorldSeconds))P.bornAtWorldSeconds+=jump;
   initializeLife(P,elapsed,true);debugWeatherOverride=null;updateWeather(0);
   return ok("世界"+Math.floor(elapsed/120)+"年・"+(window.WildWorldClock?.at?.(elapsed)?.season||"")+"へ");
