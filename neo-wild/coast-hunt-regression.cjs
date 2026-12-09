@@ -90,6 +90,23 @@ function traverse(type){
    P.pendingStrike=true;P.rushActiveStep=3;resolveAttack();
    const afterCrab=A.state().find(a=>a.kind==="crab"&&a.homeX===1750).hp;
    if(!(afterCrab<beforeCrab))throw Error("ordinary attack did not damage a real coastal crab");
+   P.damage=800;A.reset(P);
+   P.pendingStrike=true;P.rushActiveStep=3;resolveAttack();
+   const claws=carcasses.filter(c=>c.seaCatch==="crab");
+   if(claws.length!==1||claws[0].amount!==12)throw Error("defeated crab did not leave exactly one edible catch");
+   P.pendingStrike=true;resolveAttack();
+   if(carcasses.filter(c=>c.seaCatch==="crab").length!==1)throw Error("dead crab produced food twice");
+
+   elapsed=400;A.reset(P);
+   const school=A.schoolState().find(a=>a.homeX===2260);
+   P.x=school.x-18;P.y=school.y;P.dir=0;P.hunger=40;P.eatCD=0;
+   P.pendingStrike=true;P.rushActiveStep=3;resolveAttack();
+   const fish=carcasses.find(c=>c.seaCatch==="fish");
+   if(!fish||fish.amount!==7||!nearbyFood())throw Error("fish unavailable to the normal Action button");
+   if(!saveAuto()||!restoreSnapshot(getAutoSnapshot())||!carcasses.some(c=>c.seaCatch==="fish"))throw Error("floating food lost on continue");
+   contextAction(false);
+   if(P.hunger<=40||carcasses.some(c=>c.seaCatch==="fish"))throw Error("Action did not consume the fish exactly once");
+   if(!restoreSnapshot(getAutoSnapshot())||carcasses.some(c=>c.seaCatch==="fish"))throw Error("consumed fish returned on continue");
    return {depth,shore};
   };
  `+game.slice(end),"game.js");

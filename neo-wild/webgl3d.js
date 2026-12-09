@@ -2281,6 +2281,13 @@ function vegetation(p,clock,season=2){
 function foodMesh(c,species){
  const r=Math.max(6,Math.min(24,c.r||9));
  animalLift=window.WildMountain?.height(c.x,c.y)||0;
+ if(c.type==="meat"&&(c.seaCatch==="fish"||c.seaCatch==="crab")){
+  const dir=c.phase||0,u=Math.cos(dir),v=Math.sin(dir),fish=c.seaCatch==="fish",col=fish?"#a0e0d6":"#e49b70";
+  ellipsoid(c.x,c.y,5,fish?12:10,fish?4.3:8,3.7,col,dir,8,4);
+  if(fish){for(const side of [-1,1])ellipsoid(c.x-u*12-v*side*2.6,c.y-v*12+u*side*2.6,4,5,1.9,1.5,"#6db1b1",dir+side*.55,6,3);}
+  else{for(const side of [-1,1])ellipsoid(c.x+u*8-v*side*8,c.y+v*8+u*side*8,4,5,3,2.5,"#b65c40",dir+side*.4,6,3);}
+  return;
+ }
  ellipsoid(c.x+2,c.y+4,1.4,r*1.5,r*.82,1.3,"#243027",0,7,3);
  if(c.type==="corpse"||c.type==="bones"){
   const size=c.type==="bones"?18*(c.boneSize||1):Math.max(14,Math.min(36,(c.r||9)*1.28)),angle=c.phase||0,cs=Math.cos(angle),sn=Math.sin(angle);

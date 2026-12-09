@@ -1182,7 +1182,7 @@ function ensureDenCover(){
 
 const DEN_CAP=200, DEN_MAX_LEVEL=3, DEN_COSTS={2:60,3:120};
 const FOOD_BALANCE={meat:{satiety:1.5,healing:.5,stash:1.5},berries:{satiety:.6,healing:.08,stash:.6}};
-function foodName(c){return c?.type==="berries"?"食草":"肉"}
+function foodName(c){return c?.type==="berries"?"食草":c?.seaCatch==="fish"?"小魚":c?.seaCatch==="crab"?"カニの身":"肉"}
 function foodBalance(c){return FOOD_BALANCE[c?.type==="berries"?"berries":"meat"]}
 let denStash=0,denLevel=1,denStores={meat:0,berries:0,legacy:0};
 function normalizeDenStores(raw,legacy=0){
@@ -6213,7 +6213,13 @@ function resolveAttack(aerialContact=null){
   if(sea){
    const en=window.WildI18n?.locale==="en";
    const names=en?{fish:"Fish",shark:"Shark",crab:"Giant crab",eel:"Electric moray",whale:"Whale",worm:"Sandworm"}:{fish:"小魚",shark:"サメ",crab:"巨大ガニ",eel:"電撃ウツボ",whale:"クジラ",worm:"サンドウォーム"};
-   label(sea.x,sea.y-34,names[sea.kind]+(sea.killed?(en?" defeated":" 撃破"):" -"+amount),"#ffda93");
+   const catchFood=sea.killed&&(sea.kind==="fish"||sea.kind==="crab");
+   if(catchFood){
+    carcasses.push({x:sea.x,y:sea.y,r:sea.kind==="fish"?11:13,type:"meat",seaCatch:sea.kind,
+     amount:sea.kind==="fish"?7:12,ttl:48,phase:sea.theta});
+   }
+   label(sea.x,sea.y-34,names[sea.kind]+(catchFood?(en?" caught · Action to eat":" を捕まえた・○で食べる"):
+    sea.killed?(en?" defeated":" 撃破"):" -"+amount),catchFood?"#c2f5dc":"#ffda93");
    emitCombatFX("hit",P.type,"melee",sea.x,sea.y,sea.theta,sea.killed?1.25:.86,step,16);
    blood(sea.x,sea.y,sea.kind==="worm"?"#dcba86":"#b2e4ed",sea.killed?11:6,90);
    P.lastCombatAt=elapsed;hit=1;
@@ -10300,6 +10306,15 @@ function drawItem(c){
    ctx.strokeStyle="#2b302b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(r*1.02,-r*.21);ctx.lineTo(r*1.16,-r*.19);ctx.stroke();
   }
   ctx.restore();
+ }else if(c.type==="meat"&&(c.seaCatch==="fish"||c.seaCatch==="crab")){
+  ctx.save();ctx.rotate(c.phase||0);
+  const fish=c.seaCatch==="fish";
+  ctx.fillStyle=fish?"#8bd4cc":"#dd936c";
+  ctx.strokeStyle="#fff5d0";ctx.lineWidth=1.45;
+  ctx.beginPath();ctx.ellipse(0,-1,fish?12:10,fish?4.5:7,0,0,TWO);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-9,-1);ctx.lineTo(-17,-6);ctx.lineTo(-17,4);ctx.closePath();ctx.fill();
+  if(!fish)for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(9,7*side,5,3,side*.4,0,TWO);ctx.fill();}
+  ctx.fillStyle="#263846";ctx.beginPath();ctx.arc(7,-2,1.5,0,TWO);ctx.fill();ctx.restore();
  }else if(c.type==="meat"){
   ctx.fillStyle="#a75247";ctx.beginPath();ctx.ellipse(0,-2,9+pulse*.2,6,-.25,0,TWO);ctx.fill();
   ctx.fillStyle="#e8bdb0";ctx.fillRect(7,-6,9,3);
