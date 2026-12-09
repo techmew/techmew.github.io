@@ -2016,7 +2016,7 @@ function start(newWorld=false){
  // New games start in free survival, never require 4 popup quests to unlock exploration.
  gameIntroPending=!!newWorld&&(!gameIntroSeen||!!window.WildOpening?.shouldShow?.())&&!debugTutorialSession;
  firstStepsPending=!!newWorld&&!debugTutorialSession&&!window.WildFirstSteps?.done?.();
- window.WildFirstSteps?.reset?.();scoreTimer=0;spawnTimer=0;lastPackSpawnAt=-WILDLIFE.packCooldown;lastPopulatedRegion=-1;ecology=initialEcology();ecologyClock=0;ecologyNews="生態系は変化し続けている";worldEventJournal=newWorld?[]:loadWorldChronicle().worldEventJournal;trophySurveyClock=0;discoveredSites=newWorld?[]:[...new Set([...loadWorldChronicle().discoveredSites,...loadWorldChronicle().earnedDiscoveries])].filter(id=>EXPLORE_SITES.some(site=>site.id===id));earnedDiscoveries=[];eastTrailMask=0;eastTrailSupplyYears=Array(8).fill(-99);eastWaterMask=0;eastWaterSupplyYears=Array(4).fill(-99);eastTrailClock=0;eastTrailHazardNoticeAt=-100;debugWeatherOverride=null;weather=tokyoWeatherAt(elapsed);weatherTimer=85-(elapsed%85);nextWeather=null;thunderFlash=0;thunderTimer=10;lightningStrike=null;window.WildStormCover?.restore([]);lightningHistory=newWorld?[]:loadWorldChronicle().lightningHistory;windDirection=rnd(0,TWO);shake=0;flash=0;particles=[];popups=[];mobs=[];carcasses=[];weaponScraps=[];weaponScrapSerial=0;weaponScrapClock=0;weaponGuardianClock=0;strongRolls={};strongTrophies={};strongRegionCurrent=-1;resetControls();guideCache=null;huntTarget=null;
+ window.WildFirstSteps?.reset?.();window.WildTideLine?.restore(null,elapsed);scoreTimer=0;spawnTimer=0;lastPackSpawnAt=-WILDLIFE.packCooldown;lastPopulatedRegion=-1;ecology=initialEcology();ecologyClock=0;ecologyNews="生態系は変化し続けている";worldEventJournal=newWorld?[]:loadWorldChronicle().worldEventJournal;trophySurveyClock=0;discoveredSites=newWorld?[]:[...new Set([...loadWorldChronicle().discoveredSites,...loadWorldChronicle().earnedDiscoveries])].filter(id=>EXPLORE_SITES.some(site=>site.id===id));earnedDiscoveries=[];eastTrailMask=0;eastTrailSupplyYears=Array(8).fill(-99);eastWaterMask=0;eastWaterSupplyYears=Array(4).fill(-99);eastTrailClock=0;eastTrailHazardNoticeAt=-100;debugWeatherOverride=null;weather=tokyoWeatherAt(elapsed);weatherTimer=85-(elapsed%85);nextWeather=null;thunderFlash=0;thunderTimer=10;lightningStrike=null;window.WildStormCover?.restore([]);lightningHistory=newWorld?[]:loadWorldChronicle().lightningHistory;windDirection=rnd(0,TWO);shake=0;flash=0;particles=[];popups=[];mobs=[];carcasses=[];weaponScraps=[];weaponScrapSerial=0;weaponScrapClock=0;weaponGuardianClock=0;strongRolls={};strongTrophies={};strongRegionCurrent=-1;resetControls();guideCache=null;huntTarget=null;
  objectiveBannerTime=0;$("objective-banner").classList.remove("visible");tutorialSeen.clear();for(const stage of tutorialLessonsSeenEver)tutorialSeen.add(stage);guideNeedsFrame=false;milestoneUntil=0;$("mission-milestone").classList.add("hidden");$("mission-milestone").classList.remove("show");$("app").classList.remove("tutorial-paused");$("tutorial-dialog").classList.add("hidden");$("den-inventory").classList.add("hidden");ambushTarget=null;huntSlowUntil=0;pounceStreaks.length=0;$("hunt-cinematic").classList.remove("show");
  const origin=restoringSavedWorld?(choice==="carp"?START_LOCATIONS.river:(START_LOCATIONS[$("start-region")?.value]||START_LOCATIONS.home)):
   randomizedStart(choice);
@@ -2168,7 +2168,7 @@ function currentSnapshot(){
   player:{...P,base:undefined},camera:{x:cam.x,y:cam.y,yaw:cameraYaw,zoom:cameraZoom},
   elapsed,day,worldYearsElapsed:Math.floor(elapsed/120),worldChronicleElapsed:Math.max(elapsed,loadWorldChronicle().elapsed),kills,meals,hiddenHold,tutorialHuntBase,tutorialStashBase,expedition,freeStep,freeTarget,questVersion:questReady?1:0,mission,missionComplete,totalScore,eastTrailMask,eastTrailSupplyYears:[...eastTrailSupplyYears],eastWaterMask,eastWaterSupplyYears:[...eastWaterSupplyYears],
   weather,weatherTimer,nextWeather,thunderTimer,windDirection,treeFires:window.WildStormCover?.snapshot(),lightningStrike,lightningHistory,scoreTimer,spawnTimer,packLastSpawnAt:lastPackSpawnAt,denLevel,denStash,denStores:{...denStores},territoryClaims:[...territoryClaims],territoryLastSupply:[...territoryLastSupply],
-  tutorialSeen:[...tutorialSeen],mobs,carcasses,weaponScraps:weaponScraps.slice(0,18),weaponScrapSerial,plants,debris,birdFlocks,discoveredSites,earnedDiscoveries,ecology,ecologyClock,ecologyNews,worldEventJournal:worldEventJournal.slice(-40),strongRolls,strongTrophies
+  tideClaims:window.WildTideLine?.snapshot(),tutorialSeen:[...tutorialSeen],mobs,carcasses,weaponScraps:weaponScraps.slice(0,18),weaponScrapSerial,plants,debris,birdFlocks,discoveredSites,earnedDiscoveries,ecology,ecologyClock,ecologyNews,worldEventJournal:worldEventJournal.slice(-40),strongRolls,strongTrophies
  };
 }
 // Retain only the last verified bytes and clock, never references to live actors.
@@ -2351,7 +2351,7 @@ function restoreSnapshot(snapshot){
  P.carry=normalizeCarry(P.carry); // Legacy corpse/meat/berries compatibility.
  P.strongWound=clamp(Number(P.strongWound)||0,0,5.5);
  P.poisonTime=clamp(Number(P.poisonTime)||0,0,9);
- elapsed=Math.max(Number(snapshot.elapsed)||0,Number(snapshot.worldChronicleElapsed)||0,loadWorldChronicle().elapsed);window.WildCoast?.setYear(elapsed/120);day=1+Math.floor(elapsed/85);
+ elapsed=Math.max(Number(snapshot.elapsed)||0,Number(snapshot.worldChronicleElapsed)||0,loadWorldChronicle().elapsed);window.WildCoast?.setYear(elapsed/120);window.WildTideLine?.restore(snapshot.tideClaims,elapsed);day=1+Math.floor(elapsed/85);
  P.x=clamp(p.x,P.r+12,WORLD.w-P.r-12);
  P.y=clamp(p.y,P.r+12,WORLD.h-P.r-12);
  if(P.type==="carp"&&!fishWaterAt(P.x,P.y)){
@@ -5822,7 +5822,7 @@ function contextAction(longPress=false){
   carryFood();return;
  }
  if(P.carry){if(P.eatCD<=0){P.eatCD=.34;eat()}return}
- if(nearbyFood()&&P.eatCD<=0){P.eatCD=.34;eat();return}
+ if((nearbyFood()||nearTideFood())&&P.eatCD<=0){P.eatCD=.34;eat();return}
  notify("食草・肉の近くで○を押す");
 }
 const RUSH_COST=[0,4,4,6,8,11],RUSH_POWER=[0,.75,.85,1,.95,1.45];
@@ -6679,13 +6679,25 @@ function carryFood(){
  if(mission===4)announceObjective();
  syncHUD();return true;
 }
+function tideFoodVisible(site){return !lineBlocked(P,site);}
+function nearTideFood(){return window.WildTideLine?.nearest(P,elapsed,tideFoodVisible);}
+function tryTideFood(){
+ const r=window.WildTideLine?.forage(P,elapsed,tideFoodVisible,saveAuto);
+ if(!r)return false;
+ const en=window.WildI18n?.locale==="en";
+ if(r.status==="full"){notify(en?"You're already full and rested":"満腹で持久力も十分");return true;}
+ if(r.status==="save_error"){notify(en?"Couldn't save; food was not used":"保存できなかったため採取を取り消した");return true;}
+ const h=Math.round(r.hunger),sp=Math.round(r.stamina);
+ label(P.x,P.y-34,en?"Tide food +"+h+" food / +"+sp+" stamina":"磯の食料 満腹+"+h+" / 持久+"+sp,"#ffe4a3");
+ playEffect("collect");syncHUD();return true;
+}
 function eat(){
  if(mode!=="play")return;
  if((P.jumpHeight||0)>(P.groundZ||0)+20||P.jumpTime>0||P.pounceTime>0||P.fallTime>0){notify("着地してから食べる");return}
  if(P.spirit?.kind==="chef"&&spiritCook(false))return true;
  let c=P.carry||null,near=65,carried=!!c;
  if(!c)for(const f of carcasses){const d=dist(P,f);if(foodAtActorLevel(f)&&d<near&&!lineBlocked(P,f)){near=d;c=f}}
- if(!c){notify("食草・肉が近くにない");return}
+ if(!c){if(tryTideFood())return true;notify("食草・肉が近くにない");return}
  const bite=Math.min(12,c.amount),balance=foodBalance(c);
  if(!(bite>0))return false;
  const before={hunger:P.hunger,hp:P.hp,strongWound:P.strongWound,meals,carry:P.carry,amount:c.amount};
@@ -9752,7 +9764,7 @@ function syncHUD(hour){
   const cacheAction=cache?.guardState==="engaged"?(scrapOpening(cache,scrapLivingGuardian(cache))?"今だ・奪取":cache.siegeTotal===1?"空振りを誘う":"番人を倒す"):
    cache?.guardState==="pending"?"番人を誘い出す":cache?"ガラクタを拾う":null;
   const growthBone=nearestGrowthBone();
-  contextLabel.textContent=growthBone?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(growthBone)])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearestTerritoryPost()?"縄張り":"行動";}
+  contextLabel.textContent=growthBone?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(growthBone)])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearTideFood()?(window.WildI18n?.locale==="en"?"Forage":"磯の食料"):nearestTerritoryPost()?"縄張り":"行動";}
   $("kill-line").textContent="HUNT "+String(kills).padStart(2,"0");
  $("score-line").textContent="SCORE "+String(Math.floor(elapsed*4+kills*88+(P.level-1)*110+totalScore)).padStart(6,"0");
  $("combo-line").textContent=P.comboTimer>0&&P.combo>1?"COMBO ×"+P.combo:"";
@@ -9796,6 +9808,7 @@ function drawWorldMap(){
  window.WildCoast?.drawRoad(bm,X,Y);
  window.WildCoast?.drawMap(bm,X,Y);
  window.WildMarine?.drawMap(bm,X,Y,P);
+ window.WildTideLine?.drawMap(bm,X,Y,P,elapsed);
  window.WildCatastrophe?.map(bm,X,Y,P);
  // Connected east route (8 physically passable checkpoints), unlike unrelated discovery points.
  window.WildEastExpedition?.drawMap?.(bm,X,Y,eastTrailMask,true,eastWaterMask);
@@ -9913,6 +9926,7 @@ function drawMini(){
  const X=x=>(x-P.x+span/2)/span*w,Y=y=>(y-P.y+span*h/w/2)/span*w;
  drawMiniBase(w,h,span);
  window.WildMarine?.drawMap(mc,X,Y,P);
+ window.WildTideLine?.drawMap(mc,X,Y,P,elapsed,span/2);
  window.WildCatastrophe?.map(mc,X,Y,P);
  // Live flood boundaries are shown on the minimap, including their dry bypasses.
  for(const e of window.WildDisaster?.events?.()||[]){
@@ -11641,6 +11655,7 @@ function drawScene(){
   });
   window.WildCoast?.drawWaves(ctx,{P,elapsed,project:projectGroundLabel,vw,vh});
   window.WildCoast?.drawWake(ctx,{P,elapsed,project:projectGroundLabel});
+  window.WildTideLine?.effects(ctx,{P,elapsed,project:projectGroundLabel,vw,vh});
   window.WildMarine?.effects(ctx,{project:projectGroundLabel,vw,vh});
   window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
   window.WildTornado?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed});

@@ -20,7 +20,7 @@ function traverse(type){
  world.window=world;vm.createContext(world);
  function run(code,file){return vm.runInContext(code,world,{filename:file});}
  run("let seed=42;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);","seed");
- for(const file of ["combat-levels.js","coast.js","marine.js","mountain.js","east-expedition.js","world-time.js","era-ecology.js","fauna.js","boss-patterns.js","pack-tactics.js","disaster-world.js","wild-arsenal.js","dodge-counter.js"])
+ for(const file of ["combat-levels.js","coast.js","tideline.js","marine.js","mountain.js","east-expedition.js","world-time.js","era-ecology.js","fauna.js","boss-patterns.js","pack-tactics.js","disaster-world.js","wild-arsenal.js","dodge-counter.js"])
   run(read(file),file);
  const game=read("game.js"),end=game.lastIndexOf("})();");
  run(game.slice(0,end)+`
@@ -70,6 +70,19 @@ function traverse(type){
    if(P.y>=shore)throw Error("player could not leave the shallows");
    if(playerPaddling(P))throw Error("swim pose persisted onto shore");
    if(!collides(7500,1700,P.r,P)&&waterDepth(7500,1700)>.05)throw Error("land animals should not gain swimming in inland channels");
+
+   const tide=window.WildTideLine,site=tide.point(tide.sites.find(s=>s.id==="outer-west"));
+   elapsed=180;window.WildCoast.setYear(elapsed/120);tide.restore(null,elapsed);
+   P.x=site.x;P.y=site.y;P.hunger=47;P.sp=41;P.maxSp=100;P.eatCD=0;
+   if(!nearTideFood()||!playerPaddling(P))throw Error("swimmer could not reach an available shell bed");
+   const bx=P.x,by=P.y;
+   contextAction(false);
+   if(P.hunger!==71||P.sp!==55||nearTideFood())throw Error("action did not harvest once");
+   const tideSaved=getAutoSnapshot();
+   if(!tideSaved?.tideClaims?.["outer-west"]||!restoreSnapshot(tideSaved))throw Error("tidal claim not saved");
+   if(P.x!==bx||P.y!==by||nearTideFood())throw Error("reloading refreshed today's claim or moved the swimmer");
+   elapsed=336;
+   if(!nearTideFood())throw Error("resource should replenish next low tide");
    return {depth,shore};
   };
  `+game.slice(end),"game.js");
