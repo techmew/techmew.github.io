@@ -1,7 +1,7 @@
 /* Coastal wildlife and telegraphed ambushes; no changes to permanent IDs. */
 (function(root){"use strict";
 const T=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-let owner=null,actors=[],last=-1,lastX=0,lastY=0;
+let owner=null,actors=[],schools=[],last=-1,lastX=0,lastY=0;
 const sites=[[850,7100],[2600,7140],[4200,7160],[5700,7350],[7600,7250],[9250,7190],[12050,7170],[12900,7350],[1800,7660],[4950,7690],[8100,7700],[11350,7700]];
 const predators=[["worm",850],["worm",3300],["worm",5500],["worm",9730],["worm",12400],["crab",1750],["crab",4770],["crab",7350],["crab",11270],["eel",2840],["eel",7950],["eel",11730]];
 const abilities={worm:{radius:87,range:240,warning:1.3,cooldown:9,damage:36},crab:{radius:66,range:127,warning:.81,cooldown:5,damage:18},eel:{radius:94,range:174,warning:1.05,cooldown:6,damage:24}};
@@ -14,7 +14,12 @@ function safe(x,y,r){
  return true;
 }
 function reset(P){
- owner=P;last=-1;lastX=P.x;lastY=P.y;actors=[];
+ owner=P;last=-1;lastX=P.x;lastY=P.y;actors=[];schools=[];
+ const c=root.WildCoast;
+ if(c)for(const [i,x] of [850,2260,2910,4250,5190,7590,8050,9220,12140,12840].entries()){
+  const d=310+i%3*49,y=c.shore(x)+d;
+  if(schoolWater(c,x,y))schools.push({x,y,homeX:x,d,dir:i*1.71,time:i*1.58,fear:0});
+ }
  for(let i=0;i<sites.length;i++){
   const [x,y]=sites[i],kind=i<8?"shark":"whale",r=kind==="shark"?82:155;
   if(safe(x,y,r))actors.push({id:i,kind,x,y,homeX:x,homeY:y,r,dir:i*2.4,clock:i*1.73,cool:0,tell:0,splash:0,breach:0,spout:0,dive:0});
@@ -81,6 +86,48 @@ function move(a,heading,speed,dt){
   if(safe(x,y,a.r)){a.x=x;a.y=y;a.dir=d;return true;}
  }return false;
 }
+function schoolWater(c,x,y){return x>50&&x<c.WIDTH-50&&y<c.END-50&&c.depth(x,y)>.53&&!c.blocked(x,y,56);}
+function tickSchools(c,P,dt){
+ const sharks=actors.filter(a=>a.kind==="shark");
+ for(const a of schools){
+  if(Math.hypot(a.x-P.x,a.y-P.y)>1050)continue;
+  a.time+=dt;
+  let closest=null,min=168;
+  for(const shark of sharks){
+   const distance=Math.hypot(shark.x-a.x,shark.y-a.y);
+   if(distance<min){closest=shark;min=distance;}
+  }
+  a.fear=closest?Math.min(1,a.fear+dt*4):Math.max(0,a.fear-dt*.69);
+  const homeY=c.shore(a.homeX)+a.d;
+  const desired=closest?Math.atan2(a.y-closest.y,a.x-closest.x):
+   Math.atan2(homeY+Math.sin(a.time*.91)*48-a.y,a.homeX+Math.cos(a.time*.53)*108-a.x);
+  const dir=turn(a.dir,desired,dt*(closest?10:3)),stride=dt*(42+a.fear*98);
+  for(const offset of [0,.67,-.67,1.48,-1.48,Math.PI]){
+   const h=dir+offset,x=a.x+Math.cos(h)*stride,y=a.y+Math.sin(h)*stride;
+   if(Math.hypot(x-a.homeX,y-homeY)>276||!schoolWater(c,x,y))continue;
+   a.x=x;a.y=y;a.dir=h;break;
+  }
+ }
+}
+function schoolEffects(ctx,project,vw,vh){
+ const c=root.WildCoast;if(!c)return;
+ ctx.save();
+ for(const a of schools){
+  const z=3.5,q=project(a.x,a.y,z);
+  if(q.x<-92||q.y<-92||q.x>vw+92||q.y>vh+92)continue;
+  const cp=Math.cos(a.dir),sp=Math.sin(a.dir);
+  for(let i=0;i<9;i++){
+   const f=-i*(5+a.fear*2.9),side=(i%3-1)*(8+a.fear*13)+Math.sin(a.time*8+i*1.23)*4;
+   const x=a.x+cp*f-sp*side,y=a.y+sp*f+cp*side;
+   if(c.depth(x,y)<=.4||c.blocked(x,y,2))continue;
+   const n=project(x+cp*6,y+sp*6,z),l=project(x-cp*5-sp*2,y-sp*5+cp*2,z),r=project(x-cp*5+sp*2,y-sp*5-cp*2,z);
+   const shine=.38+.52*Math.max(0,Math.sin(a.time*5+i*.93));
+   ctx.fillStyle="rgba(186,239,225,"+shine+")";
+   ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(l.x,l.y);ctx.lineTo(r.x,r.y);ctx.closePath();ctx.fill();
+  }
+ }
+ ctx.restore();
+}
 function clearWater(a,P){const c=root.WildCoast,n=Math.max(1,Math.ceil(Math.hypot(P.x-a.x,P.y-a.y)/20));for(let i=1;i<=n;i++){const t=i/n,x=a.x+(P.x-a.x)*t,y=a.y+(P.y-a.y)*t;if(c.depth(x,y)<(a.kind==="shark"?.18:.35)||c.blocked(x,y,6))return false;}return true;}
 function tick(dt,{P,elapsed,onWarn,onHit}){
  if(!P||!Number.isFinite(elapsed)||!Number.isFinite(dt)||dt<=0)return;
@@ -94,11 +141,12 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
  for(const a of actors){
   if(abilities[a.kind]){shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit);continue;}
   const d=Math.hypot(P.x-a.x,P.y-a.y);
-  if(d>1500){a.tell=0;a.charge=0;continue;}
+  if(d>1500){a.tell=0;a.charge=0;a.hunting=false;continue;}
   a.clock+=dt;a.cool=Math.max(0,a.cool-dt);a.splash=Math.max(0,a.splash-dt);
   if(a.kind==="shark"){
    const active=ground()&&d<720&&elapsed>=120&&c.depth(P.x,P.y)>=.18&&clearWater(a,P);
-   if(!safe(a.x,a.y,a.r)){a.x=a.homeX;a.y=a.homeY;a.tell=0;a.charge=0;continue;}
+   a.hunting=active;
+   if(!safe(a.x,a.y,a.r)){a.x=a.homeX;a.y=a.homeY;a.tell=0;a.charge=0;a.hunting=false;continue;}
    const aim=Math.atan2(P.y-a.y,P.x-a.x);
    const wander=Math.atan2(a.homeY+Math.sin(a.clock*.29)*140-a.y,a.homeX+Math.cos(a.clock*.19)*290-a.x);
    if(a.charge>0){
@@ -126,6 +174,7 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
    if(wet()&&a.breach>.65&&d<95+(P.r||16)&&a.cool===0&&!(P.inv>0)&&clearWater(a,P)){a.cool=9;a.splash=1.2;onHit?.(a,12,"whale");}
   }
  }
+ tickSchools(c,P,dt);
 }
 function origin(a){return a.kind==="worm"&&(a.tell>0||a.splash>0)?{x:a.tx,y:a.ty}:a;}
 function each(visible,visit){for(const a of actors){const o=origin(a);if(visible(o.x,o.y,a.r*2+200))visit(a);}}
@@ -196,6 +245,7 @@ function draw2D(ctx,visible){
  });
 }
 function effects(ctx,{project,vw,vh}){
+ schoolEffects(ctx,project,vw,vh);
  each((x,y,r)=>{const p=project(x,y,0);return p.x>-r&&p.x<vw+r&&p.y>-r&&p.y<vh+r},a=>{
   if(abilities[a.kind]){
    const b=abilities[a.kind];
@@ -229,6 +279,15 @@ function effects(ctx,{project,vw,vh}){
   ctx.save();ctx.strokeStyle="rgba(205,239,237,.6)";ctx.lineWidth=1.8;
   const r=a.kind==="whale"?28:11;ctx.beginPath();ctx.ellipse(q.x,q.y,r*1.6,r*.55,0,0,T);ctx.stroke();
   if(a.tell>0||a.splash>0||a.breach>.3){ctx.strokeStyle=a.tell>0?"#f3bb82":"#d6f7ed";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(p.x,p.y,r*2.4,r,0,0,T);ctx.stroke();}
+  if(a.kind==="shark"&&(a.hunting||a.charge>0)){
+   for(const side of [-1,1]){
+    const u=Math.cos(a.dir),v=Math.sin(a.dir);
+    const start=project(a.x-u*24-v*side*8,a.y-v*24+u*side*8,4);
+    const end=project(a.x-u*(a.charge>0?130:85)-v*side*32,a.y-v*(a.charge>0?130:85)+u*side*32,4);
+    ctx.strokeStyle=a.charge>0?"rgba(255,166,125,.93)":"rgba(253,228,178,.70)";
+    ctx.lineWidth=a.charge>0?3:1.8;ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(end.x,end.y);ctx.stroke();
+   }
+  }
   if(a.kind==="shark"&&a.tell>0){
    const ahead=project(a.x+Math.cos(a.dir)*138,a.y+Math.sin(a.dir)*138,3);
    ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ahead.x,ahead.y);ctx.stroke();ctx.setLineDash([]);
@@ -237,6 +296,21 @@ function effects(ctx,{project,vw,vh}){
   ctx.restore();
  });
 }
-function drawMap(ctx,X,Y,P){if(!P)return;ctx.save();for(const a of actors){if(a.kind==="worm"&&a.tell<=0&&a.splash<=0)continue;const o=origin(a);if(Math.hypot(o.x-P.x,o.y-P.y)>850)continue;ctx.fillStyle=colors[a.kind];ctx.beginPath();ctx.arc(X(o.x),Y(o.y),a.kind==="worm"?5:a.kind==="whale"?4:3,0,T);ctx.fill();}ctx.restore();}
-root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,state:()=>actors.map(a=>({...a}))});
+function drawMap(ctx,X,Y,P){
+ if(!P)return;
+ ctx.save();
+ for(const a of actors){
+  if(a.kind==="worm"&&a.tell<=0&&a.splash<=0)continue;
+  const o=origin(a);if(Math.hypot(o.x-P.x,o.y-P.y)>850)continue;
+  const x=X(o.x),y=Y(o.y);
+  if(a.kind==="shark"&&(a.hunting||a.tell>0||a.charge>0)){
+   const tx=X(o.x+Math.cos(a.dir)*60)-x,ty=Y(o.y+Math.sin(a.dir)*60)-y;
+   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(ty,tx));
+   ctx.fillStyle=a.tell>0||a.charge>0?"#ff805d":"#ffc48b";ctx.strokeStyle="#502d2c";ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,4);ctx.lineTo(-2,0);ctx.lineTo(-4,-4);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  }else{ctx.fillStyle=colors[a.kind];ctx.beginPath();ctx.arc(x,y,a.kind==="worm"?5:a.kind==="whale"?4:3,0,T);ctx.fill();}
+ }
+ ctx.restore();
+}
+root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
 })(typeof window!=="undefined"?window:globalThis);

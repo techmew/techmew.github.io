@@ -14,3 +14,33 @@ for(const a of A.state().filter(a=>a.id<100))assert(A.safe(a.x,a.y,a.r));
 for(const a of A.state().filter(a=>a.id<100)){let n=0;A.geometry(a,(...v)=>{assert(v.slice(0,6).every(Number.isFinite));n++;},(p,q,r)=>{assert([p,q,r].flat().every(Number.isFinite));n++;});assert(n>=9);}
 assert(read("game.js").includes("WildMarine?.tick(dt,")&&read("webgl3d.js").includes("WildMarine.geometry")&&read("index.html").includes("marine.js"));
 console.log("PASS marine safe patrol, shark bite cooldown, dry pier safety, geometry, south route, year coast erosion and reset");
+
+// The player's fish tell is tied to actual nearby sharks, not random panic.
+P={x:850,y:C.shore(850)+325,hp:100,r:16};
+A.reset(P);
+assert(A.schoolState().length>=8);
+const was=A.schoolState().find(a=>a.homeX===850);
+let foxed=0,maxFear=0,hunting=false;
+const fixture={P,elapsed:121,onHit(){foxed++}};
+for(let i=0;i<61;i++){
+ fixture.elapsed+=.03;A.tick(.03,fixture);
+ const school=A.schoolState().find(a=>a.homeX===850);
+ assert(C.depth(school.x,school.y)>.53&&!C.blocked(school.x,school.y,54));
+ maxFear=Math.max(maxFear,school.fear);
+ hunting||=A.state().some(a=>a.kind==="shark"&&a.hunting);
+}
+const is=A.schoolState().find(a=>a.homeX===850);
+assert(hunting&&maxFear>.5&&Math.hypot(is.x-was.x,is.y-was.y)>20);
+let strokes=0,fishFills=0,mapArrows=0;
+const pen=new Proxy({stroke(){strokes++},fill(){fishFills++},rotate(){mapArrows++}},
+ {get:(o,k)=>o[k]??(()=>{})});
+A.effects(pen,{project:(x,y)=>({x:x-P.x+250,y:y-P.y+250}),vw:500,vh:500});
+A.drawMap(pen,x=>x/10,y=>y/10,P);
+assert(strokes>0&&fishFills>=7&&mapArrows>0);
+P.y=C.shore(P.x)-60;
+for(let i=0;i<25;i++){fixture.elapsed+=.03;A.tick(.03,fixture);}
+assert(!A.state().some(a=>a.kind==="shark"&&a.hunting));
+const old=A.schoolState().map(a=>a.x);P.y=4100;
+for(let i=0;i<30;i++){fixture.elapsed+=.03;A.tick(.03,fixture);}
+assert.deepEqual(A.schoolState().map(a=>a.x),old,"inland simulation stays dormant");
+console.log("PASS fish scatter, water bounds, 2D/WebGL shared overlay, shark map arrows and dormant inland simulation");

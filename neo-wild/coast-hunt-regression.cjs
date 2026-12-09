@@ -142,5 +142,5 @@ assert.equal(footfall((i,x)=>x+78+(i<8?(i%2)*6:0)).warnings,0,"stopping before l
 const sprint=footfall((i,x)=>x+78+(i%2)*6);
 assert(sprint.warnings>0&&sprint.maxMound>28,"burrowing worm approaches footsteps before the alert");
 const shader=read("webgl3d.js"),html=read("index.html");
-assert(shader.includes("WildMarine.geometry")&&html.includes("wr19-coast-hunt2"));
+assert(shader.includes("WildMarine.geometry")&&html.includes("wr19-coast-hunt3"));
 console.log("PASS cat/dog speed and movement via real game loop in mock DOM; swimming limit/restore/return; marine attacks and escape");
