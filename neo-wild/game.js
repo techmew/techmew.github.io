@@ -538,7 +538,9 @@ const EXPLORE_SITES=[
  {id:"northwood",x:9000,y:1740,name:"北の原生林",note:"獣道を越えて食料を見つける"},
  {id:"headwater",x:12520,y:3100,name:"高地の水源",note:"川を上流までたどった者だけが知る水場"},
  {id:"summit",x:12220,y:3850,name:"白峰の展望台",note:"雪の山頂で世界の広がりを見渡す"},
- {id:"deepcave",x:13220,y:3800,name:"奥山の洞窟",note:"危険な暗闇の奥に残る生存の知恵"}
+ {id:"deepcave",x:13220,y:3800,name:"奥山の洞窟",note:"危険な暗闇の奥に残る生存の知恵"},
+ {id:"westWreck",x:3380,y:7885,seaWreck:1,name:"西沖の沈没船",nameEn:"West wreck",note:"ブイの先に残った古い漁船"},
+ {id:"eastWreck",x:9635,y:7920,seaWreck:2,name:"東沖の沈没貨物船",nameEn:"East cargo wreck",note:"船尾が水面に残る貨物船"}
 ];
 const START_LOCATIONS={
  home:{x:1860,y:1170,name:"霞町・草陰の巣"},
@@ -648,7 +650,9 @@ const DISCOVERY_PERKS={
  northwood:{name:"森の採食術",description:"空腹の進行をさらに10%軽減"},
  headwater:{name:"源流の持久力",description:"スタミナ回復 +2/秒"},
  summit:{name:"山稜の脚力",description:"移動速度 +4%"},
- deepcave:{name:"洞窟の生存力",description:"最大生命 +14"}
+ deepcave:{name:"洞窟の生存力",description:"最大生命 +14"},
+ westWreck:{name:"沖の泳法",description:"海での犬かき・猫かきなどの速度 +8%",en:"Open-sea paddling",enDesc:"Coastal paddling speed +8%"},
+ eastWreck:{name:"荒波の生存力",description:"最大生命 +10",en:"Rough-water resilience",enDesc:"Max health +10"}
 };
 function awardDiscovery(id,quiet=false){
  if(!P||earnedDiscoveries.includes(id)||!DISCOVERY_PERKS[id])return false;
@@ -663,8 +667,11 @@ function awardDiscovery(id,quiet=false){
  if(id==="headwater")P.headwaterPerk=true;
  if(id==="summit")P.speed=Math.round(P.speed*1.04);
  if(id==="deepcave"){P.maxHp+=14;P.hp=Math.min(P.maxHp,P.hp+14)}
+ if(id==="eastWreck"){P.maxHp+=10;P.hp=Math.min(P.maxHp,P.hp+10)}
  if(!quiet){
-  notify("発見報酬："+DISCOVERY_PERKS[id].name+"（"+DISCOVERY_PERKS[id].description+"）");
+  const perk=DISCOVERY_PERKS[id];
+  if(perk.en&&window.WildI18n?.locale==="en")notify("Discovery perk: "+perk.en+" ("+perk.enDesc+")");
+  else notify("発見報酬："+perk.name+"（"+perk.description+"）");
   const xp=COMBAT_LEVELS.explorationXp(P.level);
   if(awardCombatXp(xp))label(P.x,P.y-62,"+"+xp+" DNA","#9aeac7");
  }
@@ -1949,6 +1956,7 @@ function generateWorld(){
   if(x<CITY_WIDTH&&!nearBuilding(x,y,12)&&!waterBlocksLand(x,y))debris.push({x,y,r:rnd(2,12),a:rnd(0,TWO),kind:i%4});
  }
  for(const site of EXPLORE_SITES){
+  if(site.seaWreck)continue;
   for(let j=0;j<3;j++){
    const ang=j*TWO/3,xx=site.x+Math.cos(ang)*155,yy=site.y+Math.sin(ang)*145;
    if(!nearBuilding(xx,yy,32)&&!waterBlocksLand(xx,yy))plants.push({x:xx,y:yy,r:40,type:2,phase:j,hue:.3});
@@ -8747,13 +8755,16 @@ function update(dt){
  updateBirdFlocks(dt);
  tickCaveSeal(dt);
  caveRouteTick(dt);
- for(const site of EXPLORE_SITES)if(!discoveredSites.includes(site.id)&&dist(P,site)<125){
+ for(const site of EXPLORE_SITES)if(!discoveredSites.includes(site.id)&&dist(P,site)<(site.seaWreck?98:125)){
+  if(site.seaWreck&&(P.hp<=0||P.flying||P._ufoAbducting||P._ufoAbducted||(P.groundZ||0)>4||
+    (P.jumpHeight||0)>18||(window.WildCoast?.depth(P.x,P.y)||0)<.6||lineBlocked(P,site)))continue;
   discoveredSites.push(site.id);
   awardDiscovery(site.id);
   if(discoveredSites.length>0&&discoveredSites.length%2===0)awardGameplayGachaTicket("explore",Math.floor(discoveredSites.length/2));
   window.WildTrophies?.record?.("explore",{sites:discoveredSites.length},notify);
   if(!debugTutorialSession)window.WildTrophies?.record?.("explore-site",{site:site.id},notify);
   ecologyNews=site.name+"で新しい知識を獲得";
+  if(site.seaWreck)label(site.x,site.y-44,window.WildI18n?.locale==="en"?site.nameEn:site.name,"#dff3da");
   label(P.x,P.y-38,"探索 "+discoveredSites.length+"/"+EXPLORE_SITES.length,"#d6e9b3");
   saveAuto();
  }
@@ -8942,7 +8953,7 @@ function update(dt){
     P.sp=Math.max(0,P.sp-(43+16*carryBurden)*dt);
     if(P.sp<=10)P.sprintExhausted=true;
    }
-   const target=P.speed*(1-.24*carryBurden)*(P.flying?1.35:1)*(sneaking?.34:1)*(P.pendingStrike?.7:1)*boost*(sprinting?1.62:1)*(P.type==="shoebill"&&waterDepth(P.x,P.y)>.0001?.79:1)*(P.type==="otter"&&fishWaterAt(P.x,P.y)?1.20:P.type==="hippo"&&fishWaterAt(P.x,P.y)?.77:1)*(paddling?window.WildCoast.paddleSpeed(P.type):coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!P.flying?.74:1)*rainStrength(P.type)*traction*(P.strongSlow>0?traitEffect("giantAnaconda",.54):1)*(P.hauntedTime>0?.72:1);
+   const target=P.speed*(1-.24*carryBurden)*(P.flying?1.35:1)*(sneaking?.34:1)*(P.pendingStrike?.7:1)*boost*(sprinting?1.62:1)*(P.type==="shoebill"&&waterDepth(P.x,P.y)>.0001?.79:1)*(P.type==="otter"&&fishWaterAt(P.x,P.y)?1.20:P.type==="hippo"&&fishWaterAt(P.x,P.y)?.77:1)*(paddling?window.WildCoast.paddleSpeed(P.type)*(earnedDiscoveries.includes("westWreck")?1.08:1):coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!P.flying?.74:1)*rainStrength(P.type)*traction*(P.strongSlow>0?traitEffect("giantAnaconda",.54):1)*(P.hauntedTime>0?.72:1);
    if(ghostSteering){
     // Steering belongs entirely to the ghost; physical collisions still apply.
     P.ghostWanderClock=(P.ghostWanderClock||0)-dt;
@@ -10154,6 +10165,18 @@ function drawLandmark2D(site){
  if(site.eastRoute){window.WildEastExpedition?.drawPost2D?.(ctx,site,VIEW,cameraZoom,VIEW_DET,eastTrailMask);return;}
  const x=site.x,y=site.y;
  ctx.save();ctx.translate(x,y);
+ if(site.seaWreck){
+  const wide=site.seaWreck===2,w=wide?108:78;
+  ctx.rotate(wide?.24:-.31);ctx.fillStyle="#314e59";ctx.strokeStyle="#94aeb0";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(-w,-17);ctx.lineTo(w*.62,-27);ctx.lineTo(w,0);ctx.lineTo(w*.64,25);
+  ctx.lineTo(-w*.82,13);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle="#687c79";ctx.fillRect(-w*.50,-13,wide?54:34,22);
+  ctx.fillStyle="#ae8c6f";for(let i=-1;i<=2;i++)ctx.fillRect(w*i*.19,-18,4,31);
+  ctx.rotate(wide?-.24:.31);
+  ctx.fillStyle="#dcf7e5";ctx.font="900 16px sans-serif";ctx.textAlign="center";
+  localizedCanvasText(ctx,"fillText",window.WildI18n?.locale==="en"?site.nameEn:site.name,0,-56);
+  ctx.restore();return;
+ }
  if(site.id==="zoo"){
   ctx.strokeStyle="#b0b7a6";ctx.lineWidth=5;ctx.strokeRect(-128,-104,256,208);
   for(let i=-105;i<128;i+=36){ctx.beginPath();ctx.moveTo(i,-103);ctx.lineTo(i,104);ctx.stroke();}

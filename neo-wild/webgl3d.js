@@ -2381,6 +2381,16 @@ function detailNoise(n){const x=Math.sin(n*127.1+37.19)*43758.5453;return x-Math
 // Lightweight location-specific 3D detail, decorative only.
 function landmarkMesh(site){
  const x=site.x,y=site.y;animalLift=0;
+ if(site.seaWreck){
+  const wide=site.seaWreck===2,w=wide?92:66,a=wide?.24:-.31,c=Math.cos(a),s=Math.sin(a);
+  const part=(u,z,rx,ry,rz,col)=>ellipsoid(x+c*u,y+s*u,z,rx,ry,rz,col,a,10,5);
+  part(-6,3,w,wide?26:19,9,"#36525e");
+  part(w*.56,9,w*.37,wide?22:14,9,"#6f7970");
+  part(-w*.44,13,w*.29,wide?19:12,12,"#627b7e");
+  for(let i=-1;i<=2;i++)part(w*i*.19,10,4,wide?21:14,6,"#a0846d");
+  part(-w*.48,26,5,5,17,"#788b83");
+  return;
+ }
  if(site.waterRoute){
   const z=window.WildMountain?.height?.(x,y)||0;
   ellipsoid(x,y,z+1,27,25,2,"#315c66",0,10,3);

@@ -107,6 +107,25 @@ function traverse(type){
    contextAction(false);
    if(P.hunger<=40||carcasses.some(c=>c.seaCatch==="fish"))throw Error("Action did not consume the fish exactly once");
    if(!restoreSnapshot(getAutoSnapshot())||carcasses.some(c=>c.seaCatch==="fish"))throw Error("consumed fish returned on continue");
+   const w=EXPLORE_SITES.find(s=>s.id==="westWreck"),e=EXPLORE_SITES.find(s=>s.id==="eastWreck");
+   for(const ship of [w,e]){
+    if(!C.canPaddle(ship.x,ship.y))throw Error("wreck is ashore or outside map");
+   }
+   const oldSpeed=P.speed,slow=speedIn(C.shore(380)+205);
+   P.x=w.x;P.y=w.y;P.jumpHeight=0;P.groundZ=0;P.vx=P.vy=0;
+   update(1/30);
+   if(!earnedDiscoveries.includes(w.id)||!discoveredSites.includes(w.id))throw Error("swimming to west wreck did not unlock it");
+   P.speed=oldSpeed;
+   const fast=speedIn(C.shore(380)+205);
+   if(fast/slow<1.065||fast/slow>1.095)throw Error("west perk not applied to swimming: "+[slow,fast]);
+   P.x=e.x;P.y=e.y;P.vx=P.vy=0;
+   const oldHp=P.maxHp;
+   update(1/30);
+   if(!earnedDiscoveries.includes(e.id)||P.maxHp!==oldHp+10)throw Error("east wreck did not grant max HP");
+   for(let i=0;i<6;i++)update(1/30);
+   if(P.maxHp!==oldHp+10)throw Error("wreck granted reward more than once");
+   if(!restoreSnapshot(getAutoSnapshot())||P.maxHp!==oldHp+10||!earnedDiscoveries.includes(w.id)||!earnedDiscoveries.includes(e.id))
+    throw Error("wreck discovery lost or reapplied on continue");
    return {depth,shore};
   };
  `+game.slice(end),"game.js");
