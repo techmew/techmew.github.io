@@ -12,6 +12,18 @@ assert(lands.every(l=>l.damage>=10&&l.damage<=40));assert.equal(t.lift(P),0);ass
 t.reset();api.elapsed=20;assert(!t.state());t.tick(.03,api);assert(!t.state());
 api.elapsed=5*120+21;t.tick(.03,api);assert(t.state());
 let depth=0,draws=0;const c={save(){depth++},restore(){depth--},beginPath(){},closePath(){},moveTo(){},lineTo(){},fill(){draws++},stroke(){draws++},fillRect(){draws++}};
-t.draw(c,{project:(x,y,z)=>({x,y:y-z}),vw:4000,vh:4000,elapsed:api.elapsed});assert(draws>0&&draws<=80);assert.equal(depth,0);
+t.draw(c,{project:(x,y,z)=>({x,y:y-z}),vw:4000,vh:4000,elapsed:api.elapsed});assert(draws>0&&draws<=93);assert.equal(depth,0);
 t.clear();assert(!t.state());assert(!t.captured(P));assert(game.includes("WildTornado?.tick(")&&game.includes("WildTornado?.captured(m)")&&game.includes("lift2D(tornadoLift)")&&web.includes("WildTornado?.lift(m)"));assert(html.indexOf("tornado.js")<html.indexOf('src="./game.js?'));
 console.log("PASS tornado warning, timed attraction/lift/release/one-shot fall, shelter/boss safety, bounded visual, debug, rendering integration");
+
+// The projected approach guide shares travel speed and map bounds with the event.
+t.reset();api.elapsed=100;api.windDirection=0;P.x=700;P.y=500;assert(t.force(api));
+const warning=t.state(),ahead=t.trackAt(warning,4.5);
+assert.equal(ahead.x-warning.x,189);assert.equal(ahead.y,warning.y);
+assert.equal(t.trackAt({...warning,x:3890},4.5).x,3900);
+assert(Math.abs(t.trackAt({...warning,age:14.8},4.5).x-warning.x-8.4)<1e-9);
+assert.deepEqual(t.trackAt(warning,-10),{x:warning.x,y:warning.y});
+const sampled=[];t.draw(c,{project:(x,y,z)=>{sampled.push([x,y,z]);return {x,y:y-z}},vw:4000,vh:4000,elapsed:100});
+assert(sampled.some(([x,y,z])=>x>warning.x&&y===warning.y+warning.radius&&z===2));
+assert(sampled.some(([x,y,z])=>x>warning.x&&y===warning.y-warning.radius&&z===2));
+console.log("PASS tornado advance guide direction, bounds, expiry and projected hazard width");

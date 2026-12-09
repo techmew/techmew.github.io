@@ -2,6 +2,7 @@
  * Transient event only; old saves retain their exact schema and ground positions. */
 (function(root){"use strict";
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2;
+const WARNING_SECONDS=2.5,TRAVEL_SPEED=42,TRACK_AHEAD_SECONDS=4.5;
 let event=null,owner=null,lastTime=-1,lastSlot=-1;
 const airborne=new Map();let affected=new WeakSet();
 function clear(){event=null;airborne.clear();affected=new WeakSet();}
@@ -11,7 +12,7 @@ function captured(o){return airborne.has(o);}
 function start(api,forced=false){
  const {P,WORLD,elapsed,windDirection}=api;if(!P||P.hp<=0||event||airborne.size||!WORLD)return false;
  const a=Number.isFinite(windDirection)?windDirection:0,dx=Math.cos(a),dy=Math.sin(a);
- event={x:clamp(P.x-dx*270,120,WORLD.w-120),y:clamp(P.y-dy*270,120,WORLD.h-120),dx,dy,age:0,life:15,radius:185,forced};
+ event={x:clamp(P.x-dx*270,120,WORLD.w-120),y:clamp(P.y-dy*270,120,WORLD.h-120),dx,dy,age:0,life:15,radius:185,worldW:WORLD.w,worldH:WORLD.h,forced};
  affected=new WeakSet();lastSlot=Math.floor(elapsed/120);
  api.notify?.("竜巻接近！ 渦から離れろ",3);
  return true;
@@ -29,9 +30,9 @@ function tick(dt,api){
  if(event){
   event.age+=dt;
   if(event.age>=event.life)event=null;
-  else if(event.age>=2.5){
-   event.x=clamp(event.x+event.dx*42*dt,100,WORLD.w-100);
-   event.y=clamp(event.y+event.dy*42*dt,100,WORLD.h-100);
+  else if(event.age>=WARNING_SECONDS){
+   event.x=clamp(event.x+event.dx*TRAVEL_SPEED*dt,100,WORLD.w-100);
+   event.y=clamp(event.y+event.dy*TRAVEL_SPEED*dt,100,WORLD.h-100);
    const pull=o=>{
     if(immune(o)||affected.has(o)||airborne.has(o)||insideShelter(o))return;
     const vx=event.x-o.x,vy=event.y-o.y,d=Math.hypot(vx,vy);
@@ -65,11 +66,37 @@ function tick(dt,api){
   }
  }
 }
+// Ground overlay shares movement bounds so it does not predict an off-map route.
+function trackAt(e,seconds){
+ const t=clamp(seconds,0,Math.max(0,e.life-Math.max(e.age,WARNING_SECONDS)));
+ return {x:clamp(e.x+e.dx*TRAVEL_SPEED*t,100,e.worldW-100),
+         y:clamp(e.y+e.dy*TRAVEL_SPEED*t,100,e.worldH-100)};
+}
+function drawTrack(ctx,e,project,active){
+ const start=trackAt(e,0),end=trackAt(e,TRACK_AHEAD_SECONDS);
+ const distance=Math.hypot(end.x-start.x,end.y-start.y);if(distance<18)return;
+ const ax=(end.x-start.x)/distance,ay=(end.y-start.y)/distance;
+ const point=(t,offset)=>project(start.x+(end.x-start.x)*t-ay*offset,
+                                 start.y+(end.y-start.y)*t+ax*offset,2);
+ ctx.save();ctx.globalAlpha=active?.32:.60;
+ ctx.strokeStyle=active?"#f3d6a1":"#ffe098";ctx.lineWidth=2;
+ // The broken edges mark the pull zone; chevrons point downwind.
+ for(const side of [-1,1])for(let j=0;j<5;j++){
+  const a=point(j/5,side*e.radius),b=point((j+.63)/5,side*e.radius);
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+ }
+ for(const t of [.38,.72]){
+  const a=point(t-.14,-20),b=point(t,0),c=point(t-.14,20);
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+ }
+ ctx.restore();
+}
 function draw(ctx,{project,vw,vh,elapsed}){
  if(!event)return;
  const e=event,p=project(e.x,e.y,0),top=project(e.x,e.y,340);
  if(Math.max(p.x,top.x)<-240||Math.min(p.x,top.x)>vw+240||Math.max(p.y,top.y)<-240||Math.min(p.y,top.y)>vh+240)return;
- ctx.save();const active=e.age>=2.5;ctx.globalAlpha=active?.82:.43;
+ const active=e.age>=WARNING_SECONDS;drawTrack(ctx,e,project,active);
+ ctx.save();ctx.globalAlpha=active?.82:.43;
  // A projected world-space funnel: widening rings of dust and curved cloud wall.
  const levels=16;
  for(let j=0;j<levels;j++){
@@ -95,5 +122,5 @@ function draw(ctx,{project,vw,vh,elapsed}){
  ctx.stroke();ctx.restore();
 }
 function state(){return event?{...event}:null;}
-root.WildTornado=Object.freeze({tick,force,clear,reset,lift,captured,draw,state});
+root.WildTornado=Object.freeze({tick,force,clear,reset,lift,captured,draw,state,trackAt});
 })(typeof window!=="undefined"?window:globalThis);
