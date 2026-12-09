@@ -103,3 +103,30 @@ assert.equal(predator().feedTell,0);
 assert.equal(prey().members,12,"chasing the player cancels feeding");
 assert(read("index.html").includes("wr19-ocean-combat1-offshore1"),"new encounter is loaded by public entry point");
 console.log("PASS offshore feeding warning, one fish removed, dormant remote pair and swimmer retarget");
+
+for(let era=0;era<=100;era+=5){
+ C.setYear(era);
+ const routes=A.offshoreBuoys();
+ assert.equal(routes.length,2);
+ assert(routes===A.offshoreBuoys(),"no per-frame route rebuilding");
+ for(const {x,points} of routes){
+  assert.equal(points.length,5);
+  assert(points.at(-1).warn&&points.slice(0,-1).every(p=>!p.warn));
+  assert(points[0].y>C.shore(x)&&points.at(-1).y<C.END);
+  for(let y=points[0].y;y<=points.at(-1).y;y+=9)
+   assert(C.depth(x,y)>.25&&!C.blocked(x,y,28),"route crosses dry land or a port");
+ }
+}
+C.setYear(0);
+const buoy=A.offshoreBuoys()[0].points[0];
+let markers=0,dash=0;
+const markerPen=new Proxy({setLineDash(loc){if(loc.length)dash++;},fill(){if(this.fillStyle==="#ffdd9a"||this.fillStyle==="#ff9e54")markers++;}},
+ {get:(o,k)=>o[k]??(()=>{})});
+A.drawMap(markerPen,x=>x/64,y=>y/64,{x:buoy.x,y:buoy.y-100});
+assert(markers===5&&dash===1);
+A.drawMap(markerPen,x=>x/64,y=>y/64,{x:buoy.x,y:buoy.y-1100});
+assert(markers===5&&dash===1,"inland HUD remains uncluttered");
+A.effects(markerPen,{project:(x,y,z)=>({x:200+x-buoy.x,y:250+y-buoy.y-z}),vw:450,vh:450});
+assert(markers>5,"visible buoys use the shared scene projection");
+assert(read("index.html").includes("offshore1-buoys1"));
+console.log("PASS buoy route in every coastal era, projected world marker, and quiet inland map");

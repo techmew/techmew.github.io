@@ -150,6 +150,55 @@ function feedOffshore(a,P,dt,elapsed){
  move(a,turn(a.dir,aim,dt*5.1),a.feedTell>0?275:185,dt);
  return true;
 }
+// Fixed floating markers, placed from the current shoreline without opening any collision.
+let buoyCache=null;
+function offshoreBuoys(){
+ const c=root.WildCoast;if(!c)return [];
+ const era=c.stage();
+ if(buoyCache?.era===era&&buoyCache.coast===c)return buoyCache.routes;
+ const routes=offshore.flatMap(([x,destination])=>{
+  const waterFrom=c.shore(x)+81,waterTo=destination-114;
+  const points=[0,.25,.50,.75,1].map((t,i)=>Object.freeze({x,y:waterFrom+(waterTo-waterFrom)*t,warn:i===4}));
+  for(let y=waterFrom;y<=waterTo;y+=12)if(c.depth(x,y)<.25||c.blocked(x,y,28))return [];
+  if(c.depth(x,waterTo)<.25||c.blocked(x,waterTo,28))return [];
+  return [Object.freeze({x,points:Object.freeze(points)})];
+ });
+ buoyCache={era,coast:c,routes:Object.freeze(routes)};
+ return buoyCache.routes;
+}
+function buoyEffects(ctx,project,vw,vh){
+ const routes=offshoreBuoys();
+ for(const {points} of routes)for(const b of points){
+  const p=project(b.x,b.y,3);
+  if(p.x<-32||p.x>vw+32||p.y<-36||p.y>vh+36)continue;
+  const bob=1+Math.sin(last*2.25+b.y*.02)*1.8;
+  const top=project(b.x,b.y,21+bob);
+  ctx.save();
+  ctx.strokeStyle="rgba(206,237,232,.60)";ctx.lineWidth=1.25;
+  ctx.beginPath();ctx.ellipse(p.x,p.y,12,4,0,0,T);ctx.stroke();
+  ctx.strokeStyle="#293742";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(top.x,top.y+4);ctx.stroke();
+  ctx.fillStyle=b.warn?"#ff9e54":"#ffdd9a";ctx.strokeStyle="#293742";ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(top.x,top.y-5);ctx.lineTo(top.x+6,top.y);ctx.lineTo(top.x,top.y+5);ctx.lineTo(top.x-6,top.y);ctx.closePath();ctx.fill();ctx.stroke();
+  if(b.warn){ctx.fillStyle="#3c3028";ctx.fillRect(top.x-1,top.y-2,2,4);}
+  ctx.restore();
+ }
+}
+function buoyMap(ctx,X,Y,P){
+ const routes=offshoreBuoys();
+ for(const {x,points} of routes){
+  if(P.y<points[0].y-520||Math.abs(x-P.x)>1200)continue;
+  const a=points[0],b=points[points.length-1];
+  ctx.save();ctx.strokeStyle="#e2bc83";ctx.lineWidth=1.5;ctx.setLineDash([3,5]);
+  ctx.beginPath();ctx.moveTo(X(a.x),Y(a.y));ctx.lineTo(X(b.x),Y(b.y));ctx.stroke();ctx.setLineDash([]);
+  for(const p of points){
+   const u=X(p.x),v=Y(p.y),r=p.warn?5:2.5;
+   ctx.fillStyle=p.warn?"#ff9e54":"#ffdd9a";ctx.strokeStyle="#382e2c";ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(u,v-r);ctx.lineTo(u+r,v);ctx.lineTo(u,v+r);ctx.lineTo(u-r,v);ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  ctx.restore();
+ }
+}
 function fishPoint(a,i){
  const cp=Math.cos(a.dir),sp=Math.sin(a.dir),f=-i*(5+a.fear*2.9);
  const side=(i%3-1)*(8+a.fear*13)+Math.sin(a.time*8+i*1.23)*4;
@@ -349,6 +398,7 @@ function draw2D(ctx,visible){
  });
 }
 function effects(ctx,{project,vw,vh}){
+ buoyEffects(ctx,project,vw,vh);
  schoolEffects(ctx,project,vw,vh);
  each((x,y,r)=>{const p=project(x,y,0);return p.x>-r&&p.x<vw+r&&p.y>-r&&p.y<vh+r},a=>{
   if(a.healthDisplay>0){
@@ -417,6 +467,7 @@ function effects(ctx,{project,vw,vh}){
 }
 function drawMap(ctx,X,Y,P){
  if(!P)return;
+ buoyMap(ctx,X,Y,P);
  ctx.save();
  for(const a of actors){
   if(a.hp<=0||a.kind==="worm"&&a.tell<=0&&a.splash<=0)continue;
@@ -431,5 +482,5 @@ function drawMap(ctx,X,Y,P){
  }
  ctx.restore();
 }
-root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,strikePlayerTarget,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
+root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,strikePlayerTarget,offshoreBuoys,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
 })(typeof window!=="undefined"?window:globalThis);
