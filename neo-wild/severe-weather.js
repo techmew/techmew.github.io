@@ -50,6 +50,26 @@ function drawGust(ctx,api){
  }
  ctx.restore();
 }
+// Project world-space samples so the warning matches the damage area even
+// while the camera is rotated or the footprint straddles sloping ground.
+function lightningFootprint(ctx,project,e,radius,warningSeconds){
+ const segments=32,points=[];
+ for(let i=0;i<=segments;i++){
+  const a=i*TAU/segments,q=project(e.x+Math.cos(a)*radius,e.y+Math.sin(a)*radius);
+  if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
+  points.push(q);
+ }
+ const trace=(last=segments)=>{ctx.beginPath();for(let i=0;i<=last;i++){
+  const {x,y}=points[i];if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+ }};
+ ctx.save();
+ trace();ctx.closePath();ctx.fill();ctx.stroke();
+ if(e.countdown>0){
+  const last=Math.floor(clamp(1-e.countdown/warningSeconds,0,1)*segments);
+  if(last>0){trace(last);ctx.strokeStyle="#fff6cc";ctx.lineWidth=5;ctx.stroke();}
+ }
+ ctx.restore();
+}
 function lightningColumn(ctx,p,e,zoom){
  if(!e||e.countdown>0||e.afterglow<=.18)return;
  const alpha=clamp((e.afterglow-.18)/.30,0,1),scale=clamp(zoom,.35,1.6);
@@ -70,5 +90,5 @@ function lightningColumn(ctx,p,e,zoom){
  ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.55,0,0,TAU);ctx.stroke();
  ctx.restore();
 }
-root.WildSevereWeather=Object.freeze({gust,drift,tick,drawGust,lightningColumn});
+root.WildSevereWeather=Object.freeze({gust,drift,tick,drawGust,lightningColumn,lightningFootprint});
 })(typeof window!=="undefined"?window:globalThis);

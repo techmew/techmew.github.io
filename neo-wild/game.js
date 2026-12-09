@@ -268,6 +268,7 @@ function migrateSeenTutorial(snapshot){
 }
 let autosaveClock=0,weatherTimer=35,nextWeather=null,thunderFlash=0,thunderTimer=10,windDirection=0;
 // V1 storm hazard: the strike position and countdown survive SAVE_SCHEMA=2 snapshots.
+const LIGHTNING_RADIUS=65,LIGHTNING_WARNING_SECONDS=1.65;
 let lightningStrike=null,lightningHistory=[];
 function scheduleLightning(){
  if(!P)return;
@@ -279,7 +280,7 @@ function scheduleLightning(){
  const target=exposed&&Math.random()<.24?{x:P.x,y:P.y,kind:"animal"}:
   tree&&Math.random()<.55?{x:tree.x,y:tree.y,kind:"tree"}:candidates[Math.floor(Math.random()*candidates.length)];
  if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y))return;
- lightningStrike={x:clamp(target.x,24,WORLD.w-24),y:clamp(target.y,24,WORLD.h-24),kind:target.kind,countdown:1.65,afterglow:0};
+ lightningStrike={x:clamp(target.x,24,WORLD.w-24),y:clamp(target.y,24,WORLD.h-24),kind:target.kind,countdown:LIGHTNING_WARNING_SECONDS,afterglow:0};
  notify("落雷予兆！ 地面の光から離れろ",1.8);
 }
 function burnAtTree(actor,fire,dt){
@@ -303,13 +304,13 @@ function updateLightning(dt){
   const near=clamp(1-dist(P,e)/720,.18,1);
   playEffect("thunder",{volume:.13+.48*near,rate:.78+.22*near});
   if(e.kind==="tree"&&Math.random()<.75){window.WildStormCover?.ignite(e.x,e.y);notify("落雷で木が燃えた！");}
-  const radius=65;
-  if(P&&P.hp>0&&Math.hypot(P.x-e.x,P.y-e.y)<radius&&!insideShelter(P)){
+  const inStrike=o=>o&&o.hp>0&&Math.hypot(o.x-e.x,o.y-e.y)<LIGHTNING_RADIUS&&!insideShelter(o);
+  if(inStrike(P)){
    P.hp=Math.max(0,P.hp-38);hurtVoice(P,38);P.stun=Math.max(P.stun||0,1.1);
    P.sp=Math.max(0,P.sp-22);notify("落雷！ ダメージと麻痺");
   }
   for(const m of mobs){
-   if(m.hp<=0||Math.hypot(m.x-e.x,m.y-e.y)>=radius)continue;
+   if(!inStrike(m))continue;
    m.hp=Math.max(0,m.hp-45);hurtVoice(m,45);m.stun=Math.max(m.stun||0,1.8);
    m.flee=Math.max(m.flee||0,3.5);m.fleeThreatX=e.x;m.fleeThreatY=e.y;
    if(m.hp===0&&species[m.type]&&!m.lightningCorpseMade){
@@ -329,7 +330,10 @@ function drawLightning(){
  const p=projectGroundLabel(e.x,e.y);if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
  ctx.save();ctx.lineWidth=3;ctx.strokeStyle=e.countdown>0?"#ffe47a":"#e6f7ff";
  ctx.fillStyle=e.countdown>0?"rgba(255,201,62,.24)":"rgba(230,247,255,.35)";
- const radius=65*cameraZoom;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,TWO);ctx.fill();ctx.stroke();
+ const ring=window.WildSevereWeather?.lightningFootprint;
+ if(ring)ring(ctx,projectGroundLabel,e,LIGHTNING_RADIUS,LIGHTNING_WARNING_SECONDS);
+ else{ctx.beginPath();ctx.arc(p.x,p.y,LIGHTNING_RADIUS*cameraZoom,0,TWO);ctx.fill();ctx.stroke();}
+ const radius=LIGHTNING_RADIUS*cameraZoom;
  window.WildSevereWeather?.lightningColumn?.(ctx,p,e,cameraZoom);
  ctx.textAlign="center";ctx.font="bold 13px sans-serif";ctx.fillStyle="#fff4c7";
  localizedCanvasText(ctx,"fillText",e.countdown>0?"落雷予兆！ 逃げろ":"落雷！",p.x,p.y-radius-12);ctx.restore();
