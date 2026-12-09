@@ -480,3 +480,7 @@
 ## 2026-12-10 01:55 JST — 1.27: snowball collision chains
 - Rolling snowballs impart traffic impulses and launch up to two eligible scenery objects per collision tick using existing bounded toy physics. Exclude mounted, held, thrown, floating and falling props. Retain ordinary damage and rare bullet-time settings from 1.26.
 - Game commit: f8dbc3d2cd9500eadcf64c0bba290424079bc1ed. Script parse and isolated car impulse, two-launch cap and held-object exclusion passed. Remote source verified: true. Browser, real touch, collision visuals, FPS and deployment unverified. Next: mobile stress test and cross-event collision tuning.
+
+## 2026-12-10 02:57 JST — 1.28: snowball crossover collisions
+- Rolling snowballs now launch nearby event actors (fake Santa, other snowballs, low UFO) into existing thrown-object physics, with momentum loss and one relay per collision tick. Exclude peaceful, held, dead and airborne-out-of-range actors; preserve thrown-object cap and rampage completion. Rare bullet-time settings unchanged.
+- Game commit: 86d1b37a8613763aa34e6b65f791ac62668310e1. Both scripts parse; isolated relay, score, momentum loss, peaceful/held exclusion and rampage guard passed. Remote verified: true. Browser, actual collision visuals, touch, FPS and Pages deployment unverified. Next: real mobile stress test and collision recovery.
