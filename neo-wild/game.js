@@ -1829,7 +1829,7 @@ function waterDepth(x,y){
   const offset=Math.abs(y-canalAxis(x));
   if(offset<100&&!roadsX.some(rx=>Math.abs(x-rx)<80))depth=Math.max(depth,Math.min(1,(100-offset)/55));
  }
- return Math.max(depth,window.WildEastExpedition?.surfaceDepth?.(x,y)||0,window.WildCoast?.depth(x,y)||0);
+ return Math.max(depth,window.WildEastExpedition?.surfaceDepth?.(x,y)||0,window.WildCoast?.depth(x,y)||0,window.WildCatastrophe?.depth(x,y)||0);
 }
 function swimWaterDepth(x,y){return Math.max(waterDepth(x,y),window.WildEastExpedition?.aquaticDepth?.(x,y)||0);}
 function shallowWater(x,y){return waterDepth(x,y)>0;}
@@ -7251,6 +7251,8 @@ function survivalReport(reason){
  if(reason==="starvation")return "餓死。空腹ゲージが減ったら、地図の食料目印へ。食べ物のそばで○／E。";
  if(reason==="poison")return "毒で力尽きた。毒が残っている間は、敵から離れて食事で生命を補おう。";
  if(reason==="fissure")return "地割れに落ちた。揺れたら亀裂から離れよう。";
+ if(reason==="津波")return "津波に巻き込まれた。海岸から離れ高い場所へ避難しよう。";
+ if(reason==="火山噴火")return "溶岩に巻き込まれた。流れから離れよう。";
  if(reason==="竜巻の落下")return "竜巻に巻き上げられ落下した。渦の進路から離れ、建物に避難しよう。";
  if(reason==="ufo")return "UFOに捕獲された。吸引光の外へ走ろう。";
  if(typeof reason==="string"&&reason.endsWith("の突進"))return reason+"。進行方向を横切るようにかわそう。";
@@ -9531,6 +9533,13 @@ function update(dt){
    label(P.x,P.y-36,(kind==="shark"?"サメの噛みつき":"クジラの大波")+" -"+damage,"#ffb394");playEffect("impact",{volume:.4});
    if(P.hp<=0)P.deathReason=kind==="shark"?"サメの攻撃":"クジラの大波";
   }});
+ window.WildCatastrophe?.tick(dt,{P,mobs,elapsed,move,notify,insideShelter,
+  onHit:(o,damage,kind)=>{
+   if(o.hp<=0)return;
+   o.hp=Math.max(0,o.hp-damage);hurtVoice(o,damage);o.stun=Math.max(o.stun||0,.42);
+   if(o===P){o.inv=Math.max(o.inv||0,.9);shake=Math.max(shake,3);label(o.x,o.y-40,(kind==="tsunami"?"津波":"溶岩")+" -"+damage,"#ffbb8b");if(o.hp<=0)o.deathReason=kind==="tsunami"?"津波":"火山噴火";}
+   else if(o.hp<=0&&species[o.type]&&!o.squadIndividualId)carcasses.push(animalRemains(o));
+  }});
  // Flood rescue is resolved AFTER wildlife AI, so the escorted animal really follows
  // its rescuer instead of being overridden by the next NPC movement decision.
  window.WildFloodRescue?.tick?.(dt,{P,mobs,elapsed,mode,weather,move,waterDepth,notify,lineBlocked,
@@ -9744,12 +9753,13 @@ function drawWorldMap(){
  for(const y of roadsY)bm.fillRect(0,Y(y-75),X(CITY_WIDTH),Math.max(2,Y(150)));
  for(const seg of WATER_RIBBONS){bm.fillStyle=seg.kind==="river"?"#4d9ca9":"#3c87a3";bm.beginPath();seg.pts.forEach((p,i)=>i?bm.lineTo(X(p[0]),Y(p[1])):bm.moveTo(X(p[0]),Y(p[1])));bm.closePath();bm.fill();}
  for(const b of buildings){
-  bm.fillStyle=b.roofZ?"#8277a4":"#394b4e";
+  bm.fillStyle=window.WildCatastrophe?.ruin(b,window.WildCoast?.stage()||0)?"#a49a83":b.roofZ?"#8277a4":"#394b4e";
   bm.fillRect(X(b.x),Y(b.y),Math.max(2,X(b.w)),Math.max(2,Y(b.h)));
  }
  window.WildCoast?.drawRoad(bm,X,Y);
  window.WildCoast?.drawMap(bm,X,Y);
  window.WildMarine?.drawMap(bm,X,Y,P);
+ window.WildCatastrophe?.map(bm,X,Y,P);
  // Connected east route (8 physically passable checkpoints), unlike unrelated discovery points.
  window.WildEastExpedition?.drawMap?.(bm,X,Y,eastTrailMask,true,eastWaterMask);
  const mark=(x,y,color,r=6)=>{
@@ -9851,7 +9861,7 @@ function drawMiniBase(w,h,span){
  for(const seg of WATER_RIBBONS){if(Math.abs(seg.cx-centerX)>reach||Math.abs(seg.cy-centerY)>reach)continue;base.fillStyle=seg.kind==="river"?"#4897a7":"#387f9a";base.beginPath();seg.pts.forEach((p,i)=>i?base.lineTo(X(p[0]),Y(p[1])):base.moveTo(X(p[0]),Y(p[1])));base.closePath();base.fill();}
  base.fillStyle="#344d45";
  for(const b of buildings)if(Math.hypot(b.x+b.w/2-centerX,b.y+b.h/2-centerY)<reach){
-  base.fillStyle=b.interior?"#b7d9a5":"#344d45";
+  base.fillStyle=window.WildCatastrophe?.ruin(b,window.WildCoast?.stage()||0)?"#a49a83":b.interior?"#b7d9a5":"#344d45";
   base.fillRect(X(b.x),Y(b.y),Math.max(2,b.w/span*w),Math.max(2,b.h/span*w));
   if(b.interior){base.fillStyle="#152d29";base.fillRect(X(b.x+16),Y(b.y+16),Math.max(2,(b.w-32)/span*w),Math.max(2,(b.h-32)/span*w))}
  }
@@ -9866,6 +9876,7 @@ function drawMini(){
  const X=x=>(x-P.x+span/2)/span*w,Y=y=>(y-P.y+span*h/w/2)/span*w;
  drawMiniBase(w,h,span);
  window.WildMarine?.drawMap(mc,X,Y,P);
+ window.WildCatastrophe?.map(mc,X,Y,P);
  // Live flood boundaries are shown on the minimap, including their dry bypasses.
  for(const e of window.WildDisaster?.events?.()||[]){
   if(!["flood","wildfire"].includes(e.kind)||elapsed/120<e.year||elapsed/120-e.year>=e.duration)continue;
@@ -10000,6 +10011,11 @@ function drawFlyingBird(o){
 }
 function bayDecayed(b,decay){return b.broken||decay>.26;}
 function drawBuilding(b){
+ if(window.WildCatastrophe?.ruin(b,window.WildCoast?.stage()||0)){
+  ctx.save();ctx.fillStyle="#777168";ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle="#514d47";ctx.lineWidth=4;ctx.strokeRect(b.x,b.y,b.w,b.h);
+  for(let i=0;i<12;i++){const x=b.x+12+noise(b.seed,i)*(b.w-35),y=b.y+12+noise(i,b.seed)*(b.h-35);ctx.fillStyle=i%3?"#a29b8b":"#5c605a";ctx.fillRect(x,y,18+i%4*7,13+i%3*5);}
+  ctx.restore();return;
+ }
  if(b.interior&&shelterRevealed(b)){
   ctx.fillStyle="#182f2e";ctx.fillRect(b.x,b.y,b.w,b.h);
   ctx.strokeStyle="#486d64";ctx.lineWidth=3;ctx.strokeRect(b.x+19,b.y+19,b.w-38,b.h-38);
@@ -11356,6 +11372,7 @@ function drawScene(){
   const n=noise(xx/180,yy/180);ctx.fillStyle=n>.5?"#536a4214":"#b6a8850a";ctx.beginPath();ctx.ellipse(xx+78,yy+65,75+n*30,45+n*19,n,0,TWO);ctx.fill();
  }
  roadDraw();
+ window.WildCatastrophe?.sandTiles(window.WildCoast?.stage()||0,(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);},visible);
  drawWater2D();
  window.WildCoast?.draw2D(ctx,visible);
  window.WildMarine?.draw2D(ctx,visible);
@@ -11582,6 +11599,7 @@ function drawScene(){
   window.WildMarine?.effects(ctx,{project:projectGroundLabel,vw,vh});
   window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
   window.WildTornado?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed});
+  window.WildCatastrophe?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed,use3D});
   drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
   if(mode==="play"&&P)window.WildPackTactics?.draw?.(ctx,project(P.x,P.y),dpr,elapsed);
  }else if(deathSharePending){
@@ -12893,7 +12911,7 @@ function debugCaseList(){
  for(const y of [20,50,100,200,300])add("世界時計・季節","year:"+y,"世界"+y+"年へ");
  for(const [m,label] of [[1,"冬"],[4,"春"],[7,"夏"],[10,"秋"]])add("世界時計・季節","season:"+m,label+"へ進める");
  for(const [id,label] of Object.entries({CLEAR:"晴",CLOUDY:"曇",RAIN:"雨",THUNDER:"雷雨",WIND:"強風",FOG:"霧",SNOW:"雪・凍結",auto:"自動"}))add("天候・災害","weather:"+id,label);
- for(const [id,label] of Object.entries({lightning:"落雷（予兆→着弾）",tornado:"竜巻（吸引・巻き上げ・落下）",quake:"地震・倒木",flood:"洪水・冠水",fire:"山火事",clear:"進行中の災害を解除"}))add("天候・災害","disaster:"+id,label);
+ for(const [id,label] of Object.entries({lightning:"落雷（予兆→着弾）",tornado:"竜巻（吸引・巻き上げ・落下）",tsunami:"津波（浸水・引き波）",volcano:"火山噴火（溶岩・降灰）",quake:"地震・倒木",flood:"洪水・冠水",fire:"山火事",clear:"進行中の災害を解除"}))add("天候・災害","disaster:"+id,label);
  for(const [id,label] of Object.entries({ufo:"UFO接近と拉致",ghost:"憑依霊をランダムに呼ぶ",resetUFO:"UFO退去",resetGhost:"亡霊消去"}))add("異常存在","anomaly:"+id,label);
  for(const [id,[name]] of Object.entries(window.WildApparitions?.specs||{}))add("異常存在","anomaly:ghost-"+id,name);
  for(const [id,label] of Object.entries({pack:"群れ生成",prey:"獲物生成",food:"食草生成",corpse:"死骸・腐敗・骨化",migration:"生態圧・地域移住",alert:"動物を警戒させる",flee:"動物を逃走させる",rest:"動物を休息させる",feed:"動物を採食させる",injure:"動物を負傷させる"}))add("動物・生態","ecology:"+id,label);
@@ -12964,8 +12982,9 @@ function debugRunCase(id){
   return window.WildDebugBridge.setWeather(target)?ok("天候："+(target||"自動")):no("設定できない天候です");
  }
  if(group==="disaster"){
+  if(key==="tsunami"||key==="volcano")return window.WildCatastrophe?.force(key,{P,elapsed,notify})?ok("災害の予兆を発生"):no("災害進行中");
   if(key==="tornado")return window.WildTornado?.force({P,WORLD,elapsed,windDirection,notify})?ok("竜巻の予兆を発生"):no("竜巻は進行中");
-  if(key==="clear"){window.WildTornado?.clear();return window.WildDisaster?.debugClear?.()?ok("進行中の災害と予兆を解除（履歴は保持）"):no("災害を解除できません");}
+  if(key==="clear"){window.WildCatastrophe?.clear();window.WildTornado?.clear();return window.WildDisaster?.debugClear?.()?ok("進行中の災害と予兆を解除（履歴は保持）"):no("災害を解除できません");}
   if(key==="lightning"){
    debugWeatherOverride="THUNDER";updateWeather(0);
    lightningStrike={x:clamp(P.x+Math.cos(P.dir)*110,25,WORLD.w-25),

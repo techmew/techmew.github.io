@@ -2891,6 +2891,7 @@ function render(o){
    const staticVisible=(x,y,margin=150)=>isVisible(x,y,margin+150);
    meshLength=0;detailScope=1;terrain(WORLD,o.roadsX||[530,1410,2320,3270],o.roadsY||[465,1170,1890],staticVisible,buildings,o.cityWater,o.cityBridges);
    mountainTerrain(staticVisible);
+   window.WildCatastrophe?.sandTiles(window.WildCoast?.stage()||0,(x,y,w,h,c)=>quad([x,y,2.8],[x+w,y,2.8],[x+w,y+h,2.8],[x,y+h,2.8],color(c)),staticVisible);
    const coast=window.WildCoast;
    coast?.eachRoad((x,y)=>window.WildMountain?.height(x,y)||0,(p,c)=>quad(p[0],p[1],p[2],p[3],color(c)),staticVisible);
    coast?.eachSurface((p,c,z)=>quad([...p[0],z],[...p[1],z],[...p[2],z],[...p[3],z],color(c)),staticVisible);
@@ -2937,6 +2938,11 @@ function render(o){
    }
    for(const b of buildings){
    if(!staticVisible(b.x+b.w/2,b.y+b.h/2,680))continue;
+   if(window.WildCatastrophe?.ruin(b,window.WildCoast?.stage()||0)){
+    box(b.x,b.y,0,b.w,b.h,10,"#716b60","#9a8d78");
+    for(let i=0;i<12;i++){const x=b.x+10+detailNoise(b.seed*13+i)*(b.w-45),y=b.y+10+detailNoise(b.seed*7-i)*(b.h-45);box(x,y,10,25+i%4*5,21+i%3*4,8+i%5*5,"#767970","#a8a294");}
+    continue;
+   }
    if(b.interior){
     // Geometry matches the five physical wall rectangles in game.js.
     const wall=15,door=b.x+b.w*.5,half=55,high=83;
@@ -3073,6 +3079,7 @@ function render(o){
    staticKey=regionKey;staticRebuilds++;
   }
   meshLength=0;
+  window.WildCatastrophe?.mesh((p,c)=>quad(p[0],p[1],p[2],p[3],color(c)),isVisible);
   window.WildMarine?.each(isVisible,a=>window.WildMarine.geometry(a,(x,y,z,rx,ry,rz,c,dir)=>ellipsoid(x,y,z,rx,ry,rz,c,dir,12,6),(p,q,r,c)=>{triangle(p,q,r,color(c));triangle(p,r,q,color(c));}));
   for(const e of o.disasterEvents||[])if(e.kind==="fissure"&&isVisible(e.x,e.y,210)){
    const n=window.WildDisaster.openSections(e,o.elapsed/120);if(n>0&&n<12)withDetail(10,()=>fissureMesh(e,n));
