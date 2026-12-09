@@ -484,3 +484,7 @@
 ## 2026-12-10 02:57 JST — 1.28: snowball crossover collisions
 - Rolling snowballs now launch nearby event actors (fake Santa, other snowballs, low UFO) into existing thrown-object physics, with momentum loss and one relay per collision tick. Exclude peaceful, held, dead and airborne-out-of-range actors; preserve thrown-object cap and rampage completion. Rare bullet-time settings unchanged.
 - Game commit: 86d1b37a8613763aa34e6b65f791ac62668310e1. Both scripts parse; isolated relay, score, momentum loss, peaceful/held exclusion and rampage guard passed. Remote verified: true. Browser, actual collision visuals, touch, FPS and Pages deployment unverified. Next: real mobile stress test and collision recovery.
+
+## 2026-12-10 03:57 JST — 1.29: meteor traffic crossover
+- Meteor impacts kick up to three nearby traffic vehicles using existing traffic physics; exclude mounted, held, falling and broken objects. Explosion event relays exclude peaceful/dead actors, respect thrown cap and rampage completion, and count actual relays for score and jobs. Preserve rare bullet-time cadence from 1.26.
+- Game commit: eba15dff2229ecc44991929717c3ec80b2b43a1b. Script parse and isolated meteor nearest-three/held exclusion, relay scoring/peaceful exclusion and rampage guards passed. Remote source verified: true. Browser, real touch, FPS, collision visuals and Pages deployment unverified. Next: mobile stress and collision recovery.
