@@ -1839,6 +1839,27 @@ function swimWaterDepth(x,y){return Math.max(waterDepth(x,y),window.WildEastExpe
 function shallowWater(x,y){return waterDepth(x,y)>0;}
 function waterBlocksLand(x,y){return waterDepth(x,y)>.0001;}
 function coastWading(x,y,depth=waterDepth(x,y)){return !!window.WildCoast?.canWade(x,y,depth);}
+function coastPaddleAllowed(x,y,depth=waterDepth(x,y)){return !!window.WildCoast?.canPaddle(x,y,depth);}
+function coastPaddleLanding(o){
+ const c=window.WildCoast;
+ if(!c||c.depth(o.x,o.y)<=0||c.canPaddle(o.x,o.y,waterDepth(o.x,o.y)))return null;
+ // A swimmer switched to a land animal, or a later shoreline can put an old continuation beyond the swim limit.
+ const lo=o.r+12,hi=WORLD.w-lo;
+ for(const offset of [0,-72,72,-144,144,-216,216,-332,332]){
+  const x=clamp(o.x+offset,lo,hi),y=c.shore(x)+34;
+  if(coastPaddleAllowed(x,y)&&!collides(x,y,o.r,o))return {x,y};
+ }
+ return null;
+}
+function playerPaddling(o){
+ const coast=window.WildCoast;
+ return !!o&&o.hp>0&&!o.flying&&!WATER_PLAYABLES.has(o.type)&&!(o.groundZ>4)&&
+   (o.jumpHeight||0)<18&&!o._ufoAbducting&&!o._ufoAbducted&&!!coast&&coast.depth(o.x,o.y)>coast.STROKE_DEPTH;
+}
+function syncCoastPaddle(o){
+ o.coastPaddling=playerPaddling(o);
+ if(!WATER_PLAYABLES.has(o.type))o.swimVisual=o.coastPaddling?1:0;
+}
 // All water travel shares the existing river/canal/flood collision field.
 // Fish must remain in navigable water; otters/hippos can swim and walk on banks.
 // Amphibian roster members can enter flooded wetlands and rivers rather than being blocked at the shore.
@@ -2016,7 +2037,7 @@ function start(newWorld=false){
  // Restore exploration abilities for roster-only Continue, without doubling saved stats.
  if(!restoringSavedWorld)for(const id of discoveredSites)awardDiscovery(id,true);
  // World geometry can change between releases. Never begin a run inside water or a wall.
- if(waterBlocksLand(P.x,P.y)&&!coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!(P.type==="shoebill"&&waterDepth(P.x,P.y)<=.24)){
+ if(waterBlocksLand(P.x,P.y)&&!coastPaddleAllowed(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!(P.type==="shoebill"&&waterDepth(P.x,P.y)<=.24)){
   const bank=nearestDryBank(P.x,P.y,P.r);
   if(bank){P.x=bank.x;P.y=bank.y;}
  }
@@ -2337,8 +2358,8 @@ function restoreSnapshot(snapshot){
   const safe=nearestAquaticWater(P.x,P.y,P.r,regionAt(P.x,P.y))||
    nearestAquaticWater(START_LOCATIONS.river.x,START_LOCATIONS.river.y,P.r,4);
   if(!safe)return false;P.x=safe.x;P.y=safe.y;
- }else if(waterBlocksLand(P.x,P.y)&&!coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!(P.type==="shoebill"&&waterDepth(P.x,P.y)<=.24)){
-  const safe=nearestDryBank(P.x,P.y,P.r);if(safe){P.x=safe.x;P.y=safe.y;}
+ }else if(waterBlocksLand(P.x,P.y)&&!coastPaddleAllowed(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!(P.type==="shoebill"&&waterDepth(P.x,P.y)<=.24)){
+  const safe=coastPaddleLanding(P)||nearestDryBank(P.x,P.y,P.r);if(safe){P.x=safe.x;P.y=safe.y;}
  }
  P.swimVisual=waterDepth(P.x,P.y)>.035?1:0;
  P.flying=FLYING_PLAYABLES.has(P.type)&&p.flying===true;
@@ -2347,7 +2368,7 @@ function restoreSnapshot(snapshot){
  const roof=roofAt(P.x,P.y);
  P.groundZ=roof;P.jumpHeight=roof+(P.flightAltitude||0);P.jumpTime=0;P.pounceTime=0;P.pounceRemaining=0;
  P.fallTime=0;P.dashTime=0;P.pendingStrike=false;P.chargeStrike=false;P.windup=0;
- P.vx=0;P.vy=0;P.jumpDive=false;P.jumpAmbush=false;P.wallKickTime=0;P.wallKicks=0;P.wallKickLast=-1;
+ P.vx=0;P.vy=0;syncCoastPaddle(P);P.jumpDive=false;P.jumpAmbush=false;P.wallKickTime=0;P.wallKicks=0;P.wallKickLast=-1;
  kills=snapshot.kills||0;meals=snapshot.meals||0;hiddenHold=snapshot.hiddenHold||0;
  tutorialHuntBase=Number.isFinite(snapshot.tutorialHuntBase)?clamp(snapshot.tutorialHuntBase,0,kills):kills;
  expedition=snapshot.expedition||1;freeStep=clamp(Math.floor(Number(snapshot.freeStep)||0),0,3);freeTarget=Number(snapshot.freeTarget)||0;questReady=snapshot.questVersion===1;
@@ -3938,7 +3959,7 @@ function collides(x,y,r,actor=null,ignoreWater=false,mountainIgnore=null){
   const depth=waterDepth(x,y);
   if(actor&&actor===P&&actor.type==="carp"&&swimWaterDepth(x,y)<=.035)return true;
   if(depth>.0001&&!aerial&&!(actor&&actor===P&&(WATER_PLAYABLES.has(actor.type)||
-     (actor.type==="shoebill"&&depth<=.24)||coastWading(x,y,depth))))return true;
+     (actor.type==="shoebill"&&depth<=.24)||coastPaddleAllowed(x,y,depth))))return true;
  }
  for(const prop of streetProps){
   if(aerial)break;
@@ -4062,7 +4083,7 @@ function move(o,dx,dy){
    if(o===P&&WATER_PLAYABLES.has(o.type))return true;
    // Wild wetland swimmers use the same collision engine; cap depth for small NPCs.
    if(o!==P&&["frog","giantTreeFrog","pacmanFrog","otter"].includes(o.type)&&water<=.65)return true;
-   if(o===P&&(coastWading(x,y,water)||(o.type==="shoebill"&&water<=.24)))return true;
+   if(o===P&&(coastPaddleAllowed(x,y,water)||(o.type==="shoebill"&&water<=.24)))return true;
    return water<=.0001||(d>.0001&&water<d-.00001);
   };
  const canStep=(x,y,d)=>allowed(x,y,d)&&!collides(x,y,o.r,actor,true);
@@ -6425,6 +6446,7 @@ function jump(){
   P.flightAltitude=42;P.jumpTime=0;P.jumpHeight=(P.groundZ||0)+42;
   P.hidden=false;P.noiseBurst=Math.max(P.noiseBurst||0,.9);playEffect("wing");return true;
  }
+ if(playerPaddling(P))return false; // Surface strokes replace land jumping.
  if(P.type==="cat"&&P.jumpTime>0)return catWallKick();
  if(P.jumpTime>0||P.jumpCD>0||P.dashTime>0||P.pounceTime>0||P.fallTime>0||
     (P.pendingStrike&&!AERIAL_POUNCE_PROFILES[P.type]))return false;
@@ -6506,6 +6528,7 @@ function tryPounceDodge(){
 }
 function dash(){
  if(mode!=="play"||!P||isControlBlocked())return false;
+ if(playerPaddling(P))return false;
  if(tryPounceDodge())return true;
  if(P.jumpTime>0&&AERIAL_POUNCE_PROFILES[P.type])return leapPounce();
  if(P.jumpTime>0||P.pounceTime>0||P.fallTime>0||P.pendingStrike||P.dash>0)return false;
@@ -8806,6 +8829,8 @@ function update(dt){
   if(P.ghostPossessedUntil===0){resetControls();notify("霊が離れた。操作を取り戻した");}
  }
  const a=P.stun>0||P._ufoAbducting||window.WildTornado?.captured(P)?{x:0,y:0}:getAxes(),sneaking=keys.has("c")||keys.has("control");
+  const paddling=playerPaddling(P);
+  if(paddling&&P.dashTime>0){P.dashTime=0;P.vx=0;P.vy=0;}
   const boarStartX=P.x,boarStartY=P.y,wasAirborne=wasFalling||P.jumpTime>0||P.pounceTime>0;
   let boarDashActive=false;
   if(P.jumpTime>0){
@@ -8872,11 +8897,11 @@ function update(dt){
    P.vx=0;P.vy=0;move(P,P.dx*P.speed*(P.type==="cat"?4.35:P.type==="wolf"?3.05:3.8)*dt,P.dy*P.speed*(P.type==="cat"?4.35:P.type==="wolf"?3.05:3.8)*dt);
    if(Math.random()<.7)blood(P.x,P.y,"#d5e4bb",1,25);
   }else{
-   const foxTurbo=P.type==="fox"&&P.abilityTime>0&&!sneaking;
-   const boost=foxTurbo?2.32+Math.min(.72,(P.level-1)*.09):P.type==="cat"&&P.abilityTime>0?1.52:1;
+   const foxTurbo=!paddling&&P.type==="fox"&&P.abilityTime>0&&!sneaking;
+   const boost=paddling?1:foxTurbo?2.32+Math.min(.72,(P.level-1)*.09):P.type==="cat"&&P.abilityTime>0?1.52:1;
    const traction=(weather==="RAIN"||weather==="THUNDER")&&!insideShelter(P)?(P.rainGrip?.98:.89):weather==="WIND"?.96:1;
    P.hauntedTime=Math.max(0,(P.hauntedTime||0)-dt);
-   const wantsSprint=!ghostSteering&&!P._ufoAbducting&&(heldActions.touchSprint||heldActions.padSprint);
+   const wantsSprint=!paddling&&!ghostSteering&&!P._ufoAbducting&&(heldActions.touchSprint||heldActions.padSprint);
    if(!wantsSprint)P.sprintExhausted=false;
    const sprinting=wantsSprint&&!P.sprintExhausted&&!sneaking&&Math.hypot(a.x,a.y)>.2&&P.sp>10;
    boarDashActive=P.type==="boar"&&sprinting;
@@ -8885,7 +8910,7 @@ function update(dt){
     P.sp=Math.max(0,P.sp-(43+16*carryBurden)*dt);
     if(P.sp<=10)P.sprintExhausted=true;
    }
-   const target=P.speed*(1-.24*carryBurden)*(P.flying?1.35:1)*(sneaking?.34:1)*(P.pendingStrike?.7:1)*boost*(sprinting?1.62:1)*(P.type==="shoebill"&&waterDepth(P.x,P.y)>.0001?.79:1)*(P.type==="otter"&&fishWaterAt(P.x,P.y)?1.20:P.type==="hippo"&&fishWaterAt(P.x,P.y)?.77:1)*(coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!P.flying?.74:1)*rainStrength(P.type)*traction*(P.strongSlow>0?traitEffect("giantAnaconda",.54):1)*(P.hauntedTime>0?.72:1);
+   const target=P.speed*(1-.24*carryBurden)*(P.flying?1.35:1)*(sneaking?.34:1)*(P.pendingStrike?.7:1)*boost*(sprinting?1.62:1)*(P.type==="shoebill"&&waterDepth(P.x,P.y)>.0001?.79:1)*(P.type==="otter"&&fishWaterAt(P.x,P.y)?1.20:P.type==="hippo"&&fishWaterAt(P.x,P.y)?.77:1)*(paddling?window.WildCoast.paddleSpeed(P.type):coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!P.flying?.74:1)*rainStrength(P.type)*traction*(P.strongSlow>0?traitEffect("giantAnaconda",.54):1)*(P.hauntedTime>0?.72:1);
    if(ghostSteering){
     // Steering belongs entirely to the ghost; physical collisions still apply.
     P.ghostWanderClock=(P.ghostWanderClock||0)-dt;
@@ -8912,6 +8937,7 @@ function update(dt){
     if((P.type==="fox"||P.type==="tibetanFox")&&P.abilityTime>0&&speed>360&&Math.random()<dt*24)blood(P.x,P.y,"#d9c99d",2,18);
    }
   }
+  syncCoastPaddle(P);
   if(P.type==="boar")resolveBoarDashImpact(boarStartX,boarStartY,P.x,P.y,boarDashActive);
   const speed=Math.hypot(P.vx,P.vy);
   if(P.type==="giantTreeFrog"||P.type==="pacmanFrog"){
@@ -8937,7 +8963,7 @@ function update(dt){
   }
   P.noiseBurst=Math.max(0,P.noiseBurst-dt*1.6);
   P.noise=clamp(speed/P.speed*(sneaking?traitEffect("albinoWolf",.28):.94)*(P.type==="manul"?.48:1)+P.noiseBurst,0,1.8);
-  P.hidden=(P.jumpHeight||0)<(P.groundZ||0)+20&&P.revealTimer<=0&&(inCover(P)||(P.type==="manul"&&P.abilityTime>0&&speed<P.speed*.32))&&(sneaking||speed<P.speed*.45)&&P.dashTime<=0&&P.jumpTime<=0&&P.pounceTime<=0&&P.fallTime<=0;hiddenHold=(mission===1?P.hidden&&inVisibleShrubCover(P):P.hidden)?hiddenHold+dt:Math.max(0,hiddenHold-dt*.6);
+  P.hidden=!P.coastPaddling&&(P.jumpHeight||0)<(P.groundZ||0)+20&&P.revealTimer<=0&&(inCover(P)||(P.type==="manul"&&P.abilityTime>0&&speed<P.speed*.32))&&(sneaking||speed<P.speed*.45)&&P.dashTime<=0&&P.jumpTime<=0&&P.pounceTime<=0&&P.fallTime<=0;hiddenHold=(mission===1?P.hidden&&inVisibleShrubCover(P):P.hidden)?hiddenHold+dt:Math.max(0,hiddenHold-dt*.6);
   if((keys.has("j")||keys.has(" "))&&P.atk<=0)attack();
  
  if((P.strongWound||0)>0){
@@ -10676,7 +10702,7 @@ function drawCreature(o,isPlayer){
  const t=!isPlayer&&o.type==="strayCat"?"cat":!isPlayer&&o.type==="wildFox"?"fox":o.type;
  const hit=!isPlayer&&o.flash>0,fur=hit?"#ffe4bc":s.color,light=s.belly;
  const gait=(isPlayer?o.steps:o.step)||0;
- const motion=isPlayer&&P.dashTime>0?1.5:clamp(Math.hypot(o.vx||0,o.vy||0)/Math.max(1,s.speed),0,1.5);
+ const motion=isPlayer&&o.coastPaddling?0:isPlayer&&P.dashTime>0?1.5:clamp(Math.hypot(o.vx||0,o.vy||0)/Math.max(1,s.speed),0,1.5);
  const attackPrep=isPlayer&&o.pendingStrike?clamp(1-o.windup/Math.max(.001,Math.min(.15,o.rate*.38)),0,1):(!isPlayer&&o.windup>0?clamp(1-o.windup/Math.max(.01,o.windupTotal||.53),0,1):0);
  const swingDuration=isPlayer?.18:.22,swingLeft=clamp(o.swing||0,0,swingDuration);
  const attackSnap=swingLeft>0?clamp((swingDuration-swingLeft)/.033,0,1)*clamp(swingLeft/.12,0,1):0;
@@ -10711,8 +10737,10 @@ function drawCreature(o,isPlayer){
  const floorZ=baseZ+(MOUNTAIN?.height(o.x,o.y)||0);
  if(floorZ>0)lift2D(floorZ);
  if(isPlayer&&o.deathReason==="fissure")lift2D(-r*(o.deathPose||0));
- oval(r*.37,r*.66,r*1.32,r*.53,"#030c10a0");
- oval(r*.19,r*.32,r*.96,r*.4,"#0b1d2083");
+ if(!isPlayer||!o.coastPaddling){
+  oval(r*.37,r*.66,r*1.32,r*.53,"#030c10a0");
+  oval(r*.19,r*.32,r*.96,r*.4,"#0b1d2083");
+ }
  if(isPlayer&&P.jumpHeight>baseZ)lift2D(P.jumpHeight-baseZ);
  if(isPlayer&&P.frogHopLift>0)lift2D(P.frogHopLift);
  if(!isPlayer&&(o.evadeHeight||0)>0)lift2D(o.evadeHeight);
@@ -10743,6 +10771,11 @@ function drawCreature(o,isPlayer){
   ctx.rotate(actionPose.angle);ctx.transform(1,0,actionPose.lean*.40,actionPose.height,0,0);ctx.rotate(-actionPose.angle);
  }
  ctx.rotate(o.dir||0);
+ if(isPlayer&&o.coastPaddling){
+  ctx.save();ctx.globalAlpha*=.83;
+  window.WildCoast?.stroke(o,elapsed,(x,y,z,rx,ry)=>oval(x,y,rx,ry,light,Math.sin(elapsed*8.3+x/r)*.34));
+  ctx.restore();ctx.scale(1,.76);ctx.translate(r*.08,Math.sin(elapsed*6.2)*r*.055);
+ }
  if(!isPlayer&&o.resting){ctx.scale(1.07,.68);ctx.translate(0,r*.15);}
  const bound=t==="fox"?Math.abs(Math.sin(gait*1.08))*.19:t==="cat"?Math.abs(Math.sin(gait*1.46))*.13:t==="wolf"?Math.abs(Math.sin(gait*.62))*.105:Math.abs(Math.sin(gait*.9))*.09;
  ctx.translate(r*(attackReach*(t==="wolf"?.25:t==="cat"?.19:.29)-attackPrep*.12)+r*specialistBodyDrive*.16,bound*motion*r+attackPrep*r*.09);
@@ -11607,6 +11640,7 @@ function drawScene(){
    ctx.translate(pos.x,pos.y);ctx.transform(VIEW.a,VIEW.b,VIEW.c,VIEW.d,0,0);ctx.translate(-P.x,-P.y);drawCreature(P,true);
   });
   window.WildCoast?.drawWaves(ctx,{P,elapsed,project:projectGroundLabel,vw,vh});
+  window.WildCoast?.drawWake(ctx,{P,elapsed,project:projectGroundLabel});
   window.WildMarine?.effects(ctx,{project:projectGroundLabel,vw,vh});
   window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
   window.WildTornado?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed});
@@ -12090,8 +12124,8 @@ function ensureOwnedAnimalHabitat(){
    if(!fallback)return false;
    P.x=fallback.x;P.y=fallback.y;
   }
- }else if(!WATER_PLAYABLES.has(P.type)&&!(P.type==="shoebill"&&waterDepth(P.x,P.y)<=.24)&&waterBlocksLand(P.x,P.y)&&!coastWading(P.x,P.y)){
-  const bank=nearestDryBank(P.x,P.y,P.r);
+ }else if(!WATER_PLAYABLES.has(P.type)&&!(P.type==="shoebill"&&waterDepth(P.x,P.y)<=.24)&&waterBlocksLand(P.x,P.y)&&!coastPaddleAllowed(P.x,P.y)){
+  const bank=coastPaddleLanding(P)||nearestDryBank(P.x,P.y,P.r);
   if(!bank)return false;
   P.x=bank.x;P.y=bank.y;
  }

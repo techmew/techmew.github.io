@@ -6,7 +6,7 @@ for(const s of [src,game,mountain,web])new Function(s);
 const w={};new Function("window",src)(w);new Function("window",mountain)(w);const C=w.WildCoast,M=w.WildMountain;
 assert.equal(C.START,6000);assert.equal(C.END,8100);
 let count=0;C.eachSurface((p,c,z)=>{assert(p.every(a=>a.every(Number.isFinite)));count++;});
-assert.equal(count,344);
+assert.equal(count,412);
 for(let x=10;x<C.WIDTH;x+=137){assert.equal(C.depth(x,5900),0);assert.equal(C.depth(x,6100),0);assert.equal(C.depth(x,7900),1);assert.equal(M.height(x,6300),0);assert(!M.blocked(x,6300,16));assert(Math.abs(C.shore(x+.01)-C.shore(x))<.1);}
 for(const p of C.piers){assert.equal(C.depth(p.x+p.w*.5,p.y+p.h-10),0);}
 for(const p of C.props)assert(C.blocked(p.x+p.w/2,p.y+p.h/2,14));

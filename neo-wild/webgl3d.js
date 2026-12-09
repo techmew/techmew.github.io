@@ -2000,7 +2000,8 @@ function animalGeometry(m,player,clock){
  const type=m.type==="strayCat"?"cat":m.type==="wildFox"?"fox":m.type,c=m.base||m.species||null,base=m.color||(c&&c.color)||"#86928d",belly=m.belly||(c&&c.belly)||"#c5ccbd";
  const r=m.r||16,collapse=player?clamp(m.deathPose||0,0,1):0,dir=(m.dir||0)+collapse*.24,cos=Math.cos(dir),sin=Math.sin(dir),speed=Math.hypot(m.vx||0,m.vy||0);
  const resting=!player&&!!m.resting;
- const moving=resting||collapse>0?0:clamp(speed/95,0,1);
+ const paddling=player&&m.coastPaddling&&!collapse;
+ const moving=resting||collapse>0||paddling?0:clamp(speed/95,0,1);
  const phase=(m.steps||m.step||0)*(type==="cat"?3.4:type==="fox"?2.9:type==="wolf"?2.1:2.6);
  const gait=Math.sin(phase)*moving;
  const idleBreath=(.5+.5*Math.sin(clock*2.8+visualIdSeed(m.id)*.7))*r*.048*(1-collapse);
@@ -2035,7 +2036,11 @@ function animalGeometry(m,player,clock){
  // Shadow is projected to the walkable roof when standing on one.
  const terrainZ=window.WildMountain?.height(m.x,m.y)||0;
  const contactZ=(player?Math.max(0,m.groundZ||0):0)+terrainZ;
- ellipsoid(x+r*.16,y+r*.22,contactZ+1.1,r*1.46,r*.72,1.4,"#1c302b",dir,9,3);
+ if(paddling){
+  window.WildCoast?.stroke(m,clock,(dx,dy,z,rx,ry)=>{
+   ellipsoid(fx(dx,dy),fy(dx,dy),contactZ+z,rx,ry,Math.max(1,r*.12),belly,dir,7,4);
+  });
+ }else ellipsoid(x+r*.16,y+r*.22,contactZ+1.1,r*1.46,r*.72,1.4,"#1c302b",dir,9,3);
  // Landing marker uses the real AI wetLandingRipple timer and water depth.
  // Two low-poly concentric rings make the escape landing legible in WebGL.
  if(!player&&type==="frog"&&(m.wetLandingRipple||0)>0){
@@ -2050,6 +2055,7 @@ function animalGeometry(m,player,clock){
   }
  }
  animalLift=terrainZ+(player?Math.max(0,m.jumpHeight||0):Math.max(0,m.type==="giantEagle"?m.airHeight||125:m.evadeHeight||0))+(window.WildTornado?.lift(m)||0);
+ if(paddling)animalLift+=r*(-.22+Math.sin(clock*6.2)*.053);
  if(player&&m.deathReason==="fissure")animalLift-=r*(m.deathPose||0)*1.4;
  if(!player&&type==="frog")animalLift+=Math.max(0,Number(m.wetLeapLift)||0); // NPC feet and body rise during a real emergency leap.
  if(player&&(type==="giantTreeFrog"||type==="pacmanFrog"))animalLift+=Math.max(0,Number(m.frogHopLift)||0);
