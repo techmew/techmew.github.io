@@ -10,7 +10,7 @@ let warn=0,hits=0;let api={P,elapsed:121,onWarn:()=>warn++,onHit:(a,d,k)=>{if(k=
 for(let i=0;i<40;i++){api.elapsed+=.03;A.tick(.03,api);}
 assert(warn>0);assert(hits<=1);assert(hits===1);
 P.x=6400;P.y=6600;let before=hits;for(let i=0;i<400;i++){api.elapsed+=.03;A.tick(.03,api);}assert.equal(hits,before);
-for(const a of A.state())assert(A.safe(a.x,a.y,a.r));
-for(const a of A.state()){let n=0;A.geometry(a,(...v)=>{assert(v.slice(0,6).every(Number.isFinite));n++;},(p,q,r)=>{assert([p,q,r].flat().every(Number.isFinite));n++;});assert(n>=9);}
+for(const a of A.state().filter(a=>a.id<100))assert(A.safe(a.x,a.y,a.r));
+for(const a of A.state().filter(a=>a.id<100)){let n=0;A.geometry(a,(...v)=>{assert(v.slice(0,6).every(Number.isFinite));n++;},(p,q,r)=>{assert([p,q,r].flat().every(Number.isFinite));n++;});assert(n>=9);}
 assert(read("game.js").includes("WildMarine?.tick(dt,")&&read("webgl3d.js").includes("WildMarine.geometry")&&read("index.html").includes("marine.js"));
 console.log("PASS marine safe patrol, shark bite cooldown, dry pier safety, geometry, south route, year coast erosion and reset");

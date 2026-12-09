@@ -40,6 +40,8 @@ const props=Object.freeze([
 ].map(Object.freeze));
 const within=(p,x,y)=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h;
 function depth(x,y){if(y<START||y>END||x<0||x>WIDTH||piers.some(p=>within(p,x,y)))return 0;const d=y-shore(x);return d>0?clamp(d/235,.001,1):0;}
+const WADE_LIMIT=.40;
+function canWade(x,y,total=depth(x,y)){const wet=depth(x,y);return wet>0&&total<=WADE_LIMIT&&total<=wet+1e-5;}
 function blocked(x,y,r=0){if(y<START-90)return false;return props.some(p=>x>p.x-r*.8&&x<p.x+p.w+r*.8&&y>p.y-r*.8&&y<p.y+p.h+r*.8);}
 function area(x,y){if(y<START)return null;if(piers.some(p=>within(p,x,y)))return "port";const d=depth(x,y);return d>.65?"ocean":d>0?"shallows":"beach";}
 function eachSurface(visit,visible=()=>true){
@@ -85,5 +87,5 @@ function drawWaves(ctx,{P,elapsed,project,vw,vh}){
   ctx.strokeStyle=j===0?"rgba(234,245,230,.66)":"rgba(178,224,224,.32)";ctx.lineWidth=j===0?2.2:1.1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
  }ctx.restore();
 }
-root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,blocked,area,eachSurface,drawMap,draw2D,drawWaves,setYear,stage,roadAt,eachRoad,drawRoad});
+root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,canWade,WADE_LIMIT,blocked,area,eachSurface,drawMap,draw2D,drawWaves,setYear,stage,roadAt,eachRoad,drawRoad});
 })(typeof window!=="undefined"?window:globalThis);

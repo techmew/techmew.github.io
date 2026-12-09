@@ -1,0 +1,82 @@
+// Exercise real start, movement, update and restore with in-memory DOM and clock.
+const fs=require("node:fs"), path=require("node:path"), vm=require("node:vm"), assert=require("node:assert/strict");
+const read=file=>fs.readFileSync(path.join(__dirname,file),"utf8");
+function traverse(type){
+ const noop=()=>{}, nodes=new Map(), store=new Map();
+ const canvas=new Proxy({measureText:()=>({width:40}),createLinearGradient:()=>({addColorStop:noop})},
+  {get:(obj,key)=>obj[key]??noop});
+ function element(){
+  const classes=new Set();
+  return {parentElement:{setAttribute:noop,classList:{toggle:noop}},style:{setProperty:noop},dataset:{},children:[],value:"",classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:noop},
+  getContext:()=>canvas,addEventListener:noop,setAttribute:noop,removeAttribute:noop,append:noop,replaceChildren:noop,
+  querySelector:()=>null,querySelectorAll:()=>[],getBoundingClientRect:()=>({width:100,height:100})};
+ }
+ const document={getElementById(id){if(!nodes.has(id))nodes.set(id,element());return nodes.get(id);},
+  querySelectorAll:()=>[],querySelector:()=>null,createElement:element,addEventListener:noop,body:element(),documentElement:element()};
+ const world={console,document,innerWidth:850,innerHeight:400,performance:{now:()=>0},
+  addEventListener:noop,requestAnimationFrame:noop,setTimeout:noop,clearTimeout:noop,
+  navigator:{},location:{search:""},URLSearchParams,
+  localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)}};
+ world.window=world;vm.createContext(world);
+ function run(code,file){return vm.runInContext(code,world,{filename:file});}
+ run("let seed=42;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);","seed");
+ for(const file of ["combat-levels.js","coast.js","marine.js","mountain.js","east-expedition.js","world-time.js","era-ecology.js","fauna.js","boss-patterns.js","pack-tactics.js","disaster-world.js","wild-arsenal.js","dodge-counter.js"])
+  run(read(file),file);
+ const game=read("game.js"),end=game.lastIndexOf("})();");
+ run(game.slice(0,end)+`
+  window.trial=function(type){
+   choice=type;if(!start(false))throw Error("start failed");
+
+   const C=window.WildCoast,A=window.WildMarine,shore=C.shore(850);
+   const startY=shore-18;
+   P.x=850;P.y=startY;P.hp=P.maxHp=500;
+   elapsed=121;
+   move(P,0,130);
+   const depth=waterDepth(P.x,P.y),wadeY=P.y;
+   if(!(depth>.32&&depth<=C.WADE_LIMIT))throw Error("wrong depth at wading limit: "+depth);
+   if(collides(P.x,P.y,P.r,P))throw Error("wading is not valid in full collision");
+   if(!saveAuto())throw Error("could not save wading state");const snapshot=getAutoSnapshot();
+   const restored=restoreSnapshot(snapshot);if(!restored||Math.abs(P.y-wadeY)>1)throw Error("wade restore moved the player: "+[restored,P.y,wadeY,snapshot?.player?.y]);
+   const hp=P.hp;
+   let chased=false,sharkHit=false;
+   for(let frame=0;frame<280;frame++){
+    update(1/30);
+    chased||=A.state().some(a=>a.kind==="shark"&&a.id===0&&a.y<shore+220);
+    sharkHit||=A.state().some(a=>a.kind==="shark"&&a.bit);
+    if(sharkHit)break;
+   }
+   if(!chased||!sharkHit||P.hp>hp-21)throw Error("shark did not chase and bite a real wading player");
+   for(let i=0;i<40;i++)move(P,0,-5);
+   if(P.y>=shore)throw Error("player could not leave the shallows");
+   return {depth,shore};
+  };
+ `+game.slice(end),"game.js");
+ return {result:world.trial(type),world};
+}
+const {world}=traverse("cat"),C=world.WildCoast,A=world.WildMarine;
+assert(!C.canWade(850,C.shore(850)+110));
+assert(!C.canWade(850,C.shore(850)+60,.5),"coastal shallows cannot bypass flood water");
+assert(!C.canWade(6400,6600),"pier is dry");
+function test(kind,x,offset,escape){
+ const player={x,y:C.shore(x)+offset,hp:100,r:16};
+ let warnings=0,hits=0,dmg=0,eruption=0;let elapsed=125;
+ A.reset(player);
+ for(let i=0;i<113;i++){
+  A.tick(.03,{P:player,elapsed:elapsed+=.03,onWarn(a){if(a.kind!==kind)return;warnings++;if(escape)player.x+=125;},onHit(a,d,k){if(k===kind){hits++;dmg=d;}}});
+  const a=A.state().find(a=>a.kind===kind&&a.homeX===x);
+  assert(a,kind+" must spawn");
+  if(a.splash>0)A.geometry(a,(...args)=>{assert(args.slice(0,6).every(Number.isFinite));eruption=Math.max(eruption,args[2]);},(u,v,w)=>assert([u,v,w].flat().every(Number.isFinite)));
+ }
+ assert.equal(warnings,1,kind+" warning");
+ assert.equal(hits,escape?0:1,kind+" hit");
+ if(kind==="worm")assert(eruption>180,"giant, visibly tall worm");
+ return dmg;
+}
+assert.equal(test("worm",850,-55,false),36);
+test("worm",850,-55,true);
+assert.equal(test("crab",1750,-22,false),18);
+assert.equal(test("eel",2840,85,false),24);
+test("eel",2840,85,true);
+const shader=read("webgl3d.js"),html=read("index.html");
+assert(shader.includes("WildMarine.geometry")&&html.includes("wr19-coast-hunt1"));
+console.log("PASS real game movement/start/tick/save in mock DOM; wading and retreat, shark pursues, three telegraphed encounters and escape");
