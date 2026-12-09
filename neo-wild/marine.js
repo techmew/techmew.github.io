@@ -3,6 +3,8 @@
 const T=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 let owner=null,actors=[],schools=[],last=-1,lastX=0,lastY=0;
 const sites=[[850,7100],[2600,7140],[4200,7160],[5700,7350],[7600,7250],[9250,7190],[12050,7170],[12900,7350],[1800,7660],[4950,7690],[8100,7700],[11350,7700]];
+// Offshore encounters pair one pelagic shark with a fish school; no extra spawns in the shallows.
+const offshore=[[3300,7800],[9500,7840]];
 const predators=[["worm",850],["worm",3300],["worm",5500],["worm",9730],["worm",12400],["crab",1750],["crab",4770],["crab",7350],["crab",11270],["eel",2840],["eel",7950],["eel",11730]];
 const abilities={worm:{radius:87,range:240,warning:1.3,cooldown:9,damage:36},crab:{radius:66,range:127,warning:.81,cooldown:5,damage:18},eel:{radius:94,range:174,warning:1.05,cooldown:6,damage:24}};
 const life={shark:105,whale:290,worm:185,crab:74,eel:58};
@@ -24,6 +26,12 @@ function reset(P){
  for(let i=0;i<sites.length;i++){
   const [x,y]=sites[i],kind=i<8?"shark":"whale",r=kind==="shark"?82:155;
   if(safe(x,y,r))actors.push({id:i,kind,x,y,homeX:x,homeY:y,r,dir:i*2.4,clock:i*1.73,hp:life[kind],cool:0,tell:0,splash:0,breach:0,spout:0,dive:0});
+ }
+ for(const [i,[x,y]] of offshore.entries()){
+  if(!safe(x-180,y,82)||!schoolWater(c,x,y))continue;
+  actors.push({id:30+i,kind:"shark",offshore:true,preyHomeX:x,x:x-180,y,homeX:x-180,homeY:y,r:82,
+   dir:0,clock:i*2.2,hp:life.shark,cool:0,tell:0,splash:0});
+  schools.push({x,y,homeX:x,homeY:y,d:0,dir:0,time:0,fear:0,members:13,capacity:13,fishHp:16});
  }
  for(let i=0;i<predators.length;i++){
   const [kind,x]=predators[i],a={id:100+i,kind,x,y:0,homeX:x,r:abilities[kind].radius,dir:0,clock:0,hp:life[kind],cool:0,tell:0,splash:0};
@@ -92,7 +100,7 @@ function tickSchools(c,P,dt){
  const sharks=actors.filter(a=>a.kind==="shark"&&a.hp>0);
  for(const a of schools){
   if(a.members<=0){
-   if(last>=(a.refillAt||Infinity)&&Math.hypot(a.x-P.x,a.y-P.y)>420){a.members=9;a.fishHp=16;}
+   if(last>=(a.refillAt||Infinity)&&Math.hypot(a.x-P.x,a.y-P.y)>420){a.members=a.capacity||9;a.fishHp=16;}
    continue;
   }
   if(Math.hypot(a.x-P.x,a.y-P.y)>1050)continue;
@@ -104,7 +112,7 @@ function tickSchools(c,P,dt){
   }
   const fleeing=(a.fleeUntil||0)>last;
   a.fear=closest||fleeing?Math.min(1,a.fear+dt*4):Math.max(0,a.fear-dt*.69);
-  const homeY=c.shore(a.homeX)+a.d;
+  const homeY=a.homeY??c.shore(a.homeX)+a.d;
   const desired=fleeing?Math.atan2(a.y-a.fleeY,a.x-a.fleeX):closest?Math.atan2(a.y-closest.y,a.x-closest.x):
    Math.atan2(homeY+Math.sin(a.time*.91)*48-a.y,a.homeX+Math.cos(a.time*.53)*108-a.x);
   const dir=turn(a.dir,desired,dt*(closest?10:3)),stride=dt*(42+a.fear*98);
@@ -114,6 +122,33 @@ function tickSchools(c,P,dt){
    a.x=x;a.y=y;a.dir=h;break;
   }
  }
+}
+function loseFish(a,elapsed){
+ a.members--;a.fishHp=16;
+ if(a.members===0)a.refillAt=elapsed+65;
+}
+function feedOffshore(a,P,dt,elapsed){
+ const prey=schools.find(s=>s.homeX===a.preyHomeX);
+ if(!prey?.members||elapsed<120||a.feedCool>0||Math.hypot(P.x-a.x,P.y-a.y)>780||!clearWater(a,prey)){
+  a.feedTell=0;return false;
+ }
+ const d=Math.hypot(prey.x-a.x,prey.y-a.y);
+ if(d>540){a.feedTell=0;return false;}
+ const aim=Math.atan2(prey.y-a.y,prey.x-a.x);
+ if(!a.feedTell&&d<101)a.feedTell=.56;
+ if(a.feedTell>0){
+  a.feedTell=Math.max(0,a.feedTell-dt);
+  if(!a.feedTell){
+   a.feedCool=5.5;
+   if(d<165){
+    loseFish(prey,elapsed);a.feedSplash=1.1;a.feedX=prey.x;a.feedY=prey.y;
+    prey.fear=1;prey.fleeUntil=elapsed+1.6;prey.fleeX=a.x;prey.fleeY=a.y;
+   }
+   return true;
+  }
+ }
+ move(a,turn(a.dir,aim,dt*5.1),a.feedTell>0?275:185,dt);
+ return true;
 }
 function fishPoint(a,i){
  const cp=Math.cos(a.dir),sp=Math.sin(a.dir),f=-i*(5+a.fear*2.9);
@@ -156,11 +191,11 @@ function strikePlayerTarget(P,t,{facing,reach,arc,damage,lineBlocked=()=>false}=
  if(kind==="fish"){
   a.fishHp-=damage;a.fear=1;a.fleeUntil=t+1.25;a.fleeX=P.x;a.fleeY=P.y;
   killed=a.fishHp<=0;remaining=killed?0:a.fishHp;
-  if(killed){a.members--;a.fishHp=16;if(a.members===0)a.refillAt=t+65;}
+  if(killed)loseFish(a,t);
  }else{
   a.hp=Math.max(0,a.hp-damage);remaining=a.hp;killed=a.hp===0;
   a.hitPulse=.27;a.healthDisplay=3.5;
-  if(killed){a.reviveAt=t+72;a.tell=0;a.charge=0;a.signal=0;a.hunting=false;}
+  if(killed){a.reviveAt=t+72;a.tell=0;a.charge=0;a.signal=0;a.hunting=false;a.feedTell=0;a.feedSplash=0;}
  }
  return {kind,x,y,theta,killed,remaining,max};
 }
@@ -196,18 +231,23 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
  for(const a of actors){
   if(a.hp<=0){
    if(elapsed>=(a.reviveAt||Infinity)&&Math.hypot(P.x-a.x,P.y-a.y)>510){
-    a.hp=life[a.kind];a.cool=1;a.tell=0;a.splash=0;a.charge=0;a.signal=0;a.healthDisplay=0;a.hitPulse=0;
+    a.hp=life[a.kind];a.cool=1;a.tell=0;a.splash=0;a.charge=0;a.signal=0;a.healthDisplay=0;a.hitPulse=0;a.feedCool=0;a.feedTell=0;a.feedSplash=0;
     if(abilities[a.kind])place(a);else{a.x=a.homeX;a.y=a.homeY;}
    }else continue;
   }
   a.hitPulse=Math.max(0,(a.hitPulse||0)-dt);a.healthDisplay=Math.max(0,(a.healthDisplay||0)-dt);
   if(abilities[a.kind]){shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit);continue;}
   const d=Math.hypot(P.x-a.x,P.y-a.y);
-  if(d>1500){a.tell=0;a.charge=0;a.hunting=false;continue;}
+  if(d>1500){a.tell=0;a.charge=0;a.hunting=false;a.feedTell=0;a.feedSplash=0;continue;}
   a.clock+=dt;a.cool=Math.max(0,a.cool-dt);a.splash=Math.max(0,a.splash-dt);
   if(a.kind==="shark"){
-   const active=ground()&&d<720&&elapsed>=120&&c.depth(P.x,P.y)>=.18&&clearWater(a,P);
+   const active=ground()&&d<(a.offshore?380:720)&&elapsed>=120&&c.depth(P.x,P.y)>=.18&&clearWater(a,P);
    a.hunting=active;
+   if(a.offshore){
+    a.feedCool=Math.max(0,(a.feedCool||0)-dt);
+    a.feedSplash=Math.max(0,(a.feedSplash||0)-dt);
+    if(active||a.tell>0||a.charge>0)a.feedTell=0;
+   }
    if(!safe(a.x,a.y,a.r)){a.x=a.homeX;a.y=a.homeY;a.tell=0;a.charge=0;a.hunting=false;continue;}
    const aim=Math.atan2(P.y-a.y,P.x-a.x);
    const wander=Math.atan2(a.homeY+Math.sin(a.clock*.29)*140-a.y,a.homeX+Math.cos(a.clock*.19)*290-a.x);
@@ -225,7 +265,9 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
     a.tell=Math.max(0,a.tell-dt);
     if(a.tell===0){a.charge=.22;a.cool=4.5;a.bit=false;}
    }else if(active&&d<115&&a.cool===0){a.dir=aim;a.tell=.85;onWarn?.(a);}
-   else move(a,turn(a.dir,active?aim:wander,dt*3.5),active&&d>75?217:active?85:65,dt);
+   else if(active||!a.offshore||!feedOffshore(a,P,dt,elapsed)){
+    move(a,turn(a.dir,active?aim:wander,dt*3.5),active&&d>75?217:active?85:65,dt);
+   }
   }else{
    const phase=((a.clock+a.id*2)%23+23)%23;
    a.breach=phase>17&&phase<19.2?Math.sin((phase-17)/2.2*Math.PI):0;
@@ -347,14 +389,23 @@ function effects(ctx,{project,vw,vh}){
   ctx.save();ctx.strokeStyle="rgba(205,239,237,.6)";ctx.lineWidth=1.8;
   const r=a.kind==="whale"?28:11;ctx.beginPath();ctx.ellipse(q.x,q.y,r*1.6,r*.55,0,0,T);ctx.stroke();
   if(a.tell>0||a.splash>0||a.breach>.3){ctx.strokeStyle=a.tell>0?"#f3bb82":"#d6f7ed";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(p.x,p.y,r*2.4,r,0,0,T);ctx.stroke();}
-  if(a.kind==="shark"&&(a.hunting||a.charge>0)){
+  if(a.kind==="shark"&&(a.hunting||a.charge>0||a.feedTell>0)){
    for(const side of [-1,1]){
     const u=Math.cos(a.dir),v=Math.sin(a.dir);
     const start=project(a.x-u*24-v*side*8,a.y-v*24+u*side*8,4);
     const end=project(a.x-u*(a.charge>0?130:85)-v*side*32,a.y-v*(a.charge>0?130:85)+u*side*32,4);
-    ctx.strokeStyle=a.charge>0?"rgba(255,166,125,.93)":"rgba(253,228,178,.70)";
+    ctx.strokeStyle=a.charge>0?"rgba(255,166,125,.93)":a.feedTell>0?"rgba(175,239,231,.87)":"rgba(253,228,178,.70)";
     ctx.lineWidth=a.charge>0?3:1.8;ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(end.x,end.y);ctx.stroke();
    }
+  }
+  if(a.feedSplash>0){
+   const o=project(a.feedX,a.feedY,5),spread=1.1-a.feedSplash;
+   ctx.globalAlpha=Math.min(.85,a.feedSplash);ctx.strokeStyle="#d1f3ed";ctx.lineWidth=2.5;
+   for(const f of [1,.72]){
+    const r=(19+spread*48)*f;
+    ctx.beginPath();ctx.ellipse(o.x,o.y,r,r*.43,0,0,T);ctx.stroke();
+   }
+   ctx.globalAlpha=1;
   }
   if(a.kind==="shark"&&a.tell>0){
    const ahead=project(a.x+Math.cos(a.dir)*138,a.y+Math.sin(a.dir)*138,3);
