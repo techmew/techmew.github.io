@@ -460,3 +460,7 @@
 ## 2026-12-09 14:58 JST — 1.22: results transition resilience
 - Extract explicit finish guard; ensure result screen is shown even if social record processing throws. Sanitize malformed local record rows before sorting/rendering. Preserve actual destruction requirement and existing score rules.
 - Game commit: fca8555d21c5c1f6b6cca6bba28bab1da90842b0. Both scripts parse; isolated tests passed for remaining target, living dragon, zero-target clear, duplicate finish, social exception and malformed record rows. Remote source verified: true. Browser, real touch, death path, FPS and deployment unverified. Next: real device full run and input regression.
+
+## 2026-12-09 15:57 JST — 1.23: death results resilience
+- Reset death animation timer on entry; always show death results even if social processing throws. Publish factual result snapshot before optional local records/career/clip processing; isolate failures in each optional step, retain one-save guard. No gameplay or scoring changes.
+- Game commit: 52e831aa16dc4593c50014ad1132cb55e75e1e24. Both scripts parse; four isolated result cases (normal, record failure, career failure, clip failure) passed, including duplicate invocation and factual score/delivery retention. Remote source verified: true. Browser, real death transition, touch, FPS and Pages deployment unverified. Next: actual mobile playthrough and input regression.
