@@ -62,6 +62,7 @@ function test(kind,x,offset,escape){
  let warnings=0,hits=0,dmg=0,eruption=0;let elapsed=125;
  A.reset(player);
  for(let i=0;i<113;i++){
+  if(kind==="worm"&&warnings===0)player.x=x+((i%2)*6);
   A.tick(.03,{P:player,elapsed:elapsed+=.03,onWarn(a){if(a.kind!==kind)return;warnings++;if(escape)player.x+=125;},onHit(a,d,k){if(k===kind){hits++;dmg=d;}}});
   const a=A.state().find(a=>a.kind===kind&&a.homeX===x);
   assert(a,kind+" must spawn");
@@ -77,6 +78,24 @@ test("worm",850,-55,true);
 assert.equal(test("crab",1750,-22,false),18);
 assert.equal(test("eel",2840,85,false),24);
 test("eel",2840,85,true);
+function footfall(pattern){
+ const x=850,player={x,y:C.shore(x)-50,hp:100,r:16};
+ A.reset(player);
+ let warnings=0,maxMound=0;
+ for(let i=0;i<155;i++){
+  player.x=pattern(i,x);
+  A.tick(.03,{P:player,elapsed:125+i*.03,onWarn:a=>{if(a.kind==="worm")warnings++;}});
+  const a=A.state().find(a=>a.kind==="worm"&&a.homeX===x);
+  if(a.tell===0&&a.signal>0)maxMound=Math.max(maxMound,a.x-x);
+ }
+ return {warnings,maxMound};
+}
+assert.equal(footfall((i,x)=>x).warnings,0,"standing still lets the worm lose you");
+assert.equal(footfall((i,x)=>x+78+(i%2)*1.7).warnings,0,"slow footsteps don't provoke an ambush");
+assert.equal(footfall((i,x)=>x+(i===0?160:0)).warnings,0,"teleport is not interpreted as a footfall");
+assert.equal(footfall((i,x)=>x+78+(i<8?(i%2)*6:0)).warnings,0,"stopping before lock-on cancels detection");
+const sprint=footfall((i,x)=>x+78+(i%2)*6);
+assert(sprint.warnings>0&&sprint.maxMound>28,"burrowing worm approaches footsteps before the alert");
 const shader=read("webgl3d.js"),html=read("index.html");
-assert(shader.includes("WildMarine.geometry")&&html.includes("wr19-coast-hunt1"));
+assert(shader.includes("WildMarine.geometry")&&html.includes("wr19-coast-hunt2"));
 console.log("PASS real game movement/start/tick/save in mock DOM; wading and retreat, shark pursues, three telegraphed encounters and escape");

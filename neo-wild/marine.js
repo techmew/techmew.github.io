@@ -1,7 +1,7 @@
 /* Coastal wildlife and telegraphed ambushes; no changes to permanent IDs. */
 (function(root){"use strict";
 const T=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-let owner=null,actors=[],last=-1;
+let owner=null,actors=[],last=-1,lastX=0,lastY=0;
 const sites=[[850,7100],[2600,7140],[4200,7160],[5700,7350],[7600,7250],[9250,7190],[12050,7170],[12900,7350],[1800,7660],[4950,7690],[8100,7700],[11350,7700]];
 const predators=[["worm",850],["worm",3300],["worm",5500],["worm",9730],["worm",12400],["crab",1750],["crab",4770],["crab",7350],["crab",11270],["eel",2840],["eel",7950],["eel",11730]];
 const abilities={worm:{radius:87,range:240,warning:1.3,cooldown:9,damage:36},crab:{radius:66,range:127,warning:.81,cooldown:5,damage:18},eel:{radius:94,range:174,warning:1.05,cooldown:6,damage:24}};
@@ -14,7 +14,7 @@ function safe(x,y,r){
  return true;
 }
 function reset(P){
- owner=P;last=-1;actors=[];
+ owner=P;last=-1;lastX=P.x;lastY=P.y;actors=[];
  for(let i=0;i<sites.length;i++){
   const [x,y]=sites[i],kind=i<8?"shark":"whale",r=kind==="shark"?82:155;
   if(safe(x,y,r))actors.push({id:i,kind,x,y,homeX:x,homeY:y,r,dir:i*2.4,clock:i*1.73,cool:0,tell:0,splash:0,breach:0,spout:0,dive:0});
@@ -29,7 +29,19 @@ function place(a){
  a.x=a.homeX;a.y=c.shore(a.x)+offset;
  return !c.blocked(a.x,a.y,a.r*.35)&&c.area(a.x,a.y)===(a.kind==="eel"?"shallows":"beach");
 }
-function shoreTick(a,P,dt,elapsed,ground,onWarn,onHit){
+// Audible footfalls charge a localized ambush. The moving mound is not a hitbox.
+function wormApproach(a,P,terrain,dt,hear){
+ const c=root.WildCoast;
+ a.signal=clamp((a.signal||0)+(hear?dt*1.6:-dt*2.2),0,1);
+ if(a.signal<=0){place(a);return false;}
+ if(hear){a.heardX=P.x;a.heardY=P.y;}
+ const x=a.x+clamp((a.heardX??a.x)-a.x,-143*dt,143*dt);
+ const tx=clamp(x,a.homeX-255,a.homeX+255);
+ const ty=clamp(a.y+clamp((a.heardY??a.y)-a.y,-103*dt,103*dt),c.shore(tx)-155,c.shore(tx)-17);
+ if(terrain(tx,ty)){a.dir=Math.atan2(ty-a.y,tx-a.x);a.x=tx;a.y=ty;}
+ return hear&&a.signal>=.84&&Math.hypot(P.x-a.x,P.y-a.y)<118;
+}
+function shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit){
  const c=root.WildCoast,b=abilities[a.kind];
  const terrain=(x,y)=>{const d=c.depth(x,y),zone=c.area(x,y);
   if(c.blocked(x,y,3))return false;
@@ -37,19 +49,24 @@ function shoreTick(a,P,dt,elapsed,ground,onWarn,onHit){
   if(a.kind==="crab")return zone==="beach"||(d>0&&d<=c.WADE_LIMIT);
   return zone==="beach"&&y>=c.shore(x)-198;
  };
- if(a.tell<=0&&a.splash<=0){if(!place(a))return;}
+ if(a.tell<=0&&a.splash<=0&&!(a.kind==="worm"&&a.signal>0)){if(!place(a))return;}
  const distance=Math.hypot(P.x-a.x,P.y-a.y);
- if(distance>1000){a.tell=0;a.splash=0;return;}
+ if(distance>1000){a.tell=0;a.splash=0;a.signal=0;return;}
  a.clock+=dt;a.cool=Math.max(0,a.cool-dt);a.splash=Math.max(0,a.splash-dt);
  if(a.tell>0){
   a.tell=Math.max(0,a.tell-dt);
   if(a.tell===0){
-   a.splash=a.kind==="worm"?1.65:.6;a.cool=b.cooldown;
+   a.splash=a.kind==="worm"?1.65:.6;a.cool=b.cooldown;a.signal=0;
    if(ground()&&terrain(P.x,P.y)&&terrain(a.tx,a.ty)&&!(P.inv>0)&&Math.hypot(P.x-a.tx,P.y-a.ty)<b.radius)onHit?.(a,b.damage,a.kind);
   }
   return;
  }
- if(a.splash>0||a.cool>0||elapsed<120||distance>b.range||!ground()||!terrain(P.x,P.y))return;
+ if(a.splash>0||a.cool>0||elapsed<120)return;
+ const eligible=ground()&&terrain(P.x,P.y);
+ if(a.kind==="worm"){
+  const hear=eligible&&distance<b.range&&pace>=131;
+  if(!wormApproach(a,P,terrain,dt,hear))return;
+ }else if(distance>b.range||!eligible)return;
  a.dir=Math.atan2(P.y-a.y,P.x-a.x);
  const step=Math.max(0,distance-(a.kind==="worm"?0:a.kind==="crab"?38:47));
  a.tx=a.kind==="worm"?P.x:a.x+Math.cos(a.dir)*step;
@@ -67,12 +84,15 @@ function move(a,heading,speed,dt){
 function clearWater(a,P){const c=root.WildCoast,n=Math.max(1,Math.ceil(Math.hypot(P.x-a.x,P.y-a.y)/20));for(let i=1;i<=n;i++){const t=i/n,x=a.x+(P.x-a.x)*t,y=a.y+(P.y-a.y)*t;if(c.depth(x,y)<(a.kind==="shark"?.18:.35)||c.blocked(x,y,6))return false;}return true;}
 function tick(dt,{P,elapsed,onWarn,onHit}){
  if(!P||!Number.isFinite(elapsed)||!Number.isFinite(dt)||dt<=0)return;
- if(owner!==P||elapsed<last)reset(P);last=elapsed;dt=Math.min(dt,.035);
+ if(owner!==P||elapsed<last)reset(P);
+ const delta=Math.hypot(P.x-lastX,P.y-lastY);
+ const pace=delta>52?0:delta/Math.max(.008,dt); // Skip spawn/teleport displacement.
+ lastX=P.x;lastY=P.y;last=elapsed;dt=Math.min(dt,.035);
  const c=root.WildCoast;if(!c||P.y<c.START-600)return;
  const ground=()=>P.hp>0&&!P.flying&&!P._ufoAbducting&&!P._ufoAbducted&&!root.WildTornado?.captured(P)&&(P.groundZ||0)<5&&(P.jumpHeight||0)<18;
  const wet=()=>ground()&&c.depth(P.x,P.y)>.35;
  for(const a of actors){
-  if(abilities[a.kind]){shoreTick(a,P,dt,elapsed,ground,onWarn,onHit);continue;}
+  if(abilities[a.kind]){shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit);continue;}
   const d=Math.hypot(P.x-a.x,P.y-a.y);
   if(d>1500){a.tell=0;a.charge=0;continue;}
   a.clock+=dt;a.cool=Math.max(0,a.cool-dt);a.splash=Math.max(0,a.splash-dt);
@@ -114,7 +134,12 @@ function shoreGeometry(a,orb,tri){
  const pt=(x,y,z)=>[o.x+x*c-y*s,o.y+x*s+y*c,z+2];
  const e=(x,y,z,rx,ry,rz,col)=>orb(...pt(x,y,z),rx,ry,rz,col,a.dir);
  if(a.kind==="worm"){
-  if(pulse<=0)return;
+  if(pulse<=0){
+   if(a.signal>.06&&a.tell<=0){
+    for(let i=0;i<5;i++){const x=-i*21;e(x,Math.sin(i*.9+a.clock*9)*11,2,28-i*3,18-i*1.9,3.5,"#a58454");}
+   }
+   return;
+  }
   const height=Math.sin(Math.PI*clamp(pulse/1.65,0,1))**.46*198;
   for(let i=0;i<8;i++){const t=i/7,r=63-t*16;e(t*t*52,Math.sin(i*.77+a.clock*7)*t*15,t*height,r,r*.8,17+i*.9,i%2?"#944d33":"#c8814c");}
   e(52,0,height+10,46,39,12,"#1c1118");
@@ -174,7 +199,18 @@ function effects(ctx,{project,vw,vh}){
  each((x,y,r)=>{const p=project(x,y,0);return p.x>-r&&p.x<vw+r&&p.y>-r&&p.y<vh+r},a=>{
   if(abilities[a.kind]){
    const b=abilities[a.kind];
-   if(a.tell<=0&&a.splash<=0)return;
+   if(a.tell<=0&&a.splash<=0){
+    if(a.kind==="worm"&&a.signal>.06){
+     ctx.save();ctx.fillStyle="#edc68d";ctx.globalAlpha=Math.min(.9,a.signal+.21);
+     for(let i=0;i<11;i++){
+      const d=(i+1)*9,t=a.dir+Math.PI,side=Math.sin(a.clock*10+i*1.7)*14;
+      const p=project(a.x+Math.cos(t)*d-Math.sin(t)*side,a.y+Math.sin(t)*d+Math.cos(t)*side,4+(i%3)*3);
+      ctx.fillRect(p.x,p.y,2+i%3,2+i%3);
+     }
+     ctx.restore();
+    }
+    return;
+   }
    ctx.save();ctx.lineWidth=a.kind==="worm"?3.5:2.5;
    ctx.strokeStyle=colors[a.kind];
    if(a.tell>0)ctx.setLineDash([9,6]);
