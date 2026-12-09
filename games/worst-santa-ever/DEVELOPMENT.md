@@ -468,3 +468,7 @@
 ## 2026-12-09 19:01 JST — 1.24: dedicated punch and kick input
 - Restore dedicated punch instead of grab/throw and dedicated alternating kicks instead of mixed strikes. Touch punch queues each press without duplicate keyboard edge; preserve mounted ram and context grab/throw. Cancel only latest pending punch.
 - Game commit: 1810379d4c83ba8f258a27d0bf2bf251c5220e46. Both scripts parse; isolated ordered four-tap and keyboard edge tests passed. Remote source verified: true. Browser, actual touch, mounted controls, gift input and FPS remain unverified. Next: real touch regression and gift buffering.
+
+## 2026-12-09 20:57 JST — 1.25: touch gift buffering
+- Capture touch release duration independently of render frames; bounded four-release queue, 1.2-second expiry, preserve charge and cooldown. Clear on touch reset and bullet time. Keyboard/gamepad path retained.
+- Game commit: 1d1b35ed7b803d70b8bd3ded94c7a5482fb7aa54. Script syntax and isolated queue capacity, cooldown gating, minimum/maximum charge and expiry passed. Remote verified: true. Browser, actual touch, FPS, deployment unverified. Next: mobile regression and opening encounter pacing.
