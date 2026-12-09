@@ -464,3 +464,7 @@
 ## 2026-12-09 15:57 JST — 1.23: death results resilience
 - Reset death animation timer on entry; always show death results even if social processing throws. Publish factual result snapshot before optional local records/career/clip processing; isolate failures in each optional step, retain one-save guard. No gameplay or scoring changes.
 - Game commit: 52e831aa16dc4593c50014ad1132cb55e75e1e24. Both scripts parse; four isolated result cases (normal, record failure, career failure, clip failure) passed, including duplicate invocation and factual score/delivery retention. Remote source verified: true. Browser, real death transition, touch, FPS and Pages deployment unverified. Next: actual mobile playthrough and input regression.
+
+## 2026-12-09 19:01 JST — 1.24: dedicated punch and kick input
+- Restore dedicated punch instead of grab/throw and dedicated alternating kicks instead of mixed strikes. Touch punch queues each press without duplicate keyboard edge; preserve mounted ram and context grab/throw. Cancel only latest pending punch.
+- Game commit: 1810379d4c83ba8f258a27d0bf2bf251c5220e46. Both scripts parse; isolated ordered four-tap and keyboard edge tests passed. Remote source verified: true. Browser, actual touch, mounted controls, gift input and FPS remain unverified. Next: real touch regression and gift buffering.
