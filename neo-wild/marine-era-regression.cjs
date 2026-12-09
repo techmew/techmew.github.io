@@ -157,3 +157,37 @@ A.reset({x:12030,y:7850});
 assert.equal(A.state().filter(a=>a.kind==="jelly").length,4);
 assert(read("game.js").includes('jelly:"Jellyfish sting"')&&read("index.html").includes('buoys1-jelly1'));
 console.log("PASS four deep-water jellyfish; visible windup then one pulse; escape or defeat cancels damage");
+
+for(const year of [0,50,100]){
+ C.setYear(year);
+ for(const [x,y,r] of [[3300,7810,16],[6950,7700,20],[10860,7750,46],[12080,7980,22],[90,8010,17]]){
+  const swimmer={type:"cat",x,y,hp:100,r},route=A.shoreReturn(swimmer);
+  assert(route,"no return path at "+[x,y,year]);
+  assert(A.shoreReturn(swimmer)===route,"stationary guide recomputes unnecessarily");
+  assert(C.canWade(route.landing.x,route.landing.y));
+  let a=swimmer;
+  for(const b of [route.via,route.landing].filter(Boolean)){
+   const n=Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/9);
+   for(let i=1;i<=n;i++){
+    const u=a.x+(b.x-a.x)*i/n,v=a.y+(b.y-a.y)*i/n;
+    assert(C.depth(u,v)>0&&!C.blocked(u,v,r+6),"return guide intersects an obstacle");
+   }
+   a=b;
+  }
+  if(x===6950||x===10860)assert(Math.abs(route.landing.x-x)>=100,"port return needs a detour");
+  assert.equal(A.shoreReturn({...swimmer,type:"carp"}),null);
+  assert.equal(A.shoreReturn({...swimmer,flying:true}),null);
+  assert.equal(A.shoreReturn({...swimmer,y:C.shore(x)+160}),null);
+ }
+}
+C.setYear(0);
+const returner={x:3300,y:7800,hp:100,r:16,type:"dog"};
+A.reset(returner);
+let routeMarks=0;
+const returnPen=new Proxy({stroke(){if(this.strokeStyle==="#c4fff2")routeMarks++;}}, {get:(o,k)=>o[k]??(()=>{})});
+A.effects(returnPen,{project:(x,y,z)=>({x:x-returner.x+225,y:y-returner.y+225-z}),vw:450,vh:450});
+assert(routeMarks>=3,"return arrows absent from the scene");
+A.drawMap(returnPen,x=>x/60,y=>y/60,returner);
+assert(routeMarks>=4,"return path missing on the map");
+assert(read("index.html").includes("jelly1-return1"));
+console.log("PASS return route avoids pier and boats over changing shoreline; map, scene arrows and aquatic exclusion");

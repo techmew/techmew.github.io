@@ -203,6 +203,66 @@ function buoyMap(ctx,X,Y,P){
   ctx.restore();
  }
 }
+// The guide uses the actual changing coast, but never moves the actor.
+let returnCache=null;
+function shoreReturn(P){
+ const c=root.WildCoast;
+ if(!c||!P||P.type==="carp"||P.flying||P.hp<=0||P._ufoAbducting||P._ufoAbducted||(P.jumpHeight||0)>=18||
+    P.y-c.shore(P.x)<410||c.depth(P.x,P.y)<.65)return null;
+ const r=clamp(P.r||16,12,76),era=c.stage();
+ if(returnCache?.owner===P&&returnCache.era===era&&returnCache.r===r&&
+    Math.hypot(P.x-returnCache.x,P.y-returnCache.y)<19)return returnCache.route;
+ const inWater=(x,y,edgeOkay=false)=>x>r+12&&x<c.WIDTH-r-12&&y<=c.END-r*.48&&
+  !c.blocked(x,y,r+6)&&!c.piers.some(p=>x>p.x-r*.74&&x<p.x+p.w+r*.74&&y>p.y-r*.74&&y<p.y+p.h+r*.74)&&
+  (edgeOkay||c.depth(x,y)>.015);
+ const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+ const clear=(a,b)=>{
+  const n=Math.ceil(distance(a,b)/18);
+  for(let i=1;i<=n;i++){
+   const t=i/n;if(!inWater(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false;
+  }
+  return true;
+ };
+ let score=Infinity,route=null;
+ for(const offset of [0,-100,100,-210,210,-335,335,-480,480,-650,650,-850,850]){
+  const x=clamp(P.x+offset,r+16,c.WIDTH-r-16),s=c.shore(x),landing={x,y:s+19};
+  if(!inWater(x,s-22,true)||!inWater(x,landing.y)||!inWater(x,s+50))continue;
+  const straight=distance(P,landing);
+  if(straight>=score)continue;
+  if(clear(P,landing)){route={landing,via:null};score=straight;continue;}
+  // Try going around a hull or pier before swimming toward the beach.
+  for(const y of [Math.min(c.END-r,P.y+125),P.y,P.y-125]){
+   const via={x,y},length=distance(P,via)+distance(via,landing);
+   if(y<=landing.y+75||length>=score||!inWater(x,y)||!clear(P,via)||!clear(via,landing))continue;
+   route={landing,via};score=length;
+  }
+ }
+ returnCache={owner:P,r,era,x:P.x,y:P.y,route};
+ return route;
+}
+function shoreReturnMap(ctx,X,Y,P){
+ const route=shoreReturn(P);if(!route)return;
+ const a=route.landing;
+ ctx.save();ctx.strokeStyle="#c4fff2";ctx.lineWidth=1.75;ctx.setLineDash([6,4]);
+ ctx.beginPath();ctx.moveTo(X(P.x),Y(P.y));
+ if(route.via)ctx.lineTo(X(route.via.x),Y(route.via.y));
+ ctx.lineTo(X(a.x),Y(a.y));ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle="#86e5d1";ctx.strokeStyle="#1d474d";ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.arc(X(a.x),Y(a.y),5,0,T);ctx.fill();ctx.stroke();ctx.restore();
+}
+function shoreReturnEffects(ctx,project,player){
+ const route=shoreReturn(player);if(!route)return;
+ const next=route.via||route.landing,dir=Math.atan2(next.y-player.y,next.x-player.x);
+ const dist=Math.hypot(next.x-player.x,next.y-player.y);
+ const mark=(q,r)=>project(player.x+Math.cos(dir)*q-Math.sin(dir)*r,player.y+Math.sin(dir)*q+Math.cos(dir)*r,5);
+ ctx.save();ctx.strokeStyle="#c4fff2";ctx.lineWidth=2;ctx.lineCap="round";
+ for(const [i,d] of [56,86,116].entries()){
+  if(d+10>dist)break;
+  const a=mark(d-5,-9),b=mark(d+8,0),c=mark(d-5,9);
+  ctx.globalAlpha=.83-i*.16;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+ }
+ ctx.restore();
+}
 const jellyRange=77,jellyWindup=1.12;
 function jellyTick(a,P,dt,elapsed,wet,onWarn,onHit){
  if(a.tell>0){
@@ -436,6 +496,7 @@ function draw2D(ctx,visible){
 }
 function effects(ctx,{project,vw,vh}){
  buoyEffects(ctx,project,vw,vh);
+ shoreReturnEffects(ctx,project,owner);
  schoolEffects(ctx,project,vw,vh);
  each((x,y,r)=>{const p=project(x,y,0);return p.x>-r&&p.x<vw+r&&p.y>-r&&p.y<vh+r},a=>{
   if(a.healthDisplay>0){
@@ -518,6 +579,7 @@ function effects(ctx,{project,vw,vh}){
 function drawMap(ctx,X,Y,P){
  if(!P)return;
  buoyMap(ctx,X,Y,P);
+ shoreReturnMap(ctx,X,Y,P);
  ctx.save();
  for(const a of actors){
   if(a.hp<=0||a.kind==="worm"&&a.tell<=0&&a.splash<=0)continue;
@@ -532,5 +594,5 @@ function drawMap(ctx,X,Y,P){
  }
  ctx.restore();
 }
-root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,strikePlayerTarget,offshoreBuoys,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
+root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,strikePlayerTarget,offshoreBuoys,shoreReturn,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
 })(typeof window!=="undefined"?window:globalThis);
