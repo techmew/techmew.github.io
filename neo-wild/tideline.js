@@ -9,7 +9,7 @@ const sites=Object.freeze([
 let claims={};
 function phase(site,elapsed){const t=Math.max(0,Number(elapsed)||0)+site.offset;return {cycle:Math.floor(t/CYCLE),low:t%CYCLE<LOW};}
 function restore(value,elapsed){
- claims={};
+ claims={};lastGuide=null;
  for(const site of sites){
   const n=value?.[site.id],end=phase(site,elapsed).cycle;
   if(Number.isInteger(n)&&n>=0&&n<=end)claims[site.id]=n;
@@ -38,21 +38,84 @@ function forage(P,elapsed,canSee,save){
  const stamina=Math.max(0,Math.min(site.offshore?14:8,(P.maxSp||100)-(P.sp||0)));
  if(hunger+stamina<1)return {status:"full"};
  const old=claims[site.id],hp=P.hunger,sp=P.sp;
- P.hunger=(P.hunger||0)+hunger;P.sp=(P.sp||0)+stamina;claims[site.id]=phase(site,elapsed).cycle;
+ P.hunger=(P.hunger||0)+hunger;P.sp=(P.sp||0)+stamina;claims[site.id]=phase(site,elapsed).cycle;lastGuide=null;
  if(save()!==true){
   P.hunger=hp;P.sp=sp;
   if(old===undefined)delete claims[site.id];else claims[site.id]=old;
   return {status:"save_error"};
  }return {status:"foraged",site,hunger,stamina};
 }
+// Recommend only sites that appear reachable with enough slack before high tide.
+const nativeWater=new Set(["carp","otter","hippo","frog","giantTreeFrog","pacmanFrog"]);
+const stateAt=(p,t)=>{
+ const a=phase(p,t),passed=(Math.max(0,Number(t)||0)+p.offset)%CYCLE;
+ const harvested=claims[p.id]===a.cycle,open=a.low&&!harvested;
+ return {open,harvested,seconds:Math.ceil(open?LOW-passed:CYCLE-passed)};
+};
+function routeCost(points,P,C){
+ const land=Math.max(38,Number(P.speed)||180),native=nativeWater.has(P.type),r=P.r||16;
+ let seconds=0;
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],distance=Math.hypot(b.x-a.x,b.y-a.y);
+  const pieces=Math.max(1,Math.ceil(distance/29));
+  for(let j=1;j<=pieces;j++){
+   const weight=j/pieces,x=a.x+(b.x-a.x)*weight,y=a.y+(b.y-a.y)*weight;
+   if(x<r+12||x>C.WIDTH-r-12||y<C.START||C.blocked(x,y,r))return null;
+   const d=C.depth(x,y);
+   if(P.type==="carp"&&d<.036)return null;
+   if(!native&&d>0&&!C.canPaddle(x,y))return null;
+   const speed=d>0?(native?land*.83:land*(d<=C.STROKE_DEPTH?.74:C.paddleSpeed(P.type))):land;
+   seconds+=(distance/pieces)/speed;
+  }
+ }
+ return seconds;
+}
+function guidance(P,t,reach=1200){
+ const C=root.WildCoast;
+ if(!P||!C||P.y<C.START||P.flying||P.hp<=0)return null;
+ let best=null;
+ const origin={x:P.x,y:P.y};
+ for(const site of sites){
+  const p=point(site);
+  if(!p||!stateAt(p,t).open||Math.abs(p.x-P.x)>reach||Math.abs(p.y-P.y)>reach||(!p.offshore&&P.type==="carp"))continue;
+  // Compare a direct path with simple dry-side / water-side detours around ports.
+  const options=[[origin,p]];
+  for(const d of [-60,385])options.push([origin,{x:P.x,y:C.shore(P.x)+d},{x:p.x,y:C.shore(p.x)+d},p]);
+  for(const points of options){
+   const eta=routeCost(points,P,C);
+   if(eta==null||eta+3>=stateAt(p,t).seconds||best&&eta>=best.eta)continue;
+   best={site:p,eta,points};
+  }
+ }
+ return best;
+}
+let lastGuide=null;
+function mapGuide(P,t,reach){
+ const C=root.WildCoast;
+ const key=[P.type,Math.floor(P.x/28),Math.floor(P.y/28),Math.floor(t*2),C?.stage(),reach].join(":");
+ if(lastGuide?.key!==key)lastGuide={key,value:guidance(P,t,reach)};
+ return lastGuide.value;
+}
 function drawMap(ctx,X,Y,P,elapsed,reach=Infinity){
  if(!P)return;
- ctx.save();ctx.lineWidth=1.3;ctx.strokeStyle="#213f46";
+ if(!sites.some(s=>Math.abs(P.x-s.x)<=reach&&Math.abs(P.y-(root.WildCoast?.shore(s.x)||0)-s.d)<=reach))return;
+ const selected=mapGuide(P,elapsed,Math.min(1300,reach));
+ ctx.save();
+ if(selected){
+  ctx.strokeStyle="#fff2b7";ctx.lineWidth=1.8;ctx.setLineDash([4,4]);ctx.beginPath();
+  for(const [i,p] of selected.points.entries()){
+   if(i)ctx.lineTo(X(p.x),Y(p.y));else ctx.moveTo(X(P.x),Y(P.y));
+  }
+  ctx.stroke();ctx.setLineDash([]);
+ }
+ ctx.lineWidth=1.3;ctx.strokeStyle="#213f46";
  for(const site of sites){
   const p=point(site);if(!p||Math.abs(p.x-P.x)>reach||Math.abs(p.y-P.y)>reach)continue;
   const a=X(p.x),b=Y(p.y),r=site.offshore?4.8:3.7;
+  if(selected?.site.id===site.id){ctx.save();ctx.strokeStyle="#fff0b0";ctx.beginPath();ctx.arc(a,b,r+3,0,2*Math.PI);ctx.stroke();ctx.restore();}
   ctx.fillStyle=ready(p,elapsed)?"#fbdea0":"#758991";
   ctx.beginPath();ctx.moveTo(a,b-r);ctx.lineTo(a+r,b);ctx.lineTo(a,b+r);ctx.lineTo(a-r,b);ctx.closePath();ctx.fill();ctx.stroke();
+  if(site.offshore){ctx.fillStyle="#346473";ctx.fillRect(a-1,b-1,2,2);}
  }ctx.restore();
 }
 function effects(ctx,{P,elapsed,project,vw,vh}){
@@ -76,12 +139,14 @@ function effects(ctx,{P,elapsed,project,vw,vh}){
   }
   if(Math.hypot(P.x-p.x,P.y-p.y)<165){
    const en=root.WildI18n?.locale==="en";
-   const text=active?(en?"○  Forage":"○  磯の食料"):phase(p,elapsed).low?(en?"Already gathered":"採取済み"):(en?"Available at low tide":"引き潮で採取可");
+   const state=stateAt(p,elapsed),seconds=state.seconds;
+   const text=active?(en?"○ Forage · "+seconds+"s":"○ 磯の食料 あと"+seconds+"秒"):
+    (en?(state.harvested?"Refills in ":"Low tide in ")+seconds+"s":(state.harvested?"補充まで":"引き潮まで")+seconds+"秒");
    ctx.textAlign="center";ctx.font="bold 12px sans-serif";ctx.strokeStyle="#18333b";ctx.lineWidth=3;
    ctx.strokeText(text,o.x,o.y-23);ctx.fillStyle=active?"#fff0c7":"#dee8df";ctx.fillText(text,o.x,o.y-23);
   }
   ctx.restore();
  }
 }
-root.WildTideLine=Object.freeze({sites,point,phase,ready,nearest,forage,effects,drawMap,restore,snapshot:()=>({...claims})});
+root.WildTideLine=Object.freeze({sites,point,phase,stateAt,guidance,ready,nearest,forage,effects,drawMap,restore,snapshot:()=>({...claims})});
 })(typeof window!=="undefined"?window:globalThis);
