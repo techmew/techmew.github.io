@@ -7,8 +7,8 @@ const sites=[[850,7100],[2600,7140],[4200,7160],[5700,7350],[7600,7250],[9250,71
 const offshore=[[3300,7800],[9500,7840]];
 const predators=[["worm",850],["worm",3300],["worm",5500],["worm",9730],["worm",12400],["crab",1750],["crab",4770],["crab",7350],["crab",11270],["eel",2840],["eel",7950],["eel",11730]];
 const abilities={worm:{radius:87,range:240,warning:1.3,cooldown:9,damage:36},crab:{radius:66,range:127,warning:.81,cooldown:5,damage:18},eel:{radius:94,range:174,warning:1.05,cooldown:6,damage:24}};
-const life={shark:105,whale:290,worm:185,crab:74,eel:58};
-const colors={worm:"#d56e48",crab:"#e18659",eel:"#85dfff",shark:"#f08b73",whale:"#aad9e1"};
+const life={shark:105,whale:290,worm:185,crab:74,eel:58,jelly:52};
+const colors={worm:"#d56e48",crab:"#e18659",eel:"#85dfff",shark:"#f08b73",whale:"#aad9e1",jelly:"#d8a8ff"};
 function safe(x,y,r){
  const c=root.WildCoast;if(!c||x<r+25||x>c.WIDTH-r-25||y>c.END-r-25)return false;
  const shark=r===82,foot=shark?31:r,limit=shark?.155:.65;
@@ -32,6 +32,10 @@ function reset(P){
   actors.push({id:30+i,kind:"shark",offshore:true,preyHomeX:x,x:x-180,y,homeX:x-180,homeY:y,r:82,
    dir:0,clock:i*2.2,hp:life.shark,cool:0,tell:0,splash:0});
   schools.push({x,y,homeX:x,homeY:y,d:0,dir:0,time:0,fear:0,members:13,capacity:13,fishHp:16});
+ }
+ for(const [i,[x,y]] of [[1610,7530],[3850,7680],[8900,7540],[12030,7850]].entries()){
+  if(safe(x,y,48))actors.push({id:40+i,kind:"jelly",x,y,homeX:x,homeY:y,r:48,dir:0,clock:i*1.9,
+   hp:life.jelly,cool:0,tell:0,splash:0});
  }
  for(let i=0;i<predators.length;i++){
   const [kind,x]=predators[i],a={id:100+i,kind,x,y:0,homeX:x,r:abilities[kind].radius,dir:0,clock:0,hp:life[kind],cool:0,tell:0,splash:0};
@@ -199,6 +203,37 @@ function buoyMap(ctx,X,Y,P){
   ctx.restore();
  }
 }
+const jellyRange=77,jellyWindup=1.12;
+function jellyTick(a,P,dt,elapsed,wet,onWarn,onHit){
+ if(a.tell>0){
+  a.tell=Math.max(0,a.tell-dt);
+  if(!a.tell){
+   a.cool=5.6;a.splash=.72;
+   if(wet()&&!(P.inv>0)&&Math.hypot(P.x-a.x,P.y-a.y)<jellyRange&&clearWater(a,P))onHit?.(a,14,"jelly");
+  }
+  return;
+ }
+ if(a.splash>0)return;
+ const d=Math.hypot(P.x-a.x,P.y-a.y);
+ if(elapsed>=120&&a.cool<=0&&d<jellyRange+18&&wet()&&clearWater(a,P)){
+  a.tell=jellyWindup;onWarn?.(a);return;
+ }
+ const x=a.homeX+Math.cos(a.clock*.24)*129,y=a.homeY+Math.sin(a.clock*.38)*72;
+ const dx=x-a.x,dy=y-a.y;
+ if(Math.hypot(dx,dy)>3)move(a,Math.atan2(dy,dx),27,dt);
+}
+function jellyGeometry(a,orb){
+ const z=12+Math.sin(a.clock*2.6)*3,spread=1+Math.sin(a.clock*3.0)*.11;
+ const color=a.tell>0?"#ffd7f8":"#a67ac9";
+ orb(a.x,a.y,z+13,27*spread,27*spread,12,color,a.dir);
+ orb(a.x,a.y,z+4,31*spread,31*spread,5,"#63508d",a.dir);
+ for(let i=0;i<7;i++){
+  const q=i*T/7+a.clock*.45,r=(17+Math.sin(i+a.clock*3)*3)*spread;
+  const x=a.x+Math.cos(q)*r,y=a.y+Math.sin(q)*r;
+  orb(x,y,z-3,2.9,2.6,9.5,i%2?"#ae8ce7":"#8276ad",q);
+  orb(x+Math.cos(q)*4,y+Math.sin(q)*4,Math.max(2,z-11),2.2,2.1,5.5,"#b1b3ff",q+.4);
+ }
+}
 function fishPoint(a,i){
  const cp=Math.cos(a.dir),sp=Math.sin(a.dir),f=-i*(5+a.fear*2.9);
  const side=(i%3-1)*(8+a.fear*13)+Math.sin(a.time*8+i*1.23)*4;
@@ -209,7 +244,7 @@ function strikePlayerTarget(P,t,{facing,reach,arc,damage,lineBlocked=()=>false}=
  if(!c||!P||P.hp<=0||P.y<c.START-30||P.flying||(P.jumpHeight||0)>=22||
     P._ufoAbducting||!Number.isFinite(damage)||damage<1)return null;
  if(owner!==P)reset(P);
- const wet=c.depth(P.x,P.y),isWater=k=>k==="shark"||k==="whale"||k==="eel"||k==="fish";
+ const wet=c.depth(P.x,P.y),isWater=k=>k==="shark"||k==="whale"||k==="eel"||k==="fish"||k==="jelly";
  let best=null;
  const check=(a,kind,x,y,r)=>{
   const d=Math.hypot(x-P.x,y-P.y);
@@ -289,6 +324,7 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
   const d=Math.hypot(P.x-a.x,P.y-a.y);
   if(d>1500){a.tell=0;a.charge=0;a.hunting=false;a.feedTell=0;a.feedSplash=0;continue;}
   a.clock+=dt;a.cool=Math.max(0,a.cool-dt);a.splash=Math.max(0,a.splash-dt);
+  if(a.kind==="jelly"){jellyTick(a,P,dt,elapsed,wet,onWarn,onHit);continue;}
   if(a.kind==="shark"){
    const active=ground()&&d<(a.offshore?380:720)&&elapsed>=120&&c.depth(P.x,P.y)>=.18&&clearWater(a,P);
    a.hunting=active;
@@ -363,6 +399,7 @@ function shoreGeometry(a,orb,tri){
  }
 }
 function geometry(a,orb,tri){
+ if(a.kind==="jelly"){jellyGeometry(a,orb);return;}
  if(abilities[a.kind]){shoreGeometry(a,orb,tri);return;}
  const c=Math.cos(a.dir),s=Math.sin(a.dir),z=a.kind==="whale"?7+a.breach*110-a.dive*43:-3,tail=Math.sin(a.clock*(a.kind==="shark"?6:2.6));
  const pt=(x,y,h)=>[a.x+x*c-y*s,a.y+x*s+y*c,z+h];
@@ -382,7 +419,7 @@ function geometry(a,orb,tri){
 }
 function draw2D(ctx,visible){
  each(visible,a=>{
-  if(abilities[a.kind]){
+  if(a.kind==="jelly"||abilities[a.kind]){
    ctx.save();
    geometry(a,(x,y,z,rx,ry,rz,col,dir)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-z*.38,rx,ry,dir,0,T);ctx.fill();},
     (p,q,r,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(p[0],p[1]-p[2]*.38);ctx.lineTo(q[0],q[1]-q[2]*.38);ctx.lineTo(r[0],r[1]-r[2]*.38);ctx.closePath();ctx.fill();});
@@ -434,6 +471,19 @@ function effects(ctx,{project,vw,vh}){
     if(a.kind==="eel"&&a.splash>0){const q=project(a.tx+Math.cos(t+.20)*r*1.3,a.ty+Math.sin(t+.20)*r*1.3,8);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
    }
    ctx.restore();return;
+  }
+  if(a.kind==="jelly"){
+   const intensity=a.tell>0?1-a.tell/jellyWindup:a.splash>0?1:0;
+   if(a.tell>0||a.splash>0){
+    ctx.save();ctx.lineWidth=a.splash>0?4:2.5;ctx.strokeStyle=a.splash>0?"#f4bbff":"#d79af0";
+    ctx.globalAlpha=a.splash>0?.35+a.splash*.8:.65+intensity*.30;
+    if(a.tell>0)ctx.setLineDash([4,5]);
+    ctx.beginPath();
+    for(let i=0;i<=32;i++){const q=i*T/32,p=project(a.x+Math.cos(q)*jellyRange,a.y+Math.sin(q)*jellyRange,4);
+     if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);}
+    ctx.stroke();ctx.restore();
+   }
+   return;
   }
   const p=project(a.x,a.y,3),q=project(a.x-Math.cos(a.dir)*a.r*.7,a.y-Math.sin(a.dir)*a.r*.7,3);
   ctx.save();ctx.strokeStyle="rgba(205,239,237,.6)";ctx.lineWidth=1.8;

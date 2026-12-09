@@ -130,3 +130,30 @@ A.effects(markerPen,{project:(x,y,z)=>({x:200+x-buoy.x,y:250+y-buoy.y-z}),vw:450
 assert(markers>5,"visible buoys use the shared scene projection");
 assert(read("index.html").includes("offshore1-buoys1"));
 console.log("PASS buoy route in every coastal era, projected world marker, and quiet inland map");
+
+function jellyTrial(mode){
+ const player={x:12030,y:7850,hp:100,r:15};
+ A.reset(player);
+ const spot=A.state().find(a=>a.kind==="jelly"&&a.homeX===12030);
+ assert(spot&&A.safe(spot.x,spot.y,48));
+ let warned=0,hit=0,total=0,t=160;
+ for(let i=0;i<49;i++){
+  A.tick(.03,{P:player,elapsed:t+=.03,onWarn(a){
+   if(a.id!==spot.id)return;
+   warned++;
+   if(mode==="escape")player.x+=106;
+   if(mode==="attack"){
+    player.x=a.x-25;player.y=a.y;
+    const result=A.strikePlayerTarget(player,t,{damage:60,facing:0,arc:1,reach:45});
+    assert.equal(result?.kind,"jelly");assert(result.killed);
+   }
+  },onHit(a,d,kind){if(a.id===spot.id){assert.equal(kind,"jelly");hit++;total+=d;assert(i>32);}}});
+ }
+ assert.equal(warned,1);
+ assert.equal(hit,mode==="stay"?1:0);assert.equal(total,mode==="stay"?14:0);
+}
+for(const mode of ["stay","escape","attack"])jellyTrial(mode);
+A.reset({x:12030,y:7850});
+assert.equal(A.state().filter(a=>a.kind==="jelly").length,4);
+assert(read("game.js").includes('jelly:"Jellyfish sting"')&&read("index.html").includes('buoys1-jelly1'));
+console.log("PASS four deep-water jellyfish; visible windup then one pulse; escape or defeat cancels damage");

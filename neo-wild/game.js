@@ -6212,7 +6212,7 @@ function resolveAttack(aerialContact=null){
   const sea=window.WildMarine?.strikePlayerTarget(P,elapsed,{facing,reach,arc:["beak","tongue","jaw"].includes(motion)?.82:1.16,damage:amount,lineBlocked});
   if(sea){
    const en=window.WildI18n?.locale==="en";
-   const names=en?{fish:"Fish",shark:"Shark",crab:"Giant crab",eel:"Electric moray",whale:"Whale",worm:"Sandworm"}:{fish:"小魚",shark:"サメ",crab:"巨大ガニ",eel:"電撃ウツボ",whale:"クジラ",worm:"サンドウォーム"};
+   const names=en?{fish:"Fish",shark:"Shark",crab:"Giant crab",eel:"Electric moray",jelly:"Giant jellyfish",whale:"Whale",worm:"Sandworm"}:{fish:"小魚",shark:"サメ",crab:"巨大ガニ",eel:"電撃ウツボ",jelly:"巨大クラゲ",whale:"クジラ",worm:"サンドウォーム"};
    const catchFood=sea.killed&&(sea.kind==="fish"||sea.kind==="crab");
    if(catchFood){
     carcasses.push({x:sea.x,y:sea.y,r:sea.kind==="fish"?11:13,type:"meat",seaCatch:sea.kind,
@@ -9589,7 +9589,7 @@ function update(dt){
  window.WildMarine?.tick(dt,{P,elapsed,
   onWarn:a=>{
    const en=window.WildI18n?.locale==="en";
-   const names=en?{shark:"Shark charging!",worm:"Sand is moving!",crab:"Claw strike!",eel:"Electric surge!"}:{shark:"サメ突進！",worm:"砂が盛り上がる！",crab:"巨大ガニのハサミ！",eel:"ウツボが放電！"};
+   const names=en?{shark:"Shark charging!",worm:"Sand is moving!",crab:"Claw strike!",eel:"Electric surge!",jelly:"Jellyfish pulse!"}:{shark:"サメ突進！",worm:"砂が盛り上がる！",crab:"巨大ガニのハサミ！",eel:"ウツボが放電！",jelly:"巨大クラゲが光った！"};
    label(a.tx??a.x,(a.ty??a.y)-45,names[a.kind]||"", "#ffb68d");playEffect("warning",{volume:.20});
   },
   onHit:(a,damage,kind)=>{
@@ -9598,7 +9598,7 @@ function update(dt){
    P.stun=Math.max(P.stun||0,.35);shake=Math.max(shake,3);
    const angle=Math.atan2(P.y-a.y,P.x-a.x);move(P,Math.cos(angle)*35,Math.sin(angle)*35);
    const en=window.WildI18n?.locale==="en";
-   const names=en?{shark:"Shark bite",whale:"Whale surge",worm:"Sandworm eruption",crab:"Crab claw",eel:"Moray shock"}:{shark:"サメの噛みつき",whale:"クジラの大波",worm:"サンドウォームの飛び出し",crab:"巨大ガニのハサミ",eel:"電撃ウツボの放電"};
+   const names=en?{shark:"Shark bite",whale:"Whale surge",worm:"Sandworm eruption",crab:"Crab claw",eel:"Moray shock",jelly:"Jellyfish sting"}:{shark:"サメの噛みつき",whale:"クジラの大波",worm:"サンドウォームの飛び出し",crab:"巨大ガニのハサミ",eel:"電撃ウツボの放電",jelly:"巨大クラゲの刺胞"};
    label(P.x,P.y-36,names[kind]+" -"+damage,"#ffb394");playEffect("impact",{volume:.4});
    if(P.hp<=0)P.deathReason=names[kind];
   }});
