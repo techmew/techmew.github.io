@@ -2033,7 +2033,7 @@ function generateWorld(){
  window.WildStormCover?.index(MOUNTAIN,scenicProps);
 }
 let coarseDisplay=false;
-function resize(){coarseDisplay=!!window.matchMedia?.("(pointer: coarse)").matches;vw=window.innerWidth;vh=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.8);canvas.width=Math.floor(vw*dpr);canvas.height=Math.floor(vh*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(mode==="guide"||mode==="milestone")guideNeedsFrame=true;}
+function resize(){coarseDisplay=!!window.matchMedia?.("(pointer: coarse)").matches;vw=window.innerWidth;vh=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,coarseDisplay?1.5:1.8);canvas.width=Math.floor(vw*dpr);canvas.height=Math.floor(vh*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(mode==="guide"||mode==="milestone")guideNeedsFrame=true;}
 window.addEventListener("resize",resize,{passive:true});resize();
 // World building is deferred until Play; its failure must never disable title controls.
 let worldReady=false;

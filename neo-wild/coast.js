@@ -17,7 +17,15 @@ function eachRoad(height,visit,visible=()=>true){
  }
 }
 function drawRoad(ctx,X,Y){ctx.save();ctx.fillStyle="#a89b79";ctx.fillRect(X(roadX-roadHalf),Y(roadStart),X(roadX+roadHalf)-X(roadX-roadHalf),Y(START)-Y(roadStart));ctx.restore();}
-function shore(x){const k=Math.floor(clamp(x,0,WIDTH)/STEP)*STEP,t=(clamp(x,0,WIDTH)-k)/STEP;return sample(k)*(1-t)+sample(k+STEP)*t;}
+// Grid samples are static during an era. Keep exactly the old interpolation.
+let sampledEra=-1,shoreSamples=null;
+function shore(x){
+ if(sampledEra!==era){
+  shoreSamples=Array.from({length:WIDTH/STEP+2},(_,i)=>sample(i*STEP));sampledEra=era;
+ }
+ const u=clamp(x,0,WIDTH),i=Math.floor(u/STEP),t=(u-i*STEP)/STEP;
+ return shoreSamples[i]*(1-t)+shoreSamples[i+1]*t;
+}
 const piers=Object.freeze([
  {x:5950,y:6250,w:820,h:740},{x:6900,y:6380,w:230,h:690},
  {x:10160,y:6250,w:670,h:730},{x:10970,y:6400,w:205,h:610}
@@ -84,18 +92,25 @@ function drawWake(ctx,{P,elapsed,project}){
 function canWade(x,y,total=depth(x,y)){const wet=depth(x,y);return wet>0&&total<=WADE_LIMIT&&total<=wet+1e-5;}
 function blocked(x,y,r=0){if(y<START-90)return false;return props.some(p=>x>p.x-r*.8&&x<p.x+p.w+r*.8&&y>p.y-r*.8&&y<p.y+p.h+r*.8);}
 function area(x,y){if(y<START)return null;if(piers.some(p=>within(p,x,y)))return "port";const d=depth(x,y);return d>.65?"ocean":d>0?"shallows":"beach";}
+// Mesh geometry is also fixed within an era. Culling remains live, so camera pan
+// and zoom neither submit off-screen terrain nor leave holes in the beach.
+let surfaceEra=-1,surfaceStrips=null;
 function eachSurface(visit,visible=()=>true){
- for(let x=0;x<WIDTH;x+=STEP){
-  const x2=Math.min(WIDTH,x+STEP),a=shore(x),b=shore(x2);
-  const sa=Math.max(START,a-sandWidth()),sb=Math.max(START,b-sandWidth());
-  const bounds=[[START,START,sa,sb,era>=40?"#b9a17a":era>=20?"#ada17e":"#a69c79"],[sa,sb,a,b,era>=60?"#e1c99a":"#d9c59a"],[a,b,a+34,b+34,"#7cb7b4"],[a+34,b+34,a+235,b+235,"#397f94"],[a+235,b+235,a+NEARSHORE_BAND,b+NEARSHORE_BAND,"#306980"],[a+NEARSHORE_BAND,b+NEARSHORE_BAND,END,END,"#24516b"]];
-  for(const [y0,y1,y2,y3,col] of bounds){
-   if(!visible((x+x2)/2,(y0+y1+y2+y3)/4,Math.max(STEP,(y2-y0)/2+120)))continue;
-   visit([[x,y0],[x2,y1],[x2,y3],[x,y2]],col,1.2);
+ if(surfaceEra!==era){
+  surfaceStrips=[];
+  const add=(pts,col,z,cx,cy,r)=>surfaceStrips.push({pts:Object.freeze(pts.map(Object.freeze)),col,z,cx,cy,r});
+  const width=sandWidth();
+  for(let x=0;x<WIDTH;x+=STEP){
+   const x2=Math.min(WIDTH,x+STEP),a=shore(x),b=shore(x2);
+   const sa=Math.max(START,a-width),sb=Math.max(START,b-width);
+   const bounds=[[START,START,sa,sb,era>=40?"#b9a17a":era>=20?"#ada17e":"#a69c79"],[sa,sb,a,b,era>=60?"#e1c99a":"#d9c59a"],[a,b,a+34,b+34,"#7cb7b4"],[a+34,b+34,a+235,b+235,"#397f94"],[a+235,b+235,a+NEARSHORE_BAND,b+NEARSHORE_BAND,"#306980"],[a+NEARSHORE_BAND,b+NEARSHORE_BAND,END,END,"#24516b"]];
+   for(const [y0,y1,y2,y3,col] of bounds)
+    add([[x,y0],[x2,y1],[x2,y3],[x,y2]],col,1.2,(x+x2)/2,(y0+y1+y2+y3)/4,Math.max(STEP,(y2-y0)/2+120));
   }
+  for(const p of piers)add([[p.x,p.y],[p.x+p.w,p.y],[p.x+p.w,p.y+p.h],[p.x,p.y+p.h]],"#96958a",3,p.x+p.w/2,p.y+p.h/2,Math.max(p.w,p.h)/2+120);
+  surfaceEra=era;
  }
- for(const p of piers)if(visible(p.x+p.w/2,p.y+p.h/2,Math.max(p.w,p.h)/2+120))
-  visit([[p.x,p.y],[p.x+p.w,p.y],[p.x+p.w,p.y+p.h],[p.x,p.y+p.h]],"#96958a",3);
+ for(const q of surfaceStrips)if(visible(q.cx,q.cy,q.r))visit(q.pts,q.col,q.z);
 }
 function drawMap(ctx,X,Y,visible=()=>true){
  ctx.save();eachSurface((p,c)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.closePath();ctx.fill();},visible);

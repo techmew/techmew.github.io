@@ -750,37 +750,55 @@ function whaleBreachEffects(ctx,a,project){
 // Readable water depth from the beach: short shoreline foam bands, not a
 // path, a guaranteed safe zone, or an extra HUD prompt. The depth and pier
 // clipping come from the live coast so the bands follow each era's shoreline.
-function shoreEntryFoam(ctx,project,P,weather,vw,vh){
- const c=root.WildCoast;
- if(!c||!P||!["cat","dog"].includes(P.type)||P.hp<=0||P.flying||P._ufoAbducting||P._ufoAbducted||root.WildTornado?.captured(P)||(P.jumpHeight||0)>=18||stormReturn(weather))return;
- const edge=P.y-c.shore(P.x);
- if(edge< -170||edge>48||c.area(P.x,P.y)==="port")return;
- const r=clamp(P.r||16,12,76),threats=owner===P?returnThreats(P,r):[];
- const fade=clamp((edge+170)/75,0,1)*clamp((48-edge)/24,0,1);
- if(fade<=0)return;
- // Use world-aligned groups so the outline doesn't slide sideways with the player.
- const base=Math.floor(P.x/30)*30;
- ctx.save();ctx.lineCap="round";
- for(const [depth,color,width,alpha] of [[.05,"#e7faf3",2,.58],[.28,"#9ddad9",1.3,.34]]){
-  ctx.strokeStyle=color;ctx.globalAlpha=alpha*fade;ctx.lineWidth=width;
-  ctx.beginPath();let last=null;
+const FOAM_BANDS=[[.05,"#e7faf3",2,.58],[.28,"#9ddad9",1.3,.34]];
+let foamMesh=null;
+// Cache only immutable terrain checks. The camera, fades, and live attack
+// warnings are evaluated every draw, including on a stationary player.
+function foamSegments(c,base,r){
+ const era=c.stage();
+ if(foamMesh?.c===c&&foamMesh.era===era&&foamMesh.base===base&&foamMesh.r===r)return foamMesh.bands;
+ const bands=FOAM_BANDS.map(([depth])=>{
+  let previous=null;
+  const segments=[];
   for(let i=-9;i<=9;i++){
    const x=base+i*30,y=c.shore(x)+235*depth;
-   if(Math.abs(x-P.x)>265||x<r+20||x>c.WIDTH-r-20||Math.abs(c.depth(x,y)-depth)>.005||
+   if(x<r+20||x>c.WIDTH-r-20||Math.abs(c.depth(x,y)-depth)>.005||
       c.blocked(x,y,r+7)||c.piers.some(p=>x>p.x-r&&x<p.x+p.w+r&&y>p.y-r&&y<p.y+p.h+r)){
-    last=null;continue;
+    previous=null;continue;
    }
-   const point={x,y},screen=project(x,y,2);
-   if(!Number.isFinite(screen.x)||!Number.isFinite(screen.y)||screen.x<12||screen.x>vw-12||screen.y<12||screen.y>vh-12){
-    last=null;continue;
+   const point={x,y};
+   if(previous){
+    const mx=(previous.x+x)/2,my=(previous.y+y)/2;
+    if(c.depth(mx,my)>.015&&!c.blocked(mx,my,r+7))segments.push({a:previous,b:point});
    }
-   if(last){
-    const mx=(last.world.x+x)/2,my=(last.world.y+y)/2;
-    if(c.depth(mx,my)>.015&&!c.blocked(mx,my,r+7)&&clearsReturnThreats(last.world,point,threats)){
-     ctx.moveTo(last.screen.x,last.screen.y);ctx.lineTo(screen.x,screen.y);
-    }
-   }
-   last={world:point,screen};
+   previous=point;
+  }
+  return segments;
+ });
+ foamMesh={c,base,r,era,bands};
+ return bands;
+}
+function shoreEntryFoam(ctx,project,P,weather,vw,vh){
+ const c=root.WildCoast;
+ if(!c||!P||(P.type!=="cat"&&P.type!=="dog")||P.hp<=0||P.flying||P._ufoAbducting||P._ufoAbducted||root.WildTornado?.captured(P)||(P.jumpHeight||0)>=18||stormReturn(weather))return;
+ const edge=P.y-c.shore(P.x);
+ if(edge< -170||edge>48||c.area(P.x,P.y)==="port")return;
+ const fade=clamp((edge+170)/75,0,1)*clamp((48-edge)/24,0,1);
+ if(fade<=0)return;
+ const r=clamp(P.r||16,12,76),threats=owner===P?returnThreats(P,r):[];
+ const bands=foamSegments(c,Math.floor(P.x/30)*30,r);
+ const visible=p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=12&&p.x<=vw-12&&p.y>=12&&p.y<=vh-12;
+ ctx.save();ctx.lineCap="round";
+ for(let i=0;i<FOAM_BANDS.length;i++){
+  const [,color,width,alpha]=FOAM_BANDS[i];
+  ctx.strokeStyle=color;ctx.globalAlpha=alpha*fade;ctx.lineWidth=width;
+  ctx.beginPath();
+  let lastPoint=null,lastScreen=null;
+  for(const {a,b} of bands[i]){
+   if(Math.abs(a.x-P.x)>265||Math.abs(b.x-P.x)>265||!clearsReturnThreats(a,b,threats))continue;
+   const sa=lastPoint===a?lastScreen:project(a.x,a.y,2),sb=project(b.x,b.y,2);
+   lastPoint=b;lastScreen=sb;
+   if(visible(sa)&&visible(sb)){ctx.moveTo(sa.x,sa.y);ctx.lineTo(sb.x,sb.y);}
   }
   ctx.stroke();
  }
