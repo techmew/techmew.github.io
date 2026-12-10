@@ -9,6 +9,8 @@ const predators=[["worm",850],["worm",3300],["worm",5500],["worm",9730],["worm",
 const abilities={worm:{radius:87,range:240,warning:1.3,cooldown:9,damage:36},crab:{radius:66,range:127,warning:.81,cooldown:5,damage:18},eel:{radius:94,range:174,warning:1.05,cooldown:6,damage:24}};
 const SHARK_TELL=.85,SHARK_CHARGE=.22,SHARK_SPEED=370,SHARK_NOSE=61,SHARK_BITE=29;
 const QUIET_RANGE=225,WAKE_RANGE=380,WAKE_HOLD=.9;
+const WHALE_WINDUP=16.05,WHALE_RISE=17,WHALE_LAND=19.2,WHALE_RING=95;
+const whaleRadius=P=>WHALE_RING+(P?.r||16);
 const life={shark:105,whale:290,worm:185,crab:74,eel:58,jelly:52};
 const colors={worm:"#d56e48",crab:"#e18659",eel:"#85dfff",shark:"#f08b73",whale:"#aad9e1",jelly:"#d8a8ff"};
 function safe(x,y,r){
@@ -531,7 +533,7 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
  for(const a of actors){
   if(a.hp<=0){
    if(elapsed>=(a.reviveAt||Infinity)&&Math.hypot(P.x-a.x,P.y-a.y)>510){
-    a.hp=life[a.kind];a.cool=1;a.tell=0;a.splash=0;a.charge=0;a.signal=0;a.healthDisplay=0;a.hitPulse=0;a.feedCool=0;a.feedTell=0;a.feedSplash=0;
+    a.hp=life[a.kind];a.cool=1;a.tell=0;a.splash=0;a.charge=0;a.signal=0;a.healthDisplay=0;a.hitPulse=0;a.feedCool=0;a.feedTell=0;a.feedSplash=0;a.breachTell=false;
     if(abilities[a.kind])place(a);else{a.x=a.homeX;a.y=a.homeY;}
    }else continue;
   }
@@ -572,12 +574,19 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
    }
   }else{
    const phase=((a.clock+a.id*2)%23+23)%23;
-   a.breach=phase>17&&phase<19.2?Math.sin((phase-17)/2.2*Math.PI):0;
+   const landing=phase>=WHALE_LAND&&phase-dt<WHALE_LAND;
+   a.breach=phase>WHALE_RISE&&phase<WHALE_LAND?Math.sin((phase-WHALE_RISE)/(WHALE_LAND-WHALE_RISE)*Math.PI):0;
+   a.breachTell=phase>=WHALE_WINDUP&&phase<WHALE_LAND;
    a.spout=phase>4&&phase<5.4?Math.sin((phase-4)/1.4*Math.PI):0;
    a.dive=phase>7&&phase<15?Math.sin((phase-7)/8*Math.PI):0;
-   const heading=Math.atan2(a.homeY+Math.sin(a.clock*.13)*95-a.y,a.homeX+Math.cos(a.clock*.085)*390-a.x);
-   move(a,turn(a.dir,heading,dt*.75),38,dt);
-   if(wet()&&a.breach>.65&&d<95+(P.r||16)&&a.cool===0&&!(P.inv>0)&&clearWater(a,P)){a.cool=9;a.splash=1.2;onHit?.(a,12,"whale");}
+   // Hold the warned point until impact, so swimming out of the ring works.
+   if(landing){
+    a.impactX=a.x;a.impactY=a.y;a.splash=1.05;
+    if(wet()&&d<whaleRadius(P)&&a.cool===0&&!(P.inv>0)&&clearWater(a,P)){a.cool=9;onHit?.(a,12,"whale");}
+   }else if(!a.breachTell){
+    const heading=Math.atan2(a.homeY+Math.sin(a.clock*.13)*95-a.y,a.homeX+Math.cos(a.clock*.085)*390-a.x);
+    move(a,turn(a.dir,heading,dt*.75),38,dt);
+   }
   }
  }
  tickSchools(c,P,dt);
@@ -669,6 +678,23 @@ function paddleWakeEffects(ctx,project,vw,vh){
  }
  ctx.restore();
 }
+function whaleBreachEffects(ctx,a,project){
+ if(!(a.breachTell||a.splash>0)||!owner||Math.hypot(a.x-owner.x,a.y-owner.y)>400||
+    root.WildCoast.depth(owner.x,owner.y)<.2)return;
+ const impact=a.splash>0,r=whaleRadius(owner),x=impact?a.impactX:a.x,y=impact?a.impactY:a.y;
+ ctx.save();ctx.lineWidth=impact?3.6:2.8;ctx.strokeStyle=impact?"#e8fbff":"#ffc880";
+ if(!impact)ctx.setLineDash([7,6]);
+ for(const radius of impact?[r*(.37+.5*(1-a.splash/1.05)),r*(.62+.4*(1-a.splash/1.05))]:[r]){
+  ctx.globalAlpha=impact?Math.min(.92,a.splash*1.4):.92;
+  ctx.beginPath();
+  for(let i=0;i<=32;i++){
+   const t=i*T/32,p=project(x+Math.cos(t)*radius,y+Math.sin(t)*radius,4);
+   if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);
+  }
+  ctx.stroke();
+ }
+ ctx.restore();
+}
 function effects(ctx,{project,vw,vh}){
  const {weather,elapsed}=root.WildSevereWeather?.frameWeather?.(owner)||{};
  buoyEffects(ctx,project,vw,vh);
@@ -736,6 +762,7 @@ function effects(ctx,{project,vw,vh}){
    }
    return;
   }
+  if(a.kind==="whale")whaleBreachEffects(ctx,a,project);
   const p=project(a.x,a.y,3),q=project(a.x-Math.cos(a.dir)*a.r*.7,a.y-Math.sin(a.dir)*a.r*.7,3);
   ctx.save();ctx.strokeStyle="rgba(205,239,237,.6)";ctx.lineWidth=1.8;
   const r=a.kind==="whale"?28:11;ctx.beginPath();ctx.ellipse(q.x,q.y,r*1.6,r*.55,0,0,T);ctx.stroke();
