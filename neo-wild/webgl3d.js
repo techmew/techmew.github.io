@@ -3150,7 +3150,7 @@ function render(o){
    // finished GPU buffer until the new field is complete; never stall the
    // whole animal simulation or freeze the camera on a weather transition.
    if(!snowBuild||snowBuild.key!==snowKey)
-    snowBuild={key:snowKey,x:NaN,y:NaN,parts:[],floats:0};
+    snowBuild={key:snowKey,x:NaN,y:NaN,parts:[],floats:0,lattice:new Map(),latticeCount:0};
    const build=snowBuild,snowDataStart=meshLength;detailScope=2;
    let complete=true;
    if(renderSnow>.06||alpineInView){
@@ -3161,8 +3161,7 @@ function render(o){
    const firstY=Math.max(renderSnow>.06?0:2600,Math.floor((snowAnchorY-margin)/step)*step);
    const endX=Math.min(renderSnow>.06?WORLD.w:13600,snowAnchorX+vw+margin);
    const endY=Math.min(renderSnow>.06?WORLD.h:5100,snowAnchorY+vh+margin);
-   // Batch-local world-coordinate caches share edge heights and snow masks.
-   // Snow geometry does not need rebuilding with every moving animal.
+   // Water can move between slices, so masks and surfaces stay frame-local.
    const heightCache=new Map(),maskCache=new Map();
    const sampleKey=(px,py)=>px+","+py;
    const ground=(px,py)=>{
@@ -3175,14 +3174,18 @@ function render(o){
    const water=typeof o.waterAt==="function"?o.waterAt:null;
    const snowZ=1.15+renderSnow*.48;
    // Smooth lattice noise is stable across cells and camera movement.
-   // Deterministic lattice values are shared within the frame's batch.
-   const lattice=new Map();
+   // Adjacent rows in different frames can reuse the same deterministic lattice.
+   const lattice=build.lattice;
    const hash=(ix,iy)=>{
     let row=lattice.get(ix);
-    if(!row){row=new Map();lattice.set(ix,row);}
-    let v=row.get(iy);
-    if(v===undefined){v=detailNoise(ix*17.13+iy*43.71);row.set(iy,v);}
-    return v;
+    const cached=row?.get(iy);
+    if(cached!==undefined)return cached;
+    const value=detailNoise(ix*17.13+iy*43.71);
+    if(build.latticeCount<6144){
+     if(!row){row=new Map();lattice.set(ix,row);}
+     row.set(iy,value);build.latticeCount++;
+    }
+    return value;
    };
    const smooth=(v)=>v*v*(3-2*v);
    const field=(px,py)=>{
