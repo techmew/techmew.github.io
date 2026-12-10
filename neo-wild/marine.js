@@ -7,6 +7,7 @@ const sites=[[850,7100],[2600,7140],[4200,7160],[5700,7350],[7600,7250],[9250,71
 const offshore=[[3300,7800],[9500,7840]];
 const predators=[["worm",850],["worm",3300],["worm",5500],["worm",9730],["worm",12400],["crab",1750],["crab",4770],["crab",7350],["crab",11270],["eel",2840],["eel",7950],["eel",11730]];
 const abilities={worm:{radius:87,range:240,warning:1.3,cooldown:9,damage:36},crab:{radius:66,range:127,warning:.81,cooldown:5,damage:18},eel:{radius:94,range:174,warning:1.05,cooldown:6,damage:24}};
+const SHARK_TELL=.85,SHARK_CHARGE=.22,SHARK_SPEED=370,SHARK_NOSE=61,SHARK_BITE=29;
 const life={shark:105,whale:290,worm:185,crab:74,eel:58,jelly:52};
 const colors={worm:"#d56e48",crab:"#e18659",eel:"#85dfff",shark:"#f08b73",whale:"#aad9e1",jelly:"#d8a8ff"};
 function safe(x,y,r){
@@ -363,6 +364,44 @@ function schoolEffects(ctx,project,vw,vh){
  ctx.restore();
 }
 function clearWater(a,P){const c=root.WildCoast,n=Math.max(1,Math.ceil(Math.hypot(P.x-a.x,P.y-a.y)/20));for(let i=1;i<=n;i++){const t=i/n,x=a.x+(P.x-a.x)*t,y=a.y+(P.y-a.y)*t;if(c.depth(x,y)<(a.kind==="shark"?.18:.35)||c.blocked(x,y,6))return false;}return true;}
+// The visible danger corridor and the bite use the same fixed direction and stop
+// at the first dry/blocked point. Never damage a player on a cancelled step.
+function chargeWaterLength(a,distance){
+ const dx=Math.cos(a.dir),dy=Math.sin(a.dir);
+ let clear=0;
+ while(clear<distance){
+  const step=Math.min(distance,clear+6),x=a.x+dx*step,y=a.y+dy*step;
+  if(!safe(x,y,a.r))break;
+  clear=step;
+ }
+ return clear;
+}
+function chargeBite(a,P,dx,dy,travel){
+ const along=clamp((P.x-a.x)*dx+(P.y-a.y)*dy,0,travel+SHARK_NOSE);
+ return Math.hypot(P.x-a.x-dx*along,P.y-a.y-dy*along)<(P.r||16)+SHARK_BITE;
+}
+function sharkCorridor(ctx,a,project){
+ const dx=Math.cos(a.dir),dy=Math.sin(a.dir);
+ const travel=chargeWaterLength(a,SHARK_CHARGE*SHARK_SPEED);
+ if(travel<=0)return;
+ const coast=root.WildCoast,width=SHARK_BITE;
+ let length=0;
+ while(length<travel+SHARK_NOSE){
+  const next=Math.min(travel+SHARK_NOSE,length+6),x=a.x+dx*next,y=a.y+dy*next;
+  if(coast.depth(x,y)<.18||coast.blocked(x,y,6))break;
+  length=next;
+ }
+ if(length<=0)return;
+ ctx.save();
+ ctx.fillStyle="rgba(254,121,69,.23)";
+ ctx.strokeStyle="#ffac75";ctx.lineWidth=2;ctx.setLineDash([8,6]);
+ ctx.beginPath();
+ [[0,-width],[length,-width],[length,width],[0,width]].forEach(([u,v],i)=>{
+  const p=project(a.x+dx*u-dy*v,a.y+dy*u+dx*v,4);
+  if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);
+ });
+ ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+}
 function tick(dt,{P,elapsed,onWarn,onHit}){
  if(!P||!Number.isFinite(elapsed)||!Number.isFinite(dt)||dt<=0)return;
  if(owner!==P||elapsed<last)reset(P);
@@ -397,19 +436,18 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
    const aim=Math.atan2(P.y-a.y,P.x-a.x);
    const wander=Math.atan2(a.homeY+Math.sin(a.clock*.29)*140-a.y,a.homeX+Math.cos(a.clock*.19)*290-a.x);
    if(a.charge>0){
+    const stepTime=Math.min(dt,a.charge);
     a.charge=Math.max(0,a.charge-dt);
-    const dx=Math.cos(a.dir),dy=Math.sin(a.dir),ax=a.x,ay=a.y;
-    const x=ax+dx*370*dt,y=ay+dy*370*dt;
-    if(safe(x,y,a.r)){a.x=x;a.y=y;}else a.charge=0;
-    const reach=Math.hypot(a.x-ax,a.y-ay)+61;
-    const along=clamp((P.x-ax)*dx+(P.y-ay)*dy,0,reach);
-    if(!a.bit&&active&&Math.hypot(P.x-ax-dx*along,P.y-ay-dy*along)<(P.r||16)+29&&!(P.inv>0)){
-     a.bit=true;a.splash=.8;onHit?.(a,22,"shark");
-    }
+    const dx=Math.cos(a.dir),dy=Math.sin(a.dir);
+    const travel=SHARK_SPEED*stepTime,distance=chargeWaterLength(a,travel);
+    if(distance<travel)a.charge=0;
+    const bite=distance===travel&&!a.bit&&active&&!(P.inv>0)&&chargeBite(a,P,dx,dy,distance);
+    a.x+=dx*distance;a.y+=dy*distance;
+    if(bite){a.bit=true;a.splash=.8;onHit?.(a,22,"shark");}
    }else if(a.tell>0){
     a.tell=Math.max(0,a.tell-dt);
-    if(a.tell===0){a.charge=.22;a.cool=4.5;a.bit=false;}
-   }else if(active&&d<115&&a.cool===0){a.dir=aim;a.tell=.85;onWarn?.(a);}
+    if(a.tell===0){a.charge=SHARK_CHARGE;a.cool=4.5;a.bit=false;}
+   }else if(active&&d<115&&a.cool===0){a.dir=aim;a.tell=SHARK_TELL;onWarn?.(a);}
    else if(active||!a.offshore||!feedOffshore(a,P,dt,elapsed)){
     move(a,turn(a.dir,active?aim:wander,dt*3.5),active&&d>75?217:active?85:65,dt);
    }
@@ -568,10 +606,7 @@ function effects(ctx,{project,vw,vh}){
    }
    ctx.globalAlpha=1;
   }
-  if(a.kind==="shark"&&a.tell>0){
-   const ahead=project(a.x+Math.cos(a.dir)*138,a.y+Math.sin(a.dir)*138,3);
-   ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ahead.x,ahead.y);ctx.stroke();ctx.setLineDash([]);
-  }
+  if(a.kind==="shark"&&a.tell>0)sharkCorridor(ctx,a,project);
   if(a.spout>0){const top=project(a.x,a.y,30+a.spout*115);ctx.strokeStyle="rgba(218,249,245,.78)";ctx.lineWidth=3;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.quadraticCurveTo(top.x+i*9,top.y-8,top.x+i*17,top.y+Math.abs(i)*7);ctx.stroke();}}
   ctx.restore();
  });
