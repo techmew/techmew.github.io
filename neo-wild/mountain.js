@@ -84,8 +84,22 @@ function headwaterFord(x,y,r=0){
 const headwater=Object.freeze({mouthX:HEADWATER_MOUTH,sourceX:12740,halfWidth:18,yAt:headwaterY,contains:headwaterAt,bedAt:headwaterBed,waterLevelAt:headwaterWaterLevel,fordAt:headwaterFord,flowDirection:"west"});
 // World-coordinate snow field: adjacent chunks sample identical values at their edges.
 // Elevation and slope control accumulation; smooth noise avoids rectangular tiles.
+// Renderers repeatedly sample the same world grid as snow chunks rebuild.
+// Keep exact neutral-temperature samples only; moving/fractional probes and
+// temperature-sensitive calls retain the original calculation.
+const snowGroundSamples=new Map(),MAX_SNOW_GROUND_SAMPLES=6144;
 function snowCover(x,y,temperature=0){
  if(!active(x,y))return 0;
+ if(temperature!==0||!Number.isInteger(x)||!Number.isInteger(y))return rawSnowCover(x,y,temperature);
+ const key=x*8192+y,cached=snowGroundSamples.get(key);
+ if(cached!==undefined)return cached;
+ const value=rawSnowCover(x,y,temperature);
+ if(snowGroundSamples.size>=MAX_SNOW_GROUND_SAMPLES)snowGroundSamples.delete(snowGroundSamples.keys().next().value);
+ snowGroundSamples.set(key,value);
+ return value;
+}
+function rawSnowCover(x,y,temperature){
+
  // Feather snowline across world coordinates, avoiding a straight biome seam.
  // Do not hard-cut at the unwarped snowline: the warped boundary can extend west of it.
  // Sampling only world coordinates keeps the same cover on both sides of a chunk seam.
