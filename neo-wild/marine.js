@@ -1,13 +1,14 @@
 /* Coastal wildlife and telegraphed ambushes; no changes to permanent IDs. */
 (function(root){"use strict";
 const T=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-let owner=null,actors=[],schools=[],last=-1,lastX=0,lastY=0;
+let owner=null,actors=[],schools=[],last=-1,lastX=0,lastY=0,wake=0,wakeNear=false;
 const sites=[[850,7100],[2600,7140],[4200,7160],[5700,7350],[7600,7250],[9250,7190],[12050,7170],[12900,7350],[1800,7660],[4950,7690],[8100,7700],[11350,7700]];
 // Offshore encounters pair one pelagic shark with a fish school; no extra spawns in the shallows.
 const offshore=[[3300,7800],[9500,7840]];
 const predators=[["worm",850],["worm",3300],["worm",5500],["worm",9730],["worm",12400],["crab",1750],["crab",4770],["crab",7350],["crab",11270],["eel",2840],["eel",7950],["eel",11730]];
 const abilities={worm:{radius:87,range:240,warning:1.3,cooldown:9,damage:36},crab:{radius:66,range:127,warning:.81,cooldown:5,damage:18},eel:{radius:94,range:174,warning:1.05,cooldown:6,damage:24}};
 const SHARK_TELL=.85,SHARK_CHARGE=.22,SHARK_SPEED=370,SHARK_NOSE=61,SHARK_BITE=29;
+const QUIET_RANGE=225,WAKE_RANGE=380,WAKE_HOLD=.9;
 const life={shark:105,whale:290,worm:185,crab:74,eel:58,jelly:52};
 const colors={worm:"#d56e48",crab:"#e18659",eel:"#85dfff",shark:"#f08b73",whale:"#aad9e1",jelly:"#d8a8ff"};
 function safe(x,y,r){
@@ -18,7 +19,7 @@ function safe(x,y,r){
  return true;
 }
 function reset(P){
- owner=P;last=-1;lastX=P.x;lastY=P.y;actors=[];schools=[];
+ owner=P;last=-1;lastX=P.x;lastY=P.y;actors=[];schools=[];wake=0;wakeNear=false;
  const c=root.WildCoast;
  if(c)for(const [i,x] of [850,2260,2910,4250,5190,7590,8050,9220,12140,12840].entries()){
   const d=310+i%3*49,y=c.shore(x)+d;
@@ -501,9 +502,14 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
  const delta=Math.hypot(P.x-lastX,P.y-lastY);
  const pace=delta>52?0:delta/Math.max(.008,dt); // Skip spawn/teleport displacement.
  lastX=P.x;lastY=P.y;last=elapsed;dt=Math.min(dt,.035);
- const c=root.WildCoast;if(!c||P.y<c.START-600)return;
+ const c=root.WildCoast;wakeNear=false;if(!c||P.y<c.START-600){wake=0;return;}
  const ground=()=>P.hp>0&&!P.flying&&!P._ufoAbducting&&!P._ufoAbducted&&!root.WildTornado?.captured(P)&&(P.groundZ||0)<5&&(P.jumpHeight||0)<18;
  const wet=()=>ground()&&c.depth(P.x,P.y)>.35;
+ // Offshore detection uses actual movement, not a new button. A slow stick,
+ // sneak input or waiting shrinks the wake; a large displacement is a teleport.
+ const deep=elapsed>=120&&ground()&&c.depth(P.x,P.y)>=.55;
+ const landSpeed=Number.isFinite(P.speed)&&P.speed>0?P.speed:175;
+ wake=!deep||delta>52?0:pace>=landSpeed*.25?WAKE_HOLD:Math.max(0,wake-dt);
  for(const a of actors){
   if(a.hp<=0){
    if(elapsed>=(a.reviveAt||Infinity)&&Math.hypot(P.x-a.x,P.y-a.y)>510){
@@ -518,7 +524,9 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
   a.clock+=dt;a.cool=Math.max(0,a.cool-dt);a.splash=Math.max(0,a.splash-dt);
   if(a.kind==="jelly"){jellyTick(a,P,dt,elapsed,wet,onWarn,onHit);continue;}
   if(a.kind==="shark"){
-   const active=ground()&&d<(a.offshore?380:720)&&elapsed>=120&&c.depth(P.x,P.y)>=.18&&clearWater(a,P);
+   const reach=a.offshore?(wake>0?WAKE_RANGE:QUIET_RANGE):720;
+   const active=ground()&&d<reach&&elapsed>=120&&c.depth(P.x,P.y)>=.18&&clearWater(a,P);
+   if(a.offshore&&wake>0&&active&&d>=QUIET_RANGE)wakeNear=true;
    a.hunting=active;
    if(a.offshore){
     a.feedCool=Math.max(0,(a.feedCool||0)-dt);
@@ -625,11 +633,28 @@ function draw2D(ctx,visible){
   ctx.restore();
  });
 }
+function paddleWakeEffects(ctx,project,vw,vh){
+ if(!wakeNear||!owner||owner.hp<=0)return;
+ const center=project(owner.x,owner.y,4);
+ if(center.x<-85||center.x>vw+85||center.y<-85||center.y>vh+85)return;
+ ctx.save();ctx.strokeStyle="#ffd6a4";ctx.lineWidth=1.5;
+ for(let ring=0;ring<2;ring++){
+  const phase=(last*1.33+ring*.5)%1;
+  ctx.globalAlpha=(1-phase)*.83*Math.min(1,wake/.3);
+  const r=19+phase*64;
+  ctx.beginPath();for(let i=0;i<=20;i++){
+   const t=i*T/20,p=project(owner.x+Math.cos(t)*r,owner.y+Math.sin(t)*r,4);
+   if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);
+  }ctx.stroke();
+ }
+ ctx.restore();
+}
 function effects(ctx,{project,vw,vh}){
  const {weather,elapsed}=root.WildSevereWeather?.frameWeather?.(owner)||{};
  buoyEffects(ctx,project,vw,vh);
  shoreReturnEffects(ctx,project,owner,weather,elapsed);
  wreckGuideEffects(ctx,project,owner,weather);
+ paddleWakeEffects(ctx,project,vw,vh);
  schoolEffects(ctx,project,vw,vh);
  each((x,y,r)=>{const p=project(x,y,0);return p.x>-r&&p.x<vw+r&&p.y>-r&&p.y<vh+r},a=>{
   if(a.healthDisplay>0){
