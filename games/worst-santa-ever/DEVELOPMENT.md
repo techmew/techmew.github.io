@@ -513,3 +513,7 @@
 ## 2026-12-10 17:02 JST — 1.35: context touch ownership and recovery
 - Context button now accepts only its owning pointer, ignores unrelated releases/cancellations, and rejects release outside active gameplay. Clear captured context pointer on control reset; clear controls on backgrounding outside play as well. Preserve four primary buttons and existing action choices.
 - Game commit: eba8d409d6f771c5bb81303513229db9606ec3aa. Exact source replacement guards and isolated equivalent pointer ownership/release test passed; remote source equality verified. Full script syntax, browser, actual multitouch, FPS and Pages deployment unverified. Next: real mobile regression and collision recovery.
+
+## 2026-12-10 19:02 JST — 1.36: clear buffered attacks on control reset
+- Clear queued strikes and punch/kick/mixed combo histories in clearTouchControls, including pause, background and bullet-time transitions. Preserve existing four buttons and bullet cadence. Prevent stale attacks and false rapid combos after resuming.
+- Game commit: f79504b2980a67dd18d60c94267a077fff300719. Both inline scripts compiled using AsyncFunction (module-compatible wrapper for dynamic import/await); isolated actual reset function test passed for queued attacks, combo histories, gift and camera state. Remote game source equality verified. Browser execution, real touch, FPS, long play and Pages deployment unverified. Next: mobile collision recovery and cross-event physical interactions.
