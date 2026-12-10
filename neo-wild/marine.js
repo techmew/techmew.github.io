@@ -902,5 +902,5 @@ function drawMap(ctx,X,Y,P){
  }
  ctx.restore();
 }
-root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,strikePlayerTarget,offshoreBuoys,shoreReturn,wreckApproach,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
+root.WildMarine=Object.freeze({tick,reset,safe,activeAttackCrosses:(P,to)=>!!P&&!!to&&!clearsReturnThreats(P,to,returnThreats(P,P.r||16)),each,geometry,draw2D,effects,drawMap,strikePlayerTarget,offshoreBuoys,shoreReturn,wreckApproach,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
 })(typeof window!=="undefined"?window:globalThis);

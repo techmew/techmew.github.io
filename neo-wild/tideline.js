@@ -136,8 +136,35 @@ function drawMap(ctx,X,Y,P,elapsed,reach=Infinity){
   if(site.offshore){ctx.fillStyle="#346473";ctx.fillRect(a-1,b-1,2,2);}
  }ctx.restore();
 }
+// A field cue, not a new route marker. Only advertise exposed food the
+// player can walk to without swimming or entering a telegraphed attack.
+function shoreFind(P,p,t,weather){
+ const C=root.WildCoast;
+ if(!C||p.offshore||!P||P.hp<=0||P.type==="carp"||P.flying||P.jumpTime>0||P.jumpHeight>16||P.fallTime>0||P.pounceTime>0||P._ufoAbducting||root.WildTornado?.captured?.(P))return false;
+ if(weather==="WIND"||weather==="THUNDER"||!ready(p,t)||P.hunger>=99&&P.sp>=(P.maxSp||100)-1)return false;
+ const d=Math.hypot(p.x-P.x,p.y-P.y),r=P.r||16;
+ if(d<68||d>440||stateAt(p,t).seconds<=d/Math.max(38,Number(P.speed)||180)+3)return false;
+ const n=Math.ceil(d/22);
+ for(let i=0;i<=n;i++){
+  const x=P.x+(p.x-P.x)*i/n,y=P.y+(p.y-P.y)*i/n;
+  if(y<C.START||C.depth(x,y)>0||C.blocked(x,y,r))return false;
+ }
+ return !root.WildMarine?.activeAttackCrosses?.(P,p);
+}
+function shoreFindGlints(ctx,p,t,project){
+ ctx.save();
+ for(let i=0;i<3;i++){
+  const a=(t*.84+i/3)%1,n=5+i*6;
+  const q=project(p.x+(i-1)*24,p.y-5,9+a*29);
+  ctx.globalAlpha=(.16+Math.sin(a*Math.PI)*.68);
+  ctx.fillStyle=i===1?"#fff4bd":"#ffd584";
+  ctx.beginPath();ctx.moveTo(q.x,q.y-n*.48);ctx.lineTo(q.x+n*.34,q.y);ctx.lineTo(q.x,q.y+n*.48);ctx.lineTo(q.x-n*.34,q.y);ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
+}
 function effects(ctx,{P,elapsed,project,vw,vh}){
  if(!P||P.y<(root.WildCoast?.START||6000)-600)return;
+ const weather=root.WildSevereWeather?.frameWeather?.(P)?.weather;
  for(const site of sites){
   const p=point(site);if(!p||Math.abs(p.x-P.x)>1250||Math.abs(p.y-P.y)>900)continue;
   const o=project(p.x,p.y,4);
@@ -155,10 +182,11 @@ function effects(ctx,{P,elapsed,project,vw,vh}){
    ctx.fillStyle=active?(i%2?"#fff1b7":"#e6af72"):"#647a7b";
    ctx.beginPath();ctx.ellipse(q.x,q.y,3+i%2,2.5,theta,0,Math.PI*2);ctx.fill();
   }
+  if(active&&shoreFind(P,p,elapsed,weather))shoreFindGlints(ctx,p,elapsed,project);
   if(Math.hypot(P.x-p.x,P.y-p.y)<165){
    const en=root.WildI18n?.locale==="en";
    const state=stateAt(p,elapsed),seconds=state.seconds;
-   const backwash=root.WildCoast?.backwashPhase?.(elapsed,root.WildSevereWeather?.frameWeather?.(P)?.weather);
+   const backwash=root.WildCoast?.backwashPhase?.(elapsed,weather);
    const exposed=backwash&&root.WildCoast?.backwashExposed?.(P.x,P.y,P.r||16);
    const text=active?(en?"○ Forage · "+seconds+"s":"○ 磯の食料 あと"+seconds+"秒"):
     (en?(state.harvested?"Refills in ":"Low tide in ")+seconds+"s":(state.harvested?"補充まで":"引き潮まで")+seconds+"秒");
