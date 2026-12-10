@@ -209,9 +209,40 @@ function buoyMap(ctx,X,Y,P){
 }
 // The guide uses the actual changing coast, but never moves the actor.
 let returnCache=null;
-// Only severe weather makes the route appear earlier. Normal rain and
+// On an undisturbed coast only severe weather makes the route appear earlier. Normal rain and
 // ordinary swimming keep the existing quiet guide; no HUD or save state added.
 const stormReturn=weather=>weather==="THUNDER"||weather==="WIND";
+// Reuse attack telegraphs for navigation, not each animal's idle position.
+// Sample the short, fixed shark corridor with overlapping safety discs.
+function returnThreats(P,r){
+ const result=[];
+ for(const a of actors){
+  if(a.hp<=0||Math.abs(a.x-P.x)>800||Math.abs(a.y-P.y)>730)continue;
+  if(a.kind==="whale"&&a.breachTell)result.push({x:a.x,y:a.y,r:whaleRadius(P)+12});
+  else if(a.kind==="shark"&&(a.tell>0||(a.charge>0&&!a.bit))){
+   const travel=chargeWaterLength(a,(a.charge>0?a.charge:SHARK_CHARGE)*SHARK_SPEED);
+   if(travel<=0)continue;
+   const dx=Math.cos(a.dir),dy=Math.sin(a.dir),n=Math.ceil((travel+SHARK_NOSE)/21);
+   for(let i=0;i<=n;i++){
+    const d=i*(travel+SHARK_NOSE)/n;
+    result.push({x:a.x+dx*d,y:a.y+dy*d,r:SHARK_BITE+r+16});
+   }
+  }else if(a.kind==="jelly"&&a.tell>0)result.push({x:a.x,y:a.y,r:jellyRange+r+12});
+  else if(abilities[a.kind]&&a.tell>0)result.push({x:a.tx,y:a.ty,r:abilities[a.kind].radius+r+12});
+ }
+ return result;
+}
+function clearsReturnThreats(a,b,threats,allowExit=false){
+ for(const h of threats){
+  if(segmentDistance(h,a,b)>=h.r)continue;
+  // Starting inside an attack zone is possible. Allow an outward-only first
+  // leg, never a path crossing deeper or a waypoint still inside.
+  if(!allowExit||Math.hypot(a.x-h.x,a.y-h.y)>=h.r||
+     Math.hypot(b.x-h.x,b.y-h.y)<h.r||
+     (a.x-h.x)*(b.x-a.x)+(a.y-h.y)*(b.y-a.y)<0) return false;
+ }
+ return true;
+}
 function shoreReturn(P,weather){
  const storm=stormReturn(weather);
  const c=root.WildCoast;
@@ -220,15 +251,22 @@ function shoreReturn(P,weather){
  const r=clamp(P.r||16,12,76),era=c.stage(),shoreDistance=P.y-c.shore(P.x);
  const offshore=shoreDistance>=(storm?270:410)&&c.depth(P.x,P.y)>=.65;
  const port=c.piers.filter(p=>P.x>=p.x-245&&P.x<=p.x+p.w+245&&P.y<=p.y+p.h+315);
- if(!offshore&&(!port.length||shoreDistance<185))return null;
- if(returnCache?.owner===P&&returnCache.era===era&&returnCache.r===r&&returnCache.storm===storm&&returnCache.offshore===offshore&&
-    Math.hypot(P.x-returnCache.x,P.y-returnCache.y)<(port.length?7:19))return returnCache.route;
- const remember=route=>{returnCache={owner:P,r,era,storm,offshore,x:P.x,y:P.y,route};return route;};
+ const threats=owner===P?returnThreats(P,r):[];
+ const directLanding={x:P.x,y:c.shore(P.x)+19};
+ const directBeach={x:P.x,y:directLanding.y-41};
+ const avoid=!clearsReturnThreats(P,directBeach,threats);
+ if(!offshore&&!avoid&&(!port.length||shoreDistance<185))return null;
+ // A changing attack must invalidate even a stationary swimmer's cache.
+ const threatKey=threats.map(h=>[Math.round(h.x/5),Math.round(h.y/5),Math.round(h.r)].join(":")).join("|");
+ if(returnCache?.owner===P&&returnCache.era===era&&returnCache.r===r&&returnCache.storm===storm&&returnCache.offshore===offshore&&returnCache.avoid===avoid&&returnCache.threatKey===threatKey&&
+    Math.hypot(P.x-returnCache.x,P.y-returnCache.y)<(avoid?4:port.length?7:19))return returnCache.route;
+ const remember=route=>{returnCache={owner:P,r,era,storm,offshore,avoid,threatKey,x:P.x,y:P.y,route};return route;};
  const inWater=(x,y,edgeOkay=false)=>x>r+12&&x<c.WIDTH-r-12&&y<=c.END-r*.48&&
   !c.blocked(x,y,r+6)&&!c.piers.some(p=>x>p.x-r*.74&&x<p.x+p.w+r*.74&&y>p.y-r*.74&&y<p.y+p.h+r*.74)&&
   (edgeOkay||c.depth(x,y)>.015);
  const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
  const clear=(a,b)=>{
+  if(!clearsReturnThreats(a,b,threats,a===P))return false;
   const n=Math.ceil(distance(a,b)/(port.length?5:18));
   for(let i=1;i<=n;i++){
    const t=i/n;if(!inWater(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false;
@@ -236,8 +274,7 @@ function shoreReturn(P,weather){
   return true;
  };
  const landingClear=(x,y)=>!port.some(p=>x>p.x-r-22&&x<p.x+p.w+r+22&&y>p.y-r-22&&y<p.y+p.h+r+22);
- const directLanding={x:P.x,y:c.shore(P.x)+19};
- if(!offshore&&landingClear(P.x,directLanding.y)&&inWater(P.x,directLanding.y-41,true)&&clear(P,directLanding))return remember(null);
+ if(!offshore&&!avoid&&landingClear(P.x,directLanding.y)&&inWater(P.x,directLanding.y-41,true)&&clear(P,directLanding))return remember(null);
  let score=Infinity,route=null;
  // Candidate exits immediately beside the real pier and hull edges, not arbitrary
  // increments which can skip the narrow channel between two structures.
@@ -248,15 +285,16 @@ function shoreReturn(P,weather){
  const wayYs=structures.map(p=>p.y+p.h+safeMargin).filter(y=>Math.abs(y-P.y)<650);
  for(const offset of [0,-100,100,-210,210,-335,335,-480,480,-650,650,-850,850,...edges]){
   const x=clamp(P.x+offset,r+16,c.WIDTH-r-16),s=c.shore(x),landing={x,y:s+19};
-  if(!landingClear(x,landing.y)||!inWater(x,s-22,true)||!inWater(x,landing.y)||!inWater(x,s+50))continue;
+  if(!landingClear(x,landing.y)||!inWater(x,s-22,true)||!inWater(x,landing.y)||!inWater(x,s+50)||
+     !clearsReturnThreats(landing,{x,y:s-22},threats))continue;
   const straight=distance(P,landing);
   if(straight>=score)continue;
-  if(clear(P,landing)){route={landing,via:null};score=straight;continue;}
+  if(clear(P,landing)){route={landing,via:null,avoid};score=straight;continue;}
   // Try going around a hull or pier before swimming toward the beach.
   for(const y of [Math.min(c.END-r,P.y+125),P.y,P.y-125,...wayYs]){
    const via={x,y},length=distance(P,via)+distance(via,landing);
    if(y<=landing.y+75||length>=score||!inWater(x,y)||!clear(P,via)||!clear(via,landing))continue;
-   route={landing,via};score=length;
+   route={landing,via,avoid};score=length;
   }
  }
  return remember(route);
@@ -265,7 +303,7 @@ function shoreReturnMap(ctx,X,Y,P,weather,elapsed=0){
  const route=shoreReturn(P,weather);if(!route)return;
  const a=route.landing;
  const storm=stormReturn(weather);
- ctx.save();ctx.strokeStyle=storm?"#ffe481":"#c4fff2";ctx.lineWidth=storm?2.5:1.75;ctx.setLineDash(storm?[8,4]:[6,4]);
+ ctx.save();ctx.strokeStyle=storm?"#ffe481":"#c4fff2";ctx.lineWidth=storm?2.5:route.avoid?2.4:1.75;ctx.setLineDash(storm?[8,4]:route.avoid?[10,4]:[6,4]);
  if(storm&&Number.isFinite(elapsed))ctx.lineDashOffset=-(elapsed*18)%12;
  ctx.beginPath();ctx.moveTo(X(P.x),Y(P.y));
  if(route.via)ctx.lineTo(X(route.via.x),Y(route.via.y));
@@ -282,7 +320,7 @@ function shoreReturnEffects(ctx,project,player,weather,elapsed=0){
  const dist=Math.hypot(next.x-player.x,next.y-player.y);
  const mark=(q,r)=>project(player.x+Math.cos(dir)*q-Math.sin(dir)*r,player.y+Math.sin(dir)*q+Math.cos(dir)*r,5);
  const storm=stormReturn(weather),pulse=storm&&Number.isFinite(elapsed)?((elapsed*20)%20+20)%20:0;
- ctx.save();ctx.strokeStyle=storm?"#ffe481":"#c4fff2";ctx.lineWidth=storm?3:2;ctx.lineCap="round";
+ ctx.save();ctx.strokeStyle=storm?"#ffe481":"#c4fff2";ctx.lineWidth=storm?3:route.avoid?2.8:2;ctx.lineCap="round";
  for(const [i,n] of [56,86,116].entries()){
   const d=n+pulse;
   if(d+10>dist)break;
