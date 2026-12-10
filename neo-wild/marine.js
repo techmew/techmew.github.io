@@ -314,18 +314,32 @@ function shoreReturnMap(ctx,X,Y,P,weather,elapsed=0){
  else ctx.arc(X(a.x),Y(a.y),5,0,T);
  ctx.fill();ctx.stroke();ctx.restore();
 }
-function shoreReturnEffects(ctx,project,player,weather,elapsed=0){
+function shoreReturnEffects(ctx,project,player,weather,elapsed=0,vw=0,vh=0){
  const route=shoreReturn(player,weather);if(!route)return;
  const next=route.via||route.landing,dir=Math.atan2(next.y-player.y,next.x-player.x);
  const dist=Math.hypot(next.x-player.x,next.y-player.y);
  const mark=(q,r)=>project(player.x+Math.cos(dir)*q-Math.sin(dir)*r,player.y+Math.sin(dir)*q+Math.cos(dir)*r,5);
  const storm=stormReturn(weather),pulse=storm&&Number.isFinite(elapsed)?((elapsed*20)%20+20)%20:0;
  ctx.save();ctx.strokeStyle=storm?"#ffe481":"#c4fff2";ctx.lineWidth=storm?3:route.avoid?2.8:2;ctx.lineCap="round";
- for(const [i,n] of [56,86,116].entries()){
-  const d=n+pulse;
-  if(d+10>dist)break;
-  const a=mark(d-5,-9),b=mark(d+8,0),c=mark(d-5,9);
+ // Keep one smaller arrow before a nearby turn instead of pointing past it.
+ const markers=dist>=66+pulse?[56,86,116]:dist>=23?[dist*.53]:[];
+ for(const [i,n] of markers.entries()){
+  const short=markers.length===1,d=n+(short?0:pulse),size=short?.7:1;
+  if(d+10*size>dist)break;
+  const a=mark(d-5*size,-9*size),b=mark(d+8*size,0),c=mark(d-5*size,9*size);
   ctx.globalAlpha=.83-i*.16;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+ }
+ // A small gate uses the validated exit, never the visual edge of a pier.
+ // Leave it hidden before a detour so it cannot invite a shortcut through danger.
+ if(!route.via){
+  const {x,y}=route.landing,p=project(x,y,5);
+  if(p.x>15&&p.x<vw-15&&p.y>24&&p.y<vh-14){
+   ctx.globalAlpha=.92;ctx.lineWidth=2;
+   ctx.beginPath();
+   ctx.moveTo(p.x-10,p.y-13);ctx.lineTo(p.x-10,p.y);ctx.lineTo(p.x-5,p.y);
+   ctx.moveTo(p.x+10,p.y-13);ctx.lineTo(p.x+10,p.y);ctx.lineTo(p.x+5,p.y);
+   ctx.stroke();
+  }
  }
  ctx.restore();
 }
@@ -736,7 +750,7 @@ function whaleBreachEffects(ctx,a,project){
 function effects(ctx,{project,vw,vh}){
  const {weather,elapsed}=root.WildSevereWeather?.frameWeather?.(owner)||{};
  buoyEffects(ctx,project,vw,vh);
- shoreReturnEffects(ctx,project,owner,weather,elapsed);
+ shoreReturnEffects(ctx,project,owner,weather,elapsed,vw,vh);
  wreckGuideEffects(ctx,project,owner,weather);
  paddleWakeEffects(ctx,project,vw,vh);
  schoolEffects(ctx,project,vw,vh);
