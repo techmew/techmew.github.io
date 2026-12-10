@@ -500,3 +500,7 @@
 ## 2026-12-10 10:00 JST — 1.32: touch labels and collision exclusions
 - Correct initial and live punch/kick labels and help to match dedicated strikes. Exclude peaceful/dead event actors, befriended townsfolk and mounted vehicle from thrown-object collision damage. Align result and recovery version displays. Existing special touch button remains pending a mobile-compatible replacement; four-button requirement not yet fully met.
 - Game commit: b6637c0ebd982d458fbbc37b38821c988b55d6e3. Exact source replacement checks and remote content equality passed. Full syntax, browser, actual collision, touch, FPS and Pages deployment unverified. Next: resolve fifth button without losing mobile special abilities, then mobile regression.
+
+## 2026-12-10 12:00 JST — 1.33: four-button mobile controls
+- Remove fifth special button; punch short release queues normal strike, hold 400ms and release requests existing special move. Cancelled pointers and non-play states do not trigger attacks. Preserve kick/dash, gift, jump, keyboard and pad special paths. Add bilingual hold help and cooldown label; align version displays.
+- Game commit: 2b7f58733e077c1b10614cd340c7dba8ff8886df. Exact source replacements, four-button markup check, isolated equivalent duration/cancel classification and remote source equality passed. Full script parse, real browser/touch, perceived punch latency, FPS and Pages deployment unverified. Next: mobile touch regression, especially rapid punch and special cooldown behavior.
