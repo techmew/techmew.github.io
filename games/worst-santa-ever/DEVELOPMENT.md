@@ -504,3 +504,7 @@
 ## 2026-12-10 12:00 JST — 1.33: four-button mobile controls
 - Remove fifth special button; punch short release queues normal strike, hold 400ms and release requests existing special move. Cancelled pointers and non-play states do not trigger attacks. Preserve kick/dash, gift, jump, keyboard and pad special paths. Add bilingual hold help and cooldown label; align version displays.
 - Game commit: 2b7f58733e077c1b10614cd340c7dba8ff8886df. Exact source replacements, four-button markup check, isolated equivalent duration/cancel classification and remote source equality passed. Full script parse, real browser/touch, perceived punch latency, FPS and Pages deployment unverified. Next: mobile touch regression, especially rapid punch and special cooldown behavior.
+
+## 2026-12-10 12:59 JST — 1.34: punch cooldown fallback
+- A long punch release during special cooldown now queues a normal punch instead of silently discarding input. Ready special and short punch behavior unchanged; cancellation remains inert. Four-button layout retained.
+- Game commit: aae4e0198d762fba6118d2451e977373ff5f685f. Exact replacement and isolated equivalent classification tests (399ms, 400ms, cooldown, cancellation) passed; remote source equality verified. Full syntax, browser, real touch, FPS and Pages deployment unverified. Next: mobile input latency and collision recovery regression.
