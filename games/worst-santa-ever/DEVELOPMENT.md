@@ -517,3 +517,8 @@
 ## 2026-12-10 19:02 JST — 1.36: clear buffered attacks on control reset
 - Clear queued strikes and punch/kick/mixed combo histories in clearTouchControls, including pause, background and bullet-time transitions. Preserve existing four buttons and bullet cadence. Prevent stale attacks and false rapid combos after resuming.
 - Game commit: f79504b2980a67dd18d60c94267a077fff300719. Both inline scripts compiled using AsyncFunction (module-compatible wrapper for dynamic import/await); isolated actual reset function test passed for queued attacks, combo histories, gift and camera state. Remote game source equality verified. Browser execution, real touch, FPS, long play and Pages deployment unverified. Next: mobile collision recovery and cross-event physical interactions.
+
+
+## 2026-12-10 20:00 JST — 1.37: domino collision recovery
+- Prevent stationary blocked tumbling actors from triggering domino relays; exclude befriended NPCs from secondary tumble collisions. Direct attacks and existing relay depth/caps unchanged.
+- Game commit: ff8e5fc5ad63e39fe3ab50e3c5609278645aca3d. Both inline scripts compiled with AsyncFunction; actual tumbleRelay isolated test verified friend exclusion and hostile relay. Stationary guard source checked, not simulated. Remote source equality: true. Browser, touch, collision visuals, FPS, long play and Pages deployment unverified. Next: mobile collision recovery and cross-event interactions.
