@@ -25,6 +25,8 @@ function tick(dt,api){
  const {P,mobs,elapsed,weather,windDirection,move,insideShelter,cover}=api;
  visualWeatherOwner=P||null;
  visualWeather=P&&Number.isFinite(elapsed)?Object.freeze({weather,elapsed}):null;
+ const current=root.WildCoast?.backwashStep?.(P,elapsed,weather,dt);
+ if(current)move(P,current.dx,current.dy);
  const g=gust(elapsed,weather,windDirection);if(!g||!P||P.hp<=0)return;
  const apply=o=>{
   if(!o||o.hp<=0||o._ufoAbducting||o._ufoAbducted)return;

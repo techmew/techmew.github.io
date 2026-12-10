@@ -115,6 +115,52 @@ function draw2D(ctx,visible){
   ctx.restore();
  }
 }
+// Rough-sea draw-back: a short, visible burst only in exposed shallows.
+function backwashPhase(elapsed,weather){
+ if(!Number.isFinite(elapsed)||(weather!=="THUNDER"&&weather!=="WIND"))return null;
+ const t=((elapsed%13)+13)%13;
+ if(t<8.30||t>=11.25)return null;
+ if(t<9.50)return {warning:true,level:(t-8.30)/1.20};
+ return {warning:false,level:Math.sin(Math.PI*(t-9.50)/1.75)*(weather==="THUNDER"?1:.72)};
+}
+function openSurf(x,y,r=0){
+ const d=depth(x,y);
+ return d>=.065&&d<=.42&&x>r+15&&x<WIDTH-r-15&&!blocked(x,y,r+6)&&
+  !piers.some(p=>x>p.x-r-16&&x<p.x+p.w+r+16&&y>p.y-r-16&&y<p.y+p.h+r+16);
+}
+function backwashStep(P,elapsed,weather,dt){
+ if(!P||!(P.hp>0)||P.flying||P.type==="carp"||P._ufoAbducting||P._ufoAbducted||
+    P.spirit?.anchor||root.WildTornado?.captured(P)||
+    (P.groundZ||0)>4||(P.jumpHeight||0)>=18||!Number.isFinite(dt)||dt<=0)return null;
+ const phase=backwashPhase(elapsed,weather);
+ if(!phase||phase.warning)return null;
+ const {x,y}=P,r=clamp(Number(P.r)||16,8,54);
+ if(!openSurf(x,y,r))return null;
+ const slope=(shore(x+45)-shore(x-45))/90,len=Math.hypot(slope,1);
+ const weight=clamp(20/r,.30,1.20);
+ const shift=phase.level*49*weight*Math.min(dt,.035)/len;
+ const dx=-slope*shift,dy=shift;
+ return openSurf(x+dx,y+dy,r)?{dx,dy}:null;
+}
+function drawBackwash(ctx,{P,elapsed,project,vw,vh}){
+ const weather=root.WildSevereWeather?.frameWeather?.(P)?.weather;
+ const phase=backwashPhase(elapsed,weather);
+ if(!phase||P.y<shore(P.x)-180||P.y>shore(P.x)+420)return;
+ const start=Math.floor((P.x-625)/70)*70;
+ ctx.save();ctx.lineCap="round";
+ ctx.strokeStyle=phase.warning?"#ffd59a":"#d9fdfb";
+ ctx.lineWidth=phase.warning?2:2.7;ctx.setLineDash(phase.warning?[6,5]:[]);
+ ctx.globalAlpha=phase.warning?.42+.45*phase.level:.4+.42*phase.level;
+ for(let i=0;i<19;i++){
+  const x=start+i*70,y=shore(x)+25+(phase.warning?0:phase.level*23)+(i%2)*18;
+  if(!openSurf(x-11,y,8)||!openSurf(x+11,y,8)||!openSurf(x,y+17,8))continue;
+  const a=project(x-12,y,5),b=project(x,y+15,5),c=project(x+12,y,5);
+  if(Math.max(a.x,b.x,c.x)<-20||Math.min(a.x,b.x,c.x)>vw+20||
+     Math.max(a.y,b.y,c.y)<-20||Math.min(a.y,b.y,c.y)>vh+20)continue;
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+ }
+ ctx.restore();
+}
 function drawWaves(ctx,{P,elapsed,project,vw,vh}){
  if(!P||P.y<START-900)return;
  const start=Math.max(0,Math.floor((P.x-1100)/STEP)*STEP),end=Math.min(WIDTH,P.x+1100);
@@ -126,6 +172,7 @@ function drawWaves(ctx,{P,elapsed,project,vw,vh}){
   if(Math.max(a.x,b.x)<-40||Math.min(a.x,b.x)>vw+40||Math.max(a.y,b.y)<-40||Math.min(a.y,b.y)>vh+40)continue;
   ctx.strokeStyle=j===0?"rgba(234,245,230,.66)":"rgba(178,224,224,.32)";ctx.lineWidth=j===0?2.2:1.1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
  }ctx.restore();
+ drawBackwash(ctx,{P,elapsed,project,vw,vh});
 }
-root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,canWade,canPaddle,paddleSpeed,stroke,drawWake,WADE_LIMIT,NEARSHORE_BAND,STROKE_DEPTH,blocked,area,eachSurface,drawMap,draw2D,drawWaves,setYear,stage,roadAt,eachRoad,drawRoad});
+root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,canWade,canPaddle,paddleSpeed,stroke,drawWake,WADE_LIMIT,NEARSHORE_BAND,STROKE_DEPTH,blocked,area,eachSurface,drawMap,draw2D,drawWaves,backwashPhase,backwashStep,setYear,stage,roadAt,eachRoad,drawRoad});
 })(typeof window!=="undefined"?window:globalThis);
