@@ -2745,6 +2745,26 @@ function mountainTerrain(isVisible){
   }
  }
 }
+let districtDecorationCache=null;
+function districtDecorationPositions(){
+ if(districtDecorationCache)return districtDecorationCache;
+ const points=[];
+ const styles=[
+ [0,0,1400,2600,"barrier"],[1400,0,1400,2600,"rail"],[2800,0,1400,2600,"ivy"],[4200,0,2100,2600,"cage"],
+ [6300,0,2100,2600,"reeds"],[0,2600,2800,3400,"forest"],[2800,2600,2800,3400,"factory"],[5600,2600,2800,3400,"dock"]
+ ];
+ for(const [zx,zy,zw,zh,kind] of styles){
+  const step=kind==="forest"?280:385;
+  for(let y=zy+120;y<zy+zh-75;y+=step)for(let x=zx+120;x<zx+zw-75;x+=step){
+   const n=detailNoise(x*.011+y*.017);
+   if(n<.20)continue;
+   const px=x+(n-.5)*65,py=y+(detailNoise(x*.013-y*.021)-.5)*65;
+   points.push({px,py,kind});
+  }
+ }
+ districtDecorationCache=points;
+ return points;
+}
 function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges=[]){
  // Raised road edges, lane paint and broken curbs give a consistent world-space scale.
  materialBox(8,0,0,-6,w.w,w.h,6,"#26392f","#53634b");
@@ -2816,16 +2836,9 @@ function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges
    quad([x+edge,y+off,2.4],[x+edge+len,y+off,2.4],[x+edge+len-2,y+off+9,2.4],[x+edge,y+off+9,2.4],paint);
   }
  }
- // Deterministic, low-poly district landmarks across the whole region, not only at the six quest pins.
- const styles=[
- [0,0,1400,2600,"barrier"],[1400,0,1400,2600,"rail"],[2800,0,1400,2600,"ivy"],[4200,0,2100,2600,"cage"],
- [6300,0,2100,2600,"reeds"],[0,2600,2800,3400,"forest"],[2800,2600,2800,3400,"factory"],[5600,2600,2800,3400,"dock"]
- ];
- for(const [zx,zy,zw,zh,kind] of styles){
-  const step=kind==="forest"?280:385;
-  for(let y=zy+120;y<zy+zh-75;y+=step)for(let x=zx+120;x<zx+zw-75;x+=step){
-   const n=detailNoise(x*.011+y*.017),px=x+(n-.5)*65,py=y+(detailNoise(x*.013-y*.021)-.5)*65;
-   if(n<.20||!isVisible(px,py,150))continue;
+ // Positions are deterministic across camera moves; visibility and geometry stay live.
+ for(const {px,py,kind} of districtDecorationPositions()){
+   if(!isVisible(px,py,150))continue;
    if(roadsX.some(v=>Math.abs(px-v)<112)||roadsY.some(v=>Math.abs(py-v)<112))continue;
    if(buildings.some(b=>px>b.x-65&&px<b.x+b.w+65&&py>b.y-65&&py<b.y+b.h+65))continue;
    if(kind==="reeds"&&Math.abs(px-river(py))<177||kind==="dock"&&Math.abs(py-canal(px))<150)continue;
@@ -2855,7 +2868,6 @@ function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges
     for(let k=-3;k<=3;k++)box(px+k*12,py-30,5,4,60,3,"#685f50");
     for(const t of [-35,35])box(px+t-4,py-35,0,8,8,38,"#748d8e");
    }
-  }
  }
 
 }
