@@ -18,8 +18,13 @@ function drift(actor,g,dt,{sheltered=false,covered=false}={}){
  const speed=102*g.strength*mass*air*(covered?.22:1);
  return {dx:g.x*speed*Math.min(dt,.035),dy:g.y*speed*Math.min(dt,.035)};
 }
+// Rendering-only bridge: refresh even between gusts, never persist it.
+let visualWeatherOwner=null,visualWeather=null;
+function frameWeather(P){return P&&P===visualWeatherOwner?visualWeather:null;}
 function tick(dt,api){
  const {P,mobs,elapsed,weather,windDirection,move,insideShelter,cover}=api;
+ visualWeatherOwner=P||null;
+ visualWeather=P&&Number.isFinite(elapsed)?Object.freeze({weather,elapsed}):null;
  const g=gust(elapsed,weather,windDirection);if(!g||!P||P.hp<=0)return;
  const apply=o=>{
   if(!o||o.hp<=0||o._ufoAbducting||o._ufoAbducted)return;
@@ -90,5 +95,6 @@ function lightningColumn(ctx,p,e,zoom){
  ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.55,0,0,TAU);ctx.stroke();
  ctx.restore();
 }
-root.WildSevereWeather=Object.freeze({gust,drift,tick,drawGust,lightningColumn,lightningFootprint});
+root.WildSevereWeather=Object.freeze({gust,drift,tick,frameWeather,drawGust,lightningColumn,lightningFootprint});
 })(typeof window!=="undefined"?window:globalThis);
+

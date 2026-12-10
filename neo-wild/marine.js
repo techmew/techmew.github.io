@@ -206,10 +206,14 @@ function buoyMap(ctx,X,Y,P){
 }
 // The guide uses the actual changing coast, but never moves the actor.
 let returnCache=null;
-function shoreReturn(P){
+// Only severe weather makes the route appear earlier. Normal rain and
+// ordinary swimming keep the existing quiet guide; no HUD or save state added.
+const stormReturn=weather=>weather==="THUNDER"||weather==="WIND";
+function shoreReturn(P,weather){
+ const storm=stormReturn(weather);
  const c=root.WildCoast;
- if(!c||!P||P.type==="carp"||P.flying||P.hp<=0||P._ufoAbducting||P._ufoAbducted||(P.jumpHeight||0)>=18||
-    P.y-c.shore(P.x)<410||c.depth(P.x,P.y)<.65)return null;
+ if(!c||!P||P.type==="carp"||P.flying||P.hp<=0||P._ufoAbducting||P._ufoAbducted||root.WildTornado?.captured(P)||(P.jumpHeight||0)>=18||
+    P.y-c.shore(P.x)<(storm?270:410)||c.depth(P.x,P.y)<.65)return null;
  const r=clamp(P.r||16,12,76),era=c.stage();
  if(returnCache?.owner===P&&returnCache.era===era&&returnCache.r===r&&
     Math.hypot(P.x-returnCache.x,P.y-returnCache.y)<19)return returnCache.route;
@@ -241,23 +245,30 @@ function shoreReturn(P){
  returnCache={owner:P,r,era,x:P.x,y:P.y,route};
  return route;
 }
-function shoreReturnMap(ctx,X,Y,P){
- const route=shoreReturn(P);if(!route)return;
+function shoreReturnMap(ctx,X,Y,P,weather,elapsed=0){
+ const route=shoreReturn(P,weather);if(!route)return;
  const a=route.landing;
- ctx.save();ctx.strokeStyle="#c4fff2";ctx.lineWidth=1.75;ctx.setLineDash([6,4]);
+ const storm=stormReturn(weather);
+ ctx.save();ctx.strokeStyle=storm?"#ffe481":"#c4fff2";ctx.lineWidth=storm?2.5:1.75;ctx.setLineDash(storm?[8,4]:[6,4]);
+ if(storm&&Number.isFinite(elapsed))ctx.lineDashOffset=-(elapsed*18)%12;
  ctx.beginPath();ctx.moveTo(X(P.x),Y(P.y));
  if(route.via)ctx.lineTo(X(route.via.x),Y(route.via.y));
  ctx.lineTo(X(a.x),Y(a.y));ctx.stroke();ctx.setLineDash([]);
- ctx.fillStyle="#86e5d1";ctx.strokeStyle="#1d474d";ctx.lineWidth=1.5;
- ctx.beginPath();ctx.arc(X(a.x),Y(a.y),5,0,T);ctx.fill();ctx.stroke();ctx.restore();
+ ctx.fillStyle=storm?"#ffe481":"#86e5d1";ctx.strokeStyle="#1d474d";ctx.lineWidth=1.5;
+ ctx.beginPath();
+ if(storm){const x=X(a.x),y=Y(a.y);ctx.moveTo(x,y-6);ctx.lineTo(x+6,y);ctx.lineTo(x,y+6);ctx.lineTo(x-6,y);ctx.closePath();}
+ else ctx.arc(X(a.x),Y(a.y),5,0,T);
+ ctx.fill();ctx.stroke();ctx.restore();
 }
-function shoreReturnEffects(ctx,project,player){
- const route=shoreReturn(player);if(!route)return;
+function shoreReturnEffects(ctx,project,player,weather,elapsed=0){
+ const route=shoreReturn(player,weather);if(!route)return;
  const next=route.via||route.landing,dir=Math.atan2(next.y-player.y,next.x-player.x);
  const dist=Math.hypot(next.x-player.x,next.y-player.y);
  const mark=(q,r)=>project(player.x+Math.cos(dir)*q-Math.sin(dir)*r,player.y+Math.sin(dir)*q+Math.cos(dir)*r,5);
- ctx.save();ctx.strokeStyle="#c4fff2";ctx.lineWidth=2;ctx.lineCap="round";
- for(const [i,d] of [56,86,116].entries()){
+ const storm=stormReturn(weather),pulse=storm&&Number.isFinite(elapsed)?((elapsed*20)%20+20)%20:0;
+ ctx.save();ctx.strokeStyle=storm?"#ffe481":"#c4fff2";ctx.lineWidth=storm?3:2;ctx.lineCap="round";
+ for(const [i,n] of [56,86,116].entries()){
+  const d=n+pulse;
   if(d+10>dist)break;
   const a=mark(d-5,-9),b=mark(d+8,0),c=mark(d-5,9);
   ctx.globalAlpha=.83-i*.16;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.stroke();
@@ -533,8 +544,9 @@ function draw2D(ctx,visible){
  });
 }
 function effects(ctx,{project,vw,vh}){
+ const {weather,elapsed}=root.WildSevereWeather?.frameWeather?.(owner)||{};
  buoyEffects(ctx,project,vw,vh);
- shoreReturnEffects(ctx,project,owner);
+ shoreReturnEffects(ctx,project,owner,weather,elapsed);
  schoolEffects(ctx,project,vw,vh);
  each((x,y,r)=>{const p=project(x,y,0);return p.x>-r&&p.x<vw+r&&p.y>-r&&p.y<vh+r},a=>{
   if(a.healthDisplay>0){
@@ -613,8 +625,9 @@ function effects(ctx,{project,vw,vh}){
 }
 function drawMap(ctx,X,Y,P){
  if(!P)return;
+ const {weather,elapsed}=root.WildSevereWeather?.frameWeather?.(P)||{};
  buoyMap(ctx,X,Y,P);
- shoreReturnMap(ctx,X,Y,P);
+ shoreReturnMap(ctx,X,Y,P,weather,elapsed);
  ctx.save();
  for(const a of actors){
   if(a.hp<=0||a.kind==="worm"&&a.tell<=0&&a.splash<=0)continue;
