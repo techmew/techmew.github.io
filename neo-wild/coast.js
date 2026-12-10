@@ -120,8 +120,8 @@ function backwashPhase(elapsed,weather){
  if(!Number.isFinite(elapsed)||(weather!=="THUNDER"&&weather!=="WIND"))return null;
  const t=((elapsed%13)+13)%13;
  if(t<8.30||t>=11.25)return null;
- if(t<9.50)return {warning:true,level:(t-8.30)/1.20};
- return {warning:false,level:Math.sin(Math.PI*(t-9.50)/1.75)*(weather==="THUNDER"?1:.72)};
+ if(t<9.50)return {warning:true,level:(t-8.30)/1.20,remaining:11.25-t};
+ return {warning:false,level:Math.sin(Math.PI*(t-9.50)/1.75)*(weather==="THUNDER"?1:.72),remaining:11.25-t};
 }
 function openSurf(x,y,r=0){
  const d=depth(x,y);
@@ -174,5 +174,5 @@ function drawWaves(ctx,{P,elapsed,project,vw,vh}){
  }ctx.restore();
  drawBackwash(ctx,{P,elapsed,project,vw,vh});
 }
-root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,canWade,canPaddle,paddleSpeed,stroke,drawWake,WADE_LIMIT,NEARSHORE_BAND,STROKE_DEPTH,blocked,area,eachSurface,drawMap,draw2D,drawWaves,backwashPhase,backwashStep,setYear,stage,roadAt,eachRoad,drawRoad});
+root.WildCoast=Object.freeze({START,END,WIDTH,shore,piers,props,depth,canWade,canPaddle,paddleSpeed,stroke,drawWake,WADE_LIMIT,NEARSHORE_BAND,STROKE_DEPTH,blocked,area,eachSurface,drawMap,draw2D,drawWaves,backwashPhase,backwashStep,backwashExposed:openSurf,setYear,stage,roadAt,eachRoad,drawRoad});
 })(typeof window!=="undefined"?window:globalThis);

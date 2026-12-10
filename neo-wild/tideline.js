@@ -52,9 +52,10 @@ const stateAt=(p,t)=>{
  const harvested=claims[p.id]===a.cycle,open=a.low&&!harvested;
  return {open,harvested,seconds:Math.ceil(open?LOW-passed:CYCLE-passed)};
 };
-function routeCost(points,P,C){
+function routeCost(points,P,C,elapsed,weather){
+ const rough=weather==="WIND"||weather==="THUNDER";
  const land=Math.max(38,Number(P.speed)||180),native=nativeWater.has(P.type),r=P.r||16;
- let seconds=0;
+ let seconds=0,wait=0;
  for(let i=1;i<points.length;i++){
   const a=points[i-1],b=points[i],distance=Math.hypot(b.x-a.x,b.y-a.y);
   const pieces=Math.max(1,Math.ceil(distance/29));
@@ -65,12 +66,22 @@ function routeCost(points,P,C){
    if(P.type==="carp"&&d<.036)return null;
    if(!native&&d>0&&!C.canPaddle(x,y))return null;
    const speed=d>0?(native?land*.83:land*(d<=C.STROKE_DEPTH?.74:C.paddleSpeed(P.type))):land;
-   seconds+=(distance/pieces)/speed;
+   const step=(distance/pieces)/speed;
+   // A route through an active/warning surf band should not promise a tide
+   // window without allowing time to let the surge pass from dry ground.
+   if(rough&&P.type!=="carp"&&C.backwashExposed?.(x,y,r)){
+    const arrival=elapsed+seconds+step,phase=C.backwashPhase?.(arrival,weather);
+    if(phase){
+     const delay=phase.remaining+.12;
+     wait+=delay;seconds+=delay;
+    }
+   }
+   seconds+=step;
   }
  }
- return seconds;
+ return {eta:seconds,wait};
 }
-function guidance(P,t,reach=1200){
+function guidance(P,t,reach=1200,weather=root.WildSevereWeather?.frameWeather?.(P)?.weather){
  const C=root.WildCoast;
  if(!P||!C||P.y<C.START||P.flying||P.hp<=0)return null;
  let best=null;
@@ -82,9 +93,9 @@ function guidance(P,t,reach=1200){
   const options=[[origin,p]];
   for(const d of [-60,385])options.push([origin,{x:P.x,y:C.shore(P.x)+d},{x:p.x,y:C.shore(p.x)+d},p]);
   for(const points of options){
-   const eta=routeCost(points,P,C);
-   if(eta==null||eta+3>=stateAt(p,t).seconds||best&&eta>=best.eta)continue;
-   best={site:p,eta,points};
+   const cost=routeCost(points,P,C,t,weather);
+   if(!cost||cost.eta+3>=stateAt(p,t).seconds||best&&cost.eta>=best.eta)continue;
+   best={site:p,eta:cost.eta,wait:cost.wait,points};
   }
  }
  return best;
@@ -92,8 +103,9 @@ function guidance(P,t,reach=1200){
 let lastGuide=null;
 function mapGuide(P,t,reach){
  const C=root.WildCoast;
- const key=[P.type,Math.floor(P.x/28),Math.floor(P.y/28),Math.floor(t*2),C?.stage(),reach].join(":");
- if(lastGuide?.key!==key)lastGuide={key,value:guidance(P,t,reach)};
+ const weather=root.WildSevereWeather?.frameWeather?.(P)?.weather;
+ const key=[P.type,P.r,P.speed,Math.floor(P.x/28),Math.floor(P.y/28),Math.floor(t*2),C?.stage(),reach,weather].join(":");
+ if(lastGuide?.key!==key)lastGuide={key,value:guidance(P,t,reach,weather)};
  return lastGuide.value;
 }
 function drawMap(ctx,X,Y,P,elapsed,reach=Infinity){
@@ -102,7 +114,8 @@ function drawMap(ctx,X,Y,P,elapsed,reach=Infinity){
  const selected=mapGuide(P,elapsed,Math.min(1300,reach));
  ctx.save();
  if(selected){
-  ctx.strokeStyle="#fff2b7";ctx.lineWidth=1.8;ctx.setLineDash([4,4]);ctx.beginPath();
+  ctx.strokeStyle=selected.wait>0?"#ffa963":"#fff2b7";ctx.lineWidth=1.8;
+  ctx.setLineDash(selected.wait>0?[2,5]:[4,4]);ctx.beginPath();
   for(const [i,p] of selected.points.entries()){
    if(i)ctx.lineTo(X(p.x),Y(p.y));else ctx.moveTo(X(P.x),Y(P.y));
   }
@@ -112,7 +125,12 @@ function drawMap(ctx,X,Y,P,elapsed,reach=Infinity){
  for(const site of sites){
   const p=point(site);if(!p||Math.abs(p.x-P.x)>reach||Math.abs(p.y-P.y)>reach)continue;
   const a=X(p.x),b=Y(p.y),r=site.offshore?4.8:3.7;
-  if(selected?.site.id===site.id){ctx.save();ctx.strokeStyle="#fff0b0";ctx.beginPath();ctx.arc(a,b,r+3,0,2*Math.PI);ctx.stroke();ctx.restore();}
+  if(selected?.site.id===site.id){
+   ctx.save();ctx.strokeStyle=selected.wait>0?"#ffa963":"#fff0b0";ctx.beginPath();
+   if(selected.wait>0){ctx.moveTo(a,b-r-5);ctx.lineTo(a+r+4,b+3);ctx.lineTo(a-r-4,b+3);ctx.closePath();}
+   else ctx.arc(a,b,r+3,0,2*Math.PI);
+   ctx.stroke();ctx.restore();
+  }
   ctx.fillStyle=ready(p,elapsed)?"#fbdea0":"#758991";
   ctx.beginPath();ctx.moveTo(a,b-r);ctx.lineTo(a+r,b);ctx.lineTo(a,b+r);ctx.lineTo(a-r,b);ctx.closePath();ctx.fill();ctx.stroke();
   if(site.offshore){ctx.fillStyle="#346473";ctx.fillRect(a-1,b-1,2,2);}
@@ -140,10 +158,16 @@ function effects(ctx,{P,elapsed,project,vw,vh}){
   if(Math.hypot(P.x-p.x,P.y-p.y)<165){
    const en=root.WildI18n?.locale==="en";
    const state=stateAt(p,elapsed),seconds=state.seconds;
+   const backwash=root.WildCoast?.backwashPhase?.(elapsed,root.WildSevereWeather?.frameWeather?.(P)?.weather);
+   const exposed=backwash&&root.WildCoast?.backwashExposed?.(P.x,P.y,P.r||16);
    const text=active?(en?"○ Forage · "+seconds+"s":"○ 磯の食料 あと"+seconds+"秒"):
     (en?(state.harvested?"Refills in ":"Low tide in ")+seconds+"s":(state.harvested?"補充まで":"引き潮まで")+seconds+"秒");
    ctx.textAlign="center";ctx.font="bold 12px sans-serif";ctx.strokeStyle="#18333b";ctx.lineWidth=3;
    ctx.strokeText(text,o.x,o.y-23);ctx.fillStyle=active?"#fff0c7":"#dee8df";ctx.fillText(text,o.x,o.y-23);
+   if(active&&exposed){
+    const note=en?"Backwash · wait on sand":"引き波：砂浜で待つ";
+    ctx.strokeText(note,o.x,o.y-38);ctx.fillStyle="#ffa963";ctx.fillText(note,o.x,o.y-38);
+   }
   }
   ctx.restore();
  }
