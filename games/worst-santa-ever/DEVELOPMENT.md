@@ -508,3 +508,8 @@
 ## 2026-12-10 12:59 JST — 1.34: punch cooldown fallback
 - A long punch release during special cooldown now queues a normal punch instead of silently discarding input. Ready special and short punch behavior unchanged; cancellation remains inert. Four-button layout retained.
 - Game commit: aae4e0198d762fba6118d2451e977373ff5f685f. Exact replacement and isolated equivalent classification tests (399ms, 400ms, cooldown, cancellation) passed; remote source equality verified. Full syntax, browser, real touch, FPS and Pages deployment unverified. Next: mobile input latency and collision recovery regression.
+
+
+## 2026-12-10 17:02 JST — 1.35: context touch ownership and recovery
+- Context button now accepts only its owning pointer, ignores unrelated releases/cancellations, and rejects release outside active gameplay. Clear captured context pointer on control reset; clear controls on backgrounding outside play as well. Preserve four primary buttons and existing action choices.
+- Game commit: eba8d409d6f771c5bb81303513229db9606ec3aa. Exact source replacement guards and isolated equivalent pointer ownership/release test passed; remote source equality verified. Full script syntax, browser, actual multitouch, FPS and Pages deployment unverified. Next: real mobile regression and collision recovery.
