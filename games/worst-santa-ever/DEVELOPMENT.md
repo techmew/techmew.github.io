@@ -496,3 +496,7 @@
 ## 2026-12-10 09:02 JST — 1.31: explicit bullet-time specification
 - Latest repeated specification takes precedence over 1.26 cadence: 45% per eligible approaching projectile, 9s initial and post-scene cooldown, no failed-roll delay. Existing one-roll-per-projectile and scene eligibility guards retained. Updated title and runtime fault version.
 - Game commit: 09a754f83cf83c24dc26da981b56c4656cec8e42. Exact replacement guards, isolated cooldown arithmetic at 0/0.5/1, and source roll guard inspection passed; remote code blob verified. Full script parsing, browser, touch, actual frequency, FPS and deployment not tested. Next: collision recovery and mobile regression.
+
+## 2026-12-10 10:00 JST — 1.32: touch labels and collision exclusions
+- Correct initial and live punch/kick labels and help to match dedicated strikes. Exclude peaceful/dead event actors, befriended townsfolk and mounted vehicle from thrown-object collision damage. Align result and recovery version displays. Existing special touch button remains pending a mobile-compatible replacement; four-button requirement not yet fully met.
+- Game commit: b6637c0ebd982d458fbbc37b38821c988b55d6e3. Exact source replacement checks and remote content equality passed. Full syntax, browser, actual collision, touch, FPS and Pages deployment unverified. Next: resolve fifth button without losing mobile special abilities, then mobile regression.
