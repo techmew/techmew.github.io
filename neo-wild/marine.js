@@ -276,6 +276,88 @@ function shoreReturnEffects(ctx,project,player,weather,elapsed=0){
  ctx.restore();
 }
 const jellyRange=77,jellyWindup=1.12;
+// Coordinates mirror the two existing game discovery landmarks; no new save ID.
+const wrecks=Object.freeze([
+ Object.freeze({x:3380,y:7885,sharkHome:3300}),
+ Object.freeze({x:9635,y:7920,sharkHome:9500})
+]);
+const WRECK_RISK=160;
+function segmentDistance(o,a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,n=dx*dx+dy*dy;
+ const t=n?clamp(((o.x-a.x)*dx+(o.y-a.y)*dy)/n,0,1):0;
+ return Math.hypot(o.x-a.x-dx*t,o.y-a.y-dy*t);
+}
+function wreckApproach(P,weather){
+ const c=root.WildCoast;
+ if(!c||!P||P.hp<=0||P.flying||P._ufoAbducting||P._ufoAbducted||
+    root.WildTornado?.captured(P)||(P.jumpHeight||0)>=18||stormReturn(weather))return null;
+ const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ // Keep this local to the two offshore encounters; no inland HUD or new controls.
+ const wreck=wrecks.find(a=>d(P,a)<=555);
+ if(!wreck||d(P,wreck)<105||c.depth(P.x,P.y)<.6)return null;
+ const r=clamp(P.r||16,12,76);
+ const water=(x,y)=>x>r+12&&x<c.WIDTH-r-12&&y<c.END-r*.48&&
+  c.depth(x,y)>=.55&&!c.blocked(x,y,r+6)&&
+  !c.piers.some(a=>x>a.x-r*.74&&x<a.x+a.w+r*.74&&y>a.y-r*.74&&y<a.y+a.h+r*.74);
+ const clear=(a,b)=>{
+  const steps=Math.max(1,Math.ceil(d(a,b)/18));
+  for(let i=1;i<=steps;i++){
+   const t=i/steps;if(!water(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false;
+  }
+  return true;
+ };
+ const shark=last>=120?actors.find(a=>a.offshore&&a.hp>0&&
+  a.preyHomeX===wreck.sharkHome&&d(a,P)<650):null;
+ const risk=shark&&segmentDistance(shark,P,wreck)<WRECK_RISK;
+ if(!risk)return clear(P,wreck)?{wreck,via:null,caution:false}:null;
+ if(d(P,shark)<WRECK_RISK||d(wreck,shark)<WRECK_RISK)return {wreck,via:null,caution:true};
+ const dir=Math.atan2(wreck.y-P.y,wreck.x-P.x);
+ let via=null,length=Infinity;
+ for(const side of [-1,1])for(const extra of [235,320,410]){
+  const m={x:shark.x-Math.sin(dir)*extra*side,y:shark.y+Math.cos(dir)*extra*side};
+  const l=d(P,m)+d(m,wreck);
+  if(l>=length||segmentDistance(shark,P,m)<WRECK_RISK||segmentDistance(shark,m,wreck)<WRECK_RISK||
+     !clear(P,m)||!clear(m,wreck))continue;
+  via=m;length=l;
+ }
+ return {wreck,via,caution:!via};
+}
+function wreckGuideColor(g){return g.caution?"#ff9b6a":g.via?"#bcb4ff":"#8cbfff";}
+function wreckGuideMap(ctx,X,Y,P,weather){
+ const g=wreckApproach(P,weather);if(!g)return;
+ const {wreck,via,caution}=g,x=X(wreck.x),y=Y(wreck.y);
+ ctx.save();ctx.strokeStyle=wreckGuideColor(g);ctx.lineWidth=1.5;
+ if(!caution){
+  ctx.setLineDash(via?[3,4]:[3,8]);
+  ctx.beginPath();ctx.moveTo(X(P.x),Y(P.y));
+  if(via)ctx.lineTo(X(via.x),Y(via.y));
+  ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+ }
+ // Different shapes as well as different colors: brackets = destination;
+ // cross = resident shark prevents a checked detour.
+ ctx.beginPath();
+ if(caution){
+  ctx.moveTo(x-5,y-5);ctx.lineTo(x+5,y+5);ctx.moveTo(x-5,y+5);ctx.lineTo(x+5,y-5);
+ }else{
+  ctx.moveTo(x-7,y-5);ctx.lineTo(x-7,y+5);ctx.moveTo(x+7,y-5);ctx.lineTo(x+7,y+5);
+ }
+ ctx.stroke();ctx.restore();
+}
+function wreckGuideEffects(ctx,project,P,weather){
+ const g=wreckApproach(P,weather);if(!g)return;
+ const q=g.via||g.wreck,dir=Math.atan2(q.y-P.y,q.x-P.x),cos=Math.cos(dir),sin=Math.sin(dir);
+ const mark=(u,v)=>project(P.x+cos*u-sin*v,P.y+sin*u+cos*v,4);
+ ctx.save();ctx.strokeStyle=wreckGuideColor(g);ctx.lineWidth=2;
+ ctx.beginPath();
+ if(g.caution){
+  const a=mark(70,-8),b=mark(86,8),c=mark(70,8),d=mark(86,-8);
+  ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(c.x,c.y);ctx.lineTo(d.x,d.y);
+ }else for(const side of [-1,1]){
+  const a=mark(74,10*side),b=mark(95,10*side);
+  ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+ }
+ ctx.stroke();ctx.restore();
+}
 function jellyTick(a,P,dt,elapsed,wet,onWarn,onHit){
  if(a.tell>0){
   a.tell=Math.max(0,a.tell-dt);
@@ -547,6 +629,7 @@ function effects(ctx,{project,vw,vh}){
  const {weather,elapsed}=root.WildSevereWeather?.frameWeather?.(owner)||{};
  buoyEffects(ctx,project,vw,vh);
  shoreReturnEffects(ctx,project,owner,weather,elapsed);
+ wreckGuideEffects(ctx,project,owner,weather);
  schoolEffects(ctx,project,vw,vh);
  each((x,y,r)=>{const p=project(x,y,0);return p.x>-r&&p.x<vw+r&&p.y>-r&&p.y<vh+r},a=>{
   if(a.healthDisplay>0){
@@ -628,6 +711,7 @@ function drawMap(ctx,X,Y,P){
  const {weather,elapsed}=root.WildSevereWeather?.frameWeather?.(P)||{};
  buoyMap(ctx,X,Y,P);
  shoreReturnMap(ctx,X,Y,P,weather,elapsed);
+ wreckGuideMap(ctx,X,Y,P,weather);
  ctx.save();
  for(const a of actors){
   if(a.hp<=0||a.kind==="worm"&&a.tell<=0&&a.splash<=0)continue;
@@ -642,5 +726,5 @@ function drawMap(ctx,X,Y,P){
  }
  ctx.restore();
 }
-root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,strikePlayerTarget,offshoreBuoys,shoreReturn,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
+root.WildMarine=Object.freeze({tick,reset,safe,each,geometry,draw2D,effects,drawMap,strikePlayerTarget,offshoreBuoys,shoreReturn,wreckApproach,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
 })(typeof window!=="undefined"?window:globalThis);
