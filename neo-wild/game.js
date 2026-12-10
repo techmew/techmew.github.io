@@ -897,6 +897,46 @@ function tickEastTrail(dt){
   }
  }
 }
+// Presentation reads the original discovery/earned arrays. It cannot award a
+// perk, alter player movement or add a field to an existing save.
+function wreckDiscoveryCopy(site,found,earned,english){
+ const perk=site?.seaWreck?DISCOVERY_PERKS[site.id]:null;
+ if(!perk)return null;
+ return {
+  name:english?(site.nameEn||site.name):site.name,
+  status:earned?(english?"Perk earned":"報酬獲得済み"):found?(english?"Discovered":"発見済み"):(english?"Undiscovered":"未発見"),
+  benefit:english?(perk.enDesc||perk.description):perk.description
+ };
+}
+function localWreckDiscovery(site){
+ return wreckDiscoveryCopy(site,discoveredSites.includes(site.id),earnedDiscoveries.includes(site.id),window.WildI18n?.locale==="en");
+}
+function drawWreckDiscovery(){
+ if(mode!=="play"||!P||P.hp<=0||P.flying||P._ufoAbducting||P._ufoAbducted||
+    (P.jumpHeight||0)>18||window.WildTornado?.captured(P)||
+    weather==="WIND"||weather==="THUNDER"||(window.WildCoast?.depth(P.x,P.y)||0)<.6)return;
+ let nearest=null,best=390;
+ for(const site of EXPLORE_SITES)if(site.seaWreck){
+  const d=dist(P,site);
+  if(d<best&&!lineBlocked(P,site)){nearest=site;best=d;}
+ }
+ if(!nearest)return;
+ // Don't draw a tempting reward card during an unsafe approach.
+ if(window.WildMarine?.wreckApproach?.(P,weather)?.caution)return;
+ const p=projectGroundLabel(nearest.x,nearest.y,94);
+ if(p.x<24||p.x>vw-24||p.y<48||p.y>vh-47)return;
+ const copy=localWreckDiscovery(nearest),earned=earnedDiscoveries.includes(nearest.id);
+ const headline=copy.name+"｜"+copy.status;
+ ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 11px sans-serif";
+ const width=clamp(Math.ceil(Math.max(ctx.measureText(headline).width,ctx.measureText(copy.benefit).width))+18,100,Math.min(270,vw-18));
+ const x=clamp(p.x,width/2+5,vw-width/2-5),y=p.y;
+ ctx.fillStyle="rgba(8,25,34,.84)";ctx.fillRect(x-width/2,y-13,width,34);
+ ctx.fillStyle=earned?"#9eebc5":"#bce3ff";
+ ctx.fillRect(x-width/2,y-13,2,34);
+ ctx.fillText(headline,x,y-4,width-12);
+ ctx.fillStyle="#f0f9fd";ctx.fillText(copy.benefit,x,y+11,width-12);
+ ctx.restore();
+}
 function drawEastTrailScreenMarkers(){
  const route=window.WildEastExpedition;
  if(!route||!P||mode!=="play")return;
@@ -9855,7 +9895,12 @@ function drawWorldMap(){
   // The departure location can coincide exactly with a discovery point.
   if(dist(P,site)>65)mark(site.x,site.y,found?"#99e9c7":"#c0b9a2",found?5:4);
   bm.fillStyle=found?"#d5f8db":"#f6e1c6";bm.font="bold 10px sans-serif";bm.textAlign="left";
-  localizedCanvasText(bm,"fillText",found?site.name:"未踏の探索地点",clamp(X(site.x)+7,8,width-94),clamp(Y(site.y)-7,24,height-4));
+  if(site.seaWreck&&dist(P,site)<=555&&weather!=="WIND"&&weather!=="THUNDER"){
+   const copy=localWreckDiscovery(site),title=copy.name+"｜"+copy.status;
+   const cap=Math.min(185,width-20),labelW=Math.min(cap,Math.ceil(Math.max(bm.measureText(title).width,bm.measureText(copy.benefit).width))+7);
+   const tx=clamp(X(site.x)+8,8,width-labelW-6),ty=clamp(Y(site.y)-13,25,height-18);
+   bm.fillText(title,tx,ty,labelW);bm.fillText(copy.benefit,tx,ty+12,labelW);
+  }else localizedCanvasText(bm,"fillText",found?site.name:"未踏の探索地点",clamp(X(site.x)+7,8,width-94),clamp(Y(site.y)-7,24,height-4));
  }
  bm.fillStyle="rgba(139,226,168,.12)";bm.strokeStyle="#a0e7bc";bm.lineWidth=1.5;
  for(const site of denSites){
@@ -11712,7 +11757,7 @@ function drawScene(){
   window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
   window.WildTornado?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed});
   window.WildCatastrophe?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed,use3D});
-  drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
+  drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWreckDiscovery();drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
   if(mode==="play"&&P)window.WildPackTactics?.draw?.(ctx,project(P.x,P.y),dpr,elapsed);
  }else if(deathSharePending){
   // Freeze the fatal scene with the real cause still visible, not a clean background frame.
