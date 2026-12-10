@@ -2256,23 +2256,41 @@ function seasonIndexFromElapsed(seconds){
  const day=((Math.floor(Math.max(0,seconds)/85)%365)+365)%365;
  return day<59||day>=334?0:day<151?1:day<243?2:3;
 }
+// Weak keys release leaves when the world replaces or drops a plant.
+const vegetationLeafCache=new WeakMap();
+function vegetationLeaves(p){
+ const prev=vegetationLeafCache.get(p);
+ if(prev&&prev.radius===p.r&&prev.type===p.type&&prev.phase===p.phase)return prev;
+ const dense=p.type===2||p.r>=18;
+ const r=p.r*(p.type===2?.74:dense?.94:.70);
+ const count=p.type===2?34:dense?24:8;
+ const leaves=[];
+ for(let i=0;i<count;i++){
+  const a=i*2.39996+p.phase,rad=r*(.12+(i%5)*.12);
+  const c=Math.cos(a),s=Math.sin(a);
+  leaves.push({
+   dx:c*rad,dy:s*rad,tipX:c*r*.21,tipY:s*r*.18,
+   height:r*(dense?.75:.43)*(.78+(i%6)*.13),width:Math.max(.6,r*(.055+(i%3)*.012))
+  });
+ }
+ const next={radius:p.r,type:p.type,phase:p.phase,r,leaves};
+ vegetationLeafCache.set(p,next);
+ return next;
+}
 function vegetation(p,clock,season=2){
  const palette=SEASONAL_FOLIAGE[season]||SEASONAL_FOLIAGE[2];
  if(p.type===2&&season===0&&!p.denSite&&!p.trainingCover)return;
- const dense=p.type===2||p.r>=18;
- const r=p.r*(p.type===2?.74:dense?.94:.70);
+ const {r,leaves}=vegetationLeaves(p);
  const ground=window.WildMountain?.height?.(p.x,p.y)||0;
  const brush=window.WildEastExpedition?.brushMotion?.(p,clock);
- const count=p.type===2?34:dense?24:8;
- // Multi-angle pointed leaves replace old green pyramids; dense patches conceal.
- for(let i=0;i<count;i++){
-  const a=i*2.39996+p.phase,rad=r*(.12+(i%5)*.12);
-  const bx=p.x+Math.cos(a)*rad,by=p.y+Math.sin(a)*rad;
-  const height=r*(dense?.75:.43)*(.78+(i%6)*.13),width=Math.max(.6,r*(.055+(i%3)*.012));
+ const cross=color(season===0?"#3c7058":palette.grass);
+ // Wind and brush motion remain dynamic; the angle of each leaf does not.
+ for(let i=0;i<leaves.length;i++){
+  const {dx,dy,tipX,tipY,height,width}=leaves[i];
+  const bx=p.x+dx,by=p.y+dy;
   const sway=Math.sin(clock*1.55+p.phase+i)*r*.045;
-  const tip=[bx+Math.cos(a)*r*.21+sway+(brush?.x||0)*r*.55,by+Math.sin(a)*r*.18+(brush?.y||0)*r*.55,ground+height];
+  const tip=[bx+tipX+sway+(brush?.x||0)*r*.55,by+tipY+(brush?.y||0)*r*.55,ground+height];
   const tint=color(season===0?["#406f55","#5a8c66","#345943"][i%3]:palette.shrub[i%3]);
-  const cross=color(season===0?"#3c7058":palette.grass);
   triangle([bx-width,by,ground+1],[bx+width,by,ground+1],tip,tint);
   triangle([bx,by-width,ground+1],[bx,by+width,ground+1],tip,cross);
  }
