@@ -76,7 +76,7 @@ function shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit){
  if(a.tell>0){
   a.tell=Math.max(0,a.tell-dt);
   if(a.tell===0){
-   a.splash=a.kind==="worm"?1.65:.6;a.cool=b.cooldown;a.signal=0;
+   a.splash=a.kind==="worm"?1.65:a.kind==="crab"?1.45:.6;a.cool=b.cooldown;a.signal=0;
    if(ground()&&terrain(P.x,P.y)&&terrain(a.tx,a.ty)&&!(P.inv>0)&&Math.hypot(P.x-a.tx,P.y-a.ty)<b.radius)onHit?.(a,b.damage,a.kind);
   }
   return;
@@ -394,6 +394,11 @@ function fishPoint(a,i){
  const side=(i%3-1)*(8+a.fear*13)+Math.sin(a.time*8+i*1.23)*4;
  return {x:a.x+cp*f-sp*side,y:a.y+sp*f+cp*side};
 }
+const crabOpening=a=>a.kind==="crab"&&a.splash>.03&&a.splash<=1.23;
+function crabBack(a,P){
+ const dx=P.x-a.x,dy=P.y-a.y;
+ return crabOpening(a)&&dx*Math.cos(a.dir)+dy*Math.sin(a.dir)<-.48*Math.hypot(dx,dy);
+}
 function strikePlayerTarget(P,t,{facing,reach,arc,damage,lineBlocked=()=>false}={}){
  const c=root.WildCoast;
  if(!c||!P||P.hp<=0||P.y<c.START-30||P.flying||(P.jumpHeight||0)>=22||
@@ -432,7 +437,7 @@ function strikePlayerTarget(P,t,{facing,reach,arc,damage,lineBlocked=()=>false}=
   killed=a.fishHp<=0;remaining=killed?0:a.fishHp;
   if(killed)loseFish(a,t);
  }else{
-  a.hp=Math.max(0,a.hp-damage);remaining=a.hp;killed=a.hp===0;
+  a.hp=Math.max(0,a.hp-(crabBack(a,P)?damage*1.5:damage));remaining=a.hp;killed=a.hp===0;
   a.hitPulse=.27;a.healthDisplay=3.5;
   if(killed){a.reviveAt=t+72;a.tell=0;a.charge=0;a.signal=0;a.hunting=false;a.feedTell=0;a.feedSplash=0;}
  }
@@ -588,8 +593,10 @@ function shoreGeometry(a,orb,tri){
   e(0,0,19,48,52,22,"#ac4f32");
   for(const side of [-1,1]){
    for(let i=0;i<4;i++){const x=22-i*17;tri(pt(x,side*28,18),pt(x-12,side*72,2),pt(x-4,side*32,6),"#6f3326");}
-   const dx=a.tell>0?30:0;
-   e(50+dx,side*42,17,27,16,11,"#e2704a");e(69+dx,side*43,18,16,5,6,"#f69b65");
+   const dx=a.tell>0?18:a.splash>1.23?31:0;
+   const lift=a.tell>0?12+13*(1-a.tell/abilities.crab.warning):0;
+   e(50+dx,side*42,17+lift,27,16,11,"#e2704a");e(69+dx,side*43,18+lift,16,5,6,"#f69b65");
+   if(crabOpening(a))e(-36,side*11,22,8,5,4,"#ffe19a");
    e(33,side*18,34,4,4,5,"#ffe2b0");
   }
  }else{
@@ -676,6 +683,18 @@ function effects(ctx,{project,vw,vh}){
      ctx.restore();
     }
     return;
+   }
+   if(crabOpening(a)){
+    ctx.save();ctx.strokeStyle="#ffde90";ctx.lineWidth=2.8;
+    ctx.globalAlpha=Math.min(1,a.splash*3);
+    // Match the rear damage arc, not the old attack ring.
+    ctx.beginPath();
+    const angle=Math.acos(.48);
+    for(let i=0;i<=14;i++){
+     const t=a.dir+Math.PI+angle*(i/7-1),p=project(a.x+Math.cos(t)*57,a.y+Math.sin(t)*57,4);
+     if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);
+    }
+    ctx.stroke();ctx.restore();return;
    }
    ctx.save();ctx.lineWidth=a.kind==="worm"?3.5:2.5;
    ctx.strokeStyle=colors[a.kind];
