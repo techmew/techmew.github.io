@@ -56,20 +56,31 @@ if(window.Wild3D&&typeof window.Wild3D.render==="function"){
  };
 }
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+// The active 7x7 cloud grid repeats across most overlay frames. Keep only
+// its deterministic samples; time, wind drift, clip and weather stay live.
+let cloudGridX,cloudGridY,cloudSamples=[];
 function cloudPatches(elapsed,weather,o){
  const overcast=weather==="THUNDER"?.98:weather==="RAIN"?.96:
   weather==="CLOUDY"?.87:weather==="FOG"?.72:weather==="WIND"?.55:.36;
  const cx=o.cam.x+o.vw*.5,cy=o.cam.y+o.vh*.5;
  const driftX=elapsed*7.8,driftY=elapsed*2.5,step=390;
  const gx=Math.floor((cx+driftX)/step),gy=Math.floor((cy+driftY)/step);
+ if(gx!==cloudGridX||gy!==cloudGridY){
+  cloudGridX=gx;cloudGridY=gy;cloudSamples=[];
+ }
  const out=[];
+ let i=0;
  for(let row=gy-3;row<=gy+3;row++)for(let col=gx-3;col<=gx+3;col++){
-  const n=hash(col*1.32+8,row*2.71+4);
-  if(n>overcast)continue;
-  const x=col*step+hash(col*2.3,row)*140-driftX;
-  const y=row*step+hash(col,row*1.83)*130-driftY;
+  const slot=i++,cell=cloudSamples[slot]??(cloudSamples[slot]={n:hash(col*1.32+8,row*2.71+4)});
+  if(cell.n>overcast)continue;
+  if(cell.x===undefined){
+   cell.x=col*step+hash(col*2.3,row)*140;
+   cell.y=row*step+hash(col,row*1.83)*130;
+  }
+  const x=cell.x-driftX,y=cell.y-driftY;
   if(Math.abs(x-cx)>o.vw*1.2+310||Math.abs(y-cy)>o.vh*1.25+310)continue;
-  out.push({x,y,r:92+hash(col*1.7,row*1.9)*78});
+  const r=cell.r??(cell.r=92+hash(col*1.7,row*1.9)*78);
+  out.push({x,y,r});
   if(out.length>=14)return out;
  }
  return out;
@@ -133,14 +144,15 @@ function drawFoliage(o,season){
 function drawGroundShadows(o,weather){
  if(!shadowEnabled)return;
  const light=o.lightProfile||{brightness:.9,warmth:0,hour:12};
- const clouds=cloudPatches(o.elapsed,weather,o);
  const daylight=clamp((light.brightness-.20)/.75,0,1);
  const shade=(weather==="CLEAR"?.075:weather==="CLOUDY"?.055:
   weather==="RAIN"?.025:.018)*daylight;
+ if(!(shade>.004))return; // This was already required for every shadow.
+ const clouds=cloudPatches(o.elapsed,weather,o);
  ctx.save();
  for(const p of clouds){
   const shadow=project(o,p.x+(light.hour<12?68:-68),p.y+56);
-  if(shade>.004&&shadow.x>-170&&shadow.x<o.vw+170&&shadow.y>-160&&shadow.y<o.vh+160){
+  if(shadow.x>-170&&shadow.x<o.vw+170&&shadow.y>-160&&shadow.y<o.vh+160){
    const r=p.r*(o.cameraZoom||1);
    ctx.save();ctx.translate(shadow.x,shadow.y);ctx.scale(1.38,.77);
    const g=ctx.createRadialGradient(0,0,r*.18,0,0,r*1.15);
