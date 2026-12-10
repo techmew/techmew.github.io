@@ -214,37 +214,50 @@ function shoreReturn(P,weather){
  const storm=stormReturn(weather);
  const c=root.WildCoast;
  if(!c||!P||P.type==="carp"||P.flying||P.hp<=0||P._ufoAbducting||P._ufoAbducted||root.WildTornado?.captured(P)||(P.jumpHeight||0)>=18||
-    P.y-c.shore(P.x)<(storm?270:410)||c.depth(P.x,P.y)<.65)return null;
- const r=clamp(P.r||16,12,76),era=c.stage();
- if(returnCache?.owner===P&&returnCache.era===era&&returnCache.r===r&&
-    Math.hypot(P.x-returnCache.x,P.y-returnCache.y)<19)return returnCache.route;
+    c.depth(P.x,P.y)<.12)return null;
+ const r=clamp(P.r||16,12,76),era=c.stage(),shoreDistance=P.y-c.shore(P.x);
+ const offshore=shoreDistance>=(storm?270:410)&&c.depth(P.x,P.y)>=.65;
+ const port=c.piers.filter(p=>P.x>=p.x-245&&P.x<=p.x+p.w+245&&P.y<=p.y+p.h+315);
+ if(!offshore&&(!port.length||shoreDistance<185))return null;
+ if(returnCache?.owner===P&&returnCache.era===era&&returnCache.r===r&&returnCache.storm===storm&&returnCache.offshore===offshore&&
+    Math.hypot(P.x-returnCache.x,P.y-returnCache.y)<(port.length?7:19))return returnCache.route;
+ const remember=route=>{returnCache={owner:P,r,era,storm,offshore,x:P.x,y:P.y,route};return route;};
  const inWater=(x,y,edgeOkay=false)=>x>r+12&&x<c.WIDTH-r-12&&y<=c.END-r*.48&&
   !c.blocked(x,y,r+6)&&!c.piers.some(p=>x>p.x-r*.74&&x<p.x+p.w+r*.74&&y>p.y-r*.74&&y<p.y+p.h+r*.74)&&
   (edgeOkay||c.depth(x,y)>.015);
  const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
  const clear=(a,b)=>{
-  const n=Math.ceil(distance(a,b)/18);
+  const n=Math.ceil(distance(a,b)/(port.length?5:18));
   for(let i=1;i<=n;i++){
    const t=i/n;if(!inWater(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false;
   }
   return true;
  };
+ const landingClear=(x,y)=>!port.some(p=>x>p.x-r-22&&x<p.x+p.w+r+22&&y>p.y-r-22&&y<p.y+p.h+r+22);
+ const directLanding={x:P.x,y:c.shore(P.x)+19};
+ if(!offshore&&landingClear(P.x,directLanding.y)&&inWater(P.x,directLanding.y-41,true)&&clear(P,directLanding))return remember(null);
  let score=Infinity,route=null;
- for(const offset of [0,-100,100,-210,210,-335,335,-480,480,-650,650,-850,850]){
+ // Candidate exits immediately beside the real pier and hull edges, not arbitrary
+ // increments which can skip the narrow channel between two structures.
+ const structures=port.length?[...port,...c.props.filter(o=>o.kind==="boat"&&
+  Math.abs(P.x-o.x-o.w/2)<660&&Math.abs(P.y-o.y)<530)]:[];
+ const safeMargin=r+22;
+ const edges=structures.flatMap(p=>[p.x-safeMargin-P.x,p.x+p.w+safeMargin-P.x]);
+ const wayYs=structures.map(p=>p.y+p.h+safeMargin).filter(y=>Math.abs(y-P.y)<650);
+ for(const offset of [0,-100,100,-210,210,-335,335,-480,480,-650,650,-850,850,...edges]){
   const x=clamp(P.x+offset,r+16,c.WIDTH-r-16),s=c.shore(x),landing={x,y:s+19};
-  if(!inWater(x,s-22,true)||!inWater(x,landing.y)||!inWater(x,s+50))continue;
+  if(!landingClear(x,landing.y)||!inWater(x,s-22,true)||!inWater(x,landing.y)||!inWater(x,s+50))continue;
   const straight=distance(P,landing);
   if(straight>=score)continue;
   if(clear(P,landing)){route={landing,via:null};score=straight;continue;}
   // Try going around a hull or pier before swimming toward the beach.
-  for(const y of [Math.min(c.END-r,P.y+125),P.y,P.y-125]){
+  for(const y of [Math.min(c.END-r,P.y+125),P.y,P.y-125,...wayYs]){
    const via={x,y},length=distance(P,via)+distance(via,landing);
    if(y<=landing.y+75||length>=score||!inWater(x,y)||!clear(P,via)||!clear(via,landing))continue;
    route={landing,via};score=length;
   }
  }
- returnCache={owner:P,r,era,x:P.x,y:P.y,route};
- return route;
+ return remember(route);
 }
 function shoreReturnMap(ctx,X,Y,P,weather,elapsed=0){
  const route=shoreReturn(P,weather);if(!route)return;
