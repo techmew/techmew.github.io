@@ -11496,6 +11496,27 @@ function localizedCanvasText(context,method,value,...args){
  const api=window.WildI18n;
  return context[method](api?.locale==="en"?api.translate(String(value)):value,...args);
 }
+function plantDrawLayers(plants,entities){
+ const layers=[],covers=new Map();
+ for(const e of entities)covers.set(e,[]);
+ for(const p of plants){
+  if(!visible(p.x,p.y,p.r))continue;
+  let depth=screenDepth(p.x,p.y+p.r*.12);
+  if(visibleShrub(p)){
+   const reach=p.r*.82;
+   for(const e of entities){
+    const dx=e.x-p.x,dy=e.y-p.y;
+    // An animal outside the shrub's bounding square cannot be covered.
+    // Nearby animals still use the original circular test and draw order.
+    if(Math.abs(dx)>reach||Math.abs(dy)>reach||!(Math.hypot(dx,dy)<reach))continue;
+    covers.get(e).push(p);
+    depth=Math.min(depth,screenDepth(e.x,e.y)-.1);
+   }
+  }
+  layers.push({depth,kind:0,o:p});
+ }
+ return {layers,covers};
+}
 function drawScene(){
  // Earthquakes affect the world view only; never transform the app or HUD.
  // Visible but restrained movement: at most about three CSS pixels, world only.
@@ -11562,17 +11583,7 @@ function drawScene(){
  for(const site of [...EXPLORE_SITES,...(window.WildEastExpedition?.stops||[]),...(window.WildEastExpedition?.waterStations||[])])if(visible(site.x,site.y,500))drawLandmark2D(site);
  for(const scrap of weaponScraps)if(visible(scrap.x,scrap.y,90))drawWeaponScrap2D(scrap);
  for(const d of debris){if(!visible(d.x,d.y,16))continue;ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);ctx.fillStyle=d.kind===0?"#b5a47a45":d.kind===1?"#314945":"#66756b75";ctx.fillRect(-d.r*.5,-d.r*.2,d.r*1.8,d.r*.7);ctx.restore()}
- const layers=[],covers=new Map();
- for(const e of entities)covers.set(e,[]);
- for(const p of plants){
-  if(!visible(p.x,p.y,p.r))continue;
-  let depth=screenDepth(p.x,p.y+p.r*.12);
-  if(visibleShrub(p))for(const e of entities)if(Math.hypot(e.x-p.x,e.y-p.y)<p.r*.82){
-   covers.get(e).push(p);
-   depth=Math.min(depth,screenDepth(e.x,e.y)-.1);
-  }
-  layers.push({depth,kind:0,o:p});
- }
+ const {layers,covers}=plantDrawLayers(plants,entities);
  for(const b of buildings)if(visible(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)+140))
   layers.push({depth:screenDepth(b.x+b.w/2,b.y+b.h),kind:1,o:b});
  for(const c of carcasses)if(visible(c.x,c.y,40))layers.push({depth:screenDepth(c.x,c.y),kind:2,o:c});
