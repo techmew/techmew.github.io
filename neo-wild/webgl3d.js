@@ -2914,6 +2914,24 @@ canvas.addEventListener("webglcontextrestored",()=>{
   console.warn("Wild3D context restoration failed; Canvas2D remains active",err);
  }
 });
+// The inverse-projected screen rectangle is a conservative world-space box.
+// Reject plants outside it before the exact projected check, without indexing
+// or caching mutable plants. The padded box never chooses what gets drawn.
+function forVisiblePlants(plants,cam,vw,vh,view,isVisible,emit){
+ const a=Math.abs(view.a),b=Math.abs(view.b),c=Math.abs(view.c),d=Math.abs(view.d);
+ const det=Math.abs(view.a*view.d-view.b*view.c);
+ const ix=(d+c)/det,iy=(b+a)/det,hx=(d*vw+c*vh)/(2*det),hy=(b*vw+a*vh)/(2*det);
+ const safe=det>1e-5&&Number.isFinite(hx+hy+ix+iy);
+ for(const p of plants){
+  const m=p.r*2+90;
+  if(safe&&m>=0){
+   const limX=hx+ix*m,limY=hy+iy*m;
+   if(Math.abs(p.x-cam.x-vw/2)>limX+1e-3||
+      Math.abs(p.y-cam.y-vh/2)>limY+1e-3)continue;
+  }
+  if(isVisible(p.x,p.y,m))emit(p);
+ }
+}
 function render(o){
  detailScope=0;actorDetail=null;buildingDetail=null;forcedDetail=-1;
  if(failed)return false;
@@ -3163,7 +3181,7 @@ function render(o){
    quad([x+c*rx,y+s*rx,z],[x-s*ry,y+c*ry,z],[x-c*rx,y-s*rx,z],[x+s*ry,y-c*ry,z],color("#504b40"));
   });
   const foliageSeason=seasonIndexFromElapsed(elapsed);
-  detailScope=1;for(const p of plants)if(isVisible(p.x,p.y,p.r*2+90))withDetail(8,()=>vegetation(p,elapsed,foliageSeason));detailScope=0;
+  detailScope=1;forVisiblePlants(plants,cam,vw,vh,VIEW,isVisible,p=>withDetail(8,()=>vegetation(p,elapsed,foliageSeason)));detailScope=0;
   for(const den of o.dens||[])if(isVisible(den.x,den.y,160))withDetail(12,()=>denBeddingMesh(den));
   // Continuous snow coverage sampled in world coordinates. Adjacent mesh
   // triangles share identical edge intersections; no square tile silhouettes.
