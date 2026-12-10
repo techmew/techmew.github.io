@@ -2477,6 +2477,17 @@ function landmarkMesh(site){
 function mountainTerrain(isVisible){
  const m=window.WildMountain;if(!m)return;
  const tile=110;
+ // Adjacent visible tiles share exact world vertices. Reuse heights only
+ // within this rebuild; visibility, material and geometry order stay intact.
+ let gridColumns;
+ const gridHeight=(x,y)=>{
+  gridColumns??=new Map();
+  let column=gridColumns.get(x);
+  if(!column){column=new Map();gridColumns.set(x,column);}
+  let z=column.get(y);
+  if(z===undefined){z=m.height(x,y);column.set(y,z);}
+  return z;
+ };
  // North-east forest uses the same physical coordinates as WildMountain.blocked.
  for(let x=m.CITY_EDGE;x<10800;x+=tile)for(let y=850;y<2580;y+=tile){
   const x2=Math.min(10800,x+tile),y2=Math.min(2580,y+tile);
@@ -2489,8 +2500,8 @@ function mountainTerrain(isVisible){
   const c=color(path?"#8d8467":suburb?
     progress<.3?"#5d6254":progress<.67?"#536956":"#486c50":
     ((Math.floor(x/tile)+Math.floor(y/tile))%3?"#456b4a":"#50764f"));
-  quad([x,y,m.height(x,y)+.2],[x2,y,m.height(x2,y)+.2],
-   [x2,y2,m.height(x2,y2)+.2],[x,y2,m.height(x,y2)+.2],c);
+  quad([x,y,gridHeight(x,y)+.2],[x2,y,gridHeight(x2,y)+.2],
+   [x2,y2,gridHeight(x2,y2)+.2],[x,y2,gridHeight(x,y2)+.2],c);
  }
  // Collapsed suburb ruins stay off the real dirt trail; purely visual and
  // placed at the same world height as their 2D counterparts.
@@ -2510,8 +2521,8 @@ function mountainTerrain(isVisible){
   for(let y=2580;y<2850;y+=54){
    const y2=Math.min(2850,y+54),cx=(x+x2)/2,cy=(y+y2)/2;
    if(!isVisible(cx,cy,265))continue;
-   quad([x,y,m.height(x,y)+.23],[x2,y,m.height(x2,y)+.23],
-        [x2,y2,m.height(x2,y2)+.23],[x,y2,m.height(x,y2)+.23],color("#59705b"));
+   quad([x,y,gridHeight(x,y)+.23],[x2,y,gridHeight(x2,y)+.23],
+        [x2,y2,gridHeight(x2,y2)+.23],[x,y2,gridHeight(x,y2)+.23],color("#59705b"));
   }
  }
  for(let x=m.WEST;x<m.EAST;x+=tile){
@@ -2519,15 +2530,15 @@ function mountainTerrain(isVisible){
   for(let y=2850;y<5150;y+=tile){
    const y2=y+tile,cx=(x+x2)/2,cy=(y+y2)/2;
    if(!isVisible(cx,cy,350))continue;
-   const h00=m.height(x,y),h10=m.height(x2,y),h11=m.height(x2,y2),h01=m.height(x,y2);
-   const edge=cy<m.center(cx)-690||cy>m.center(cx)+m.southReach(cx)-30,trail=Math.abs(cy-m.center(cx))<148,meadow=m.meadowAt(cx,cy);
+   const h00=gridHeight(x,y),h10=gridHeight(x2,y),h11=gridHeight(x2,y2),h01=gridHeight(x,y2);
+   const ridgeY=m.center(cx),edge=cy<ridgeY-690||cy>ridgeY+m.southReach(cx)-30,trail=Math.abs(cy-ridgeY)<148,meadow=m.meadowAt(cx,cy);
    const upper=cx>m.FOOTHILL_END,alpine=cx>=m.SUMMIT_START;
    const col=color(meadow?"#779260":alpine?(edge?"#85877d":trail?"#8b806a":"#667368"):edge?(upper?"#777970":"#727a70"):trail?(upper?"#918467":"#81785a"):upper?((Math.floor(x/tile)+Math.floor(y/tile))%3?"#466450":"#52675a"):(Math.floor(x/tile)+Math.floor(y/tile))%3?"#526f4c":"#47694b");
    quad([x,y,h00+.24],[x2,y,h10+.24],[x2,y2,h11+.24],[x,y2,h01+.24],col);
   }
   for(const sign of [-1,1]){
-   const y=m.center(x)+(sign<0?-720:m.southReach(x)),z=m.height(x,y);
-   if(isVisible(x,y,220))pyramid(x+tile*.45,y+sign*37,z,69,75,78,"#737c73");
+   const y=m.center(x)+(sign<0?-720:m.southReach(x));
+   if(isVisible(x,y,220))pyramid(x+tile*.45,y+sign*37,m.height(x,y),69,75,78,"#737c73");
   }
  }
  // The branch path and real grazeable grass share 2D/3D world positions.
