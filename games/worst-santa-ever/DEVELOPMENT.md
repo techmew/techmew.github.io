@@ -492,3 +492,7 @@
 ## 2026-12-10 07:04 JST — 1.30: adaptive explosion workload
 - Low-quality rendering processes one queued shock per simulation frame rather than three; normal quality unchanged. Full queue prioritizes stronger shocks over weaker pending shocks with the same landing safety flag, preserving due shocks and 18-entry cap. Reject invalid shock coordinates/force. Rare bullet-time settings retained from 1.26 to respect prior explicit request.
 - Game commit: f507ddf869a2e606a77bbc15ba60651276abde46. Both scripts parse; isolated queue cap, priority, invalid input and complete drain tests passed. Remote source verified. Browser, touch, actual FPS and deployment unverified. Next: real mobile stress and collision recovery.
+
+## 2026-12-10 09:02 JST — 1.31: explicit bullet-time specification
+- Latest repeated specification takes precedence over 1.26 cadence: 45% per eligible approaching projectile, 9s initial and post-scene cooldown, no failed-roll delay. Existing one-roll-per-projectile and scene eligibility guards retained. Updated title and runtime fault version.
+- Game commit: 09a754f83cf83c24dc26da981b56c4656cec8e42. Exact replacement guards, isolated cooldown arithmetic at 0/0.5/1, and source roll guard inspection passed; remote code blob verified. Full script parsing, browser, touch, actual frequency, FPS and deployment not tested. Next: collision recovery and mobile regression.
