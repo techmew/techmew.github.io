@@ -522,3 +522,8 @@
 ## 2026-12-10 20:00 JST — 1.37: domino collision recovery
 - Prevent stationary blocked tumbling actors from triggering domino relays; exclude befriended NPCs from secondary tumble collisions. Direct attacks and existing relay depth/caps unchanged.
 - Game commit: ff8e5fc5ad63e39fe3ab50e3c5609278645aca3d. Both inline scripts compiled with AsyncFunction; actual tumbleRelay isolated test verified friend exclusion and hostile relay. Stationary guard source checked, not simulated. Remote source equality: true. Browser, touch, collision visuals, FPS, long play and Pages deployment unverified. Next: mobile collision recovery and cross-event interactions.
+
+
+## 2026-12-10 22:00 JST — 1.38: meteor / snowball chain reaction
+- Gift meteor impact now launches nearby active rolling snowballs radially, with bounded velocity and immediate collision readiness. Excludes carried, thrown, broken and expired balls and explosive Santa mode. Existing traffic impulse and snowball event relay retained.
+- Game commit: 2f5696c2ce7bb3e97f86f2f07f256ede0271a8d6. Both inline scripts compiled using AsyncFunction; actual isolated meteorSnowballKick tested near, center, distant, carried and explosive mode cases. Remote source equality verified. Browser, actual touch, visual chain, FPS, long play and Pages deployment unverified. Next: verify physical chain in browser and tune snowball collision recovery.
