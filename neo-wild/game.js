@@ -9750,6 +9750,14 @@ function update(dt){
    }
  }
  window.WildMarine?.tick(dt,{P,elapsed,
+  onScavenge:piece=>{
+   if(carcasses.some(c=>c.sharkScrap===piece.source&&c.amount>0))return false;
+   carcasses.push({x:piece.x,y:piece.y,r:12,type:"meat",seaCatch:"fish",sharkScrap:piece.source,
+    amount:7,ttl:piece.ttl,phase:piece.angle});
+   const en=window.WildI18n?.locale==="en";
+   label(piece.x,piece.y-36,en?"Fish scrap · Approach while the shark is away":"サメが食べ残した小魚。離れた隙に拾える","#e1ffc4");
+   playEffect("stepWater",{volume:.22});return true;
+  },
   onOpen:a=>{
    const en=window.WildI18n?.locale==="en";
    const worm=a.kind==="worm";
@@ -11915,7 +11923,7 @@ function drawScene(){
   window.WildCoast?.drawWaves(ctx,{P,elapsed,project:projectGroundLabel,vw,vh});
   window.WildCoast?.drawWake(ctx,{P,elapsed,project:projectGroundLabel});
   window.WildTideLine?.effects(ctx,{P,elapsed,project:projectGroundLabel,vw,vh});
-  window.WildMarine?.effects(ctx,{project:projectGroundLabel,vw,vh});
+  window.WildMarine?.effects(ctx,{project:projectGroundLabel,vw,vh,scraps:carcasses});
   window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
   window.WildTornado?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed});
   window.WildCatastrophe?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed,use3D});

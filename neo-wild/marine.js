@@ -149,7 +149,7 @@ function loseFish(a,elapsed){
  a.members--;a.fishHp=16;
  if(a.members===0)a.refillAt=elapsed+65;
 }
-function feedOffshore(a,P,dt,elapsed){
+function feedOffshore(a,P,dt,elapsed,onScavenge){
  const prey=schools.find(s=>s.homeX===a.preyHomeX);
  if(!prey?.members||elapsed<120||a.feedCool>0||Math.hypot(P.x-a.x,P.y-a.y)>780||!clearWater(a,prey)){
   a.feedTell=0;return false;
@@ -165,6 +165,16 @@ function feedOffshore(a,P,dt,elapsed){
    if(d<165){
     loseFish(prey,elapsed);a.feedSplash=1.1;a.feedX=prey.x;a.feedY=prey.y;
     prey.fear=1;prey.fleeUntil=elapsed+1.6;prey.fleeX=a.x;prey.fleeY=a.y;
+    // A real catch sheds one edible piece off the attack line. The piece is not
+    // produced on a miss, before year one, or on every take from the school.
+    if(onScavenge&&elapsed>=(a.scavengeAt||0)){
+     const c=root.WildCoast,x=prey.x,y=prey.y,dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy)||1;
+     const choices=[[x-dy/d*55,y+dx/d*55],[x+dy/d*55,y-dx/d*55],[x,y]];
+     const q=choices.find(([x,y])=>schoolWater(c,x,y)&&Math.hypot(x-P.x,y-P.y)<660);
+     if(q&&onScavenge({x:q[0],y:q[1],source:a.id,angle:aim,ttl:24})===true){
+      a.scavengeAt=elapsed+43;
+     }
+    }
    }
    return true;
   }
@@ -661,7 +671,7 @@ function sharkCorridor(ctx,a,project){
  });
  ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
 }
-function tick(dt,{P,elapsed,onWarn,onHit,onKelp,onOpen}){
+function tick(dt,{P,elapsed,onWarn,onHit,onKelp,onOpen,onScavenge}){
  if(!P||!Number.isFinite(elapsed)||!Number.isFinite(dt)||dt<=0)return;
  if(owner!==P||elapsed<last)reset(P);
  const delta=Math.hypot(P.x-lastX,P.y-lastY);
@@ -718,7 +728,7 @@ function tick(dt,{P,elapsed,onWarn,onHit,onKelp,onOpen}){
     a.tell=Math.max(0,a.tell-dt);
     if(a.tell===0){a.charge=SHARK_CHARGE;a.cool=4.5;a.bit=false;}
    }else if(active&&d<115&&a.cool===0){a.dir=aim;a.tell=SHARK_TELL;onWarn?.(a);}
-   else if(active||!a.offshore||!feedOffshore(a,P,dt,elapsed)){
+   else if(active||!a.offshore||!feedOffshore(a,P,dt,elapsed,onScavenge)){
     move(a,turn(a.dir,active?aim:wander,dt*3.5),active&&d>75?217:active?85:65,dt);
    }
   }else{
@@ -918,7 +928,18 @@ function shoreEntryFoam(ctx,project,P,weather,vw,vh){
  }
  ctx.restore();
 }
-function effects(ctx,{project,vw,vh}){
+function effects(ctx,{project,vw,vh,scraps}){
+ if(owner&&scraps&&owner.y>root.WildCoast?.START-10){
+  for(const f of scraps){
+   if(f.sharkScrap==null||f.amount<=0||Math.hypot(f.x-owner.x,f.y-owner.y)>560)continue;
+   const a=project(f.x,f.y,7);
+   if(!Number.isFinite(a?.x)||!Number.isFinite(a?.y)||a.x<-30||a.x>vw+30||a.y<-30||a.y>vh+30)continue;
+   const wave=((last*1.6+f.sharkScrap)%1+1)%1;
+   ctx.save();ctx.globalAlpha=.82-wave*.5;ctx.strokeStyle="#f1eca2";ctx.lineWidth=2;
+   ctx.beginPath();ctx.ellipse(a.x,a.y,7+wave*13,3+wave*6,0,0,T);ctx.stroke();
+   ctx.fillStyle="#efffc3";ctx.fillRect(a.x-2,a.y-3,4,3);ctx.restore();
+  }
+ }
  const {weather,elapsed}=root.WildSevereWeather?.frameWeather?.(owner)||{};
  shoreEntryFoam(ctx,project,owner,weather,vw,vh);
  buoyEffects(ctx,project,vw,vh);
