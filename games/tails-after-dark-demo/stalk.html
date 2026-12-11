@@ -159,7 +159,7 @@ body[data-field] #clock{display:none}
 <dialog id="shareDialog" aria-labelledby="shareDialogTitle">
  <div class="share-head"><strong id="shareDialogTitle">画像付きでXへ</strong><form method="dialog"><button type="submit">閉じる</button></form></div>
  <img id="sharePreview" alt="プレイ画面と結果を収めたキャプチャ" hidden>
- <label for="shareMessage">投稿文</label><textarea id="shareMessage" rows="2" readonly></textarea>
+ <label for="shareMessage">投稿文</label><textarea id="shareMessage" rows="4" readonly></textarea>
  <div class="choose"><button id="shareNative" type="button" hidden>画像を共有</button><a id="shareSave" hidden>PNGを保存</a><button id="shareCopy" type="button">投稿文をコピー</button><a id="shareCompose" target="_blank" rel="noopener noreferrer" hidden>Xを開いて添付</a></div>
  <p id="shareStatus" role="status"></p>
 </dialog>
@@ -1057,9 +1057,13 @@ function start(number=1,debug=null){
 function resultShareUrl(w){
  if(w.debug||!['won','lost'].includes(w.phase))return '';
  const seconds=Math.floor(Math.max(0,w.seconds||0)),time=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
- const result=w.phase==='won'?'子猫を連れて帰れた！':'怪異の街から帰れなかった…';
- const text='月夜のしっぽ｜'+w.stage.name+'\n'+result+' '+time+'\n#月夜のしっぽ';
- return 'https://x.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent('https://techmew.github.io/games/tails-after-dark-demo/');
+ const won=w.phase==='won',result=won?'子猫を連れて帰れた！':'怪異の街から帰れなかった…';
+ const story=won?'空き缶の音で怪異をそらし、雨の路地で子猫を探す。見つけて終わりじゃない。くわえて帰る途中、ひと鳴きで赤い目がこっちを向く。':
+  '草むらで息をひそめるか、空き缶で怪異を誘って走るか。子猫の声で、帰り道まで追いかけられる。あなたなら連れて帰れる？';
+ const text='月夜のしっぽ｜'+w.stage.name+'\n'+result+' '+time+'\n\n'+story+'\n\n#月夜のしっぽ\n無料体験版（第1・2夜）';
+ // Only the public demo is shared, even when this result comes from the private full game.
+ const demo='https://techmew.github.io/games/tails-after-dark-demo/';
+ return 'https://x.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(demo);
 }
 function sync(){
  if(!world)return;
