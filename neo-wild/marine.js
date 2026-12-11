@@ -11,8 +11,10 @@ const SHARK_TELL=.85,SHARK_CHARGE=.22,SHARK_SPEED=370,SHARK_NOSE=61,SHARK_BITE=2
 const QUIET_RANGE=225,WAKE_RANGE=380,WAKE_HOLD=.9;
 const WHALE_WINDUP=16.05,WHALE_RISE=17,WHALE_LAND=19.2,WHALE_RING=95;
 const whaleRadius=P=>WHALE_RING+(P?.r||16);
-const life={shark:105,whale:290,worm:185,crab:74,eel:58,jelly:52};
-const colors={worm:"#d56e48",crab:"#e18659",eel:"#85dfff",shark:"#f08b73",whale:"#aad9e1",jelly:"#d8a8ff"};
+const OCTOPUS_HOMES=Object.freeze([[5700,7700],[10350,7610]].map(Object.freeze));
+const OCTOPUS_TELL=1.30,OCTOPUS_ARM=188,OCTOPUS_HALF=23,OCTOPUS_OPEN=2.65;
+const life={octopus:94,shark:105,whale:290,worm:185,crab:74,eel:58,jelly:52};
+const colors={octopus:"#df998a",worm:"#d56e48",crab:"#e18659",eel:"#85dfff",shark:"#f08b73",whale:"#aad9e1",jelly:"#d8a8ff"};
 function safe(x,y,r){
  const c=root.WildCoast;if(!c||x<r+25||x>c.WIDTH-r-25||y>c.END-r-25)return false;
  const shark=r===82,foot=shark?31:r,limit=shark?.155:.65;
@@ -40,6 +42,10 @@ function reset(P){
  for(const [i,[x,y]] of [[1610,7530],[3850,7680],[8900,7540],[12030,7850]].entries()){
   if(safe(x,y,48))actors.push({id:40+i,kind:"jelly",x,y,homeX:x,homeY:y,r:48,dir:0,clock:i*1.9,
    hp:life.jelly,cool:0,tell:0,splash:0});
+ }
+ for(const [i,[x,y]] of OCTOPUS_HOMES.entries()){
+  if(safe(x,y,56))actors.push({id:60+i,kind:"octopus",x,y,homeX:x,homeY:y,r:56,dir:i*1.57,clock:i*.6,
+   hp:life.octopus,cool:0,tell:0,splash:0});
  }
  for(let i=0;i<predators.length;i++){
   const [kind,x]=predators[i],a={id:100+i,kind,x,y:0,homeX:x,r:abilities[kind].radius,dir:0,clock:0,hp:life[kind],cool:0,tell:0,splash:0};
@@ -227,6 +233,9 @@ function returnThreats(P,r){
     const d=i*(travel+SHARK_NOSE)/n;
     result.push({x:a.x+dx*d,y:a.y+dy*d,r:SHARK_BITE+r+16});
    }
+  }else if(a.kind==="octopus"&&a.tell>0){
+   const travel=a.armLength||0;
+   for(let i=0;i<=travel;i+=20)result.push({x:a.x+Math.cos(a.dir)*i,y:a.y+Math.sin(a.dir)*i,r:OCTOPUS_HALF+r+12});
   }else if(a.kind==="jelly"&&a.tell>0)result.push({x:a.x,y:a.y,r:jellyRange+r+12});
   else if(abilities[a.kind]&&a.tell>0)result.push({x:a.tx,y:a.ty,r:abilities[a.kind].radius+r+12});
  }
@@ -461,6 +470,80 @@ function fishPoint(a,i){
  const side=(i%3-1)*(8+a.fear*13)+Math.sin(a.time*8+i*1.23)*4;
  return {x:a.x+cp*f-sp*side,y:a.y+sp*f+cp*side};
 }
+// All motion and geometry are derived from one water-bounded attack corridor.
+function octopusLength(a){
+ const c=root.WildCoast,dx=Math.cos(a.dir),dy=Math.sin(a.dir);
+ for(let f=12;f<=OCTOPUS_ARM;f+=8){
+  const x=a.x+dx*f,y=a.y+dy*f;
+  for(const side of [-1,0,1]){
+   const tx=x-dy*OCTOPUS_HALF*side,ty=y+dx*OCTOPUS_HALF*side;
+   if(c.depth(tx,ty)<=.35||c.blocked(tx,ty,3))return Math.max(0,f-8);
+  }
+ }
+ return OCTOPUS_ARM;
+}
+function octopusTick(a,P,dt,elapsed,wet,onWarn,onHit,onOpen){
+ if(a.tell>0){
+  a.tell=Math.max(0,a.tell-dt);
+  if(a.tell<=0){
+   const dx=P.x-a.x,dy=P.y-a.y,c=Math.cos(a.dir),s=Math.sin(a.dir),f=dx*c+dy*s,side=Math.abs(-dx*s+dy*c);
+   const pad=Math.min(17,(P.r||16)*.65),travel=a.armLength=octopusLength(a);
+   const hit=wet()&&!(P.inv>0)&&travel>0&&f>=-pad&&f<=travel+pad&&side<=OCTOPUS_HALF+pad&&clearWater(a,P);
+   a.lash=.32;a.splash=hit?1.6:OCTOPUS_OPEN;a.cool=hit?4.40:OCTOPUS_OPEN+1.20;
+   if(hit)onHit?.(a,19,"octopus");else if(wet()&&Math.hypot(dx,dy)<330)onOpen?.(a);
+  }
+  return;
+ }
+ if(a.splash>0||elapsed<120||a.cool>0||!wet()||Math.hypot(P.x-a.x,P.y-a.y)>167||!clearWater(a,P))return;
+ a.dir=Math.atan2(P.y-a.y,P.x-a.x);
+ a.armLength=octopusLength(a);if(a.armLength<75)return;
+ a.tell=OCTOPUS_TELL;onWarn?.(a);
+}
+function octopusGeometry(a,orb){
+ const active=a.tell>0||a.splash>0;
+ const color=a.tell>0?"#f7b88f":a.splash>0?"#c77f81":"#5b7677";
+ const inner=a.splash>0?"#f0b4a5":a.tell>0?"#eeb999":"#8b9184";
+ orb(a.x,a.y,15,29,25,17,color,a.dir);
+ orb(a.x+Math.cos(a.dir)*12,a.y+Math.sin(a.dir)*12,7,26,19,8,inner,a.dir);
+ const opening=a.splash>0?Math.min(a.splash/.30,1):0;
+ for(let i=0;i<8;i++){
+  const q=i*T/8+a.dir, curl=Math.sin(a.clock*4+i)*.28;
+  for(let j=0;j<3;j++){
+   const rr=24+j*11,u=q+curl*j*.8;
+   const dir=u+(i>3?1:-1)*j*.19,x=a.x+Math.cos(dir)*rr,y=a.y+Math.sin(dir)*rr;
+   orb(x,y,5+opening*Math.sin(i*.8+j*.6)*3,12-j*2,5.8-j*.88,5-j*.7,j===2?inner:color,dir);
+  }
+ }
+ const swing=a.lash||0,span=(a.armLength||0)*Math.min(1,swing/.19);
+ if(swing>0)for(let i=1;i<=9;i++){
+  const f=i/9,d=span*f,curve=Math.sin(f*Math.PI)*12;
+  const x=a.x+Math.cos(a.dir)*d-Math.sin(a.dir)*curve,y=a.y+Math.sin(a.dir)*d+Math.cos(a.dir)*curve;
+  orb(x,y,8+Math.sin(f*Math.PI)*11,span/15+3,10-6*f,8-5*f,i%2?"#e5a292":"#bb706b",a.dir);
+ }
+ if(active)for(const k of [-1,1]){
+  const x=a.x+Math.cos(a.dir)*22-Math.sin(a.dir)*k*10,y=a.y+Math.sin(a.dir)*22+Math.cos(a.dir)*k*10;
+  orb(x,y,19,3.3,3.3,3.3,"#ffe1b2",a.dir);
+ }
+}
+function octopusEffects(ctx,a,project){
+ if(a.tell<=0&&a.splash<=0)return;
+ const c=Math.cos(a.dir),s=Math.sin(a.dir),span=a.armLength||0,w=OCTOPUS_HALF;
+ const pt=(x,y,z=3)=>project(a.x+x*c-y*s,a.y+x*s+y*c,z);
+ ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+ if(a.tell>0&&span>0){
+  const fill=[pt(6,-w),pt(span,-w),pt(span,w),pt(6,w)];
+  ctx.fillStyle="rgba(244,179,150,.26)";ctx.strokeStyle="#ffc8a9";ctx.lineWidth=2.1;
+  ctx.setLineDash([7,5]);ctx.beginPath();fill.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fill();ctx.stroke();ctx.setLineDash([]);
+  const f=1-clamp(a.tell/OCTOPUS_TELL,0,1),k=pt(span*f,0,10);
+  ctx.fillStyle="#fff5cb";ctx.beginPath();ctx.arc(k.x,k.y,3.5,0,T);ctx.fill();
+ }
+ if(a.splash>0){
+  const middle=pt(0,0,14),size=Math.max(5,Math.min(48,Math.abs(pt(55,0).x-middle.x)+25));
+  ctx.strokeStyle="#a9dcd5";ctx.fillStyle="rgba(66,59,91,.42)";ctx.lineWidth=1.8;ctx.globalAlpha=Math.min(.85,a.splash*.9);
+  ctx.beginPath();ctx.ellipse(middle.x,middle.y+9,size,size*.56,0,0,T);ctx.fill();ctx.stroke();
+ }
+ ctx.restore();
+}
 const crabOpening=a=>a.kind==="crab"&&a.splash>.03&&a.splash<=1.23;
 function crabBack(a,P){
  const dx=P.x-a.x,dy=P.y-a.y;
@@ -471,7 +554,7 @@ function strikePlayerTarget(P,t,{facing,reach,arc,damage,lineBlocked=()=>false}=
  if(!c||!P||P.hp<=0||P.y<c.START-30||P.flying||(P.jumpHeight||0)>=22||
     P._ufoAbducting||!Number.isFinite(damage)||damage<1)return null;
  if(owner!==P)reset(P);
- const wet=c.depth(P.x,P.y),isWater=k=>k==="shark"||k==="whale"||k==="eel"||k==="fish"||k==="jelly";
+ const wet=c.depth(P.x,P.y),isWater=k=>k==="shark"||k==="whale"||k==="eel"||k==="fish"||k==="jelly"||k==="octopus";
  let best=null;
  const check=(a,kind,x,y,r)=>{
   const d=Math.hypot(x-P.x,y-P.y);
@@ -489,7 +572,7 @@ function strikePlayerTarget(P,t,{facing,reach,arc,damage,lineBlocked=()=>false}=
  };
  for(const a of actors){
   if(a.hp<=0||a.kind==="worm"&&a.splash<=0||a.kind==="whale"&&a.dive>.68)continue;
-  const o=origin(a),r=a.kind==="whale"?95:a.kind==="shark"?53:a.kind==="worm"?57:a.kind==="crab"?38:33;
+  const o=origin(a),r=a.kind==="whale"?95:a.kind==="shark"?53:a.kind==="worm"?57:a.kind==="crab"?38:a.kind==="octopus"?34:33;
   check(a,a.kind,o.x,o.y,r);
  }
  if(wet>.035)for(const a of schools){
@@ -498,17 +581,19 @@ function strikePlayerTarget(P,t,{facing,reach,arc,damage,lineBlocked=()=>false}=
  }
  if(!best)return null;
  const {a,kind,x,y,theta}=best;
- let killed=false,remaining,max=life[kind]||16;
+ let killed=false,remaining,applied=damage,max=life[kind]||16;
  if(kind==="fish"){
   a.fishHp-=damage;a.fear=1;a.fleeUntil=t+1.25;a.fleeX=P.x;a.fleeY=P.y;
   killed=a.fishHp<=0;remaining=killed?0:a.fishHp;
   if(killed)loseFish(a,t);
  }else{
-  a.hp=Math.max(0,a.hp-(crabBack(a,P)?damage*1.5:damage));remaining=a.hp;killed=a.hp===0;
+  const soak=kind==="octopus"?(a.splash>0?1.60:.34):crabBack(a,P)?1.5:1;
+  applied=kind==="octopus"?Math.max(1,Math.round(damage*soak)):damage*soak;
+  a.hp=Math.max(0,a.hp-applied);remaining=a.hp;killed=a.hp===0;
   a.hitPulse=.27;a.healthDisplay=3.5;
   if(killed){a.reviveAt=t+72;a.tell=0;a.charge=0;a.signal=0;a.hunting=false;a.feedTell=0;a.feedSplash=0;}
  }
- return {kind,x,y,theta,killed,remaining,max};
+ return {kind,x,y,theta,killed,remaining,max,...(kind==="octopus"?{applied}:{})};
 }
 function schoolEffects(ctx,project,vw,vh){
  const c=root.WildCoast;if(!c)return;
@@ -568,7 +653,7 @@ function sharkCorridor(ctx,a,project){
  });
  ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
 }
-function tick(dt,{P,elapsed,onWarn,onHit,onKelp}){
+function tick(dt,{P,elapsed,onWarn,onHit,onKelp,onOpen}){
  if(!P||!Number.isFinite(elapsed)||!Number.isFinite(dt)||dt<=0)return;
  if(owner!==P||elapsed<last)reset(P);
  const delta=Math.hypot(P.x-lastX,P.y-lastY);
@@ -586,16 +671,17 @@ function tick(dt,{P,elapsed,onWarn,onHit,onKelp}){
  for(const a of actors){
   if(a.hp<=0){
    if(elapsed>=(a.reviveAt||Infinity)&&Math.hypot(P.x-a.x,P.y-a.y)>510){
-    a.hp=life[a.kind];a.cool=1;a.tell=0;a.splash=0;a.charge=0;a.signal=0;a.healthDisplay=0;a.hitPulse=0;a.feedCool=0;a.feedTell=0;a.feedSplash=0;a.breachTell=false;
+    a.hp=life[a.kind];a.cool=1;a.tell=0;a.splash=0;a.charge=0;a.signal=0;a.healthDisplay=0;a.hitPulse=0;a.lash=0;a.feedCool=0;a.feedTell=0;a.feedSplash=0;a.breachTell=false;
     if(abilities[a.kind])place(a);else{a.x=a.homeX;a.y=a.homeY;}
    }else continue;
   }
   a.hitPulse=Math.max(0,(a.hitPulse||0)-dt);a.healthDisplay=Math.max(0,(a.healthDisplay||0)-dt);
   if(abilities[a.kind]){shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit);continue;}
   const d=Math.hypot(P.x-a.x,P.y-a.y);
-  if(d>1500){a.tell=0;a.charge=0;a.hunting=false;a.feedTell=0;a.feedSplash=0;continue;}
+  if(d>1500){a.tell=0;a.charge=0;a.lash=0;a.hunting=false;a.feedTell=0;a.feedSplash=0;continue;}
   a.clock+=dt;a.cool=Math.max(0,a.cool-dt);a.splash=Math.max(0,a.splash-dt);
   if(a.kind==="jelly"){jellyTick(a,P,dt,elapsed,wet,onWarn,onHit);continue;}
+  if(a.kind==="octopus"){a.lash=Math.max(0,(a.lash||0)-dt);octopusTick(a,P,dt,elapsed,wet,onWarn,onHit,onOpen);continue;}
   if(a.kind==="shark"){
    const baseline=a.offshore?(wake>0?WAKE_RANGE:QUIET_RANGE):720;
    const reach=root.WildKelpCover?.sense(baseline,kelp)??baseline;
@@ -683,6 +769,7 @@ function shoreGeometry(a,orb,tri){
 }
 function geometry(a,orb,tri){
  if(a.kind==="jelly"){jellyGeometry(a,orb);return;}
+ if(a.kind==="octopus"){octopusGeometry(a,orb);return;}
  if(abilities[a.kind]){shoreGeometry(a,orb,tri);return;}
  const c=Math.cos(a.dir),s=Math.sin(a.dir),z=a.kind==="whale"?7+a.breach*110-a.dive*43:-3,tail=Math.sin(a.clock*(a.kind==="shark"?6:2.6));
  const pt=(x,y,h)=>[a.x+x*c-y*s,a.y+x*s+y*c,z+h];
@@ -702,7 +789,7 @@ function geometry(a,orb,tri){
 }
 function draw2D(ctx,visible){
  each(visible,a=>{
-  if(a.kind==="jelly"||abilities[a.kind]){
+  if(a.kind==="jelly"||a.kind==="octopus"||abilities[a.kind]){
    ctx.save();
    geometry(a,(x,y,z,rx,ry,rz,col,dir)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-z*.38,rx,ry,dir,0,T);ctx.fill();},
     (p,q,r,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(p[0],p[1]-p[2]*.38);ctx.lineTo(q[0],q[1]-q[2]*.38);ctx.lineTo(r[0],r[1]-r[2]*.38);ctx.closePath();ctx.fill();});
@@ -875,6 +962,7 @@ function effects(ctx,{project,vw,vh}){
    }
    return;
   }
+  if(a.kind==="octopus"){octopusEffects(ctx,a,project);return;}
   if(a.kind==="whale")whaleBreachEffects(ctx,a,project);
   const p=project(a.x,a.y,3),q=project(a.x-Math.cos(a.dir)*a.r*.7,a.y-Math.sin(a.dir)*a.r*.7,3);
   ctx.save();ctx.strokeStyle="rgba(205,239,237,.6)";ctx.lineWidth=1.8;
@@ -911,7 +999,7 @@ function drawMap(ctx,X,Y,P){
  wreckGuideMap(ctx,X,Y,P,weather);
  ctx.save();
  for(const a of actors){
-  if(a.hp<=0||a.kind==="worm"&&a.tell<=0&&a.splash<=0)continue;
+  if(a.hp<=0||(a.kind==="worm"||a.kind==="octopus")&&a.tell<=0&&a.splash<=0)continue;
   const o=origin(a);if(Math.hypot(o.x-P.x,o.y-P.y)>850)continue;
   const x=X(o.x),y=Y(o.y);
   if(a.kind==="shark"&&(a.hunting||a.tell>0||a.charge>0)){

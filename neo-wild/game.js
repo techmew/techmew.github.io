@@ -1229,7 +1229,7 @@ function ensureDenCover(){
 
 const DEN_CAP=200, DEN_MAX_LEVEL=3, DEN_COSTS={2:60,3:120};
 const FOOD_BALANCE={meat:{satiety:1.5,healing:.5,stash:1.5},berries:{satiety:.6,healing:.08,stash:.6}};
-function foodName(c){return c?.type==="berries"?"食草":c?.seaCatch==="fish"?"小魚":c?.seaCatch==="crab"?"カニの身":"肉"}
+function foodName(c){return c?.type==="berries"?"食草":c?.seaCatch==="fish"?"小魚":c?.seaCatch==="crab"?"カニの身":c?.seaCatch==="octopus"?"タコの身":"肉"}
 function foodBalance(c){return FOOD_BALANCE[c?.type==="berries"?"berries":"meat"]}
 let denStash=0,denLevel=1,denStores={meat:0,berries:0,legacy:0};
 function normalizeDenStores(raw,legacy=0){
@@ -6306,14 +6306,14 @@ function resolveAttack(aerialContact=null){
   const sea=window.WildMarine?.strikePlayerTarget(P,elapsed,{facing,reach,arc:["beak","tongue","jaw"].includes(motion)?.82:1.16,damage:amount,lineBlocked});
   if(sea){
    const en=window.WildI18n?.locale==="en";
-   const names=en?{fish:"Fish",shark:"Shark",crab:"Giant crab",eel:"Electric moray",jelly:"Giant jellyfish",whale:"Whale",worm:"Sandworm"}:{fish:"小魚",shark:"サメ",crab:"巨大ガニ",eel:"電撃ウツボ",jelly:"巨大クラゲ",whale:"クジラ",worm:"サンドウォーム"};
-   const catchFood=sea.killed&&(sea.kind==="fish"||sea.kind==="crab");
+   const names=en?{fish:"Fish",shark:"Shark",crab:"Giant crab",eel:"Electric moray",jelly:"Giant jellyfish",octopus:"Reef octopus",whale:"Whale",worm:"Sandworm"}:{fish:"小魚",shark:"サメ",crab:"巨大ガニ",eel:"電撃ウツボ",jelly:"巨大クラゲ",octopus:"岩礁ダコ",whale:"クジラ",worm:"サンドウォーム"};
+   const catchFood=sea.killed&&(sea.kind==="fish"||sea.kind==="crab"||sea.kind==="octopus");
    if(catchFood){
     carcasses.push({x:sea.x,y:sea.y,r:sea.kind==="fish"?11:13,type:"meat",seaCatch:sea.kind,
-     amount:sea.kind==="fish"?7:12,ttl:48,phase:sea.theta});
+     amount:sea.kind==="fish"?7:sea.kind==="octopus"?18:12,ttl:48,phase:sea.theta});
    }
    label(sea.x,sea.y-34,names[sea.kind]+(catchFood?(en?" caught · Action to eat":" を捕まえた・○で食べる"):
-    sea.killed?(en?" defeated":" 撃破"):" -"+amount),catchFood?"#c2f5dc":"#ffda93");
+    sea.killed?(en?" defeated":" 撃破"):" -"+(sea.applied??amount)),catchFood?"#c2f5dc":"#ffda93");
    emitCombatFX("hit",P.type,"melee",sea.x,sea.y,sea.theta,sea.killed?1.25:.86,step,16);
    blood(sea.x,sea.y,sea.kind==="worm"?"#dcba86":"#b2e4ed",sea.killed?11:6,90);
    P.lastCombatAt=elapsed;hit=1;
@@ -9742,6 +9742,10 @@ function update(dt){
    }
  }
  window.WildMarine?.tick(dt,{P,elapsed,
+  onOpen:a=>{
+   const en=window.WildI18n?.locale==="en";
+   label(a.x,a.y-46,en?"Octopus exposed!":"岩礁ダコがむき出しに！","#bdeee1");playEffect("evade",{volume:.19});
+  },
   onKelp:(hidden)=>{
    if(!hidden)return;
    const en=window.WildI18n?.locale==="en";label(P.x,P.y-48,en?"Kelp hides your wake. Sharks close by can still see you.":"海藻に隠れた。近くのサメには注意。","#a7e7c4");playEffect("evade",{volume:.13});
@@ -9749,7 +9753,7 @@ function update(dt){
   onWarn:a=>{
    if(Math.hypot(P.x-(a.tx??a.x),P.y-(a.ty??a.y))<145)window.WildSeaRefuge?.hit(P,elapsed);
    const en=window.WildI18n?.locale==="en";
-   const names=en?{shark:"Shark charging!",worm:"Sand is moving!",crab:"Claw strike!",eel:"Electric surge!",jelly:"Jellyfish pulse!"}:{shark:"サメ突進！",worm:"砂が盛り上がる！",crab:"巨大ガニのハサミ！",eel:"ウツボが放電！",jelly:"巨大クラゲが光った！"};
+   const names=en?{shark:"Shark charging!",worm:"Sand is moving!",crab:"Claw strike!",eel:"Electric surge!",jelly:"Jellyfish pulse!",octopus:"Octopus arm incoming!"}:{shark:"サメ突進！",worm:"砂が盛り上がる！",crab:"巨大ガニのハサミ！",eel:"ウツボが放電！",jelly:"巨大クラゲが光った！",octopus:"岩礁ダコの腕が伸びる！"};
    label(a.tx??a.x,(a.ty??a.y)-45,names[a.kind]||"", "#ffb68d");playEffect("warning",{volume:.20});
   },
   onHit:(a,damage,kind)=>{
@@ -9760,9 +9764,11 @@ function update(dt){
    window.WildWreckSalvage?.drop(P,elapsed,(message)=>label(P.x,P.y-60,message,"#ffab82"),window.WildI18n?.locale==="en");
    P.hp=Math.max(0,P.hp-damage);P.inv=Math.max(P.inv||0,1.1);hurtVoice(P,damage);
    P.stun=Math.max(P.stun||0,.35);shake=Math.max(shake,3);
-   const angle=Math.atan2(P.y-a.y,P.x-a.x);move(P,Math.cos(angle)*35,Math.sin(angle)*35);
+   const angle=Math.atan2(P.y-a.y,P.x-a.x);
+   const push=kind==="octopus"?-Math.min(39,Math.max(0,Math.hypot(P.x-a.x,P.y-a.y)-28)):35;
+   move(P,Math.cos(angle)*push,Math.sin(angle)*push);
    const en=window.WildI18n?.locale==="en";
-   const names=en?{shark:"Shark bite",whale:"Whale surge",worm:"Sandworm eruption",crab:"Crab claw",eel:"Moray shock",jelly:"Jellyfish sting"}:{shark:"サメの噛みつき",whale:"クジラの大波",worm:"サンドウォームの飛び出し",crab:"巨大ガニのハサミ",eel:"電撃ウツボの放電",jelly:"巨大クラゲの刺胞"};
+   const names=en?{shark:"Shark bite",whale:"Whale surge",worm:"Sandworm eruption",crab:"Crab claw",eel:"Moray shock",jelly:"Jellyfish sting",octopus:"Octopus grab"}:{shark:"サメの噛みつき",whale:"クジラの大波",worm:"サンドウォームの飛び出し",crab:"巨大ガニのハサミ",eel:"電撃ウツボの放電",jelly:"巨大クラゲの刺胞",octopus:"岩礁ダコの引き寄せ"};
    label(P.x,P.y-36,names[kind]+" -"+damage,"#ffb394");playEffect("impact",{volume:.4});
    if(P.hp<=0)P.deathReason=names[kind];
   }});
@@ -10499,6 +10505,13 @@ function drawItem(c){
    ctx.fillStyle=fur;ctx.beginPath();ctx.ellipse(r*.84,-r*.07,r*.45,r*.38,0,0,TWO);ctx.fill();
    for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(r*.75,side*r*.40,r*.19,c.animalType==="rabbit"?r*.47:r*.24,side*.25,0,TWO);ctx.fill();}
    ctx.strokeStyle="#2b302b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(r*1.02,-r*.21);ctx.lineTo(r*1.16,-r*.19);ctx.stroke();
+  }
+  ctx.restore();
+ }else if(c.type==="meat"&&c.seaCatch==="octopus"){
+  ctx.save();ctx.rotate(c.phase||0);ctx.strokeStyle="#b96266";ctx.lineWidth=6;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-10,2);ctx.bezierCurveTo(-2,-8,9,-10,12,-2);ctx.quadraticCurveTo(14,7,6,7);ctx.stroke();
+  ctx.fillStyle="#ffd0b9";for(const [x,y] of [[-7,0],[-2,-3],[4,-5],[9,-4],[11,1],[10,5]]){
+   ctx.beginPath();ctx.arc(x,y,1.4,0,TWO);ctx.fill();
   }
   ctx.restore();
  }else if(c.type==="meat"&&(c.seaCatch==="fish"||c.seaCatch==="crab")){
