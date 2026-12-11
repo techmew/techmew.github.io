@@ -14,6 +14,13 @@ button{background:#223746;color:var(--txt);border:1px solid #58717d;border-radiu
 #stamina{width:100%;height:7px;accent-color:#a6cd8d}#cloth{min-height:37px;font-size:.85rem;padding:1px 4px}#cloth:disabled{opacity:.55}.tools-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools-row button{min-height:42px;font-size:.85rem;padding:1px 4px}#decoy{color:#ffe4a2}#decoy:disabled{opacity:.56}#coverGuide{font-size:.78rem;color:#bbf7d6;min-height:1.4em;margin:1px 0 4px}
 .board[data-state=paused]::after{content:"一時停止";position:absolute;inset:0;display:grid;place-items:center;color:#f6e8d6;background:#081523aa;font-weight:800;letter-spacing:.16em}.board{position:relative}
 .caption{margin:3px 0;min-height:2.6em}#end .choose{margin-top:8px}#shareResult{display:inline-grid;place-items:center;min-height:44px;padding:5px 10px;border:1px solid #59656d;border-radius:6px;background:#182028;color:#e5e0d6;font-size:.8rem;text-decoration:none}#shareResult:hover{border-color:#b9a586}#shareResult:focus-visible{outline:2px solid #ffe3aa;outline-offset:2px}
+#shareDialog{width:min(93vw,400px);max-height:85dvh;padding:12px;overflow:auto;background:#171d23;color:var(--txt);border:1px solid #665b4a;border-radius:9px}
+#shareDialog::backdrop{background:#05080bb8}#shareDialog .share-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+#shareDialog .share-head strong{font-size:.9rem}#shareDialog img{display:block;width:100%;max-height:36dvh;object-fit:contain;background:#0e111c;image-rendering:pixelated;margin:3px 0 9px}
+#shareDialog label{display:block;font-size:.8rem}#shareDialog textarea{width:100%;margin-top:3px;padding:5px;background:#10151e;color:#e5e0d6;border:1px solid #52616b;border-radius:4px;font:inherit;font-size:.78rem;resize:vertical}
+#shareDialog .choose{gap:6px;align-items:center}#shareDialog button,#shareDialog a{min-height:43px;font-size:.77rem}
+#shareDialog a{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #697173;border-radius:5px;background:#20303a;color:#ece0c8;text-decoration:none}
+#shareStatus{color:#d1c4ab;font-size:.76rem}
 @media(max-width:420px){main{padding:8px 8px 18px}.brand{font-size:10px}.hud{margin:6px 0}.caption{font-size:.86rem}.rightbox{max-width:190px}}
 
 .rightbox{position:relative;gap:5px}#action{width:100%;min-height:70px;display:grid;place-content:center;gap:3px;background:#5d4037;border-color:#ab8369;touch-action:none;user-select:none;padding:6px 5px}#action[data-mode=dash]{background:#985e45}#action[data-mode=can],#action[data-mode=poll]{background:#2f524d;border-color:#90bb9b}#actionLabel{font-size:clamp(15px,4.3vw,18px)}#actionSub{font-size:.72rem;line-height:1.2;color:#ead8c9}#bag{display:flex;justify-content:center;gap:8px;color:#c1d4d5;font-size:.75rem}.gesture-tools{position:absolute;z-index:2;left:0;right:0;bottom:100%;padding:5px;background:#14262fee;border:1px solid #729f91;border-radius:5px;text-align:center;font-size:.73rem;pointer-events:none}.gesture-tools p{margin:0}.gesture-tools div{display:flex;justify-content:space-around;gap:3px}.gesture-tools span{padding:2px;color:#e4e3d9}.gesture-tools span[data-pick=true]{color:#17242b;background:#f1cd83;border-radius:2px}.gesture-tools span[data-disabled=true]{opacity:.45}
@@ -148,7 +155,14 @@ body[data-field] #clock{display:none}
 <p class="caption" id="cap" role="status"></p>
 <div class="choose start-row"><button id="resume2" class="main continue" hidden>続きから</button><button id="start" class="main">第1夜を始める</button>
 <details id="replayMenu" hidden><summary>クリア済みの夜</summary><div id="replayOptions" aria-label="もう一度遊ぶ夜"></div></details></div>
-<div id="acoustic" class="hint" aria-live="off"></div><div id="end" class="block" hidden><h2 id="endTitle"></h2><p id="endDesc"></p><div class="choose"><button id="again" class="main">この面をやり直す</button><button id="next" class="main" hidden>第2夜へ進む</button><a id="shareResult" target="_blank" rel="noopener noreferrer" hidden>Xに結果を投稿</a></div></div>
+<div id="acoustic" class="hint" aria-live="off"></div><div id="end" class="block" hidden><h2 id="endTitle"></h2><p id="endDesc"></p><div class="choose"><button id="again" class="main">この面をやり直す</button><button id="next" class="main" hidden>第2夜へ進む</button><button id="shareResult" type="button" hidden>画像付きでXへ</button></div></div>
+<dialog id="shareDialog" aria-labelledby="shareDialogTitle">
+ <div class="share-head"><strong id="shareDialogTitle">画像付きでXへ</strong><form method="dialog"><button type="submit">閉じる</button></form></div>
+ <img id="sharePreview" alt="プレイ画面と結果を収めたキャプチャ" hidden>
+ <label for="shareMessage">投稿文</label><textarea id="shareMessage" rows="2" readonly></textarea>
+ <div class="choose"><button id="shareNative" type="button" hidden>画像を共有</button><a id="shareSave" hidden>PNGを保存</a><button id="shareCopy" type="button">投稿文をコピー</button><a id="shareCompose" target="_blank" rel="noopener noreferrer" hidden>Xを開いて添付</a></div>
+ <p id="shareStatus" role="status"></p>
+</dialog>
 <div id="poll" class="block" hidden><h2>助っ人投票 <small id="pollCount">0 − 0</small></h2><p>1：別の路地におとりの音　2：7秒だけ消灯</p><div id="pollSim" class="choose"><button id="voteA">模擬票 1</button><button id="voteB">模擬票 2</button></div><button id="close">締め切る</button></div>
 
 <dialog id="soundSettings" aria-label="音と配信の設定"><form method="dialog"><button aria-label="閉じる">閉じる</button></form><div class="mixer"><label>BGM<input data-audio="music" type="range" min="0" max="100" value="42"></label><label>環境音<input data-audio="rain" type="range" min="0" max="100" value="32"></label><label>鳴き声<input data-audio="cat" type="range" min="0" max="100" value="68"></label><label>効果音<input data-audio="sfx" type="range" min="0" max="100" value="52"></label></div><button id="mute" aria-pressed="false">音をミュート</button><p><label><input type="checkbox" id="simMode">模擬投票</label></p><p id="connection" class="hint"></p></dialog>
@@ -655,10 +669,29 @@ function attackVoice(w,e,force=false){
  const event={monster:e,type:e.type,variant,at:w.seconds,pos:[...e.p]};
  w.attackCue=event;return event;
 }
+// Use the actual collision point, not the chapter or the monster's species.
+function captureTerrain(w){
+ const p=block(w.p),wet=q=>G.pass(w.g,...q)&&w.g[G.cell(...q)]==='~';
+ const continuous=q=>{
+  const todo=[q],seen=new Set([G.cell(...q)]);
+  for(let i=0;i<todo.length;i++)for(const [dx,dy] of G.D){
+   const r=[todo[i][0]+dx,todo[i][1]+dy],at=G.cell(...r);
+   if(!seen.has(at)&&wet(r)){
+    seen.add(at);if(seen.size>=4)return true;todo.push(r);
+   }
+  }
+  return false;
+ };
+ // Small isolated puddles aren't a body of water. Stay on dry attacks there too.
+ if(wet(p))return continuous(p)?'water':'dry';
+ // At a real body's visible edge a splash is plausible, but not drowning.
+ const bank=G.D.map(([dx,dy])=>[p[0]+dx,p[1]+dy]).some(q=>wet(q)&&near(w.p,q)<.84&&line(w,w.p,q)&&continuous(q));
+ return bank?'puddle':'dry';
+}
 function lose(w,e){
  const voiced=Number.isFinite(e.cryAt)&&w.seconds-e.cryAt<.59;
  if(!voiced)attackVoice(w,e,true);
- w.phase='caught';w.loss=0;w.by=e.type;w.captureVoice=e.lastCry||0;w.focus='怪異に捕まった。';
+ w.phase='caught';w.loss=0;w.by=e.type;w.captureVoice=e.lastCry||0;w.captureTerrain=captureTerrain(w);w.focus='怪異に捕まった。';
 }
 function update(w,input,dt){
  const h=clamp(dt,0,.035);
@@ -760,7 +793,7 @@ function update(w,input,dt){
  w.awareness=now;w.mood=chase?'chase':'roam';
 }
 function sameTile(a,b){return Math.round(a[0])===Math.round(b[0])&&Math.round(a[1])===Math.round(b[1]);}
-return {create,nextFormation,ENEMY_FORMATIONS,STAGES,JET,jetState,windState,hearingRange,railStatus,railMask,RAIL_GATE,signState,signRoad,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,update,posture,act,tapKind,assist,throwCan,trapNear,gateNear,GATE,LEDGES,hopTarget,possibleCover,tile,line,fits,slide,near,block};
+return {create,nextFormation,ENEMY_FORMATIONS,STAGES,JET,jetState,windState,hearingRange,railStatus,railMask,RAIL_GATE,signState,signRoad,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,update,posture,act,tapKind,assist,throwCan,trapNear,gateNear,GATE,LEDGES,hopTarget,possibleCover,tile,line,fits,slide,near,block};
 })();
 // Each scene has its own staging, cat poses, hit sounds and aftermath.
 const CAPTURE_SCENES=[
@@ -802,6 +835,17 @@ const CAPTURE_SCENES=[
  keys:[[0,20,127,12,141,147,1],[.34,61,111,39,129,121,1],[.53,88,113,48,151,89,1],[.63,104,108,24,155,91,1],[.81,123,118,38,148,102,1],[.91,137,121,1,142,121,0],[1.5,141,132,0,146,138,0]]}
 ];
 const CAPTURE_GROUPS=[[0,1,6,7,8,9],[2,3,10,11,12,13],[4,5,14,15,16,17]],CAPTURE_KEY='tails-demo-capture-deck-v2';
+// Ground-only alternatives for the sludge-bodied creature. Keep the original
+// 18 scenes and their debug indices intact; no water assets in these plans.
+const DRY_CAPTURES=[
+ {id:'dry-grip',label:'石畳を這う腕',end:'割れた石畳の上で、長い腕が路地をふさいだ。',color:'#643944',sfx:'dry-grip',foley:['step2','crack','gulp'],hit:[.36,.66,1.02],
+  keys:[[0,-72,150,5,193,146,1],[.24,-10,146,19,190,145,1],[.36,65,147,38,176,140,1],[.52,96,149,52,159,145,1],[.66,129,156,11,137,151,1],[.85,139,164,26,143,156,1],[1.02,145,177,1,147,168,0],[1.5,147,220,0,147,207,0]]},
+ {id:'dry-fall',label:'がれきの陰から',end:'がれきの裏で真っ赤な目が開き、石が崩れた。',color:'#724b42',sfx:'dry-fall',foley:['crack','grate','crack'],hit:[.23,.57,.94],
+  keys:[[0,151,3,5,116,157,1],[.23,151,35,15,116,157,1],[.45,152,68,45,126,140,1],[.57,153,88,31,138,121,1],[.75,150,89,51,149,115,1],[.94,151,115,2,151,119,0],[1.5,158,147,0,158,155,0]]},
+ {id:'dry-fold',label:'地面を覆う影',end:'乾いた地面が、折り重なった影で見えなくなった。',color:'#64324e',sfx:'dry-fold',foley:['breath','step1','gulp'],hit:[.29,.61,1.06],
+  keys:[[0,282,110,14,94,146,1],[.29,223,113,17,103,141,1],[.48,180,117,35,116,134,1],[.61,157,113,42,138,130,1],[.84,143,118,27,150,134,1],[1.06,139,126,1,151,130,0],[1.5,122,130,0,127,140,0]]}
+];
+const WET_CAPTURE_SFX=new Set(['drown','sludge','surge','vortex','mirror','bubble']);
 let captureDeck=null;
 function nextCapture(kind,raw,rand=Math.random){
  const group=CAPTURE_GROUPS[kind]||CAPTURE_GROUPS[0],prev=raw?.[kind],last=group.includes(prev?.last)?prev.last:-1;
@@ -813,9 +857,35 @@ function nextCapture(kind,raw,rand=Math.random){
  }
  const n=bag.shift(),deck=Array.isArray(raw)?raw.slice(0,3):[];deck[kind]={last:n,bag};return {plan:CAPTURE_SCENES[n],deck};
 }
-function takeCapture(kind){
+function capturePool(kind,terrain){
+ if(kind===1){
+  if(terrain==='dry')return [18,19,20];
+  if(terrain==='puddle')return [3,11,12,13];
+  return CAPTURE_GROUPS[1];
+ }
+ if(kind===0&&terrain!=='water')return [0,6,7,8,9];
+ return CAPTURE_GROUPS[kind]||CAPTURE_GROUPS[0];
+}
+function nextTerrainCapture(kind,terrain,raw,rand=Math.random){
+ const t=terrain==='water'||terrain==='puddle'?terrain:'dry', group=capturePool(kind,t);
+ const deck=Array.isArray(raw)?raw.slice(0,3):[],saved=deck[kind]||{},prev=saved.terrain||{};
+ // Dry/puddle use the same dry bank for kind 0. Kind 2 has no location-specific scenes.
+ const key=kind===2?'all':kind===0&&t!=='water'?'dry':t;
+ const legacyLast=Number.isInteger(saved.last)?saved.last:-1,globalLast=prev.last??legacyLast;
+ const old=prev[key];
+ const bag=Array.isArray(old?.bag)&&old.bag.every(n=>group.includes(n)&&n!==old.last)&&new Set(old.bag).size===old.bag.length?[...old.bag]:[];
+ if(!bag.length||(bag.length===1&&bag[0]===globalLast)){
+  bag.length=0;bag.push(...group);
+  for(let i=bag.length-1;i>0;i--){const j=Math.floor((i+1)*Math.max(0,Math.min(.999999,rand())));[bag[i],bag[j]]=[bag[j],bag[i]];}
+ }
+ if(bag[0]===globalLast&&bag.length>1)[bag[0],bag[1]]=[bag[1],bag[0]];
+ const n=bag.shift(),plan=CAPTURE_SCENES[n]||DRY_CAPTURES[n-CAPTURE_SCENES.length];
+ deck[kind]={...saved,terrain:{...prev,[key]:{last:n,bag},last:n}};
+ return {plan,deck};
+}
+function takeCapture(kind,terrain){
  if(!captureDeck){try{captureDeck=JSON.parse(localStorage.getItem(CAPTURE_KEY)||'null');}catch{}}
- const {plan,deck}=nextCapture(kind,captureDeck);captureDeck=deck;
+ const {plan,deck}=terrain===undefined?nextCapture(kind,captureDeck):nextTerrainCapture(kind,terrain,captureDeck);captureDeck=deck;
  try{localStorage.setItem(CAPTURE_KEY,JSON.stringify(deck));}catch{}
  return plan;
 }
@@ -836,6 +906,88 @@ function presentGame(){display.drawImage(cv,0,0,screen.width,screen.height);}
 window.addEventListener('resize',fitScreen,{passive:true});
 if(typeof ResizeObserver==='function')new ResizeObserver(fitScreen).observe(screen);
 fitScreen();
+/* Share a real rendered frame; never expose the capture or defeat animation. */
+let lastCleanResultFrame=null,preparedResultCapture=null;
+function resetResultCapture(){
+ lastCleanResultFrame=null;
+ if(preparedResultCapture?.objectURL)URL.revokeObjectURL(preparedResultCapture.objectURL);
+ preparedResultCapture=null;
+ const dialog=$('shareDialog');if(dialog.open)dialog.close();
+ for(const id of ['shareNative','shareSave','shareCompose','sharePreview'])$(id).hidden=true;
+ $('shareSave').removeAttribute('href');$('shareCompose').removeAttribute('href');$('sharePreview').removeAttribute('src');
+ $('shareStatus').textContent='';
+}
+function rememberResultFrame(w){
+ if(w!==world||w.debug||w.phase!=='play')return;
+ lastCleanResultFrame={world:w,width:screen.width,height:screen.height};
+}
+function freezeResultFrame(w){
+ if(w.debug||w.shareFrame||lastCleanResultFrame?.world!==w||lastCleanResultFrame.width!==screen.width||lastCleanResultFrame.height!==screen.height)return;
+ const frame=document.createElement('canvas');frame.width=cv.width;frame.height=cv.height;
+ const g=frame.getContext('2d',{alpha:false});if(!g)return;
+ g.imageSmoothingEnabled=false;g.drawImage(screen,0,0,frame.width,frame.height);w.shareFrame=frame;
+}
+function sharePicture(frame,w){
+ const out=document.createElement('canvas'),width=frame.width*3,height=frame.height*3;out.width=width;out.height=height+101;
+ const g=out.getContext('2d',{alpha:false});if(!g)return null;
+ g.imageSmoothingEnabled=false;g.drawImage(frame,0,0,width,height);
+ g.fillStyle='#111923';g.fillRect(0,height,width,101);
+ g.fillStyle='#b19270';g.fillRect(0,height,width,3);
+ g.font='600 23px system-ui, sans-serif';g.fillStyle='#c6a987';g.fillText('月夜のしっぽ',25,height+33,width-50);
+ g.font='750 25px system-ui, sans-serif';g.fillStyle='#f0e6d6';g.fillText(w.stage.name,25,height+73,width-221);
+ const seconds=Math.floor(Math.max(0,w.seconds||0)),time=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ g.textAlign='right';g.fillStyle=w.phase==='won'?'#bcdfcb':'#eeb4a5';
+ g.fillText((w.phase==='won'?'救出成功':'救出失敗')+'  '+time,width-25,height+73,171);
+ return out;
+}
+function resultIntentText(intent){
+ const query=new URL(intent).searchParams,copy=query.get('text')||'',link=query.get('url');
+ return copy+(link?'\n'+link:'');
+}
+function canShareResultFile(shareApi,file,text){
+ try{return typeof shareApi?.share==='function'&&typeof shareApi.canShare==='function'&&shareApi.canShare({files:[file],text});}catch{return false;}
+}
+function prepareResultCapture(w){
+ const intent=resultShareUrl(w);$('shareResult').hidden=!intent;
+ if(!intent)return;
+ freezeResultFrame(w);
+ const data={world:w,intent,text:resultIntentText(intent),file:null,objectURL:null,saved:false};
+ preparedResultCapture=data;
+ $('shareMessage').value=data.text;
+ $('shareStatus').textContent='キャプチャを準備中…';
+ const out=w.shareFrame&&sharePicture(w.shareFrame,w);
+ if(!out){$('shareStatus').textContent='画像を準備できなかったため、X投稿は開けません。';return;}
+ try{out.toBlob(blob=>{
+  if(preparedResultCapture!==data)return;
+  if(!blob){$('shareStatus').textContent='PNGを作れなかったため、X投稿は開けません。';return;}
+  const name='tsukiyo-night-'+String(w.number).padStart(2,'0')+(w.phase==='won'?'-clear':'-retry')+'.png';
+  try{data.file=new File([blob],name,{type:'image/png'});}catch{}
+  data.objectURL=URL.createObjectURL(blob);
+  const save=$('shareSave'),preview=$('sharePreview');
+  save.href=data.objectURL;save.download=name;save.hidden=false;
+  preview.src=data.objectURL;preview.hidden=false;
+  $('shareNative').hidden=!data.file||!canShareResultFile(navigator,data.file,data.text);
+  $('shareStatus').textContent=$('shareNative').hidden?'PNGを保存してから、Xで画像を添付してください。':'共有先にXがなければ、PNGを保存してからXで添付できます。';
+ },'image/png');}catch{$('shareStatus').textContent='画像を準備できなかったため、X投稿は開けません。';}
+}
+$('shareResult').onclick=()=>{if(preparedResultCapture&&typeof $('shareDialog').showModal==='function')$('shareDialog').showModal();};
+$('shareNative').onclick=async()=>{
+ const data=preparedResultCapture;if(!data?.file||!canShareResultFile(navigator,data.file,data.text))return;
+ try{await navigator.share({files:[data.file],text:data.text});if(preparedResultCapture===data)$('shareStatus').textContent='共有先で画像と投稿文を確認してから投稿してください。';}
+ catch(err){if(preparedResultCapture===data&&err?.name!=='AbortError')$('shareStatus').textContent='この端末では直接共有できません。PNGを保存してXで添付してください。';}
+};
+$('shareSave').onclick=()=>{
+ const data=preparedResultCapture;if(!data?.objectURL)return;
+ data.saved=true;
+ const compose=$('shareCompose');compose.href=data.intent;compose.hidden=false;
+ $('shareStatus').textContent='Xを開いたら、保存したPNGを画像ボタンから添付してください。';
+};
+$('shareCompose').onclick=e=>{if(!preparedResultCapture?.saved)e.preventDefault();};
+$('shareCopy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('shareMessage').value);$('shareStatus').textContent='投稿文をコピーしました。画像も添付して投稿してください。';}
+ catch{$('shareMessage').focus();$('shareMessage').select();$('shareStatus').textContent='選択した投稿文をコピーしてください。';}
+};
+
 const lowered=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* One physical action button. Gesture type locks until the finger/key is released. */
 const ActionGesture=Object.freeze({
@@ -898,6 +1050,7 @@ function start(number=1,debug=null){
   }
  }
  navX=navY=null;paused=false;pol=null;priorHUD='';phase='play';$('board').dataset.state='play';$('board').dataset.formation=String(formation);delete $('board').dataset.captureVariant;
+ if(typeof resetResultCapture==='function')resetResultCapture();
  $('shareResult').hidden=true;
  $('poll').hidden=true;$('end').hidden=true;$('defeat').hidden=true;$('controls').hidden=false;$('start').hidden=true;$('resume2').hidden=true;$('replayMenu').hidden=true;$('pause').hidden=false;pauseIcon(false);$('chapter').textContent=world.stage.name;$('seed').textContent=world.stage.place+(debug?' ／ DEBUG・記録なし':' ／ 固定ステージ');startAudio();sync();$('board').focus({preventScroll:true});
 }
@@ -954,9 +1107,7 @@ function sync(){
   if(!lost&&!w.debug){try{const {unlocked,cleared}=chapterProgress();localStorage.setItem(clearedKey,String(Math.max(cleared,w.number)));localStorage.setItem(unlockKey,String(Math.max(unlocked,Math.min(F.STAGES.length,w.number+1))));}catch{}}
   $('endTitle').textContent=w.phase==='lost'?'夜に呑まれた。':'子猫を連れて帰った。';
   $('endDesc').textContent=lost?((!$('soft').checked&&!lowered&&w.captureVariant?.end)||(w.lostByJet?'火柱が消えてから渡ろう。':'怪異に捕まった。')):('第'+w.number+'夜クリア。'+(advance?'次は '+F.STAGES[w.number].place+'。':'体験版クリア。子猫を2匹とも連れ帰った。'))+' · '+$('clock').textContent;
-  const share=$('shareResult'),shareURL=resultShareUrl(w);
-  share.hidden=!shareURL;
-  if(shareURL)share.href=shareURL;else share.removeAttribute?.('href');
+  if(typeof prepareResultCapture==='function')prepareResultCapture(w);
   playFX(w.phase==='lost'?'lose':'home');if(w.phase==='won')meow(.7);
  }
 }
@@ -981,7 +1132,7 @@ function handleState(dt){
  const soundCaption=shout?world.cryCaption.name+'　怪異が飛びかかる！':heard?(world.hidden||F.inGrass(world)?'物陰で聞こえる：':'')+['爪が擦れる音','水をかき分ける音','硬い足音'][heard.type]+' · '+(Math.abs(heard.p[0]-world.p[0])<1.2?'近く':heard.p[0]<world.p[0]?'左':'右'):'';
  if(caption.textContent!==soundCaption)caption.textContent=soundCaption;
  caption.dataset.near=String(shout||!!heard&&F.near(world.p,heard.p)<3.4);
- if(before==='play'&&world.phase==='caught')beginCapture(world,world.debug?nextCapture(world.by,null).plan:takeCapture(world.by));
+ if(before==='play'&&world.phase==='caught')beginCapture(world,world.debug?nextTerrainCapture(world.by,world.captureTerrain,null).plan:takeCapture(world.by,world.captureTerrain));
  if(pol&&!world.hidden){pol=null;$('poll').hidden=true;}sync();
 }
 function inputStick(e){
@@ -1044,6 +1195,7 @@ $('soundMenu').onclick=()=>{resumeAfterSettings=world?.phase==='play'&&!paused;i
 $('soundSettings').onclose=()=>{if(resumeAfterSettings&&paused&&world?.phase==='play'&&!document.hidden)togglePause();resumeAfterSettings=false;};
 $('start').onclick=()=>start(1);$('again').onclick=()=>{if(world?.phase==='lost'||world?.phase==='won')start(world.number,world.debug);};$('next').onclick=()=>{if(world?.phase==='won'&&world.number<F.STAGES.length)start(world.number+1,world.debug?{...world.debug,point:'start'}:null);};$('resume2').onclick=()=>{const p=chapterProgress();if(p.cleared)start(p.unlocked);};
 function beginCapture(w,plan){
+ if(typeof freezeResultFrame==='function')freezeResultFrame(w);
  w.captureVariant=plan;$('board').dataset.captureVariant=plan.id;playFX('bite');release();$('board').dataset.state='caught';
 }
 const debugEnabled=false;
@@ -1312,9 +1464,9 @@ function playFX(k){
    return;
   }
   if(fieldBuffers.crack&&fieldBuffers.squelch&&fieldBuffers.gulp&&fieldBuffers.water){
-   const submerged=['drown','sludge','surge','vortex','mirror','bubble'].includes(p.sfx);
+   const submerged=WET_CAPTURE_SFX.has(p.sfx);
    const hard=['shutter','grate','wire','pincer','pendulum'].includes(p.sfx);
-   const keys=submerged?['water','squelch','gulp']:hard?['grate','crack','squelch']:['breath','crack','gulp'];
+   const keys=p.foley||(submerged?['water','squelch','gulp']:hard?['grate','crack','squelch']:['breath','crack','gulp']);
    const stageTone={drag:.81,sludge:.90,toss:1.13,shadow:1.08,shutter:.83,vortex:.81,wire:1.18,neck:1.09,pincer:.91,twins:1.14}[p.sfx]||1;
    p.hit.forEach((offset,i)=>fieldSample(keys[i%3],{at:t+offset,power:i===1?.76:.57,rate:stageTone*(1+i*.09),pan:p.sfx==='drag'?-.25+i*.19:p.sfx==='shadow'?.32:0,cut:submerged?1680:0}));
    return;
@@ -1337,9 +1489,12 @@ function playFX(k){
    pendulum:[[1790,208,.34,.13],[815,124,.26,.21],[390,57,.23,.17]],
    pincer:[[1830,162,.15,.14],[2117,101,.16,.22],[554,51,.32,.20]],
    neck:[[1170,166,.18,.18],[2160,141,.25,.20],[525,72,.32,.16]],
-   twins:[[560,82,.20,.15],[1860,129,.15,.20],[920,59,.27,.21]]
+   twins:[[560,82,.20,.15],[1860,129,.15,.20],[920,59,.27,.21]],
+   'dry-grip':[[1540,92,.15,.14],[1940,80,.15,.18],[770,61,.22,.19]],
+   'dry-fall':[[2280,142,.17,.19],[1450,95,.21,.22],[1180,58,.27,.14]],
+   'dry-fold':[[1140,154,.18,.13],[560,79,.24,.14],[720,66,.27,.18]]
   };
-  const wet=['drown','sludge','surge','vortex','mirror','bubble'].includes(p.sfx);
+  const wet=WET_CAPTURE_SFX.has(p.sfx);
   grit(t+.06,.31,wet?.18:.13,wet?330:1360,bus.sfx,-.18,wet?.8:2.1,.032);
   p.hit.forEach((at,i)=>{const [band,note,duration,amp]=mixes[p.sfx][i],pan=p.sfx==='drag'?-.10+.26*i:p.sfx==='shadow'?.36:0;grit(t+at,duration,amp,band,bus.sfx,pan,wet?1.5:2.8,.008);tone(note,t+at,duration+.06,amp*.88,bus.sfx,'triangle',pan,Math.max(33,note*.42));});
   return;
@@ -1654,6 +1809,25 @@ function captureNew(p,plan,k,w){
   R('#443643',185,18,101,53);R('#7a5b63',184,66,102,4);
   capLine(270,37,239,88,'#57313e',9);capLine(239,88,p.x+4,p.y,'#70404e',9);capLine(236,83,p.x+5,p.y-3,'#976477',3);
   prey();face(p.x,p.y,p.gap,true,.74);
+ }else if(id==='dry-grip'){
+  for(let i=0;i<9;i++){
+   const rib=Math.max(0,Math.min(1,t*2.8-i*.11)),x=p.x-12-i*12,y=149-i%3*4;
+   if(rib)capLine(x-85*rib,y+16,x,y,'#65414b',4);
+  }
+  prey();face(p.x,p.y,p.gap,true,1.15);
+ }else if(id==='dry-fall'){
+  for(let i=0;i<18;i++){
+   const y=Math.min(160,14+i*3+t*t*(105+i%5*25));
+   R(i%3?'#665052':'#94726a',83+i*7,y,4+i%4,2+i%4);
+  }
+  prey();face(p.x,p.y,p.gap,false,1.09);
+  for(let i=0;i<9;i++)R('#533b47',104+i*11,169+i%2*3,4+i%3,4);
+ }else if(id==='dry-fold'){
+  for(let i=0;i<8;i++){
+   const x=p.x+12+i*9,y=116+i%3*9;
+   capLine(Math.min(285,x+39),174,x,y,i%2?'#634052':'#371f35',5);
+  }
+  prey();face(p.x,p.y,p.gap,true,.88);
  }else if(id==='twins'){
   const delay=t>.16?18:54,gap2=t>.68?p.gap*.80:Math.max(7,p.gap-18);
   if(t>.16)face(286-p.x+Math.max(0,delay-t*26),p.y-21,gap2,true,.72);
@@ -1663,7 +1837,7 @@ function captureNew(p,plan,k,w){
 function drawCapture(s){
  const plan=s.captureVariant||CAPTURE_SCENES[0],p=captureFrame(s.loss,plan),k=s.by||0,w=cv.width,h=cv.height;
  if($('soft').checked||lowered){c.globalAlpha=Math.min(1,.44+s.loss*.63);R('#090d17',0,0,w,h);c.globalAlpha=1;return;}
- const wet=k===1;
+ const wet=WET_CAPTURE_SFX.has(plan.sfx);
  R(wet?'#101925':'#11101b',0,0,w,h);R(wet?'#1c2c39':'#231924',0,138,w,82);
  for(let i=0;i<16;i++)R(plan.color,i*53%w,169+i*11%49,10+i%19,1);
  if(plan.id==='snap'){
@@ -1980,7 +2154,7 @@ function draw(now){
  }
  if(s.phase==='caught')drawCapture(s);
  if(pol&&now>=pol.stop)finishPoll();
- presentGame();soundTick();requestAnimationFrame(draw);
+ presentGame();rememberResultFrame(s);soundTick();requestAnimationFrame(draw);
 }
 const isLocal=location.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 if(!debugEnabled&&isLocal&&new URLSearchParams(location.search).get('obs')==='1'){
