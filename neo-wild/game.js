@@ -8895,8 +8895,9 @@ function update(dt){
  });
  window.WildReturnSurf?.tick(P,elapsed,dt,{
   move,lineBlocked,en:window.WildI18n?.locale==="en",disabled:debugTutorialSession||!!window.WildDebugSandbox?.active,
-  notice:(msg,k)=>{label(P.x,P.y-76,msg,k==="gather"?"#ffdf9d":"#c3fff0");
-   playEffect(k==="gather"?"warning":k==="ride"?"evade":"advance",{volume:k==="land"?.25:.14});},
+  notice:(msg,k)=>{const warn=k==="gather"||k==="wash";label(P.x,P.y-(k==="fork"?103:76),msg,warn?"#ffdf9d":"#c3fff0");
+   if(k!=="fork")playEffect(warn?"warning":k==="ride"?"evade":"advance",{volume:k==="land"||k==="dune"?.25:.14});},
+  onLanding:()=>{P.sp=Math.min(P.maxSp||100,P.sp+18);},
   reward:()=>{const xp=P.xp,sp=P.sp;P.xp+=32;P.sp=Math.min(P.maxSp||100,P.sp+26);
    if(saveAuto()!==true){P.xp=xp;P.sp=sp;return false;}return true;}
  });

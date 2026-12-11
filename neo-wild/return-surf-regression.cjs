@@ -23,7 +23,7 @@ for(let yr=0;yr<=100;yr+=5){
   for(let i=0;i<400&&d(g)>R.NEAR;i++)g.step(.02,speed);
   g.step(.02);
   A.ok(d(g)<=R.NEAR&&d(g)>R.NEAR-8);A.ok(g.push>=180);A.equal(g.hits,1);
-  A.deepEqual(g.notes.map(x=>x[0]),["gather","ride","land"]);A.equal(g.p.hp,71);A.equal(R.snapshot().cleared,true);
+  A.deepEqual(g.notes.map(x=>x[0]),type==="carp"?["gather","ride","land"]:["gather","ride","land","fork"]);A.equal(g.p.hp,71);A.equal(R.snapshot().cleared,true);
   // Lateral return lane always remains traversable with no forced drift.
   const h=rig(type,132.6,R.HALF+65);for(let i=0;i<23;i++){
    const x=h.p.x,y=C.shore(x)+R.FAR-i*25;
