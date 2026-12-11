@@ -3,15 +3,25 @@
 const ROAD_X=10080, SHORE_ENTRY=6200;
 const REFUGE=Object.freeze({x:ROAD_X,y:5750});
 const DIVERSION=Object.freeze({x:9950,y:6125}); // dry land west of the warehouses
+const WRACK=Object.freeze([{x:9730,y:6300},{x:9940,y:6220}]);
+const DRIFT=Object.freeze({x:9970,y:6080,rx:130,ry:69});
+const SALVAGE_TIME=53;
 const WARN=5.4, EYE=13, RETURN=17, END=29, PI=Math.PI;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const range=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
 const storm=w=>w==="THUNDER"||w==="WIND";
 const marine=f=>f?.state?.()?.kind==="tsunami";
 const actor=p=>p?.hp>0&&!p.flying&&p.type!=="carp"&&!p._ufoAbducting&&!p._ufoAbducted&&!p.spirit?.anchor&&!root.WildTornado?.captured(p);
-let current=null,known=false,owner=null,attemptKey=-1,lastTime=-Infinity;
-function restore(s){known=s?.known===true;owner=null;current=null;attemptKey=-1;lastTime=-Infinity;}
-const snapshot=()=>({known});
+let current=null,known=false,recovered=false,recovery=null,owner=null,attemptKey=-1,lastTime=-Infinity;
+function restore(s){known=s?.known===true;recovered=s?.recovered===true;owner=null;current=null;recovery=null;attemptKey=-1;lastTime=-Infinity;}
+const snapshot=()=>({known,recovered});
+const driftField=p=>((p.x-DRIFT.x)/DRIFT.rx)**2+((p.y-DRIFT.y)/DRIFT.ry)**2<1;
+function recoveryState(elapsed){return recovery&&elapsed>=recovery.at&&elapsed-recovery.at<SALVAGE_TIME?recovery:null;}
+function recoverySpeed(p,elapsed){
+ const r=recoveryState(elapsed);
+ if(!r||p!==owner||!actor(p)||(p.jumpHeight||0)>22||(p.groundZ||0)>=24)return 1;
+ return (r.carried?.81:1)*(driftField(p)?.66:1);
+}
 function sheltered(p,api={}){
  return !!p&&(!!api.insideShelter?.(p)||(p.groundZ||0)>=29||
   Math.abs(p.x-REFUGE.x)<92&&Math.abs(p.y-REFUGE.y)<87);
@@ -64,16 +74,40 @@ const WORDS=Object.freeze({
  front:["高潮が上がる。流される前に高台へ","Storm surge rising. Move uphill before the water reaches you"],
  eye:["台風の目。風が弱い今のうちに進もう","In the eye: use this lull to climb"],
  back:["逆向きの暴風！ 海側へ戻らない","Wind reverses. Stay clear of the coast"],
+ wrack:["波が引いた。青い浮きの先に漂着物","The surge has ebbed. Follow the blue floats to salvage"],
+ haul:["漂着物を回収。高台へ運ぼう","Salvage recovered. Carry it back uphill"],
+ delivered:["漂着物を高台へ運んだ！","Storm salvage brought to safety"],
+ lost:["回収時間終了。次の台風を待とう","Salvage window closed. Try after the next storm"],
+ blocked:["また水が増えた。回収は打ち切り","Water is rising again. Salvage aborted"],
  hit:["飛ばされた漂流物でスタミナ低下","Windblown debris drained stamina"],
  finish:["高台への避難に成功","Typhoon refuge reached"]
 });
 function tick(p,elapsed,dt,api={}){
  if(!Number.isFinite(elapsed)||!Number.isFinite(dt)||dt<=0)return;
- if(p!==owner||elapsed<lastTime||elapsed-lastTime>2){owner=p;current=null;attemptKey=-1;}
+ if(p!==owner||elapsed<lastTime||elapsed-lastTime>2){owner=p;current=null;recovery=null;attemptKey=-1;}
  lastTime=elapsed;
  const coast=root.WildCoast, ds=root.WildDisaster;
- if(!coast||!actor(p)||api.disabled||marine(root.WildCatastrophe)||Math.abs(p.x-ROAD_X)>940||p.y<5500){current=null;return;}
  const say=k=>api.notice?.(WORDS[k][api.en?1:0],k);
+ if(!coast||!actor(p)||api.disabled||marine(root.WildCatastrophe)||Math.abs(p.x-ROAD_X)>940||p.y<5500){
+  if(recovery&&marine(root.WildCatastrophe)&&actor(p)&&!api.disabled)say("blocked");
+  current=null;recovery=null;return;
+ }
+ if(recovery){
+  if(!recoveryState(elapsed)){recovery=null;say("lost");return;}
+  const r=recovery,target=r.carried?REFUGE:r.target;
+  if(ds?.floodDepth?.(p.x,p.y,elapsed/120)>.16||ds?.floodDepth?.(r.target.x,r.target.y,elapsed/120)>.16){
+   recovery=null;say("blocked");return;
+  }
+  if(range(p,target)<(r.carried?76:43)&&coast.depth(p.x,p.y)===0&&(p.jumpHeight||0)<30&&!api.lineBlocked?.(p,target)){
+   if(!r.carried){r.carried=true;say("haul");}
+   else if(!recovered){
+    recovered=true;
+    if(api.recover?.()!==true){recovered=false;return;}
+    recovery=null;say("delivered");
+   }else recovery=null;
+  }
+  return;
+ }
  const slot=Math.floor(elapsed/85);
  if(!current){
   if(!storm(api.weather)||elapsed<120||slot===attemptKey||p.y<SHORE_ENTRY||
@@ -83,7 +117,14 @@ function tick(p,elapsed,dt,api={}){
   say("warning");return;
  }
  const s=state(elapsed);
- if(!s){current=null;return;}
+ if(!s){
+  const targets=[WRACK[Math.abs(attemptKey)%2],WRACK[1-Math.abs(attemptKey)%2]];
+  const target=targets.find(q=>coast.depth(q.x,q.y)===0&&!api.blocked?.(q)&&!(ds?.floodDepth?.(q.x,q.y,elapsed/120)>.12));
+  const eligible=current.cleared&&!recovered&&elapsed-current.at<=END+.25&&target;
+  current=null;
+  if(eligible){recovery={at:elapsed,carried:false,target};say("wrack");}
+  return;
+ }
  if(current.phase!==s.id){current.phase=s.id;if(!current.cleared)say(s.id);}
  const refuge=sheltered(p,api),eligibleRefuge=range(p,REFUGE)<105&&!coast.depth(p.x,p.y)&&!api.lineBlocked?.(p,REFUGE);
  const seconds=Math.min(dt,.035);
@@ -144,6 +185,42 @@ function draw(ctx,p,{project,width,height,elapsed,en=false}){
    ctx.save();ctx.translate(q.x,q.y);ctx.rotate(elapsed*7.3+i);ctx.fillStyle=i===1?"#ddd599":"#a17e60";ctx.fillRect(-7,-3,14,6);ctx.strokeStyle="#5b4d48";ctx.strokeRect(-7,-3,14,6);ctx.restore();
   }
  }
+ const r=recoveryState(elapsed);
+ if(r){
+  const d=DRIFT;
+  // Stylized wet debris, only drawn where the actual friction test applies.
+  if(range(p,d)<770)for(let i=0;i<11;i++){
+   const x=d.x+(i*83%195)-97,y=d.y+(i*31%75)-37;
+   if(!driftField({x,y}))continue;
+   const a=project(x-10,y,2),b=project(x+12,y+5,2);
+   trace([a,b],"rgba(86,131,142,.70)",3.1);
+   trace([a,b],"rgba(174,159,110,.75)",1.25);
+  }
+  for(const f of [.25,.48,.72]){
+   const x=REFUGE.x+(r.target.x-REFUGE.x)*f,y=REFUGE.y+(r.target.y-REFUGE.y)*f;
+   if(range(p,{x,y})>580)continue;
+   const m=project(x,y,7);if(!within(m))continue;
+   ctx.strokeStyle="#203448";ctx.lineWidth=2;ctx.fillStyle=r.carried?"#e9cc88":"#91eaff";
+   ctx.beginPath();ctx.arc(m.x,m.y,4,0,PI*2);ctx.fill();ctx.stroke();
+  }
+  const target=r.carried?REFUGE:r.target,q=project(target.x,target.y,13),center=project(p.x,p.y,21);
+  if(r.carried&&within(center)){
+   ctx.fillStyle="#d2b583";ctx.strokeStyle="#332d2d";ctx.lineWidth=2;
+   ctx.fillRect(center.x+6,center.y-9,14,9);ctx.strokeRect(center.x+6,center.y-9,14,9);
+  }
+  if(!r.carried&&within(q)){
+   ctx.fillStyle="#d2b583";ctx.strokeStyle="#203448";ctx.lineWidth=2.5;
+   ctx.fillRect(q.x-12,q.y-3,24,12);ctx.strokeRect(q.x-12,q.y-3,24,12);
+   trace([{x:q.x-9,y:q.y},{x:q.x+9,y:q.y+7}],"#d9e5d3",2.4);
+  }
+  const labelAt=within(q)?q:within(center)?{x:Math.max(52,Math.min(width-52,center.x+Math.sign(target.x-p.x)*63)),y:Math.max(55,Math.min(height-15,center.y+Math.sign(target.y-p.y)*40))}:null;
+  if(labelAt){
+   const label=(r.carried?(en?"Return uphill":"高台へ運ぶ"):(en?"Storm salvage":"漂着物を拾う"))+" · "+Math.ceil(SALVAGE_TIME-(elapsed-r.at))+"s";
+   ctx.fillStyle="#c8f1f5";ctx.strokeStyle="#233448";ctx.lineWidth=3;ctx.textAlign="center";ctx.font="700 12px sans-serif";
+   ctx.strokeText(label,labelAt.x,labelAt.y-17,160);ctx.fillText(label,labelAt.x,labelAt.y-17,160);
+  }
+  ctx.restore();return;
+ }
  const route=guide(p),m=project(route.x,route.y,13);
  if(within(m)&&range(route,p)<630){
   const label=s?(s.id==="warning"?(en?"Typhoon warning · uphill":"台風の予兆・高台へ"):route===REFUGE?(en?"High-ground refuge":"高台の避難地点"):(en?"Mountain road":"高台へ続く山道")):(en?"Mountain road · coast refuge":"山道・海岸の避難地点");
@@ -155,10 +232,16 @@ function draw(ctx,p,{project,width,height,elapsed,en=false}){
 }
 function map(ctx,X,Y,p,elapsed,span=1800){
  if(!p||Math.abs(p.x-ROAD_X)>span||Math.abs(p.y-REFUGE.y)>span)return;
- const s=state(elapsed);if(!s)return;
+ const s=state(elapsed),r=recoveryState(elapsed);if(!s&&!r)return;
+ if(r){
+  const q=r.carried?REFUGE:r.target;
+  ctx.save();ctx.strokeStyle=r.carried?"#e9cc88":"#8feaf8";ctx.lineWidth=1.7;
+  ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(X(p.x),Y(p.y));ctx.lineTo(X(q.x),Y(q.y));ctx.stroke();
+  ctx.setLineDash([]);ctx.beginPath();ctx.arc(X(q.x),Y(q.y),4.5,0,PI*2);ctx.stroke();ctx.restore();return;
+ }
  const q=guide(p);ctx.save();
  ctx.strokeStyle="#a3e7f0";ctx.lineWidth=1.8;ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(X(ROAD_X),Y(SHORE_ENTRY));ctx.lineTo(X(q.x),Y(q.y));ctx.lineTo(X(REFUGE.x),Y(REFUGE.y));ctx.stroke();ctx.setLineDash([]);
  ctx.beginPath();ctx.arc(X(REFUGE.x),Y(REFUGE.y),5,0,PI*2);ctx.stroke();ctx.restore();
 }
-root.WildCoastalTyphoon=Object.freeze({tick,state,phase,surge,pressure,multiplier,frontAt,debrisAt,sheltered,coversGust,restore,snapshot,draw,map,REFUGE,DIVERSION,ROAD_X,SHORE_ENTRY,WARN,EYE,RETURN,END});
+root.WildCoastalTyphoon=Object.freeze({tick,state,phase,surge,pressure,multiplier,frontAt,debrisAt,sheltered,coversGust,restore,snapshot,draw,map,recoveryState,recoverySpeed,WRACK,DRIFT,SALVAGE_TIME,REFUGE,DIVERSION,ROAD_X,SHORE_ENTRY,WARN,EYE,RETURN,END});
 })(typeof window!=="undefined"?window:globalThis);

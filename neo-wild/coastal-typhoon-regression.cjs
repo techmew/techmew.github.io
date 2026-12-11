@@ -52,5 +52,5 @@ T.draw(ctx,draw.p,view);a.ok(track.includes("fill")&&track.includes("s"));a.ok(t
 T.map(ctx,x=>x/80,y=>y/80,draw.p,draw.time);a.ok(track.length>3);
 const src=fs.readFileSync(__dirname+"/game.js","utf8"),index=fs.readFileSync(__dirname+"/index.html","utf8");
 for(const call of ["WildCoastalTyphoon?.tick(", "WildCoastalTyphoon?.restore(snapshot.coastalTyphoon)", "WildCoastalTyphoon?.multiplier(P,elapsed)", "WildCoastalTyphoon?.draw(ctx", "WildCoastalTyphoon?.map(mc","WildCoastalTyphoon?.map(bm"])a.ok(src.includes(call),call);
-a.match(index,/coastal-typhoon\.js\?rev=coastal-typhoon1/);
+a.match(index,/coastal-typhoon\.js\?rev=storm-salvage1/);
 console.log("PASS: 21 coastal eras, two physically open approach routes, warning + real push/surge/eye/reversal, one-time authenticated save rewards, sheltered escape, stamina hit + cooldown, tsunami/flood guards and bounded shared overlays");
