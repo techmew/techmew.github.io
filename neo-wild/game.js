@@ -9710,6 +9710,10 @@ function update(dt){
    }
  }
  window.WildMarine?.tick(dt,{P,elapsed,
+  onKelp:(hidden)=>{
+   if(!hidden)return;
+   const en=window.WildI18n?.locale==="en";label(P.x,P.y-48,en?"Kelp hides your wake. Sharks close by can still see you.":"海藻に隠れた。近くのサメには注意。","#a7e7c4");playEffect("evade",{volume:.13});
+  },
   onWarn:a=>{
    if(Math.hypot(P.x-(a.tx??a.x),P.y-(a.ty??a.y))<145)window.WildSeaRefuge?.hit(P,elapsed);
    const en=window.WildI18n?.locale==="en";
@@ -9959,6 +9963,7 @@ function drawWorldMap(){
  window.WildTideLine?.drawMap(bm,X,Y,P,elapsed);
  window.WildTidePassage?.drawMap(bm,X,Y,P);
  window.WildSeaRefuge?.map(bm,X,Y,P);
+ window.WildKelpCover?.map(bm,X,Y,P);
  window.WildCatastrophe?.map(bm,X,Y,P);
  // Connected east route (8 physically passable checkpoints), unlike unrelated discovery points.
  window.WildEastExpedition?.drawMap?.(bm,X,Y,eastTrailMask,true,eastWaterMask);
@@ -10084,6 +10089,7 @@ function drawMini(){
  window.WildTideLine?.drawMap(mc,X,Y,P,elapsed,span/2);
  window.WildTidePassage?.drawMap(mc,X,Y,P,span/2);
  window.WildSeaRefuge?.map(mc,X,Y,P,span/2);
+ window.WildKelpCover?.map(mc,X,Y,P,span/2);
  window.WildCatastrophe?.map(mc,X,Y,P);
  // Live flood boundaries are shown on the minimap, including their dry bypasses.
  for(const e of window.WildDisaster?.events?.()||[]){
@@ -11849,7 +11855,7 @@ function drawScene(){
   window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
   window.WildTornado?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed});
   window.WildCatastrophe?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed,use3D});
-  drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWreckDiscovery();window.WildSeaRefuge?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildTidePassage?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildCoastalTrials?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,english:window.WildI18n?.locale==="en"});window.WildShoreRescue?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildWreckSalvage?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,english:window.WildI18n?.locale==="en"});drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
+  drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWreckDiscovery();window.WildKelpCover?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildSeaRefuge?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildTidePassage?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildCoastalTrials?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,english:window.WildI18n?.locale==="en"});window.WildShoreRescue?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildWreckSalvage?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,english:window.WildI18n?.locale==="en"});drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
   if(mode==="play"&&P)window.WildPackTactics?.draw?.(ctx,project(P.x,P.y),dpr,elapsed);
  }else if(deathSharePending){
   // Freeze the fatal scene with the real cause still visible, not a clean background frame.

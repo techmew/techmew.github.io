@@ -21,7 +21,7 @@ function safe(x,y,r){
  return true;
 }
 function reset(P){
- owner=P;last=-1;lastX=P.x;lastY=P.y;actors=[];schools=[];wake=0;wakeNear=false;
+ root.WildKelpCover?.reset();owner=P;last=-1;lastX=P.x;lastY=P.y;actors=[];schools=[];wake=0;wakeNear=false;
  const c=root.WildCoast;
  if(c)for(const [i,x] of [850,2260,2910,4250,5190,7590,8050,9220,12140,12840].entries()){
   const d=310+i%3*49,y=c.shore(x)+d;
@@ -568,15 +568,16 @@ function sharkCorridor(ctx,a,project){
  });
  ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
 }
-function tick(dt,{P,elapsed,onWarn,onHit}){
+function tick(dt,{P,elapsed,onWarn,onHit,onKelp}){
  if(!P||!Number.isFinite(elapsed)||!Number.isFinite(dt)||dt<=0)return;
  if(owner!==P||elapsed<last)reset(P);
  const delta=Math.hypot(P.x-lastX,P.y-lastY);
  const pace=delta>52?0:delta/Math.max(.008,dt); // Skip spawn/teleport displacement.
  lastX=P.x;lastY=P.y;last=elapsed;dt=Math.min(dt,.035);
- const c=root.WildCoast;wakeNear=false;if(!c||P.y<c.START-600){wake=0;return;}
+ const c=root.WildCoast;wakeNear=false;if(!c||P.y<c.START-600){wake=0;root.WildKelpCover?.reset();return;}
  const ground=()=>P.hp>0&&!P.flying&&!P._ufoAbducting&&!P._ufoAbducted&&!root.WildTornado?.captured(P)&&(P.groundZ||0)<5&&(P.jumpHeight||0)<18;
  const wet=()=>ground()&&c.depth(P.x,P.y)>.35;
+ const kelp=elapsed>=120&&root.WildKelpCover?.tick(P,dt,elapsed,{ground:ground()&&delta<52,pace,onChange:onKelp});
  // Offshore detection uses actual movement, not a new button. A slow stick,
  // sneak input or waiting shrinks the wake; a large displacement is a teleport.
  const deep=elapsed>=120&&ground()&&c.depth(P.x,P.y)>=.55;
@@ -596,7 +597,8 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
   a.clock+=dt;a.cool=Math.max(0,a.cool-dt);a.splash=Math.max(0,a.splash-dt);
   if(a.kind==="jelly"){jellyTick(a,P,dt,elapsed,wet,onWarn,onHit);continue;}
   if(a.kind==="shark"){
-   const reach=a.offshore?(wake>0?WAKE_RANGE:QUIET_RANGE):720;
+   const baseline=a.offshore?(wake>0?WAKE_RANGE:QUIET_RANGE):720;
+   const reach=root.WildKelpCover?.sense(baseline,kelp)??baseline;
    const active=ground()&&d<reach&&elapsed>=120&&c.depth(P.x,P.y)>=.18&&clearWater(a,P);
    if(a.offshore&&wake>0&&active&&d>=QUIET_RANGE)wakeNear=true;
    a.hunting=active;
@@ -614,7 +616,8 @@ function tick(dt,{P,elapsed,onWarn,onHit}){
     const dx=Math.cos(a.dir),dy=Math.sin(a.dir);
     const travel=SHARK_SPEED*stepTime,distance=chargeWaterLength(a,travel);
     if(distance<travel)a.charge=0;
-    const bite=distance===travel&&!a.bit&&active&&!(P.inv>0)&&chargeBite(a,P,dx,dy,distance);
+    const contact=active||(kelp&&ground()&&d<baseline&&c.depth(P.x,P.y)>=.18&&clearWater(a,P));
+    const bite=distance===travel&&!a.bit&&contact&&!(P.inv>0)&&chargeBite(a,P,dx,dy,distance);
     a.x+=dx*distance;a.y+=dy*distance;
     if(bite){a.bit=true;a.splash=.8;onHit?.(a,22,"shark");}
    }else if(a.tell>0){
