@@ -2,10 +2,10 @@
 (function(root){"use strict";
 const X=8820,FAR=675,NEAR=100,HALF=95,PERIOD=10.6;
 const BANK=167,DRY=-106,BACKWASH=2.25;
-let run=null,landing=null,cleared=false;
+let run=null,landing=null,reed=null,reedFound=false,cleared=false;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
-const snapshot=()=>({cleared});
-function restore(s){cleared=s?.cleared===true;run=null;landing=null;}
+const snapshot=()=>reedFound?{cleared,reedFound:true}:{cleared};
+function restore(s){cleared=s?.cleared===true;reedFound=s?.reedFound===true;run=null;landing=null;reed=null;}
 function phase(t){
  const k=((t%PERIOD)+PERIOD)%PERIOD;
  return k<3.6?{kind:"calm",left:3.6-k,power:0}:k<5?{kind:"gather",left:5-k,power:0}:
@@ -31,7 +31,13 @@ function tickLanding(p,t,dt,c,surge,opt){
  landing.last=t;
  const q=at(c,X,DRY),d=p.y-c.shore(p.x),dx=p.x-X;
  if(Math.hypot(p.x-q.x,p.y-q.y)<35&&c.area(p.x,p.y)==="beach"&&!opt.lineBlocked?.(p,q)){
-  landing=null;opt.onLanding?.();opt.notice?.(landingLabels.done[opt.en?1:0],"dune");return;
+  landing=null;opt.onLanding?.();opt.notice?.(landingLabels.done[opt.en?1:0],"dune");
+  if(!reedFound&&opt.reedFood){
+   const preferred=Math.floor(t/PERIOD)%2?1:-1;
+   const side=[preferred,-preferred].find(dir=>reedPathOpen(c,q,dir,opt,p.r||16));
+   if(side)reed={p,since:t,last:t,hold:0,step:0,side,nextCheck:t,blocked:false};
+  }
+  return;
  }
  if(d>190||d<DRY-145){landing=null;return;}
  if(!wash(t)||d<3||d>108||Math.abs(dx)>75)return;
@@ -41,6 +47,70 @@ function tickLanding(p,t,dt,c,surge,opt){
  if(!amt||c.depth(q2.x,q2.y)<=0||c.blocked(q2.x,q2.y,p.r||16)||opt.lineBlocked?.(p,q2))return;
  const y=p.y;opt.move?.(p,0,amt);
  if(p.y>y&&t-landing.warn>10){landing.warn=t;opt.notice?.(landingLabels.wash[opt.en?1:0],"wash");}
+}
+// A rested landing can lead to one real, optional inland food cache, not a stat popup.
+const reedPath=(c,side)=>[[72,-152],[195,-220],[300,-309]].map(([x,d])=>{
+ const ax=X+x*side;return {x:ax,y:Math.max(c.START+55,c.shore(ax)+d)};
+});
+const reedText={
+ scent:["足を止めて匂いをたどる","Stop to pick up the scent"],
+ track:["葉のしるしの先へ","Follow the leaves inland"],
+ cache:["足を止めて茂みを調べる","Stop to check the reeds"],
+ found:["食べられる実を発見！ 食べる／運ぶ","Berries found! Eat or carry them"]
+};
+function reedDry(c,p,opt,r=16){
+ return c.area(p.x,p.y)==="beach"&&!c.blocked(p.x,p.y,r)&&!opt.reedBlocked?.(p.x,p.y,r);
+}
+function reedPathOpen(c,start,side,opt,r){
+ let prev=start;
+ for(const q of reedPath(c,side)){
+  if(opt.lineBlocked?.(prev,q))return false;
+  const n=Math.ceil(Math.hypot(q.x-prev.x,q.y-prev.y)/24);
+  for(let i=1;i<=n;i++)if(!reedDry(c,{x:prev.x+(q.x-prev.x)*i/n,y:prev.y+(q.y-prev.y)*i/n},opt,r))return false;
+  prev=q;
+ }
+ return true;
+}
+function tickReed(p,t,dt,c,surge,opt){
+ if(!reed)return;
+ if(!c||!fits(p)||p!==reed.p||opt.disabled||!Number.isFinite(t)||!Number.isFinite(dt)||dt<=0||t<reed.last||t-reed.since>60||Math.abs(p.x-X)>500||p.y<c.START||surge?.kind==="tsunami"){reed=null;return;}
+ reed.last=t;
+ const path=reedPath(c,reed.side),q=path[reed.step],d=Math.hypot(p.x-q.x,p.y-q.y);
+ if(t>=reed.nextCheck){
+  reed.nextCheck=t+.33;reed.blocked=!reedDry(c,q,opt,p.r||16);
+ }
+ if(d>43||reed.blocked||!reedDry(c,p,opt,p.r||16)||opt.lineBlocked?.(p,q)){reed.hold=0;return;}
+ // Walk through the middle trace. The first and last clue require only a moment of stillness.
+ if(reed.step!==1){
+  if(Math.hypot(p.vx||0,p.vy||0)>22||p.dashTime>0||p.pounceTime>0||p.fallTime>0){reed.hold=0;return;}
+  if((reed.hold+=Math.min(dt,.05))<.60)return;
+ }
+ reed.hold=0;
+ if(reed.step<2){
+  reed.step++;opt.notice?.(reedText[reed.step===1?"track":"cache"][opt.en?1:0],"reed-track");return;
+ }
+ if(!reedDry(c,q,opt,p.r||16))return;
+ reedFound=true;
+ if(opt.reedFood?.(q)!==true){reedFound=false;return;}
+ reed=null;opt.notice?.(reedText.found[opt.en?1:0],"reed-found");
+}
+function drawReed(ctx,p,{project,width,height,elapsed,en=false}){
+ const c=root.WildCoast;if(!c||reed?.p!==p||reed.blocked||width<170||height<120)return;
+ const q=reedPath(c,reed.side)[reed.step],a=project(q.x,q.y,5);
+ if(!a||!Number.isFinite(a.x)||!Number.isFinite(a.y)||a.x<-30||a.x>width+30||a.y<-20||a.y>height+30)return;
+ const bob=Math.sin(elapsed*3)*1.8,phase=reed.step===0?"scent":reed.step===1?"track":"cache";
+ ctx.save();ctx.lineCap="round";ctx.strokeStyle="#d4f0ae";ctx.fillStyle="#afdc83";ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.ellipse(a.x,a.y,12,5,0,0,Math.PI*2);ctx.stroke();
+ for(const dir of [-1,1]){
+  ctx.beginPath();ctx.moveTo(a.x,a.y-2);ctx.quadraticCurveTo(a.x+dir*13,a.y-8+bob,a.x+dir*9,a.y-18+bob);ctx.quadraticCurveTo(a.x+dir*4,a.y-17+bob,a.x,a.y-2);ctx.fill();
+ }
+ if(reed.hold>0){
+  ctx.strokeStyle="#ffe199";ctx.beginPath();ctx.arc(a.x,a.y-9,15,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,reed.hold/.60));ctx.stroke();
+ }
+ const msg=reedText[phase][en?1:0];
+ const x=clamp(a.x,72,width-72),y=Math.max(22,a.y-24);
+ ctx.font="700 12px sans-serif";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="#172c23";ctx.fillStyle="#e5ffca";
+ ctx.strokeText(msg,x,y,142);ctx.fillText(msg,x,y,142);ctx.restore();
 }
 function drawLanding(ctx,p,{project,width,height,elapsed,en}){
  const c=root.WildCoast;if(!c||landing?.p!==p||width<170||height<120)return;
@@ -69,6 +139,7 @@ function drawLanding(ctx,p,{project,width,height,elapsed,en}){
 }
 function tick(p,t,dt,opt={}){
  const c=root.WildCoast,surge=root.WildCatastrophe?.state?.();
+ tickReed(p,t,dt,c,surge,opt);
  tickLanding(p,t,dt,c,surge,opt);
  if(!c||!fits(p)||opt.disabled||t<120||!Number.isFinite(t)||!Number.isFinite(dt)||dt<=0||Math.abs(p.x-X)>340||p.y<c.START||surge?.kind==="tsunami"){run=null;return;}
  const d=p.y-c.shore(p.x),side=Math.abs(p.x-X),s=phase(t);
@@ -103,6 +174,7 @@ function tick(p,t,dt,opt={}){
 }
 function draw(ctx,p,{project,width,height,elapsed,en=false}){
  const c=root.WildCoast;
+ drawReed(ctx,p,{project,width,height,elapsed,en});
  if(!c||elapsed<120||!p||Math.abs(p.x-X)>610||p.y<c.START+42||width<180||height<125)return;
  drawLanding(ctx,p,{project,width,height,elapsed,en});
  const s=phase(elapsed),moving=s.kind==="ride",gather=s.kind==="gather",color=moving?"#ddfffa":gather?"#fcda93":"#77cade";
@@ -134,7 +206,12 @@ function draw(ctx,p,{project,width,height,elapsed,en=false}){
  ctx.restore();
 }
 function map(ctx,Xp,Y,p,span=1600){
- const c=root.WildCoast;if(!c||!p||Math.abs(p.x-X)>span||Math.abs(p.y-c.shore(X)-FAR)>span)return;
+ const c=root.WildCoast;if(!c||!p)return;
+ if(reed?.p===p&&!reed.blocked){
+  const q=reedPath(c,reed.side)[reed.step],dx=Xp(q.x),dy=Y(q.y);
+  ctx.save();ctx.fillStyle="#cef197";ctx.beginPath();ctx.moveTo(dx,dy-6);ctx.lineTo(dx+5,dy);ctx.lineTo(dx,dy+6);ctx.lineTo(dx-5,dy);ctx.closePath();ctx.fill();ctx.restore();
+ }
+ if(Math.abs(p.x-X)>span||Math.abs(p.y-c.shore(X)-FAR)>span)return;
  const x=Xp(X),a=Y(c.shore(X)+FAR),b=Y(c.shore(X)+NEAR),r=span<1000?4:6;
  if(landing?.p===p){const d=at(c,X,DRY),bank=at(c,X+BANK,DRY),q=at(c,X+BANK,66);
   ctx.save();ctx.strokeStyle="#ffd17c";ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(x,b);ctx.lineTo(Xp(q.x),Y(q.y));ctx.lineTo(Xp(bank.x),Y(bank.y));ctx.lineTo(Xp(d.x),Y(d.y));ctx.lineTo(x,b);ctx.stroke();ctx.restore();}

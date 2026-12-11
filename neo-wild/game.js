@@ -8896,8 +8896,15 @@ function update(dt){
  window.WildReturnSurf?.tick(P,elapsed,dt,{
   move,lineBlocked,en:window.WildI18n?.locale==="en",disabled:debugTutorialSession||!!window.WildDebugSandbox?.active,
   notice:(msg,k)=>{const warn=k==="gather"||k==="wash";label(P.x,P.y-(k==="fork"?103:76),msg,warn?"#ffdf9d":"#c3fff0");
-   if(k!=="fork")playEffect(warn?"warning":k==="ride"?"evade":"advance",{volume:k==="land"||k==="dune"?.25:.14});},
+   if(k!=="fork")playEffect(warn?"warning":k==="ride"?"evade":"advance",{volume:k==="land"||k==="dune"||k==="reed-found"?.25:.14});},
   onLanding:()=>{P.sp=Math.min(P.maxSp||100,P.sp+18);},
+  reedBlocked:(x,y,r)=>waterBlocksLand(x,y)||collides(x,y,r,P),
+  reedFood:q=>{
+   const berry={x:q.x,y:q.y,r:9,amount:28,type:"berries",ttl:180,phase:0};
+   carcasses.push(berry);
+   if(saveAuto()!==true){carcasses.splice(carcasses.indexOf(berry),1);return false;}
+   return true;
+  },
   reward:()=>{const xp=P.xp,sp=P.sp;P.xp+=32;P.sp=Math.min(P.maxSp||100,P.sp+26);
    if(saveAuto()!==true){P.xp=xp;P.sp=sp;return false;}return true;}
  });
