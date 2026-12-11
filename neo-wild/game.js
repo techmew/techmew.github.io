@@ -1710,8 +1710,45 @@ function buildScenicProps(){
   }
  }
 }
+// These two lists are world geometry, not save data or moving entities.
+const SCENE_2D_CELL=640,scene2DIndices=new WeakMap();
+function scene2DNear(items,radius,xKey,yKey){
+ const {a,b,c,d}=VIEW,det=VIEW_DET,camNow=renderedSceneCamera||cam;
+ if(!Number.isFinite(det)||Math.abs(det)<1e-8||!Number.isFinite(camNow.x)||!Number.isFinite(camNow.y))return items;
+ let idx=scene2DIndices.get(items);
+ if(!idx||idx.length!==items.length){
+  const cells=new Map();let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(let i=0;i<items.length;i++){
+   const p=items[i],gx=Math.floor(p[xKey]/SCENE_2D_CELL),gy=Math.floor(p[yKey]/SCENE_2D_CELL);
+   if(!Number.isFinite(gx)||!Number.isFinite(gy))return items;
+   const key=gx+":"+gy;
+   if(!cells.has(key))cells.set(key,[]);
+   cells.get(key).push(i);
+   left=Math.min(left,gx);right=Math.max(right,gx);top=Math.min(top,gy);bottom=Math.max(bottom,gy);
+  }
+  idx={cells,left,right,top,bottom,length:items.length};
+  scene2DIndices.set(items,idx);
+ }
+ const margin=Math.max(100,radius*1.9),sx=vw/2+margin,sy=vh/2+margin;
+ const hx=(Math.abs(d)*sx+Math.abs(c)*sy)/Math.abs(det)+1;
+ const hy=(Math.abs(b)*sx+Math.abs(a)*sy)/Math.abs(det)+1;
+ if(!Number.isFinite(hx)||!Number.isFinite(hy))return items;
+ const cx=camNow.x+vw/2,cy=camNow.y+vh/2;
+ const left=Math.max(idx.left,Math.floor((cx-hx)/SCENE_2D_CELL)),right=Math.min(idx.right,Math.floor((cx+hx)/SCENE_2D_CELL));
+ const top=Math.max(idx.top,Math.floor((cy-hy)/SCENE_2D_CELL)),bottom=Math.min(idx.bottom,Math.floor((cy+hy)/SCENE_2D_CELL));
+ if(right<left||bottom<top)return [];
+ if((right-left+1)*(bottom-top+1)>=items.length)return items;
+ const indices=[];
+ for(let gy=top;gy<=bottom;gy++)for(let gx=left;gx<=right;gx++){
+  const cell=idx.cells.get(gx+":"+gy);
+  if(cell)for(const i of cell)indices.push(i);
+ }
+ // Preserve original overdraw order; the existing projection still decides exact visibility.
+ if(indices.length===items.length)return items;
+ return indices.sort((x,y)=>x-y).map(i=>items[i]);
+}
 function drawWater2D(){
- for(const seg of WATER_RIBBONS){
+ for(const seg of scene2DNear(WATER_RIBBONS,270,"cx","cy")){
   if(!visible(seg.cx,seg.cy,270))continue;
   const p=seg.pts;ctx.save();
   ctx.lineJoin="round";ctx.strokeStyle=seg.kind==="river"?"#abb392":"#969e93";
@@ -1742,7 +1779,7 @@ function drawWater2D(){
  }
 }
 function drawScenery2D(){
- for(const p of scenicProps){if(!visible(p.x,p.y,145))continue;ctx.save();ctx.translate(p.x,p.y);
+ for(const p of scene2DNear(scenicProps,145,"x","y")){if(!visible(p.x,p.y,145))continue;ctx.save();ctx.translate(p.x,p.y);
   if(p.kind==="barrier"){ctx.fillStyle="#999e94";ctx.fillRect(-34,-10,68,20);ctx.fillStyle="#c4a367";for(let k=-2;k<=2;k++)ctx.fillRect(k*12,-10,5,20);}
   else if(p.kind==="rail"){ctx.fillStyle="#a5957c";for(let k=-2;k<=2;k++)ctx.fillRect(k*14,-44,6,88);ctx.fillStyle="#55585a";ctx.fillRect(-37,-22,74,5);ctx.fillRect(-37,19,74,5);}
   else if(p.kind==="ivy"){ctx.fillStyle="#4c9454";for(let k=0;k<6;k++){const a=k*TWO/6;ctx.beginPath();ctx.ellipse(Math.cos(a)*22,Math.sin(a)*21,27,17,a,0,TWO);ctx.fill();}}
