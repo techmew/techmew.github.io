@@ -2101,7 +2101,7 @@ function start(newWorld=false){
  // New games start in free survival, never require 4 popup quests to unlock exploration.
  gameIntroPending=!!newWorld&&(!gameIntroSeen||!!window.WildOpening?.shouldShow?.())&&!debugTutorialSession;
  firstStepsPending=!!newWorld&&!debugTutorialSession&&!window.WildFirstSteps?.done?.();
- window.WildFirstSteps?.reset?.();window.WildTideLine?.restore(null,elapsed);scoreTimer=0;spawnTimer=0;lastPackSpawnAt=-WILDLIFE.packCooldown;lastPopulatedRegion=-1;ecology=initialEcology();ecologyClock=0;ecologyNews="生態系は変化し続けている";worldEventJournal=newWorld?[]:loadWorldChronicle().worldEventJournal;trophySurveyClock=0;discoveredSites=newWorld?[]:[...new Set([...loadWorldChronicle().discoveredSites,...loadWorldChronicle().earnedDiscoveries])].filter(id=>EXPLORE_SITES.some(site=>site.id===id));earnedDiscoveries=[];window.WildWreckSalvage?.restore(null);window.WildShoreRescue?.restore(null);window.WildCoastalTrials?.restore(null);window.WildTidePassage?.restore(null);eastTrailMask=0;eastTrailSupplyYears=Array(8).fill(-99);eastWaterMask=0;eastWaterSupplyYears=Array(4).fill(-99);eastTrailClock=0;eastTrailHazardNoticeAt=-100;debugWeatherOverride=null;weather=tokyoWeatherAt(elapsed);weatherTimer=85-(elapsed%85);nextWeather=null;thunderFlash=0;thunderTimer=10;lightningStrike=null;window.WildStormCover?.restore([]);lightningHistory=newWorld?[]:loadWorldChronicle().lightningHistory;windDirection=rnd(0,TWO);shake=0;flash=0;particles=[];popups=[];mobs=[];carcasses=[];weaponScraps=[];weaponScrapSerial=0;weaponScrapClock=0;weaponGuardianClock=0;strongRolls={};strongTrophies={};strongRegionCurrent=-1;resetControls();guideCache=null;huntTarget=null;
+ window.WildFirstSteps?.reset?.();window.WildTideLine?.restore(null,elapsed);scoreTimer=0;spawnTimer=0;lastPackSpawnAt=-WILDLIFE.packCooldown;lastPopulatedRegion=-1;ecology=initialEcology();ecologyClock=0;ecologyNews="生態系は変化し続けている";worldEventJournal=newWorld?[]:loadWorldChronicle().worldEventJournal;trophySurveyClock=0;discoveredSites=newWorld?[]:[...new Set([...loadWorldChronicle().discoveredSites,...loadWorldChronicle().earnedDiscoveries])].filter(id=>EXPLORE_SITES.some(site=>site.id===id));earnedDiscoveries=[];window.WildWreckSalvage?.restore(null);window.WildShoreRescue?.restore(null);window.WildCoastalTrials?.restore(null);window.WildTidePassage?.restore(null);window.WildSeaRefuge?.restore(null,elapsed);eastTrailMask=0;eastTrailSupplyYears=Array(8).fill(-99);eastWaterMask=0;eastWaterSupplyYears=Array(4).fill(-99);eastTrailClock=0;eastTrailHazardNoticeAt=-100;debugWeatherOverride=null;weather=tokyoWeatherAt(elapsed);weatherTimer=85-(elapsed%85);nextWeather=null;thunderFlash=0;thunderTimer=10;lightningStrike=null;window.WildStormCover?.restore([]);lightningHistory=newWorld?[]:loadWorldChronicle().lightningHistory;windDirection=rnd(0,TWO);shake=0;flash=0;particles=[];popups=[];mobs=[];carcasses=[];weaponScraps=[];weaponScrapSerial=0;weaponScrapClock=0;weaponGuardianClock=0;strongRolls={};strongTrophies={};strongRegionCurrent=-1;resetControls();guideCache=null;huntTarget=null;
  objectiveBannerTime=0;$("objective-banner").classList.remove("visible");tutorialSeen.clear();for(const stage of tutorialLessonsSeenEver)tutorialSeen.add(stage);guideNeedsFrame=false;milestoneUntil=0;$("mission-milestone").classList.add("hidden");$("mission-milestone").classList.remove("show");$("app").classList.remove("tutorial-paused");$("tutorial-dialog").classList.add("hidden");$("den-inventory").classList.add("hidden");ambushTarget=null;huntSlowUntil=0;pounceStreaks.length=0;$("hunt-cinematic").classList.remove("show");
  const origin=restoringSavedWorld?(choice==="carp"?START_LOCATIONS.river:(START_LOCATIONS[$("start-region")?.value]||START_LOCATIONS.home)):
   randomizedStart(choice);
@@ -2253,7 +2253,7 @@ function currentSnapshot(){
   player:{...P,base:undefined},camera:{x:cam.x,y:cam.y,yaw:cameraYaw,zoom:cameraZoom},
   elapsed,day,worldYearsElapsed:Math.floor(elapsed/120),worldChronicleElapsed:Math.max(elapsed,loadWorldChronicle().elapsed),kills,meals,hiddenHold,tutorialHuntBase,tutorialStashBase,expedition,freeStep,freeTarget,questVersion:questReady?1:0,mission,missionComplete,totalScore,eastTrailMask,eastTrailSupplyYears:[...eastTrailSupplyYears],eastWaterMask,eastWaterSupplyYears:[...eastWaterSupplyYears],
   weather,weatherTimer,nextWeather,thunderTimer,windDirection,treeFires:window.WildStormCover?.snapshot(),lightningStrike,lightningHistory,scoreTimer,spawnTimer,packLastSpawnAt:lastPackSpawnAt,denLevel,denStash,denStores:{...denStores},territoryClaims:[...territoryClaims],territoryLastSupply:[...territoryLastSupply],
-  tideClaims:window.WildTideLine?.snapshot(),wreckSalvage:window.WildWreckSalvage?.snapshot(),shoreRescue:window.WildShoreRescue?.snapshot(),coastalTrials:window.WildCoastalTrials?.snapshot(),tidePassage:window.WildTidePassage?.snapshot(),tutorialSeen:[...tutorialSeen],mobs,carcasses,weaponScraps:weaponScraps.slice(0,18),weaponScrapSerial,plants,debris,birdFlocks,discoveredSites,earnedDiscoveries,ecology,ecologyClock,ecologyNews,worldEventJournal:worldEventJournal.slice(-40),strongRolls,strongTrophies
+  tideClaims:window.WildTideLine?.snapshot(),wreckSalvage:window.WildWreckSalvage?.snapshot(),shoreRescue:window.WildShoreRescue?.snapshot(),coastalTrials:window.WildCoastalTrials?.snapshot(),tidePassage:window.WildTidePassage?.snapshot(),seaRefuge:window.WildSeaRefuge?.snapshot(),tutorialSeen:[...tutorialSeen],mobs,carcasses,weaponScraps:weaponScraps.slice(0,18),weaponScrapSerial,plants,debris,birdFlocks,discoveredSites,earnedDiscoveries,ecology,ecologyClock,ecologyNews,worldEventJournal:worldEventJournal.slice(-40),strongRolls,strongTrophies
  };
 }
 // Retain only the last verified bytes and clock, never references to live actors.
@@ -2618,6 +2618,7 @@ function restoreSnapshot(snapshot){
  window.WildShoreRescue?.restore(snapshot.shoreRescue);
  window.WildCoastalTrials?.restore(snapshot.coastalTrials);
  window.WildTidePassage?.restore(snapshot.tidePassage);
+ window.WildSeaRefuge?.restore(snapshot.seaRefuge,elapsed);
  for(const id of discoveredSites)awardDiscovery(id,true);
  if(Array.isArray(snapshot.birdFlocks)&&snapshot.birdFlocks.length<=30){
   birdFlocks=snapshot.birdFlocks.filter(normalizeBirdRoost);
@@ -8869,6 +8870,16 @@ function update(dt){
   onNotice:(text,kind)=>{const alert=kind==="warning"||kind==="pulled";label(P.x,P.y-86,text,alert?"#ffb18c":"#b3f5de");playEffect(alert?"warning":"advance",{volume:.19});},
   onReward:()=>{P.xp+=31;P.sp=Math.min(P.maxSp,P.sp+27);saveAuto();}
  });
+ window.WildSeaRefuge?.tick(P,elapsed,dt,{
+  lineBlocked,disabled:debugTutorialSession||!!window.WildDebugSandbox?.active,
+  threatened:p=>Number.isFinite(p.lastCombatAt)&&elapsed-p.lastCombatAt<1.4,
+  onRest:(i,first)=>{
+   const en=window.WildI18n?.locale==="en",site=window.WildSeaRefuge.SPRINGS[i];
+   if(first)P.xp+=19;
+   label(P.x,P.y-54,(en?site.en+" · Stamina restored":site.ja+"：スタミナ回復"),"#a4f4db");
+   playEffect("advance",{volume:.25});saveAuto();
+  }
+ });
  tickEastTrail(dt);
  // Amphibious player recovers while sheltering in wetland rain; starvation and death block healing.
  if(P.hp>0&&P.hunger>0){
@@ -9700,12 +9711,14 @@ function update(dt){
  }
  window.WildMarine?.tick(dt,{P,elapsed,
   onWarn:a=>{
+   if(Math.hypot(P.x-(a.tx??a.x),P.y-(a.ty??a.y))<145)window.WildSeaRefuge?.hit(P,elapsed);
    const en=window.WildI18n?.locale==="en";
    const names=en?{shark:"Shark charging!",worm:"Sand is moving!",crab:"Claw strike!",eel:"Electric surge!",jelly:"Jellyfish pulse!"}:{shark:"サメ突進！",worm:"砂が盛り上がる！",crab:"巨大ガニのハサミ！",eel:"ウツボが放電！",jelly:"巨大クラゲが光った！"};
    label(a.tx??a.x,(a.ty??a.y)-45,names[a.kind]||"", "#ffb68d");playEffect("warning",{volume:.20});
   },
   onHit:(a,damage,kind)=>{
    if(P.hp<=0||P.inv>0)return;
+   window.WildSeaRefuge?.hit(P,elapsed);
    window.WildCoastalTrials?.hit(P,elapsed,{english:window.WildI18n?.locale==="en",onNotice:message=>label(P.x,P.y-100,message,"#ffb394")});
    window.WildShoreRescue?.scare(P,elapsed,{en:window.WildI18n?.locale==="en",onNotice:message=>label(P.x,P.y-81,message,"#ffb394")});
    window.WildWreckSalvage?.drop(P,elapsed,(message)=>label(P.x,P.y-60,message,"#ffab82"),window.WildI18n?.locale==="en");
@@ -9945,6 +9958,7 @@ function drawWorldMap(){
  window.WildMarine?.drawMap(bm,X,Y,P);
  window.WildTideLine?.drawMap(bm,X,Y,P,elapsed);
  window.WildTidePassage?.drawMap(bm,X,Y,P);
+ window.WildSeaRefuge?.map(bm,X,Y,P);
  window.WildCatastrophe?.map(bm,X,Y,P);
  // Connected east route (8 physically passable checkpoints), unlike unrelated discovery points.
  window.WildEastExpedition?.drawMap?.(bm,X,Y,eastTrailMask,true,eastWaterMask);
@@ -10069,6 +10083,7 @@ function drawMini(){
  window.WildMarine?.drawMap(mc,X,Y,P);
  window.WildTideLine?.drawMap(mc,X,Y,P,elapsed,span/2);
  window.WildTidePassage?.drawMap(mc,X,Y,P,span/2);
+ window.WildSeaRefuge?.map(mc,X,Y,P,span/2);
  window.WildCatastrophe?.map(mc,X,Y,P);
  // Live flood boundaries are shown on the minimap, including their dry bypasses.
  for(const e of window.WildDisaster?.events?.()||[]){
@@ -11834,7 +11849,7 @@ function drawScene(){
   window.WildSevereWeather?.drawGust(ctx,{P,elapsed,weather,windDirection,project:projectGroundLabel,vw,vh});
   window.WildTornado?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed});
   window.WildCatastrophe?.draw(ctx,{project:projectGroundLabel,vw,vh,elapsed,use3D});
-  drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWreckDiscovery();window.WildTidePassage?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildCoastalTrials?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,english:window.WildI18n?.locale==="en"});window.WildShoreRescue?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildWreckSalvage?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,english:window.WildI18n?.locale==="en"});drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
+  drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWreckDiscovery();window.WildSeaRefuge?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildTidePassage?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildCoastalTrials?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,english:window.WildI18n?.locale==="en"});window.WildShoreRescue?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildWreckSalvage?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,english:window.WildI18n?.locale==="en"});drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
   if(mode==="play"&&P)window.WildPackTactics?.draw?.(ctx,project(P.x,P.y),dpr,elapsed);
  }else if(deathSharePending){
   // Freeze the fatal scene with the real cause still visible, not a clean background frame.
