@@ -8699,6 +8699,11 @@ function roofWindOptions(){
  return {storm:weather==="THUNDER",disabled:debugTutorialSession||!!window.WildDebugSandbox?.active,
   captured:!!window.WildTornado?.captured(P)};
 }
+function riverSlalomOptions(){
+ return {axis:riverAxis,depth:waterDepth,
+  closed:weather==="THUNDER"||debugTutorialSession||!!window.WildDebugSandbox?.active||!!window.WildTornado?.captured(P)||
+   (window.WildDisaster?.floodDepth?.(P.x,P.y,elapsed/120)||0)>.12};
+}
 function update(dt){
  if(P&&window.WildAudio?.active&&voicePreloadedFor!==P.type){
   voicePreloadedFor=P.type;window.WildAudio?.preloadAnimal?.(P.type);
@@ -9145,7 +9150,19 @@ function update(dt){
    const oldX=P.x,oldY=P.y;
    const current=WATER_PLAYABLES.has(P.type)&&!ghostSteering?
     window.WildEastExpedition?.streamCurrent(P.x,P.y,weather):null;
-   move(P,(P.vx+(current?.x||0))*dt,(P.vy+(current?.y||0))*dt);
+   const river=!ghostSteering&&elapsed>=120&&(P.type==="otter"||P.type==="carp")?window.WildRiverSlalom:null;
+   const riverOpts=river&&riverSlalomOptions();
+   const drift=river?.flow(P,elapsed,riverOpts)||0;
+   move(P,(P.vx+(current?.x||0))*dt,(P.vy+(current?.y||0)+drift)*dt);
+   river?.tick(P,elapsed,{...riverOpts,signal:(kind,count,left)=>{
+    const en=window.WildI18n?.locale==="en";
+    const msg=kind==="start"?(en?"Follow the yellow rings":"黄色い輪を順にくぐれ"):
+     kind==="gate"?`${count}/4  ${Math.ceil(left)}s`:
+     kind==="finish"?(en?"Shoal caught! Food +12":"小魚の群れを捕まえた！ 満腹 +12"):
+     (en?"The shoal escaped":"小魚の群れが逃げた");
+    label(P.x,P.y-55,msg,kind==="finish"?"#ffe78c":"#a7f7f2");
+    if(kind!=="expired")playEffect(kind==="finish"?"advance":"stepWater",{volume:kind==="finish"?.26:.14});
+   }});
    if(WATER_PLAYABLES.has(P.type))P.swimVisual=(P.type==="carp"?fishWaterAt(P.x,P.y):waterDepth(P.x,P.y)>.035)?1:0;
    if(ghostSteering&&Math.hypot(P.x-oldX,P.y-oldY)<.3){
     P.ghostWanderAngle=(P.ghostWanderAngle||0)+Math.PI*(.65+Math.random()*.7);
@@ -10053,6 +10070,7 @@ function drawWorldMap(){
  window.WildTidePassage?.drawMap(bm,X,Y,P);
  window.WildSeaRefuge?.map(bm,X,Y,P);
  window.WildSunkenStation?.map(bm,X,Y,P);
+ if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.map(bm,X,Y,P,elapsed,riverSlalomOptions());
  if(elapsed>=120){window.WildReturnSurf?.map(bm,X,Y,P);if(FLYING_PLAYABLES.has(P?.type))window.WildRoofWind?.map(bm,X,Y,P,elapsed,roofWindOptions());}
  window.WildKelpCover?.map(bm,X,Y,P);
  window.WildShoreWindbreak?.map(bm,X,Y,P,weather);
@@ -11965,6 +11983,7 @@ function drawScene(){
   window.WildPortCrossing?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
   window.WildSunkenStation?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
   window.WildCoastalTyphoon?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
+  if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.draw(ctx,P,elapsed,{...riverSlalomOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   drawLightning();drawMissionChevrons();drawShelterEntranceMarker();drawEastTrailScreenMarkers();drawWreckDiscovery();if(FLYING_PLAYABLES.has(P?.type)&&window.WildRoofWind&&elapsed>=120){window.WildRoofWind.adapt(buildings);window.WildRoofWind.markers(ctx,P,elapsed,{...roofWindOptions(),project:projectGroundLabel,width:vw,height:vh});}window.WildReturnSurf?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildKelpCover?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildSeaRefuge?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildTidePassage?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildCoastalTrials?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,english:window.WildI18n?.locale==="en"});window.WildShoreRescue?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});window.WildWreckSalvage?.render(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,english:window.WildI18n?.locale==="en"});drawWeaponScrapLabels();if(!use3D)drawThreatNames(false);drawRemainsLabels();
   if(mode==="play"&&P)window.WildPackTactics?.draw?.(ctx,project(P.x,P.y),dpr,elapsed);
  }else if(deathSharePending){
