@@ -9755,7 +9755,7 @@ function update(dt){
    carcasses.push({x:piece.x,y:piece.y,r:12,type:"meat",seaCatch:"fish",sharkScrap:piece.source,
     amount:7,ttl:piece.ttl,phase:piece.angle});
    const en=window.WildI18n?.locale==="en";
-   label(piece.x,piece.y-36,en?"Fish scrap · Approach while the shark is away":"サメが食べ残した小魚。離れた隙に拾える","#e1ffc4");
+   label(piece.x,piece.y-36,en?"Fish scrap · Catch it here or follow the gold wake shoreward":"サメが食べ残した小魚。すぐ拾うか、金色の潮筋を追って岸へ","#e1ffc4");
    playEffect("stepWater",{volume:.22});return true;
   },
   onOpen:a=>{
@@ -9825,7 +9825,15 @@ function update(dt){
  });
  if(P.hp<=0){P.hp=0;beginDeath();return;}
  for(let i=mobs.length-1;i>=0;i--)if(mobs[i].hp<=0)mobs.splice(i,1); // Only dead animals are removed.
- for(let i=carcasses.length-1;i>=0;i--)if((carcasses[i].ttl-=dt)<=0){if(carcasses[i].type==="corpse")toBones(carcasses[i]);else carcasses.splice(i,1)}
+ for(let i=carcasses.length-1;i>=0;i--){
+  const food=carcasses[i];
+  if((food.ttl-=dt)<=0){if(food.type==="corpse")toBones(food);else carcasses.splice(i,1);}
+  else if(food.sharkScrap!=null)window.WildMarine?.tickScrap(food,dt,P,landed=>{
+   const en=window.WildI18n?.locale==="en";
+   label(landed.x,landed.y-32,en?"The fish reached ankle-deep water":"小魚が足元の浅瀬に流れ着いた","#fff0b1");
+   playEffect("stepWater",{volume:.18});
+  });
+ }
  for(let i=particles.length-1;i>=0;i--){const q=particles[i];q.life-=dt;q.x+=(q.vx||0)*dt;q.y+=(q.vy||0)*dt;if(q.life<=0)particles.splice(i,1)}
  for(let i=popups.length-1;i>=0;i--){popups[i].life-=dt;popups[i].y-=28*dt;if(popups[i].life<=0)popups.splice(i,1)}
  spawnTimer+=dt;

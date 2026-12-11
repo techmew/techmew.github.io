@@ -928,6 +928,53 @@ function shoreEntryFoam(ctx,project,P,weather,vw,vh){
  }
  ctx.restore();
 }
+// Surface fish follow a shoreward current; no force is applied to the player.
+const driftMouth=Object.freeze({30:3500,31:9330}),DRIFT_DEPTH=24;
+function driftGoal(f,c){
+ if(f?.sharkScrap!==30&&f?.sharkScrap!==31)return null;
+ const x=driftMouth[f.sharkScrap];
+ if(!c||!Number.isFinite(f.x)||!Number.isFinite(f.y)||Math.abs(f.x-x)>590||f.y>c.END||f.y<c.START)return null;
+ return {x,y:c.shore(x)+DRIFT_DEPTH};
+}
+function tickScrap(f,dt,P,onBank){
+ if(!(dt>0&&f?.ttl>0&&f.amount>0)||f.driftBank===true||root.WildCatastrophe?.state?.()?.kind==="tsunami")return;
+ const c=root.WildCoast,target=driftGoal(f,c);
+ if(!target||c.depth(f.x,f.y)<.07)return;
+ const dx=target.x-f.x,dy=target.y-f.y,distance=Math.hypot(dx,dy);
+ const speed=96+(Math.sin(f.ttl*.78)*11);
+ const fraction=distance<.01?1:Math.min(1,speed*Math.min(dt,.06)/distance);
+ const x=f.x+dx*fraction,y=f.y+dy*fraction;
+ if(c.depth(x,y)<.083||c.blocked(x,y,16))return;
+ f.x=x;f.y=y;
+ if(fraction===1){
+  f.driftBank=true;
+  if(P&&Math.hypot(P.x-x,P.y-y)<360)onBank?.(f);
+ }
+}
+function drawScrapCurrent(ctx,f,{project,vw,vh},anchor){
+ const c=root.WildCoast,target=driftGoal(f,c);
+ if(!target)return;
+ const angle=Math.atan2(target.y-f.y,target.x-f.x),d=Math.hypot(target.x-f.x,target.y-f.y);
+ const on=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)&&p.x>-14&&p.x<vw+14&&p.y>-14&&p.y<vh+14;
+ ctx.save();ctx.lineWidth=1.5;ctx.strokeStyle="#ffeda3";ctx.fillStyle="#ffeda3";ctx.lineCap="round";
+ if(f.driftBank){
+  const a=Math.max(0,Math.min(1,f.ttl/2));
+  ctx.globalAlpha=.72*a;
+  ctx.beginPath();ctx.moveTo(anchor.x-7,anchor.y-8);ctx.lineTo(anchor.x,anchor.y-3);ctx.lineTo(anchor.x+7,anchor.y-8);ctx.stroke();
+ }else{
+  const ux=Math.cos(angle),uy=Math.sin(angle),pulse=((last*34)%40+40)%40;
+  for(let i=0;i<3;i++){
+   const forward=pulse+15+i*40;
+   if(d<forward+10)continue;
+   const x=f.x+ux*forward,y=f.y+uy*forward;
+   if(c.depth(x,y)<.084||c.blocked(x,y,15))continue;
+   const a=project(x-ux*6+uy*7,y-uy*6-ux*7,4),b=project(x+ux*6,y+uy*6,4),z=project(x-ux*6-uy*7,y-uy*6+ux*7,4);
+   if(!on(a)||!on(b)||!on(z))continue;
+   ctx.globalAlpha=.58-.13*i;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(z.x,z.y);ctx.stroke();
+  }
+ }
+ ctx.restore();
+}
 function effects(ctx,{project,vw,vh,scraps}){
  if(owner&&scraps&&owner.y>root.WildCoast?.START-10){
   for(const f of scraps){
@@ -938,6 +985,7 @@ function effects(ctx,{project,vw,vh,scraps}){
    ctx.save();ctx.globalAlpha=.82-wave*.5;ctx.strokeStyle="#f1eca2";ctx.lineWidth=2;
    ctx.beginPath();ctx.ellipse(a.x,a.y,7+wave*13,3+wave*6,0,0,T);ctx.stroke();
    ctx.fillStyle="#efffc3";ctx.fillRect(a.x-2,a.y-3,4,3);ctx.restore();
+   drawScrapCurrent(ctx,f,{project,vw,vh},a);
   }
  }
  const {weather,elapsed}=root.WildSevereWeather?.frameWeather?.(owner)||{};
@@ -1069,5 +1117,5 @@ function drawMap(ctx,X,Y,P){
  }
  ctx.restore();
 }
-root.WildMarine=Object.freeze({tick,reset,safe,activeAttackCrosses:(P,to)=>!!P&&!!to&&!clearsReturnThreats(P,to,returnThreats(P,P.r||16)),each,geometry,draw2D,effects,drawMap,strikePlayerTarget,offshoreBuoys,shoreReturn,wreckApproach,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
+root.WildMarine=Object.freeze({tick,tickScrap,reset,safe,activeAttackCrosses:(P,to)=>!!P&&!!to&&!clearsReturnThreats(P,to,returnThreats(P,P.r||16)),each,geometry,draw2D,effects,drawMap,strikePlayerTarget,offshoreBuoys,shoreReturn,wreckApproach,state:()=>actors.map(a=>({...a})),schoolState:()=>schools.map(a=>({...a}))});
 })(typeof window!=="undefined"?window:globalThis);
