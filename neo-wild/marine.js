@@ -12,6 +12,7 @@ const QUIET_RANGE=225,WAKE_RANGE=380,WAKE_HOLD=.9;
 const WHALE_WINDUP=16.05,WHALE_RISE=17,WHALE_LAND=19.2,WHALE_RING=95;
 const whaleRadius=P=>WHALE_RING+(P?.r||16);
 const OCTOPUS_HOMES=Object.freeze([[5700,7700],[10350,7610]].map(Object.freeze));
+const WORM_EXPOSED=3.25,WORM_SWING_RADIUS=190;
 const OCTOPUS_TELL=1.30,OCTOPUS_ARM=188,OCTOPUS_HALF=23,OCTOPUS_OPEN=2.65;
 const life={octopus:94,shark:105,whale:290,worm:185,crab:74,eel:58,jelly:52};
 const colors={octopus:"#df998a",worm:"#d56e48",crab:"#e18659",eel:"#85dfff",shark:"#f08b73",whale:"#aad9e1",jelly:"#d8a8ff"};
@@ -69,7 +70,7 @@ function wormApproach(a,P,terrain,dt,hear){
  if(terrain(tx,ty)){a.dir=Math.atan2(ty-a.y,tx-a.x);a.x=tx;a.y=ty;}
  return hear&&a.signal>=.84&&Math.hypot(P.x-a.x,P.y-a.y)<118;
 }
-function shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit){
+function shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit,onOpen){
  const c=root.WildCoast,b=abilities[a.kind];
  const terrain=(x,y)=>{const d=c.depth(x,y),zone=c.area(x,y);
   if(c.blocked(x,y,3))return false;
@@ -79,13 +80,20 @@ function shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit){
  };
  if(a.tell<=0&&a.splash<=0&&!(a.kind==="worm"&&a.signal>0)){if(!place(a))return;}
  const distance=Math.hypot(P.x-a.x,P.y-a.y);
- if(distance>1000){a.tell=0;a.splash=0;a.signal=0;return;}
+ if(distance>1000){a.tell=0;a.splash=0;a.signal=0;a.fractured=false;return;}
  a.clock+=dt;a.cool=Math.max(0,a.cool-dt);a.splash=Math.max(0,a.splash-dt);
  if(a.tell>0){
   a.tell=Math.max(0,a.tell-dt);
   if(a.tell===0){
-   a.splash=a.kind==="worm"?1.65:a.kind==="crab"?1.45:.6;a.cool=b.cooldown;a.signal=0;
-   if(ground()&&terrain(P.x,P.y)&&terrain(a.tx,a.ty)&&!(P.inv>0)&&Math.hypot(P.x-a.tx,P.y-a.ty)<b.radius)onHit?.(a,b.damage,a.kind);
+   const offset=Math.hypot(P.x-a.tx,P.y-a.ty);
+   const live=ground()&&terrain(P.x,P.y)&&terrain(a.tx,a.ty);
+   const caught=live&&offset<b.radius;
+   // Only a real step out of the ring opens the shell, not invulnerability or flying.
+   a.fractured=a.kind==="worm"&&live&&!caught&&offset<=WORM_SWING_RADIUS;
+   a.splash=a.kind==="worm"?(a.fractured?WORM_EXPOSED:1.65):a.kind==="crab"?1.45:.6;
+   a.cool=b.cooldown;a.signal=0;
+   if(caught&&!(P.inv>0))onHit?.(a,b.damage,a.kind);
+   else if(a.fractured)onOpen?.(a);
   }
   return;
  }
@@ -587,13 +595,13 @@ function strikePlayerTarget(P,t,{facing,reach,arc,damage,lineBlocked=()=>false}=
   killed=a.fishHp<=0;remaining=killed?0:a.fishHp;
   if(killed)loseFish(a,t);
  }else{
-  const soak=kind==="octopus"?(a.splash>0?1.60:.34):crabBack(a,P)?1.5:1;
-  applied=kind==="octopus"?Math.max(1,Math.round(damage*soak)):damage*soak;
+  const soak=kind==="octopus"?(a.splash>0?1.60:.34):kind==="worm"&&a.fractured&&a.splash>0?1.75:crabBack(a,P)?1.5:1;
+  applied=(kind==="octopus"||kind==="worm")?Math.max(1,Math.round(damage*soak)):damage*soak;
   a.hp=Math.max(0,a.hp-applied);remaining=a.hp;killed=a.hp===0;
   a.hitPulse=.27;a.healthDisplay=3.5;
   if(killed){a.reviveAt=t+72;a.tell=0;a.charge=0;a.signal=0;a.hunting=false;a.feedTell=0;a.feedSplash=0;}
  }
- return {kind,x,y,theta,killed,remaining,max,...(kind==="octopus"?{applied}:{})};
+ return {kind,x,y,theta,killed,remaining,max,...((kind==="octopus"||kind==="worm")?{applied}:{})};
 }
 function schoolEffects(ctx,project,vw,vh){
  const c=root.WildCoast;if(!c)return;
@@ -671,12 +679,12 @@ function tick(dt,{P,elapsed,onWarn,onHit,onKelp,onOpen}){
  for(const a of actors){
   if(a.hp<=0){
    if(elapsed>=(a.reviveAt||Infinity)&&Math.hypot(P.x-a.x,P.y-a.y)>510){
-    a.hp=life[a.kind];a.cool=1;a.tell=0;a.splash=0;a.charge=0;a.signal=0;a.healthDisplay=0;a.hitPulse=0;a.lash=0;a.feedCool=0;a.feedTell=0;a.feedSplash=0;a.breachTell=false;
+    a.hp=life[a.kind];a.cool=1;a.tell=0;a.splash=0;a.charge=0;a.signal=0;a.healthDisplay=0;a.hitPulse=0;a.lash=0;a.feedCool=0;a.feedTell=0;a.feedSplash=0;a.breachTell=false;a.fractured=false;
     if(abilities[a.kind])place(a);else{a.x=a.homeX;a.y=a.homeY;}
    }else continue;
   }
   a.hitPulse=Math.max(0,(a.hitPulse||0)-dt);a.healthDisplay=Math.max(0,(a.healthDisplay||0)-dt);
-  if(abilities[a.kind]){shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit);continue;}
+  if(abilities[a.kind]){shoreTick(a,P,dt,elapsed,ground,pace,onWarn,onHit,onOpen);continue;}
   const d=Math.hypot(P.x-a.x,P.y-a.y);
   if(d>1500){a.tell=0;a.charge=0;a.lash=0;a.hunting=false;a.feedTell=0;a.feedSplash=0;continue;}
   a.clock+=dt;a.cool=Math.max(0,a.cool-dt);a.splash=Math.max(0,a.splash-dt);
@@ -742,6 +750,22 @@ function shoreGeometry(a,orb,tri){
   if(pulse<=0){
    if(a.signal>.06&&a.tell<=0){
     for(let i=0;i<5;i++){const x=-i*21;e(x,Math.sin(i*.9+a.clock*9)*11,2,28-i*3,18-i*1.9,3.5,"#a58454");}
+   }
+   return;
+  }
+  if(a.fractured){
+   // The head falls low and splits. The first burst and final sink are brief.
+   const age=WORM_EXPOSED-pulse,rise=clamp(age/.24,0,1),settle=clamp((age-.28)/.49,0,1),sink=clamp(pulse/.43,0,1);
+   const top=(198-138*settle)*rise*sink;
+   for(let i=0;i<8;i++){const t=i/7,r=62-t*15;e(t*41,Math.sin(i*.86+a.clock*3.2)*t*11,t*top,r,r*.76,13+i*.9,i%2?"#8e4631":"#b8794d");}
+   e(41,0,top+10,41,36,8,"#342238");
+   for(const side of [-1,1]){
+    e(45,side*20,top+16,34,12,7,"#c48457");
+    for(let i=0;i<4;i++)tri(pt(25+i*13,side*25,top+15),pt(26+i*13,side*13,top+27),pt(33+i*13,side*24,top+15),"#ffdea2");
+   }
+   if(sink>.35){
+    e(41,0,top+17,19,8,4,"#ffd17c");
+    e(38,0,top+21,10,4,3,"#fff0b1");
    }
    return;
   }
@@ -904,7 +928,7 @@ function effects(ctx,{project,vw,vh}){
  schoolEffects(ctx,project,vw,vh);
  each((x,y,r)=>{const p=project(x,y,0);return p.x>-r&&p.x<vw+r&&p.y>-r&&p.y<vh+r},a=>{
   if(a.healthDisplay>0){
-   const o=origin(a),bar=project(o.x,o.y,(a.kind==="worm"?170:a.kind==="whale"?58:36));
+   const o=origin(a),bar=project(o.x,o.y,(a.kind==="worm"?(a.fractured&&a.splash>0?102:170):a.kind==="whale"?58:36));
    const w=a.kind==="whale"?55:42;
    ctx.save();ctx.fillStyle="#203638";ctx.fillRect(bar.x-w/2,bar.y-3,w,5);
    ctx.fillStyle=a.hitPulse>0?"#ffe7a4":"#ef9c78";ctx.fillRect(bar.x-w/2+1,bar.y-2,(w-2)*a.hp/life[a.kind],3);ctx.restore();
@@ -922,6 +946,19 @@ function effects(ctx,{project,vw,vh}){
      ctx.restore();
     }
     return;
+   }
+   if(a.kind==="worm"&&a.fractured&&a.splash>0){
+    const age=WORM_EXPOSED-a.splash;
+    ctx.save();ctx.globalAlpha=Math.min(1,a.splash/.4);ctx.lineWidth=2.6;
+    ctx.strokeStyle="#ffd88f";
+    ctx.beginPath();
+    for(let i=0;i<=14;i++){const theta=a.dir+Math.PI*(.15+1.7*i/14),p=project(a.tx+Math.cos(theta)*63,a.ty+Math.sin(theta)*63,6);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);}
+    ctx.stroke();
+    if(age<.46)for(let j=0;j<13;j++){
+     const t=j*T/13,p=project(a.tx+Math.cos(t)*(40+age*116),a.ty+Math.sin(t)*(40+age*116),2+(1-age/.46)*(10+j%4*4));
+     ctx.fillStyle=j%3?"#b38152":"#ffdc94";ctx.fillRect(p.x,p.y,3+j%3,2+j%2);
+    }
+    ctx.restore();return;
    }
    if(crabOpening(a)){
     ctx.save();ctx.strokeStyle="#ffde90";ctx.lineWidth=2.8;

@@ -9752,7 +9752,8 @@ function update(dt){
  window.WildMarine?.tick(dt,{P,elapsed,
   onOpen:a=>{
    const en=window.WildI18n?.locale==="en";
-   label(a.x,a.y-46,en?"Octopus exposed!":"岩礁ダコがむき出しに！","#bdeee1");playEffect("evade",{volume:.19});
+   const worm=a.kind==="worm";
+   label(a.tx??a.x,(a.ty??a.y)-(worm?100:46),worm?(en?"Sandworm exposed! Counter now.":"サンドウォームの殻が割れた！ 今だ！"):(en?"Octopus exposed!":"岩礁ダコがむき出しに！"),worm?"#ffda9a":"#bdeee1");playEffect(worm?"impact":"evade",{volume:worm?.24:.19});
   },
   onKelp:(hidden)=>{
    if(!hidden)return;
