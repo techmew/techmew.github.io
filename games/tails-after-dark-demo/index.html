@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10141d">
+<title>月夜のしっぽ 体験版 | TAILS AFTER DARK</title>
+<meta name="description" content="雨の路地と排水路で、怪異に見つからず子猫を連れ帰る無料ブラウザホラー。第1夜・第2夜を収録。">
+<meta property="og:title" content="月夜のしっぽ 体験版">
+<meta property="og:description" content="怪異はびこる街ではぐれた子猫を探す、無料ステルスホラーの第1夜・第2夜。">
+<meta property="og:image" content="https://techmew.github.io/games/tails-after-dark-demo/cover-tabby.webp">
+<meta property="og:url" content="https://techmew.github.io/games/tails-after-dark-demo/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://techmew.github.io/games/tails-after-dark-demo/">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--warm:#ebe0ca;--ink:#aeb9bd;--muted:#8d969a;--gold:#dfb780;--line:#333637}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--warm);font:15px/1.6 system-ui,sans-serif}
+.landing{width:min(100%,944px);margin:auto;padding:clamp(12px,4vw,36px) clamp(12px,3.6vw,32px) max(20px,env(safe-area-inset-bottom))}
+.cover{position:relative;margin:0;overflow:hidden;border-bottom:1px solid #816f50;background:#141b23}
+.cover img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.title-area{padding:clamp(16px,3vw,24px) 0 13px}
+.eyebrow{display:flex;align-items:center;gap:.75em;margin:0 0 3px;color:var(--gold);font:650 10px/1.35 ui-monospace,monospace;letter-spacing:.28em}
+.eyebrow::before{content:"";display:block;width:21px;height:1px;background:#9e7955}
+h1{margin:0;line-height:1.17}
+h1 .titlename{appearance:none;border:0;border-radius:0;background:none;color:inherit;font:700 clamp(34px,9vw,58px)/1.17 ui-serif,"Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.035em;padding:0 2px 2px 0;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+.pitch{margin:6px 0 0;color:var(--ink);font-size:clamp(13px,3vw,15px)}
+.actions{display:grid;gap:11px;padding:10px 0 0;border-top:1px solid var(--line)}
+.play{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:49px;padding:7px 14px;border:1px solid #f1cb98;background:#e3bb87;color:#221b16;text-decoration:none;font-weight:770;white-space:nowrap}
+.play span{font-size:19px}
+.play:active{background:#efcfa4}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.gore{display:grid;align-content:center;gap:3px;color:var(--ink);font-size:11px;line-height:1.45}
+.gore label{display:flex;gap:7px;align-items:center;min-height:31px;color:var(--warm);font-weight:625;font-size:12px}.gore input{margin:0;width:16px;height:16px;accent-color:#dfb780}
+footer{color:var(--muted);font-size:11px;margin:14px 0 0}
+footer a{color:var(--muted);text-decoration-color:#53636c;text-underline-offset:3px}
+@media(min-width:620px){.actions{grid-template-columns:minmax(0,1fr) minmax(190px,240px);align-items:center}.gore{font-size:12px}.landing footer{text-align:right}}
+.howto{margin-top:16px;border-top:1px solid var(--line);padding-top:7px;color:var(--ink);font-size:12px}.howto summary{color:var(--warm);font-weight:750;cursor:pointer;padding:3px 0}.howto dl{margin:2px 0 0}.howto dl div{display:grid;grid-template-columns:6.1em minmax(0,1fr);gap:8px;padding:4px 0}.howto dt{color:#dfb780;font-weight:720}.howto dd{margin:0}
+</style>
+<script src="./soft-preference.js" defer></script>
+</head>
+<body><main class="landing">
+<figure class="cover">
+ <img src="./cover-tabby.webp" alt="軒先の薄茶トラが、雨に濡れた路地の奥に光る赤い目を見つめている。" width="1440" height="810" fetchpriority="high">
+</figure>
+<header class="title-area">
+ <p class="eyebrow">TAILS AFTER DARK · 体験版</p>
+ <h1><span class="titlename">月夜のしっぽ</span></h1>
+ <p class="pitch">怪異はびこる街ではぐれた子猫を探すゲーム。体験版では「雨の抜け道」と「排水路の赤い灯」を遊べます。</p>
+</header>
+<nav class="actions" aria-label="ゲームを始める">
+ <div class="gore"><span>グロ注意：怪異による猫の捕食・流血表現があります。</span><label><input type="checkbox" id="landing-soft">捕食演出を控えめにする</label></div>
+ <a class="play" href="./stalk.html">無料で体験版を遊ぶ <span aria-hidden="true">›</span></a>
+</nav>
+<details class="howto" open><summary>遊び方</summary><dl>
+ <div><dt>左スティック</dt><dd>移動。浅く倒すと忍び足。草むらは歩いて入るだけで隠れる。</dd></div>
+ <div><dt>右ボタン</dt><dd>土管・木箱の入口でタップすると入る。もう一度で出る。移動しながら長押しすると走る。</dd></div>
+ <div><dt>空き缶</dt><dd>各面に3個。場所はプレイごとに抽選。拾ったら、向きを決めて右ボタン。近くの怪異が缶を追い、着いたら「？」を出して3秒止まり、缶は消える。誰も調べなかった缶は拾い直せる。</dd></div>
+ <div><dt>仕掛け・ゴール</dt><dd>レバーや足場のそばで右ボタン。第1夜は中央の格子が近道。第2夜は西の整備足場からも水路を越えられる。怪異を罠へ誘導して倒せる。子猫が鳴くと近くの怪異が寄ってくる。黄色い出口まで連れて帰ろう。</dd></div>
+</dl></details>
+<details class="howto"><summary>素材クレジット</summary><p>猫の実録音：<a href="https://commons.wikimedia.org/wiki/File:Meow.ogg">Dan Crosby / CC BY-SA 3.0</a>（原音）。効果音素材：<a href="https://opengameart.org/content/sound-effects-pack">OwlishMedia</a>、<a href="https://opengameart.org/content/ghost-monster-voice-moaning-growling">qubodup</a>、<a href="https://opengameart.org/content/100-cc0-sfx-2">rubberduck</a>（CC0、加工あり）。</p></details>
+
+
+</main></body></html>
