@@ -8731,6 +8731,38 @@ function boarDeadfallOptions(){
   closed:debugTutorialSession||!!window.WildDebugSandbox?.active||!!window.WildTornado?.captured(P)||!!P?._ufoAbducting||!!P?._ufoAbducted||
    (window.WildDisaster?.floodDepth?.(P.x,P.y,elapsed/120)||0)>.12};
 }
+const eastGateObservers=new WeakMap();
+function eastGateRouteOptions(){
+ function observers(){
+  const prior=eastGateObservers.get(P);
+  if(prior&&elapsed-prior.checked>=0&&elapsed-prior.checked<.21)return prior.list;
+  const list=[];
+  for(const m of mobs){
+   if(list.length>=2)break;
+   if(!m||m.hp<=0||m.companion||m.strongBoss||m.releasedIndividualId||m.squadIndividualId||m.bossIndividualId||
+      m._ufoAbducted||!species[m.type]||species[m.type].prey||dist(P,m)>275||lineBlocked(P,m))continue;
+   list.push(m);
+  }
+  eastGateObservers.set(P,{checked:elapsed,list});return list;
+ }
+ return {clear:(x,y)=>waterDepth(x,y)<.045&&!collides(x,y,P.r,P),
+  closed:mode!=="play"||boarDeadfallOptions().closed||weather==="THUNDER",save:()=>saveAuto()===true,
+  watch:()=>!P.hidden&&observers().length>0,alert:()=>{
+   for(const m of observers())if(m.hp>0){m.alert=Math.max(m.alert||0,2.6);m.search=Math.max(m.search||0,2.5);m.lastX=P.x;m.lastY=P.y;}
+   P.noiseBurst=Math.max(.58,P.noiseBurst||0);
+  },
+  signal:(kind,a,reward)=>{
+   const en=window.WildI18n?.locale==="en",msgs={
+    entry:["東門から森へ、旧街道か草の縁へ","East gate to the woods: take the road or the hedge"],
+    noticed:["野生の気配。見通しのいい道を抜けよう","Predator nearby. Clear the open road"],
+    alarm:["野生に気づかれた！","A predator noticed you!"],
+    saveError:["保存できません。少し待って再試行","Unable to save. Wait and retry"],
+    finish:["森へ到着：満腹 +"+Math.round(reward?.[0]||0)+"・持久 +"+Math.round(reward?.[1]||0),
+     "Forest reached: food +"+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
+   if(msgs[kind])label(a[0],a[1]-48,msgs[kind][en?1:0],kind==="alarm"?"#ffab83":"#e8efbf");
+   if(kind==="noticed"||kind==="alarm"||kind==="finish")playEffect(kind==="finish"?"advance":"warning",{volume:kind==="finish"?.23:.16});
+  }};
+}
 function forestRabbitOptions(speed=0){
  return {trail:MOUNTAIN.northTrail,speed,
   clear:(x,y,r)=>waterDepth(x,y)<.045&&!collides(x,y,r,P),
@@ -9307,6 +9339,7 @@ function update(dt){
     }
    });
   }
+  if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.tick(P,elapsed,dt,eastGateRouteOptions());
   if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.tick(P,elapsed,dt,forestRabbitOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(elapsed>=120&&P.x>8720&&P.x<10500&&P.y>1130&&P.y<2550)window.WildForestListening?.tick(P,elapsed,dt,{
    ...boarDeadfallOptions(),speed:Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001),signal:(kind,a,r)=>{
@@ -10253,6 +10286,7 @@ function drawWorldMap(){
  window.WildSeaRefuge?.map(bm,X,Y,P);
  window.WildSunkenStation?.map(bm,X,Y,P);
  if(elapsed>=120&&P?.type==="boar")window.WildBoarDeadfall?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
+ if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.map(bm,X,Y,P,elapsed,eastGateRouteOptions());
  if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.map(bm,X,Y,P,elapsed,forestRabbitOptions());
  if(elapsed>=120)window.WildForestListening?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
  if(elapsed>=120&&P)window.WildPassWindline?.map(bm,X,Y,P,elapsed,passWindlineOptions());
@@ -12181,6 +12215,7 @@ function drawScene(){
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.draw(ctx,P,elapsed,{...snowShelterOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.draw(ctx,P,elapsed,{...eastGateRouteOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.draw(ctx,P,elapsed,{...forestRabbitOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>8520&&P.x<10750&&P.y>900&&P.y<2790)window.WildForestListening?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P?.type==="boar"&&P.x>8720&&P.x<10260&&P.y>1520&&P.y<2625)window.WildBoarDeadfall?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
