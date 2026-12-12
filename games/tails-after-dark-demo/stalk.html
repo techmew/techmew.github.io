@@ -144,6 +144,18 @@ body[data-field="play"] #stick{width:min(calc(50vw - 16px),clamp(105px,23dvh,175
 body[data-field="play"] .rightbox{height:100%;display:flex;flex-direction:column;align-items:stretch;padding:4px 2px}
 body[data-field="play"] #action{flex:1;min-height:44px}
 }
+
+/* Keep the touch hit areas identical across locales and builds, regardless of label length. */
+@media (orientation:portrait){
+ body[data-field="play"]{--touch-row:clamp(114px,28dvh,190px)}
+ body[data-field="play"] main{grid-template-rows:auto auto auto minmax(0,1fr) var(--touch-row)}
+ body[data-field="play"] .play-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:none;height:var(--touch-row);min-height:0;margin:0;padding:0;gap:0}
+ body[data-field="play"] .stickbox{width:100%;min-width:0}
+ body[data-field="play"] #stick{width:min(calc(50vw - 12px),calc(var(--touch-row) - 10px));margin:auto}
+ body[data-field="play"] .rightbox{width:100%;height:100%;min-width:0;max-width:none;display:grid;grid-template-rows:5px minmax(0,1fr) 15px;align-items:stretch;gap:4px;padding:3px 2px}
+ body[data-field="play"] #action{width:100%;height:100%;min-height:0;min-width:0;overflow:hidden}
+ body[data-field="play"] :is(#actionLabel,#actionSub){min-width:0;overflow-wrap:anywhere}
+}
 </style>
 <script src="./demo-language.js"></script>
 <main>
@@ -728,7 +740,7 @@ function trapTick(w){
   target.pauseUntil=w.seconds+3;
   target.hot=false;target.last=null;target.track='decoy';
   if(w.bait?.foe===target){w.bait.consumed=true;if(w.lure?.cause==='can')w.lure=null;}
-  w.trialShot={p:[...target.p],type:target.type,left:.62};w.trialTrapReady=w.seconds+3;w.trialTrapGlow=w.seconds+3;w.trialTrapUses=(w.trialTrapUses||0)+1;
+  w.trialShot={p:[...target.p],type:target.type,left:.96};w.trialTrapReady=w.seconds+3;w.trialTrapGlow=w.seconds+3;w.trialTrapUses=(w.trialTrapUses||0)+1;
   w.focus='格子が怪異を3秒だけ足止めした！ 今のうちに抜けよう。';w.event='trapwin';
   return;
  }
@@ -2350,15 +2362,15 @@ function draw(now){
  if(s.phase==='caught')drawCapture(s);
  if(pol&&now>=pol.stop)finishPoll();
  if(shot){
-  const [gx,gy]=shot.p,x=px(gx,ox)+12,y=py(gy,oy)+11,p=1-shot.left/.62;
+  const [gx,gy]=shot.p,x=px(gx,ox)+12,y=py(gy,oy)+11,p=1-shot.left/.96;
   c.save();c.fillStyle='rgba(8,13,20,.62)';c.fillRect(0,0,cv.width,cv.height);
-  const frame=beastFrames[shot.type][Math.min(5,Math.floor(p*6))],scale=2.35-.25*p;
+  const frame=beastFrames[shot.type][Math.min(5,Math.floor(p*6))],scale=2.9-.3*p;
   c.drawImage(frame,x-18*scale,y-13*scale,40*scale,32*scale);
-  for(let j=0;j<15;j++){
-   const angle=j*2.399,ray=14+p*(24+j%5*6),u=x+Math.cos(angle)*ray,v=y+Math.sin(angle)*ray;
+  for(let j=0;j<24;j++){
+   const angle=j*2.399,ray=17+p*(42+j%5*10),u=x+Math.cos(angle)*ray,v=y+Math.sin(angle)*ray;
    c.globalAlpha=(1-p)*.9;R(j%3?'#ffd478':'#fff4ce',u,v,3+j%3,2+j%2);
   }
-  c.globalAlpha=1;c.strokeStyle='#ffe2a3';c.lineWidth=2;c.beginPath();c.ellipse(x,y+24,24+p*18,6+p*4,0,0,Math.PI*2);c.stroke();
+  c.globalAlpha=1;c.strokeStyle='#ffe2a3';c.lineWidth=3;c.beginPath();c.ellipse(x,y+26,24+p*52,6+p*12,0,0,Math.PI*2);c.stroke();
   c.font='bold 12px system-ui';c.textAlign='center';c.fillStyle='#fff0c9';c.fillText(T('足止め中'),x,y-29);c.restore();
  }
  presentGame();if(!shot)rememberResultFrame(s);soundTick();requestAnimationFrame(draw);
