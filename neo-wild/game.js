@@ -5228,6 +5228,11 @@ function forageWildBerries(m,sp,dt,spotted,playerDistance){
   const dx=c.x-m.x,dy=c.y-m.y,d2=dx*dx+dy*dy;
   if(d2<best&&(d2>Math.pow(m.r+(c.r||9)+12,2)||!lineBlocked(m,c))){best=d2;target=c}
  }
+ if(!target&&MOUNTAIN&&window.WildMeadowWatch?.near(m)&&window.WildMeadowWatch.near(P)){
+  const o=meadowWatchOptions();
+  const bloom=window.WildMeadowWatch.choose(m,P,o.beds,{clear:q=>!collides(q.x,q.y,m.r,m)&&!waterBlocksLand(q.x,q.y),route:routeClear});
+  if(bloom){target=bloom;best=(bloom.x-m.x)**2+(bloom.y-m.y)**2;}
+ }
  // Browsing is renewable: herbivores and boars also eat actual grass/shrubs.
  if(!target)for(const p of plants){
   if(p.type===1||(p.type===2&&!visibleShrubCover())||waterBlocksLand(p.x,p.y))continue;
@@ -5258,6 +5263,7 @@ function forageWildBerries(m,sp,dt,spotted,playerDistance){
   }
   m.forageNeed=Math.max(0,m.forageNeed-(grazing?.32:.21)*clamp(eraFood,.62,1.35));
   m.forageCooldown=1.9;m.foragePose=1.05;m.navPath=null;
+  if(target.meadowBloom)window.WildMeadowWatch.feeding(P,elapsed,target,m,meadowWatchOptions());
   if(playerDistance<320)label(m.x,m.y-m.r-24,"食事","#d9f0b9");
  }
  return {vx:0,vy:0};
@@ -8747,6 +8753,19 @@ function meadowSeedOptions(speed=0){
    if(kind==="take"||kind==="rustle"||kind==="plant"||kind==="finish")playEffect(kind==="finish"?"advance":kind==="rustle"?"step":"collect",{volume:kind==="finish"?.23:.13});
   }};
 }
+function meadowWatchOptions(speed=0){
+ const o=meadowSeedOptions(speed);
+ return {...o,beds:window.WildMeadowSeed?.bloomBeds(P,elapsed,o)||[],visible:(a,b)=>!lineBlocked(a,b),
+  clear:q=>o.clear(q.x,q.y),signal:(kind,q,reward)=>{
+   const en=window.WildI18n?.locale==="en",msgs={
+    wait:["動かずに待つと、動物が花を食べに来る","Wait here and let the animals graze"],
+    saveError:["保存できません。少し待って再試行","Unable to save. Wait and retry"],
+    finish:["草原のひと休み：体力 +"+Math.round(reward?.[0]||0)+"・持久 +"+Math.round(reward?.[1]||0),
+     "Meadow rest: health +"+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
+   if(msgs[kind])label(q.x,q.y-42,msgs[kind][en?1:0],"#dbebad");
+   if(kind==="finish")playEffect("advance",{volume:.23});
+ }};
+}
 const eastGateObservers=new WeakMap();
 function eastGateRouteOptions(){
  function observers(){
@@ -9356,6 +9375,7 @@ function update(dt){
    });
   }
   if(MOUNTAIN&&window.WildMeadowSeed?.near(P))window.WildMeadowSeed.tick(P,elapsed,dt,meadowSeedOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
+  if(MOUNTAIN&&window.WildMeadowWatch?.near(P))window.WildMeadowWatch.update(P,elapsed,dt,meadowWatchOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.tick(P,elapsed,dt,eastGateRouteOptions());
   if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.tick(P,elapsed,dt,forestRabbitOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(elapsed>=120&&P.x>8720&&P.x<10500&&P.y>1130&&P.y<2550)window.WildForestListening?.tick(P,elapsed,dt,{
@@ -10304,6 +10324,7 @@ function drawWorldMap(){
  window.WildSunkenStation?.map(bm,X,Y,P);
  if(elapsed>=120&&P?.type==="boar")window.WildBoarDeadfall?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
  if(MOUNTAIN&&window.WildMeadowSeed?.near(P))window.WildMeadowSeed.map(bm,X,Y,P,elapsed,meadowSeedOptions());
+ if(MOUNTAIN&&window.WildMeadowWatch?.near(P))window.WildMeadowWatch.map(bm,X,Y,P,elapsed,meadowWatchOptions());
  if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.map(bm,X,Y,P,elapsed,eastGateRouteOptions());
  if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.map(bm,X,Y,P,elapsed,forestRabbitOptions());
  if(elapsed>=120)window.WildForestListening?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
@@ -12234,6 +12255,7 @@ function drawScene(){
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(MOUNTAIN&&window.WildMeadowSeed?.near(P))window.WildMeadowSeed.draw(ctx,P,elapsed,{...meadowSeedOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(MOUNTAIN&&window.WildMeadowWatch?.near(P))window.WildMeadowWatch.draw(ctx,P,elapsed,{...meadowWatchOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.draw(ctx,P,elapsed,{...eastGateRouteOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.draw(ctx,P,elapsed,{...forestRabbitOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>8520&&P.x<10750&&P.y>900&&P.y<2790)window.WildForestListening?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});

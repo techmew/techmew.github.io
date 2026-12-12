@@ -68,5 +68,8 @@
  function map(c,X,Y,p,t,o){
   for(const [a,k] of markers(p,t,o)){c.fillStyle=k==="bloom"?"#cceca4":k==="soil"?"#e7b67d":"#ffedaa";c.fillRect(X(a[0])-2,Y(a[1])-2,5,5);}
  }
- window.WildMeadowSeed={near,tick,draw,map,points};
+ function bloomBeds(p,t,o){
+  const s=states.get(p);return s?.mode==="done"&&s.until>t&&ready(p,t,o)?points(o).slice(1):[];
+ }
+ window.WildMeadowSeed={near,tick,draw,map,points,bloomBeds};
 })();
