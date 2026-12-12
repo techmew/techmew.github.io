@@ -8772,6 +8772,20 @@ function headwaterFordOptions(){
  const o=passWindlineOptions();
  return {...o,rain:weather==="RAIN"};
 }
+function snowShelterOptions(speed=0){
+ const o=passWindlineOptions();
+ return {...o,speed,closed:o.closed||mode!=="play",save:()=>saveAuto()===true,signal:(kind,a,r,reward)=>{
+  const en=window.WildI18n?.locale==="en", msgs={
+   choose:["稜線か、岩陰の道か","Choose the ridge or the sheltered trail"],cold:["冷えでスタミナ消耗","The cold saps stamina"],
+   shelter:["岩陰でひと息","Sheltered from the cold"],lost:["雪山の行程を中断","Snowfield route ended"],
+   saveError:["保存できませんでした。もう一度近づいてください","Unable to save. Approach again"],
+   finish:[`雪山の備蓄：満腹 +${Math.round(reward?.[0]||0)}・スタミナ +${Math.round(reward?.[1]||0)}`,
+    `Snow cache: food +${Math.round(reward?.[0]||0)} / stamina +${Math.round(reward?.[1]||0)}`]};
+  if(msgs[kind])label(a[0],a[1]-44,msgs[kind][en?1:0],kind==="cold"?"#bbebff":"#a8f1df");
+  if(kind==="choose"||kind==="shelter"||kind==="finish"||kind==="cold")
+   playEffect(kind==="finish"?"advance":kind==="cold"?"warning":"step",{volume:kind==="finish"?.26:.15});
+ }};
+}
 function riverSlalomOptions(){
  return {axis:riverAxis,depth:waterDepth,
   closed:weather==="THUNDER"||debugTutorialSession||!!window.WildDebugSandbox?.active||!!window.WildTornado?.captured(P)||
@@ -9206,7 +9220,8 @@ function update(dt){
     P.sp=Math.max(0,P.sp-(43+16*carryBurden)*dt);
     if(P.sp<=10)P.sprintExhausted=true;
    }
-   const target=P.speed*(window.WildCoastalTyphoon?.multiplier(P,elapsed)??1)*(window.WildCoastalTyphoon?.recoverySpeed(P,elapsed)??1)*(window.WildWreckSalvage?.burden(P)??1)*(1-.24*carryBurden)*((P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)?(window.WildRuinSupply?.burden(P)??1):1)*(P.flying?(roofWindLift?1.68:1.35):1)*(sneaking?.34:1)*(P.pendingStrike?.7:1)*boost*(sprinting?1.62:1)*(P.type==="shoebill"&&waterDepth(P.x,P.y)>.0001?.79:1)*(P.type==="otter"&&fishWaterAt(P.x,P.y)?1.20:P.type==="hippo"&&fishWaterAt(P.x,P.y)?.77:1)*(paddling?window.WildCoast.paddleSpeed(P.type)*(earnedDiscoveries.includes("westWreck")?1.08:1):coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!P.flying?.74:1)*rainStrength(P.type)*traction*(P.strongSlow>0?traitEffect("giantAnaconda",.54):1)*(P.hauntedTime>0?.72:1);
+   const snowPace=weather==="SNOW"&&window.WildSnowShelter?.nearZone(P)?window.WildSnowShelter.pace(P,elapsed,snowShelterOptions()):1;
+   const target=P.speed*snowPace*(window.WildCoastalTyphoon?.multiplier(P,elapsed)??1)*(window.WildCoastalTyphoon?.recoverySpeed(P,elapsed)??1)*(window.WildWreckSalvage?.burden(P)??1)*(1-.24*carryBurden)*((P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)?(window.WildRuinSupply?.burden(P)??1):1)*(P.flying?(roofWindLift?1.68:1.35):1)*(sneaking?.34:1)*(P.pendingStrike?.7:1)*boost*(sprinting?1.62:1)*(P.type==="shoebill"&&waterDepth(P.x,P.y)>.0001?.79:1)*(P.type==="otter"&&fishWaterAt(P.x,P.y)?1.20:P.type==="hippo"&&fishWaterAt(P.x,P.y)?.77:1)*(paddling?window.WildCoast.paddleSpeed(P.type)*(earnedDiscoveries.includes("westWreck")?1.08:1):coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!P.flying?.74:1)*rainStrength(P.type)*traction*(P.strongSlow>0?traitEffect("giantAnaconda",.54):1)*(P.hauntedTime>0?.72:1);
    if(ghostSteering){
     // Steering belongs entirely to the ghost; physical collisions still apply.
     P.ghostWanderClock=(P.ghostWanderClock||0)-dt;
@@ -9308,6 +9323,7 @@ function update(dt){
     }
    }
   });
+  if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.tick(P,elapsed,dt,snowShelterOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.tick(P,elapsed,ruinSupplyOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   const speed=Math.hypot(P.vx,P.vy);
   if(P.type==="giantTreeFrog"||P.type==="pacmanFrog"){
@@ -10207,6 +10223,7 @@ function drawWorldMap(){
  if(elapsed>=120&&P)window.WildPassWindline?.map(bm,X,Y,P,elapsed,passWindlineOptions());
  if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.map(bm,X,Y,P,elapsed,ravineSurgeOptions());
  if(elapsed>=120&&P&&P.x>11155&&P.x<11645&&Math.abs(P.y-MOUNTAIN?.headwater?.yAt(11400))<225)window.WildHeadwaterFord?.map(bm,X,Y,P,elapsed,headwaterFordOptions());
+ if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.map(bm,X,Y,P,elapsed,snowShelterOptions());
  if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.map(bm,X,Y,P,elapsed,ruinSupplyOptions());
  if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.map(bm,X,Y,P,elapsed,riverSlalomOptions());
  if(elapsed>=120){window.WildReturnSurf?.map(bm,X,Y,P);if(FLYING_PLAYABLES.has(P?.type))window.WildRoofWind?.map(bm,X,Y,P,elapsed,roofWindOptions());}
@@ -12124,6 +12141,7 @@ function drawScene(){
   window.WildCoastalTyphoon?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.draw(ctx,P,elapsed,{...ravineSurgeOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>11155&&P.x<11645&&Math.abs(P.y-MOUNTAIN?.headwater?.yAt(11400))<225)window.WildHeadwaterFord?.draw(ctx,P,elapsed,{...headwaterFordOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.draw(ctx,P,elapsed,{...snowShelterOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>8520&&P.x<10750&&P.y>900&&P.y<2790)window.WildForestListening?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
