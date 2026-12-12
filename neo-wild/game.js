@@ -8731,6 +8731,22 @@ function boarDeadfallOptions(){
   closed:debugTutorialSession||!!window.WildDebugSandbox?.active||!!window.WildTornado?.captured(P)||!!P?._ufoAbducting||!!P?._ufoAbducted||
    (window.WildDisaster?.floodDepth?.(P.x,P.y,elapsed/120)||0)>.12};
 }
+function meadowSeedOptions(speed=0){
+ return {center:MOUNTAIN.center,speed,clear:(x,y)=>waterDepth(x,y)<.045&&!collides(x,y,P.r,P),
+  closed:mode!=="play"||boarDeadfallOptions().closed||["THUNDER","SNOW","RAIN"].includes(weather),
+  save:()=>saveAuto()===true,signal:(kind,a,reward)=>{
+   const en=window.WildI18n?.locale==="en",msgs={
+    take:["種をまとった。二つの土へ歩こう","Seeds caught. Walk to both patches"],
+    rustle:["走ると種が落ちそう！","Slow down or the seeds will scatter!"],
+    lost:["種が散った。花へ戻ろう","The seeds scattered. Return to the flowers"],
+    plant:["種が落ちた。もう一か所へ","One patch planted. Find the second"],
+    saveError:["保存できません。少し待って再試行","Unable to save. Wait and retry"],
+    finish:["草原に花が咲いた：満腹 +"+Math.round(reward?.[0]||0)+"・持久 +"+Math.round(reward?.[1]||0),
+     "Meadow bloomed: food +"+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
+   if(msgs[kind])label(a[0],a[1]-42,msgs[kind][en?1:0],kind==="rustle"?"#ffbf8c":"#f1e7b6");
+   if(kind==="take"||kind==="rustle"||kind==="plant"||kind==="finish")playEffect(kind==="finish"?"advance":kind==="rustle"?"step":"collect",{volume:kind==="finish"?.23:.13});
+  }};
+}
 const eastGateObservers=new WeakMap();
 function eastGateRouteOptions(){
  function observers(){
@@ -9339,6 +9355,7 @@ function update(dt){
     }
    });
   }
+  if(MOUNTAIN&&window.WildMeadowSeed?.near(P))window.WildMeadowSeed.tick(P,elapsed,dt,meadowSeedOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.tick(P,elapsed,dt,eastGateRouteOptions());
   if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.tick(P,elapsed,dt,forestRabbitOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(elapsed>=120&&P.x>8720&&P.x<10500&&P.y>1130&&P.y<2550)window.WildForestListening?.tick(P,elapsed,dt,{
@@ -10286,6 +10303,7 @@ function drawWorldMap(){
  window.WildSeaRefuge?.map(bm,X,Y,P);
  window.WildSunkenStation?.map(bm,X,Y,P);
  if(elapsed>=120&&P?.type==="boar")window.WildBoarDeadfall?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
+ if(MOUNTAIN&&window.WildMeadowSeed?.near(P))window.WildMeadowSeed.map(bm,X,Y,P,elapsed,meadowSeedOptions());
  if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.map(bm,X,Y,P,elapsed,eastGateRouteOptions());
  if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.map(bm,X,Y,P,elapsed,forestRabbitOptions());
  if(elapsed>=120)window.WildForestListening?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
@@ -12215,6 +12233,7 @@ function drawScene(){
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.draw(ctx,P,elapsed,{...snowShelterOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(MOUNTAIN&&window.WildMeadowSeed?.near(P))window.WildMeadowSeed.draw(ctx,P,elapsed,{...meadowSeedOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.draw(ctx,P,elapsed,{...eastGateRouteOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.draw(ctx,P,elapsed,{...forestRabbitOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>8520&&P.x<10750&&P.y>900&&P.y<2790)window.WildForestListening?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
