@@ -2348,6 +2348,7 @@ function update(w,input,dt){
  const lure=w.lure?.cause==='can'?null:w.lure,pressure=returnPressure(w);
  let chase=false,seen=false,search=false,noise=false,decoy=false;
  for(const e of w.enemies){
+  const saw=e.seesPlayer;
   e.seesPlayer=false;
   if(e.labTarget||trappedNow(w,e)){if(e.mutant)e.mutant=null;continue;}
   // Keep the short steering interpolation used by the throw animation. It
@@ -2355,12 +2356,16 @@ function update(w,input,dt){
   if(w.bait?.inFlight&&w.bait.flightTarget===e&&reactsToCan(w,e)&&!e.strike)continue;
   if(e.trapShattered)continue;
   const beforeStep=[...e.p];
-  if(baitTick(w,e,h)){checkTraps(w,e,beforeStep);e.strike=null;decoy=true;continue;}
+  if(baitTick(w,e,h)){faceThreat(e,(w.bait?.pos?.[0]??e.p[0])-e.p[0]);checkTraps(w,e,beforeStep);e.strike=null;decoy=true;continue;}
   let n=near(e.p,w.p);e.lastHeard??=-100;
   const vision=e.type===2?5.8:e.type===1?4.2:5.0, sign=signState(w), lit=signRoad(w.p)&&sign, visRange=vision*(1-(moon?.dark||0)*.32)*(e.fake?.85:1)*(w.dark?.35:w.blackout?.87:1)*(w.sneak?.78:1)*(lit?(sign==='off'?.62:1.4):1)*(dawnHunt(w)?1.16:1)*(pressure?1.12+.12*pressure:w.number>=15?1.07:1);
   const shelter=escapeExit(w),protectedZone=(w.searchRun?!!shelter&&near(w.p,shelter)<1.4:near(w.p,w.stage.home)<1.4)&&!w.kin;
   const see=w.ready<=0&&!protectedZone&&!concealed&&n<visRange&&line(w,e.p,w.p);
   e.seesPlayer=see;
+  if(see){
+   faceThreat(e,w.p[0]-e.p[0]);
+   if(!saw&&w.seconds>=(e.fieldAlertAt??-1)+.78)e.fieldAlertAt=w.seconds;
+  }
   const cry=heardKitten(w,e), foot=w.notice>w.seconds&&w.noiseAt&&!w.hidden&&near(e.p,w.noiseAt)<hearingRange(w,w.noiseAt,e.p,(w.noiseRange||0)*(e.type===1?1.22:1))&&(line(w,e.p,w.noiseAt)||machinery?.near&&w.noiseRange>=5.3&&near(e.p,w.noiseAt)<3.8&&G.path(w.g,block(e.p),block(w.noiseAt))||w.number===10&&tile(w)==='='&&w.noiseRange>2.3&&G.path(w.g,block(e.p),block(w.noiseAt)));
   const echo=w.mirrorRing,glass=echo?.heardUntil>w.seconds&&(echo.cells?echo.cells.has(G.cell(...block(e.p))):near(e.p,echo.p)<hearingRange(w,echo.p,e.p,8.4)&&line(w,e.p,echo.p));
   const rattle=w.southRattle,rushNoise=rattle?.until>w.seconds&&near(e.p,rattle.p)<hearingRange(w,rattle.p,e.p,8.2)&&
@@ -2407,6 +2412,7 @@ function update(w,input,dt){
    if(d>.04&&(!e.hot||w.seconds>=(e.tell||0))){
     const sp=enemyPace(w,e),q=Math.min(d,sp*h);
     slide(w,e.p,(moveTo[0]-e.p[0])/d*q,(moveTo[1]-e.p[1])/d*q,.19);
+    if(!see)faceThreat(e,(e.p[0]-beforeStep[0])*7);
    }
   }
   checkTraps(w,e,beforeStep);if(trappedNow(w,e))continue;
@@ -2432,6 +2438,10 @@ function update(w,input,dt){
   else if(now==='decoy'&&!w.event){w.focus='怪異がおとりの音を追っている。その隙に離れよう。';}
  }
  w.awareness=now;w.mood=chase?'chase':'roam';
+}
+// Presentation only: actual detection and collision stay in the AI loop.
+function faceThreat(e,dx){
+ if(Math.abs(dx)>.018)e.fieldFace=Math.sign(dx);
 }
 function sameTile(a,b){return Math.round(a[0])===Math.round(b[0])&&Math.round(a[1])===Math.round(b[1]);}
 // Test arena only. It uses the actual rule functions and never simulates a win.
@@ -5865,6 +5875,15 @@ function paintTrapControlMarker(u,v,action,light,engaged=false){
  }
  c.restore();
 }
+function threatPose(e,s,late,mutant,strike,reduced){
+ const fromAttack=late?e.strike?.dir[0]:mutant?.dir[0];
+ const face=Math.abs(fromAttack||0)>.24?Math.sign(fromAttack):
+  strike&&Math.abs(s.p[0]-e.p[0])>.02?Math.sign(s.p[0]-e.p[0]):e.fieldFace||1;
+ const age=s.seconds-(e.fieldAlertAt??-1);
+ const rise=!reduced&&!late&&!mutant&&!strike&&e.seesPlayer&&age>=0&&age<.36?
+  Math.round(Math.sin(Math.PI*age/.36)*4):0;
+ return {face,rise};
+}
 function paintThreatEyes(kind,x,y,hot,dim=false){
  c.save();c.globalAlpha=dim?.72:1;
  if(kind==='leap'){
@@ -6537,7 +6556,7 @@ function draw(now){
  for(const e of s.enemies)if(show(e.p)&&(s.labTest||F.near(s.p,e.p)<=8)){
   const u=px(e.p[0],ox),v=py(e.p[1],oy),visible=!!s.labTest||F.near(s.p,e.p)<(s.blackout?4.6:s.dark?5:6.6)&&F.line(s,s.p,e.p),i=e.type;
   if(moon?.eye)continue;
-  if(!visible){if(F.near(s.p,e.p)<8&&F.line(s,s.p,e.p))paintThreatEyes(F.mutantSpec(s,e)?.key,u+11,v+9,e.hot,true);continue;}
+  if(!visible){if(F.near(s.p,e.p)<8&&F.line(s,s.p,e.p))paintThreatEyes(F.mutantSpec(s,e)?.key,u+11,v+9,e.seesPlayer,true);continue;}
   const ms=F.mutantSpec(s,e),scale=ms?mutantFieldScale(ms.key,s.number):e.labTarget?.65:F.beastScale(e.labNight??s.number),late=e.strike?F.strikeMoment(s,e.strike):null;
   if(e.trapHold&&F.trappedNow(s,e)){
    const h=e.trapHold,left=Math.max(0,(h.until-s.seconds)/F.TRAP_HOLD_SECONDS),x=u+11,y=v+14;
@@ -6565,16 +6584,16 @@ function draw(now){
    continue;
   }
   const sprite=beastFrames[i][lowered?0:Math.floor(now/(194/(.55+F.enemyPace(s,e)*.28)))%6], strike=!late&&!lowered&&e.lungeUntil>s.seconds;
-  const lift=late==='rest'?-3:strike?Math.sin(Math.PI*Math.max(0,(e.lungeUntil-s.seconds)/.30))*5:0;
+  const pose=threatPose(e,s,late,e.mutant,strike,lowered);
+  const lift=late==='rest'?-3:strike?Math.sin(Math.PI*Math.max(0,(e.lungeUntil-s.seconds)/.30))*5:pose.rise;
   const wide=Math.round((strike?45:40)*scale),high=Math.round((late==='rest'?27:strike?34:32)*scale);
   const ma=e.mutant,mp=ma&&F.mutantPhase(s,ma);
   const leap=ma?.key==='leap'&&mp==='hit'&&!lowered?Math.sin(Math.PI*Math.min(1,(s.seconds-ma.at-ma.wind)/ma.hit))*27:0;
   const sy=Math.round(v+18-high*.78-lift-leap);
   c.globalAlpha=late==='rest'?.87:e.hot?1:.84;
   if(ms){
-   const face=e.mutant?.dir?.[0]??s.p[0]-e.p[0];
-   paintMutantBody(ms.key,u+11,v+16-lift-leap,scale,Math.sign(face)||1,lowered?0:now/107,mp||'rest');
-  }else if(late&&e.strike.dir[0]<-.25){
+   paintMutantBody(ms.key,u+11,v+16-lift-leap,scale,pose.face,lowered?0:now/107,mp||'rest');
+  }else if(pose.face<0){
    c.save();c.translate(Math.round(u+12+wide/2),sy);c.scale(-1,1);c.drawImage(sprite,0,0,wide,high);c.restore();
   }else c.drawImage(sprite,Math.round(u+12-wide/2),sy,wide,high);
   c.globalAlpha=1;
@@ -6589,7 +6608,7 @@ function draw(now){
   }
   if(late)drawLateStrike(s,e,u,v,ox,oy,scale,late);
   if(strike){
-   const face=s.p[0]<e.p[0]?-1:1,mx=u+12+face*7,my=v+14-lift;
+   const face=pose.face,mx=u+12+face*7,my=v+14-lift;
    R('#33212e',mx-5,my-1,11,6);R('#110b15',mx-3,my,8,4);
    for(let tooth=0;tooth<3;tooth++){R('#dcccb0',mx-3+tooth*3,my,1,2);R('#8f776e',mx-2+tooth*3,my+3,1,1);}
   }
@@ -6707,7 +6726,7 @@ function draw(now){
   if(moon.eye)for(const e of s.enemies){
    if(F.near(s.p,e.p)>7.7||!F.line(s,s.p,e.p))continue;
    const x=px(e.p[0],ox)+10,y=py(e.p[1],oy)+5;
-   paintThreatEyes(F.mutantSpec(s,e)?.key,x,y,e.hot);
+   paintThreatEyes(F.mutantSpec(s,e)?.key,x,y,e.seesPlayer);
   }
   const x=px(s.p[0],ox)+11,y=py(s.p[1],oy)+19;R('#8d9b99',x-2,y,5,1);
  }
