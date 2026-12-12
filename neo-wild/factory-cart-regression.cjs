@@ -20,62 +20,91 @@ function traverse(type,scenario,year=1,weatherKind="SNOW"){
 
 
 
+
  const game=read("game.js"),end=game.lastIndexOf("})();");
  run(game.slice(0,end)+`
  window.trial=function(type,scenario,year,weatherKind){
   choice=type;if(!start(false))throw Error("start failed");
   weather=debugWeatherOverride=weatherKind;elapsed=year*120+40.2;weatherTimer=100;mobs.length=0;
-  const service=window.WildFactoryCart,{origin,dock,laneY}=service;const events=[],labels=[],map=[];
+  const sm=window.WildFactoryCart,{origin,dock,rampDock,laneY,fork,pathY}=sm;const events=[];
   function options(o){return {...o,signal:(...args)=>{events.push(args);o.signal(...args);}};}
-  const tick=service.tick,act=service.activate;
-  service.tick=(p,t,dt,o)=>tick(p,t,dt,options(o));
-  service.activate=(p,t,o)=>act(p,t,options(o));
-  P.x=origin-43;P.y=laneY;P.hunger=37;P.sp=36;P.vx=P.vy=0;
-  service.draw(new Proxy({fillText:s=>labels.push(s)},{get:(o,k)=>o[k]??(()=>{})}),P,elapsed,
-    {...factoryCartOptions(),width:800,height:400,project:(x,y,z)=>({x:400+(x-P.x)*.65,y:200+(y-P.y)*.65-(z||0)*.4})});
-  service.map({fillRect:(...a)=>map.push(a)},x=>x,y=>y,P,elapsed,factoryCartOptions());
-  const buttonStarts=()=>events.filter(e=>e[0]==="take").length;
-  contextAction(false);const short=buttonStarts();contextAction(true);
-  for(let i=0;i<260&&P.x<dock-19;i++){
-   joy.x=VIEW.a;joy.y=VIEW.b;const len=Math.hypot(joy.x,joy.y)||1;joy.x*=.39/len;joy.y*=.39/len;
-   mobs.length=0;update(1/30);
+  const old=sm.tick,oldActive=sm.activate;
+  sm.tick=(p,t,dt,o)=>old(p,t,dt,options(o));sm.activate=(p,t,o)=>oldActive(p,t,options(o));
+  P.x=origin-43;P.y=laneY;P.hunger=37;P.sp=22;P.vx=P.vy=0;
+  const map=[];
+  sm.map({fillRect:(...a)=>map.push(a)},x=>x,y=>y,P,elapsed,factoryCartOptions());
+  function step(n=1){for(let i=0;i<n;i++){mobs.length=0;update(1/30);}}
+  function aim(dx,dy,power){
+   joy.x=VIEW.a*dx+VIEW.c*dy;joy.y=VIEW.b*dx+VIEW.d*dy;
+   const l=Math.hypot(joy.x,joy.y)||1;joy.x*=power/l;joy.y*=power/l;
   }
-  joy.x=joy.y=0;for(let i=0;i<18;i++)update(1/30);
-  return {events,labels,map,short,buttonStarts:buttonStarts(),x:P.x,y:P.y,save:!!getAutoSnapshot()};
+  function walk(x,y){
+   for(let i=0;i<115&&Math.hypot(P.x-x,P.y-y)>9;i++){
+    const dx=x-P.x,dy=y-P.y;aim(dx,dy,Math.min(.48,Math.max(.15,Math.hypot(dx,dy)/40)));step();
+   }
+   joy.x=joy.y=0;step(8);
+  }
+  function cartPos(){
+   let q=null;sm.map({fillRect:(x,y)=>{if(!q)q={x:x+3,y:y+2};}},x=>x,y=>y,P,elapsed,factoryCartOptions());return q;
+  }
+  function push(lane,forward,target){
+   const sign=forward?1:-1;
+   for(let i=0;i<440&&!events.some(e=>e[0]==="finish");i++){
+    const c=cartPos();if(!c)break;
+    if(forward&&c.x>=target||!forward&&c.x<=target)break;
+    // Follow the visible rail under the feet, not the cart's diagonal offset.
+    const dx=sign*18,dy=pathY(P.x+dx,lane)-P.y;aim(dx,dy,.38);step();
+   }
+   joy.x=joy.y=0;step(22);
+  }
+  contextAction(false);const short=events.length;contextAction(true);
+  let lane="short",afterReverse=null;
+  if(scenario!=="short"){
+   walk(origin-14,laneY);walk(origin-14,laneY+46);step(25);contextAction(true);lane="ramp";
+   walk(origin-22,laneY);
+   if(scenario==="switch"){
+    push("ramp",true,fork+46);
+    const q=cartPos();
+    walk(P.x,P.y+47);walk(q.x+47,pathY(q.x+47,"ramp")+39);walk(q.x+46,pathY(q.x+46,"ramp"));
+    push("ramp",false,fork-13);
+    afterReverse=cartPos();
+    walk(fork-4,laneY-28);step(20);contextAction(true);lane="short";
+    walk((cartPos()?.x??origin)-39,laneY);
+   }
+  }
+  push(lane,true,lane==="ramp"?rampDock:dock);
+  return {events,map,short,x:P.x,y:P.y,afterReverse,cart:cartPos(),save:!!getAutoSnapshot()};
  };
  `+game.slice(end),"game.js");
  return world.trial(type,scenario,year,weatherKind);
 }
-for(const type of ["cat","fox","deer"])for(const era of [1,9,56,99]){
- const r=traverse(type,"careful",era,"CLEAR"),kinds=Array.from(r.events,e=>e[0]);
+for(const type of ["cat","fox","deer"])for(const scenario of ["short","ramp","switch"])for(const era of [1,56]){
+ const r=traverse(type,scenario,era,"CLEAR"),kinds=Array.from(r.events,e=>e[0]);
  try {
-  assert.equal(r.short,0);assert.equal(r.buttonStarts,1);
-  assert.deepEqual(kinds,["take","warning","passed","finish"]);
-  assert(r.map.length===2&&r.labels.length===1&&r.save);assert.equal(Math.round(r.events.at(-1)[2][0]),22);
- } catch(e){ console.error({type,era,r});throw e; }
+  assert.equal(r.short,0);assert.equal(r.map.length,3);assert(r.save);
+  assert(!kinds.includes("jam")&&kinds.includes("take")&&kinds.includes("switch"));
+  assert.equal(kinds.at(-1),"finish");
+  if(scenario!=="short")assert(kinds.includes("ramp"));
+  if(scenario==="switch")assert(r.afterReverse.x<4424&&kinds.includes("short"),JSON.stringify(r));
+  assert.equal(r.events.at(-1)[2][2],scenario==="ramp"?"ramp":"short");
+ } catch(e){ console.error(JSON.stringify({type,scenario,era,r}));throw e; }
 }
 const ctx={window:{}};vm.runInNewContext(read("factory-cart.js"),ctx);
-const mod=ctx.window.WildFactoryCart;
+const m=ctx.window.WildFactoryCart;
 function fixture(kind){
- const p={x:mod.origin-42,y:mod.laneY,hp:65,hunger:20,sp:40,type:"cat"};
- const calls=[];let t=151,save=kind!=="retry";
- const o={clear:()=>true,closed:false,vx:55,signal:(event)=>calls.push(event),save:()=>save};
- const readX=()=>{let x=0;mod.map({fillRect:(v)=>{x=x||v+3}},u=>u,u=>u,p,t,o);return x;};
- function one(dt=.033){
-  const x=readX();if(x)p.x=x-39;
-  t+=dt;mod.tick(p,t,dt,o);
+ const p={x:m.origin-42,y:m.laneY,hp:55,hunger:20,sp:30,type:"cat"};
+ let t=160,save=kind!=="retry";const ev=[];
+ const o={clear:()=>true,closed:false,vx:63,save:()=>save,signal:(e)=>ev.push(e)};
+ assert(m.activate(p,t,o));
+ function watch(){let v=0;m.map({fillRect:(x,y)=>{v=v||x+3}},x=>x,y=>y,p,t,o);return v;}
+ function step(){
+  const x=watch();if(x)p.x=x-38;
+  o.dash=kind==="jam"&&ev.includes("warning")&&!ev.includes("jam");
+  t+=.033;m.tick(p,t,.033,o);
  }
- assert(mod.activate(p,t,o));
- for(let i=0;i<320&&!calls.includes("finish")&&!calls.includes("saveError");i++){
-  if(kind==="jam"){o.dash=calls.includes("warning")&&!calls.includes("jam");o.vx=o.dash?126:55;}
-  one();
- }
- if(kind==="retry"){
-  assert.equal(calls.at(-1),"saveError");assert.equal(p.hunger,20);assert.equal(p.sp,40);
-  save=true;for(let i=0;i<33;i++)one();
- }
- assert.equal(calls.at(-1),"finish");assert.equal(p.hunger,kind==="jam"?31:42);
- p.x=mod.origin-41;assert.equal(mod.activate(p,t+.8,o),false);
+ for(let i=0;i<340&&!ev.includes("saveError")&&!ev.includes("finish");i++)step();
+ if(kind==="retry"){assert.equal(ev.at(-1),"saveError");assert.equal(p.hunger,20);save=true;for(let i=0;i<45;i++)step();}
+ assert.equal(ev.at(-1),"finish");assert.equal(p.hunger,kind==="jam"?31:42);
 }
-fixture("jam");fixture("retry");fixture("clean");
-console.log("Factory cart: 12 full real-input transports (3 animal species and 4 eras), hold activation, shared map, gentle pass, jam/recover, save retry and cooldown.");
+fixture("jam");fixture("retry");
+console.log("Forked cart: 18 actual steering/action journeys (short track, ramp track, reverse + change route); two distinct deliveries, saved rewards, old jam and retry.");

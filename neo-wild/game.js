@@ -8907,14 +8907,18 @@ function factoryCartOptions(vx=0){
   signal:(kind,q,reward)=>{
    const en=window.WildI18n?.locale==="en",msgs={
     take:["台車の後ろから押して、荷物を運ぼう","Push from behind to move the supplies"],
+    switch:["分岐。南側で○長押しすると坂道へ。前から押すと戻せる","Fork: hold action from the south to take the ramp. Push from the front to reverse"],
+    short:["近道へ。食料が多い","Short road selected: more food"],
+    ramp:["坂道へ。スタミナ回復が多い","Ramp selected: more stamina"],
+    slope:["登り坂。手を離すと台車が戻る","Uphill: the cart rolls back if you stop pushing"],
+    blocked:["今はその線路が通れない","That track is blocked right now"],
     warning:["ゆがんだ継ぎ目。ダッシュせずに押そう","Bent joint ahead. Walk, do not dash"],
     jam:["継ぎ目で車輪が止まった。ゆっくり押し直そう","Wheel jammed. Back off and push gently"],
-    passed:["継ぎ目を抜けた！","Past the bent joint"],
     saveError:["保存できません。少し待って再試行","Unable to save. Wait and retry"],
     finish:["荷物運び成功：満腹 +"+Math.round(reward?.[0]||0)+"・持久 +"+Math.round(reward?.[1]||0),
      "Cart delivered: food +"+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
    if(msgs[kind])label(q.x,q.y-43,msgs[kind][en?1:0],kind==="jam"?"#ffc786":"#e7dcb8");
-   if(kind==="warning"||kind==="jam"||kind==="finish")playEffect(kind==="finish"?"advance":kind==="jam"?"land":"warning",{volume:.18,rate:kind==="jam"?.73:1});
+   if(["switch","ramp","short","slope","warning","jam","finish"].includes(kind))playEffect(kind==="finish"?"advance":kind==="jam"?"land":"warning",{volume:.18,rate:kind==="jam"?.73:1});
  }};
 }
 function snowLedgeOptions(speed=0){
