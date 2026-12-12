@@ -8730,6 +8730,13 @@ function boarDeadfallOptions(){
   closed:debugTutorialSession||!!window.WildDebugSandbox?.active||!!window.WildTornado?.captured(P)||!!P?._ufoAbducting||!!P?._ufoAbducted||
    (window.WildDisaster?.floodDepth?.(P.x,P.y,elapsed/120)||0)>.12};
 }
+function passWindlineOptions(){
+ return {clear:(x,y)=>waterDepth(x,y)<.11&&!collides(x,y,P?.r||18,P),
+  closed:debugTutorialSession||!!window.WildDebugSandbox?.active||weather==="THUNDER"||
+   !!window.WildTornado?.captured(P)||!!P?._ufoAbducting||!!P?._ufoAbducted||
+   (window.WildDisaster?.floodDepth?.(P.x,P.y,elapsed/120)||0)>.12,
+  snow:weather==="SNOW",move};
+}
 function riverSlalomOptions(){
  return {axis:riverAxis,depth:waterDepth,
   closed:weather==="THUNDER"||debugTutorialSession||!!window.WildDebugSandbox?.active||!!window.WildTornado?.captured(P)||
@@ -9226,6 +9233,19 @@ function update(dt){
      kind==="lost"?(en?"The sound scattered the forage":"足跡が途切れた"):"";
     if(msg)label(a[0],a[1]-43,msg,r?.color||"#c9f4bc");
     if(kind!=="lost")playEffect(kind==="finish"?"advance":"step",{volume:kind==="finish"?.29:.09});
+   }
+  });
+  if(elapsed>=120&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.tick(P,elapsed,dt,{
+   ...passWindlineOptions(),speed:Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001),signal:(kind,q)=>{
+    const en=window.WildI18n?.locale==="en";
+    const msg=kind==="start"?(en?"Cross shelter to shelter":"風よけを順に渡る"):
+     kind==="warn"?(en?"Gust coming!":"突風の前触れ！"):
+     kind==="gust"?(en?"Get behind a marker":"風よけの印へ！"):
+     kind==="finish"?(en?"Pass cache: food +16 / stamina +34":"峠の備蓄：満腹 +16・スタミナ +34"):
+     kind==="lost"?(en?"Windline ended":"風よけ行程を終了"):"";
+    if(msg)label(q[0],q[1]-43,msg,"#ffe08e");
+    if(kind==="gust")playEffect("warning",{volume:.21});
+    if(kind==="finish"||kind==="shelter")playEffect(kind==="finish"?"advance":"step",{volume:kind==="finish"?.29:.13});
    }
   });
   const speed=Math.hypot(P.vx,P.vy);
@@ -10123,6 +10143,7 @@ function drawWorldMap(){
  window.WildSunkenStation?.map(bm,X,Y,P);
  if(elapsed>=120&&P?.type==="boar")window.WildBoarDeadfall?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
  if(elapsed>=120)window.WildForestListening?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
+ if(elapsed>=120&&P)window.WildPassWindline?.map(bm,X,Y,P,elapsed,passWindlineOptions());
  if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.map(bm,X,Y,P,elapsed,riverSlalomOptions());
  if(elapsed>=120){window.WildReturnSurf?.map(bm,X,Y,P);if(FLYING_PLAYABLES.has(P?.type))window.WildRoofWind?.map(bm,X,Y,P,elapsed,roofWindOptions());}
  window.WildKelpCover?.map(bm,X,Y,P);
@@ -12036,6 +12057,7 @@ function drawScene(){
   window.WildPortCrossing?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
   window.WildSunkenStation?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
   window.WildCoastalTyphoon?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
+  if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>8520&&P.x<10750&&P.y>900&&P.y<2790)window.WildForestListening?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P?.type==="boar"&&P.x>8720&&P.x<10260&&P.y>1520&&P.y<2625)window.WildBoarDeadfall?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.draw(ctx,P,elapsed,{...riverSlalomOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
