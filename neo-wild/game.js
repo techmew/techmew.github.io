@@ -8871,6 +8871,35 @@ function caveRockfallOptions(){
     if(kind==="hit"||kind==="warning"||kind==="finish")playEffect(kind==="hit"?"hit":kind==="finish"?"advance":"warning",{volume:kind==="hit"?.20:.16});
    }};
 }
+function snowYetiOptions(){
+ return {
+  snow:weather==="SNOW"||weather==="FOG"||currentSnowpack()>.13,
+  closed:mode!=="play"||debugTutorialSession||!!window.WildDebugSandbox?.active||!!P._ufoAbducting||!!P._ufoAbducted||!!window.WildTornado?.captured(P),
+  clear:(q,r)=>!collides(q.x,q.y,r)&&waterDepth(q.x,q.y)<.025,visible:(a,b)=>!lineBlocked(a,b),
+  move,hit:a=>{
+   if(P.inv>0)return;
+   const damage=15+Math.min(9,Math.floor(elapsed/120*.18));
+   if(damage>=P.hp)P.deathReason="雪男の踏みつけ";
+   P.hp-=damage;P.lastCombatAt=elapsed;P.sp=Math.max(0,P.sp-13);hurtVoice(P,damage);P.inv=.72;interruptRush();shake=Math.max(shake,6);flash=.16;
+   const dx=P.x-a.x,dy=P.y-a.y,len=Math.max(1,Math.hypot(dx,dy));move(P,dx*24/len,dy*24/len);
+  },
+  signal:(kind,q)=>{
+   const en=window.WildI18n?.locale==="en",msgs={
+    tracks:["雪に大きな足跡がある","Huge tracks in the snow"],
+    warning:["雪男がこちらに気づいた","The yeti spotted you"],
+    windup:["踏みつけが来る！ 横に逃げよう","Stomp incoming. Move out to the side"],
+    retreat:["雪男は尾根へ退いた","The yeti withdrew to the ridge"]};
+   const d=Math.hypot(q.x-P.x,q.y-P.y);
+   if(msgs[kind])label(q.x,q.y-(kind==="tracks"?50:205),msgs[kind][en?1:0],kind==="windup"?"#ffbd92":"#e5eef1");
+   if(kind==="foot"||kind==="warning"||kind==="windup"||kind==="stomp"){
+    const pan=clamp((VIEW.a*(q.x-P.x)+VIEW.c*(q.y-P.y))/215,-.89,.89);
+    const volume=clamp(1-d/450,.05,1)*(kind==="foot"?.13:kind==="stomp"?.31:.21);
+    playEffect(kind==="foot"?"land":kind==="warning"?"snarl":kind==="windup"?"warning":"quake",{volume,pan,rate:kind==="foot"?.56:kind==="warning"?.63:kind==="stomp"?.69:.85});
+    if(kind==="stomp"&&d<210)shake=Math.max(shake,4);
+   }
+  }
+ };
+}
 function snowLedgeOptions(speed=0){
  return {speed,walkable:q=>!collides(q.x,q.y,P.r,P)&&waterDepth(q.x,q.y)<.09,
   closed:mode!=="play"||passWindlineOptions().closed,save:()=>saveAuto()===true,signal:(kind,q,reward)=>{
@@ -9442,6 +9471,7 @@ function update(dt){
     }
    }
   });
+  if(MOUNTAIN&&(window.WildSnowYeti?.near(P)||window.WildSnowYeti?.get(P)))window.WildSnowYeti.tick(P,elapsed,dt,snowYetiOptions());
   if(window.WildSnowLedge?.near(P))window.WildSnowLedge.tick(P,elapsed,dt,snowLedgeOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.tick(P,elapsed,dt,snowShelterOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.tick(P,elapsed,ruinSupplyOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
@@ -12022,7 +12052,7 @@ function drawScene(){
  $("vignette").classList.toggle("boss-close",mode==="play"&&P&&activeStrongBosses().some(m=>dist(P,m)<370));
  const x=cam.x+quakeOffset.x+(mode==="dying"?0:shake?rnd(-shake,shake):0),y=cam.y+quakeOffset.y+(mode==="dying"?0:shake?rnd(-shake,shake):0);
  let use3D=false;
- if(window.Wild3D?.available&&debugRendererPreference!=="2d")use3D=window.Wild3D.render({vw,vh,dpr:coarseDisplay?Math.min(dpr,1.25):dpr,cam,quakeOffset,VIEW,cameraZoom,buildings,plants,mobs,P,elapsed,weather,snowpack:currentSnowpack(),WORLD,species,carcasses,weaponScraps,equippedWeapon:equippedWeapon(),streetProps,birdFlocks,scenicProps,disasterEvents:window.WildDisaster?.events?.()||[],standingFallTrees:window.WildDisaster?.standingTrees?.()||[],roadsX,roadsY,landmarks:[...EXPLORE_SITES,...(window.WildEastExpedition?.stops||[]),...(window.WildEastExpedition?.waterStations||[])],cityWater,cityBridges,waterAt:waterDepth,lightProfile:dayLightProfile(elapsed),nightVision:P?nightVisionProfile():null,dens:denSites.map(site=>({x:site.x,y:site.y,z:site.z,kind:site.kind,level:denLevel,stash:denStash,meatLots:denMeatLots,type:choice}))});
+ if(window.Wild3D?.available&&debugRendererPreference!=="2d")use3D=window.Wild3D.render({vw,vh,dpr:coarseDisplay?Math.min(dpr,1.25):dpr,cam,quakeOffset,VIEW,cameraZoom,buildings,plants,mobs,P,yeti:window.WildSnowYeti?.get(P),elapsed,weather,snowpack:currentSnowpack(),WORLD,species,carcasses,weaponScraps,equippedWeapon:equippedWeapon(),streetProps,birdFlocks,scenicProps,disasterEvents:window.WildDisaster?.events?.()||[],standingFallTrees:window.WildDisaster?.standingTrees?.()||[],roadsX,roadsY,landmarks:[...EXPLORE_SITES,...(window.WildEastExpedition?.stops||[]),...(window.WildEastExpedition?.waterStations||[])],cityWater,cityBridges,waterAt:waterDepth,lightProfile:dayLightProfile(elapsed),nightVision:P?nightVisionProfile():null,dens:denSites.map(site=>({x:site.x,y:site.y,z:site.z,kind:site.kind,level:denLevel,stash:denStash,meatLots:denMeatLots,type:choice}))});
  // All screen overlays and effects now use the very same world-camera offset as the renderer.
  renderedSceneCamera=use3D?{x:cam.x+quakeOffset.x,y:cam.y+quakeOffset.y}:{x,y};
  // Keep Canvas2D shadows fixed to world coordinates and actual paused game time.
@@ -12268,6 +12298,11 @@ function drawScene(){
   if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.draw(ctx,P,elapsed,{...ravineSurgeOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>11155&&P.x<11645&&Math.abs(P.y-MOUNTAIN?.headwater?.yAt(11400))<225)window.WildHeadwaterFord?.draw(ctx,P,elapsed,{...headwaterFordOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(MOUNTAIN&&window.WildCaveRockfall?.near(P))window.WildCaveRockfall.draw(ctx,P,elapsed,{...caveRockfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(window.WildSnowYeti?.near(P)){
+   const o={project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"};
+   window.WildSnowYeti.overlays(ctx,P,elapsed,o);
+   const yeti=window.WildSnowYeti.get(P);if(yeti&&!use3D)window.WildYetiShape?.canvas(ctx,yeti,o);
+  }
   if(window.WildSnowLedge?.near(P))window.WildSnowLedge.draw(ctx,P,elapsed,{...snowLedgeOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.draw(ctx,P,elapsed,{...snowShelterOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});

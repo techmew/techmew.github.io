@@ -3445,6 +3445,14 @@ function render(o){
    return {x:m.x+nx*offset,y:m.y+ny*offset,
     dir:angle+Math.sin(Math.PI*2*phase)*(m.strongBoss?.035:.11)};
   }
+  if(o.yeti&&window.WildYetiShape&&isVisible(o.yeti.x,o.yeti.y,230)){
+   const actor=o.yeti,ground=window.WildMountain?.height(actor.x,actor.y)||0;
+   ellipsoid(actor.x,actor.y,ground+1,33,29,1.6,"#465561",actor.dir,10,3);
+   const detail=Math.hypot((P?.x||0)-actor.x,(P?.y||0)-actor.y)<245?1:0;
+   window.WildYetiShape.body(actor,(a,b,c,paint)=>{
+    a[2]+=ground;b[2]+=ground;c[2]+=ground;triangle(a,b,c,color(paint));
+   },detail);
+  }
   for(const m of mobs)if(isVisible(m.x,m.y,m.type==="worldEnd"?640:110)){
    // A real assigned, living cache guardian is outlined in the same mountain
    // world coordinates as its AI hitbox and Canvas label. No sprite assets.

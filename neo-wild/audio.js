@@ -727,8 +727,12 @@ function play(name,options={}){
    musicFocus.gain.setTargetAtTime(.55,now,.025);
    musicFocus.gain.setTargetAtTime(1,now+.20,.22);
   }
-  source.connect(gain);gain.connect(routes[channel]);source.start();activeEffects.add(source);
-  source.onended=()=>{activeEffects.delete(source);try{source.disconnect();gain.disconnect()}catch(_){}};
+  const pan=Number.isFinite(options.pan)&&typeof context.createStereoPanner==="function"?context.createStereoPanner():null;
+  source.connect(gain);
+  if(pan){pan.pan.value=Math.max(-1,Math.min(1,options.pan));gain.connect(pan);pan.connect(routes[channel]);}else gain.connect(routes[channel]);
+  source.start();activeEffects.add(source);
+  source.onended=()=>{activeEffects.delete(source);try{source.disconnect();gain.disconnect();pan?.disconnect()}catch(_){}};
+
  }catch(_){}
 }
 function fadeForDeath(){
