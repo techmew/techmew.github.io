@@ -137,6 +137,7 @@ body[data-field] #clock{display:none}
  body[data-field] #end,body[data-field] #poll{max-height:65dvh}
 }
 </style>
+<script src="./demo-language.js"></script>
 <main>
 <header><div><div class="brand">TAILS AFTER DARK · 体験版</div><h1>月夜のしっぽ</h1><small id="chapter">第1夜　雨の抜け道</small></div><div class="header-meta"><span class="tag" id="seed">第1・2夜＋罠の体験版</span><nav class="field-nav" aria-label="ゲームメニュー">
 <button id="soundMenu" type="button" aria-label="音と配信の設定" title="音と配信の設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
@@ -929,6 +930,9 @@ function takeCapture(kind,terrain){
 }
 
 const F=FreeNight,$=id=>document.getElementById(id),G=GridNight,screen=$('map');
+const locale=window.TailsDemoLocale,EN=!!locale?.en,T=(v,otherwise)=>locale?.t(v,otherwise)??v;
+locale?.shell();
+
 const cv=document.createElement('canvas');cv.width=286;cv.height=220;
 const c=cv.getContext('2d',{alpha:false}),display=screen.getContext('2d',{alpha:false});
 function outputScale(cssWidth,dpr){return Math.max(1,Math.min(4,Math.ceil(cssWidth*dpr/286)));}
@@ -953,7 +957,7 @@ function resetResultCapture(){
  const dialog=$('shareDialog');if(dialog.open)dialog.close();
  for(const id of ['shareNative','shareSave','shareCompose','sharePreview'])$(id).hidden=true;
  $('shareSave').removeAttribute('href');$('shareCompose').removeAttribute('href');$('sharePreview').removeAttribute('src');
- $('shareStatus').textContent='';
+ $('shareStatus').textContent=T('');
 }
 function rememberResultFrame(w){
  if(w!==world||w.debug||w.phase!=='play')return;
@@ -971,11 +975,11 @@ function sharePicture(frame,w){
  g.imageSmoothingEnabled=false;g.drawImage(frame,0,0,width,height);
  g.fillStyle='#111923';g.fillRect(0,height,width,101);
  g.fillStyle='#b19270';g.fillRect(0,height,width,3);
- g.font='600 23px system-ui, sans-serif';g.fillStyle='#c6a987';g.fillText('月夜のしっぽ',25,height+33,width-50);
- g.font='750 25px system-ui, sans-serif';g.fillStyle='#f0e6d6';g.fillText(w.stage.name,25,height+73,width-221);
+ g.font='600 23px system-ui, sans-serif';g.fillStyle='#c6a987';g.fillText(T('月夜のしっぽ'),25,height+33,width-50);
+ g.font='750 25px system-ui, sans-serif';g.fillStyle='#f0e6d6';g.fillText(T(w.stage.name),25,height+73,width-221);
  const seconds=Math.floor(Math.max(0,w.seconds||0)),time=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
  g.textAlign='right';g.fillStyle=w.phase==='won'?'#bcdfcb':'#eeb4a5';
- g.fillText((w.phase==='won'?'救出成功':'救出失敗')+'  '+time,width-25,height+73,171);
+ g.fillText(T(w.phase==='won'?'救出成功':'救出失敗')+'  '+time,width-25,height+73,171);
  return out;
 }
 function resultIntentText(intent){
@@ -992,12 +996,12 @@ function prepareResultCapture(w){
  const data={world:w,intent,text:resultIntentText(intent),file:null,objectURL:null,saved:false};
  preparedResultCapture=data;
  $('shareMessage').value=data.text;
- $('shareStatus').textContent='キャプチャを準備中…';
+ $('shareStatus').textContent=T('キャプチャを準備中…');
  const out=w.shareFrame&&sharePicture(w.shareFrame,w);
- if(!out){$('shareStatus').textContent='画像を準備できなかったため、X投稿は開けません。';return;}
+ if(!out){$('shareStatus').textContent=T('画像を準備できなかったため、X投稿は開けません。');return;}
  try{out.toBlob(blob=>{
   if(preparedResultCapture!==data)return;
-  if(!blob){$('shareStatus').textContent='PNGを作れなかったため、X投稿は開けません。';return;}
+  if(!blob){$('shareStatus').textContent=T('PNGを作れなかったため、X投稿は開けません。');return;}
   const name='tsukiyo-night-'+String(w.number).padStart(2,'0')+(w.phase==='won'?'-clear':'-retry')+'.png';
   try{data.file=new File([blob],name,{type:'image/png'});}catch{}
   data.objectURL=URL.createObjectURL(blob);
@@ -1005,25 +1009,25 @@ function prepareResultCapture(w){
   save.href=data.objectURL;save.download=name;save.hidden=false;
   preview.src=data.objectURL;preview.hidden=false;
   $('shareNative').hidden=!data.file||!canShareResultFile(navigator,data.file,data.text);
-  $('shareStatus').textContent=$('shareNative').hidden?'PNGを保存してから、Xで画像を添付してください。':'共有先にXがなければ、PNGを保存してからXで添付できます。';
- },'image/png');}catch{$('shareStatus').textContent='画像を準備できなかったため、X投稿は開けません。';}
+  $('shareStatus').textContent=T($('shareNative').hidden?'PNGを保存してから、Xで画像を添付してください。':'共有先にXがなければ、PNGを保存してからXで添付できます。');
+ },'image/png');}catch{$('shareStatus').textContent=T('画像を準備できなかったため、X投稿は開けません。');}
 }
 $('shareResult').onclick=()=>{if(preparedResultCapture&&typeof $('shareDialog').showModal==='function')$('shareDialog').showModal();};
 $('shareNative').onclick=async()=>{
  const data=preparedResultCapture;if(!data?.file||!canShareResultFile(navigator,data.file,data.text))return;
- try{await navigator.share({files:[data.file],text:data.text});if(preparedResultCapture===data)$('shareStatus').textContent='共有先で画像と投稿文を確認してから投稿してください。';}
- catch(err){if(preparedResultCapture===data&&err?.name!=='AbortError')$('shareStatus').textContent='この端末では直接共有できません。PNGを保存してXで添付してください。';}
+ try{await navigator.share({files:[data.file],text:data.text});if(preparedResultCapture===data)$('shareStatus').textContent=T('共有先で画像と投稿文を確認してから投稿してください。');}
+ catch(err){if(preparedResultCapture===data&&err?.name!=='AbortError')$('shareStatus').textContent=T('この端末では直接共有できません。PNGを保存してXで添付してください。');}
 };
 $('shareSave').onclick=()=>{
  const data=preparedResultCapture;if(!data?.objectURL)return;
  data.saved=true;
  const compose=$('shareCompose');compose.href=data.intent;compose.hidden=false;
- $('shareStatus').textContent='Xを開いたら、保存したPNGを画像ボタンから添付してください。';
+ $('shareStatus').textContent=T('Xを開いたら、保存したPNGを画像ボタンから添付してください。');
 };
 $('shareCompose').onclick=e=>{if(!preparedResultCapture?.saved)e.preventDefault();};
 $('shareCopy').onclick=async()=>{
- try{await navigator.clipboard.writeText($('shareMessage').value);$('shareStatus').textContent='投稿文をコピーしました。画像も添付して投稿してください。';}
- catch{$('shareMessage').focus();$('shareMessage').select();$('shareStatus').textContent='選択した投稿文をコピーしてください。';}
+ try{await navigator.clipboard.writeText($('shareMessage').value);$('shareStatus').textContent=T('投稿文をコピーしました。画像も添付して投稿してください。');}
+ catch{$('shareMessage').focus();$('shareMessage').select();$('shareStatus').textContent=T('選択した投稿文をコピーしてください。');}
 };
 
 const lowered=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1054,18 +1058,18 @@ function chapterProgress(){
 }
 function renderLauncher(){
  if(trialLaunch){
-  $('start').textContent='第3夜 罠の体験を始める';$('start').hidden=false;$('resume2').hidden=true;$('replayMenu').hidden=true;
-  $('chapter').textContent=F.STAGES[F.TRAP_TRIAL-1].name;
-  $('cap').textContent=F.STAGES[F.TRAP_TRIAL-1].intro;return;
+  $('start').textContent=T('第3夜 罠の体験を始める');$('start').hidden=false;$('resume2').hidden=true;$('replayMenu').hidden=true;
+  $('chapter').textContent=T(F.STAGES[F.TRAP_TRIAL-1].name);
+  $('cap').textContent=T(F.STAGES[F.TRAP_TRIAL-1].intro,'Keep low and look for a clear route.');return;
  }
  const {unlocked,cleared}=chapterProgress(),hasSave=cleared>0;
  $('start').hidden=hasSave;$('resume2').hidden=!hasSave;$('replayMenu').hidden=!hasSave;
  if(!hasSave)return;
- const label=document.createTextNode('続きから'),small=document.createElement('small');
- small.textContent='第'+unlocked+'夜';$('resume2').replaceChildren(label,small);
+ const label=document.createTextNode(T('続きから')),small=document.createElement('small');
+ small.textContent=T('第'+unlocked+'夜');$('resume2').replaceChildren(label,small);
  const options=$('replayOptions');options.replaceChildren();
  for(let i=1;i<=cleared;i++){
-  const b=document.createElement('button');b.type='button';b.textContent=F.STAGES[i-1].name;
+  const b=document.createElement('button');b.type='button';b.textContent=T(F.STAGES[i-1].name);
   b.onclick=()=>start(i);options.append(b);
  }
 }
@@ -1096,7 +1100,7 @@ function start(number=1,debug=null){
  navX=navY=null;paused=false;pol=null;priorHUD='';phase='play';$('board').dataset.state='play';$('board').dataset.formation=String(formation);delete $('board').dataset.captureVariant;
  if(typeof resetResultCapture==='function')resetResultCapture();
  $('shareResult').hidden=true;
- $('poll').hidden=true;$('end').hidden=true;$('defeat').hidden=true;$('controls').hidden=false;$('start').hidden=true;$('resume2').hidden=true;$('replayMenu').hidden=true;$('pause').hidden=false;pauseIcon(false);$('chapter').textContent=world.stage.name;$('seed').textContent=world.stage.place+(debug?' ／ DEBUG・記録なし':' ／ 固定ステージ');startAudio();sync();$('board').focus({preventScroll:true});
+ $('poll').hidden=true;$('end').hidden=true;$('defeat').hidden=true;$('controls').hidden=false;$('start').hidden=true;$('resume2').hidden=true;$('replayMenu').hidden=true;$('pause').hidden=false;pauseIcon(false);$('chapter').textContent=T(world.stage.name);$('seed').textContent=T(world.stage.place+(debug?' ／ DEBUG・記録なし':' ／ 固定ステージ'));startAudio();sync();$('board').focus({preventScroll:true});
 }
 function resultShareUrl(w){
  if(w.debug||!['won','lost'].includes(w.phase))return '';
@@ -1106,8 +1110,12 @@ function resultShareUrl(w){
   '草むらで息をひそめるか、空き缶で怪異を誘って走るか。子猫の声で、帰り道まで追いかけられる。あなたなら連れて帰れる？';
  const text='月夜のしっぽ｜'+w.stage.name+'\n'+result+' '+time+'\n\n'+story+'\n\n#月夜のしっぽ\n無料体験版（第1・2夜）';
  // Only the public demo is shared, even when this result comes from the private full game.
- const demo='https://techmew.github.io/games/tails-after-dark-demo/';
- return 'https://x.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(demo);
+ const base='https://techmew.github.io/games/tails-after-dark-demo/';
+ const demo=EN?base+(w.stage.trial?'stalk.html?trial=trap&lang=en':'en.html'):base;
+ const copy=EN?`Tails After Dark | ${T(w.stage.name)} · ${time}
+${T(result)} Toss a can to turn a monster's head, then get the kitten out before it turns back.
+#TailsAfterDark`:text;
+ return 'https://x.com/intent/tweet?text='+encodeURIComponent(copy)+'&url='+encodeURIComponent(demo);
 }
 function sync(){
  if(!world)return;
@@ -1122,19 +1130,19 @@ function sync(){
  const nextWind=air?(air.gust?'強風 →':'風 →'):'',env=rail?({warn:'踏切警報',closed:'遮断中',open:'踏切開放'}[rail]):neon?({warn:'看板・消灯予兆',off:'看板・消灯',on:'看板・点灯'}[neon]):'';
  const windNode=$('windMark'),envNode=$('envCue');windNode.hidden=!air;envNode.hidden=!env;
  windNode.dataset.gust=String(!!air?.gust);
- if(windNode.textContent!==nextWind)windNode.textContent=nextWind;
- if(envNode.textContent!==env)envNode.textContent=env;
+ if(windNode.textContent!==T(nextWind))windNode.textContent=T(nextWind);
+ if(envNode.textContent!==T(env))envNode.textContent=T(env);
  const key=[w.phase,status,F.signState(w),F.railStatus(w),F.railMask(w),w.hidden,grass,w.sneak,tap,coverName,w.shutter,gate,!!ledge,!!w.hop,w.stamina>=17,w.kin,w.can,w.trapSpent,Math.floor(w.seconds),w.focus,paused,w.aidUsed,online,gesture?.mode,$('simMode').checked].join('|');
  if(key!==priorHUD){
-  priorHUD=key;$('objective').textContent=w.phase==='lost'?'救出失敗':w.kin?'子猫を出口まで':w.number===2&&!w.gateOpen?'格子か整備足場で対岸へ':'子猫の声をたどる';$('board').dataset.threat=String(danger);$('board').dataset.awareness=status;$('state').dataset.awareness=status;
+  priorHUD=key;$('objective').textContent=T(w.phase==='lost'?'救出失敗':w.kin?'子猫を出口まで':w.number===2&&!w.gateOpen?'格子か整備足場で対岸へ':'子猫の声をたどる');$('board').dataset.threat=String(danger);$('board').dataset.awareness=status;$('state').dataset.awareness=status;
   const sheltered=w.hidden?'物陰':grass?'草むら':'',msg={seen:'発見された',search:'最後の場所を捜索中',noise:'物音を調べている',decoy:'おとりの音を追っている',clear:'追跡が途切れた'}[status];
-  $('state').textContent=w.phase==='lost'?'行動不能':w.phase==='caught'?'捕まった':paused?'一時停止中':msg?(sheltered?sheltered+' · '+msg:msg):sheltered?sheltered+'に隠れている':w.sneak?'忍び足':'夜の路地';
-  $('stick').dataset.sneak=String(w.sneak);$('state').dataset.alert=danger?'true':'false';$('cap').textContent=w.focus;
+  $('state').textContent=T(w.phase==='lost'?'行動不能':w.phase==='caught'?'捕まった':paused?'一時停止中':msg?(sheltered?sheltered+' · '+msg:msg):sheltered?sheltered+'に隠れている':w.sneak?'忍び足':'夜の路地');
+  $('stick').dataset.sneak=String(w.sneak);$('state').dataset.alert=danger?'true':'false';$('cap').textContent=T(w.focus,'Keep low and look for a clear route.');
   $('clock').textContent=Math.floor(w.seconds/60)+':'+String(Math.floor(w.seconds%60)).padStart(2,'0');
   const mode=gesture?.mode||'idle',pollOK=w.hidden&&!w.aidUsed&&(online||$('simMode').checked);
   $('action').dataset.mode=mode;
-  $('actionLabel').textContent=paused?'一時停止中':mode==='dash'?'ダッシュ':mode==='can'?'缶を投げる':mode==='poll'?'離して投票':w.hop?'ジャンプ中':({exit:'出る',hide:'隠れる',hop:'飛び移る',gate:w.stage.gateLabel,breaker:'看板を消す',trap:w.stage.trap?.label,bell:w.stage.aid?.label,can:'缶を投げる'}[tap]||'アクション');
-  $('invCan').textContent='缶 '+w.can;
+  $('actionLabel').textContent=T(paused?'一時停止中':mode==='dash'?'ダッシュ':mode==='can'?'缶を投げる':mode==='poll'?'離して投票':w.hop?'ジャンプ中':({exit:'出る',hide:'隠れる',hop:'飛び移る',gate:w.stage.gateLabel,breaker:'看板を消す',trap:w.stage.trap?.label,bell:w.stage.aid?.label,can:'缶を投げる'}[tap]||'アクション'));
+  $('invCan').textContent=T('缶 '+w.can);
  }
  $('compass').hidden=w.phase==='lost';
  $('compass').style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
@@ -1143,18 +1151,18 @@ function sync(){
   const lost=w.phase==='lost';
   if(!w.debug&&document.body)document.body.dataset.field='result';
   phase='result';release();$('board').dataset.state=lost?'lost':'result';$('poll').hidden=true;pol=null;
-  $('defeat').hidden=!lost;if(lost)$('defeatLine').textContent=(!$('soft').checked&&!lowered&&w.captureVariant?.label)||(w.lostByJet?'火柱に巻き込まれた':'夜に呑まれた');$('end').dataset.outcome=lost?'lost':'won';
+  $('defeat').hidden=!lost;if(lost)$('defeatLine').textContent=T((!$('soft').checked&&!lowered&&w.captureVariant?.label)||(w.lostByJet?'火柱に巻き込まれた':'夜に呑まれた'),'Caught in the dark');$('end').dataset.outcome=lost?'lost':'won';
   if(lost){
-   $('state').textContent='行動不能';$('state').dataset.alert='false';$('objective').textContent='救出失敗';$('distance').textContent='';
+   $('state').textContent=T('行動不能');$('state').dataset.alert='false';$('objective').textContent=T('救出失敗');$('distance').textContent='';
   }
   $('controls').hidden=true;$('pause').hidden=true;
   $('acoustic').textContent='';$('end').hidden=false;
   const advance=w.phase==='won'&&w.number<F.STORY_NIGHTS;
   $('next').hidden=!advance;
-  if(advance)$('next').textContent='第'+(w.number+1)+'夜へ進む';
+  if(advance)$('next').textContent=T('第'+(w.number+1)+'夜へ進む');
   if(!lost&&!w.debug&&!w.stage.trial){try{const {unlocked,cleared}=chapterProgress();localStorage.setItem(clearedKey,String(Math.max(cleared,w.number)));localStorage.setItem(unlockKey,String(Math.max(unlocked,Math.min(F.STORY_NIGHTS,w.number+1))));}catch{}}
-  $('endTitle').textContent=w.phase==='lost'?'夜に呑まれた。':'子猫を連れて帰った。';
-  $('endDesc').textContent=lost?((!$('soft').checked&&!lowered&&w.captureVariant?.end)||(w.lostByJet?'火柱が消えてから渡ろう。':'怪異に捕まった。')):('第'+w.number+'夜クリア。'+(advance?'次は '+F.STAGES[w.number].place+'。':w.stage.trial?'罠の体験クリア。':'体験版クリア。子猫を2匹とも連れ帰った。'))+' · '+$('clock').textContent;
+  $('endTitle').textContent=T(w.phase==='lost'?'夜に呑まれた。':'子猫を連れて帰った。');
+  $('endDesc').textContent=EN?(lost?'You were caught. Try a different route.':w.stage.trial?'Trap trial complete. The kitten is safe.':advance?'Night '+w.number+' complete. Next: '+T(F.STAGES[w.number].place)+'.':'Demo complete. Both kittens are home.')+' · '+$('clock').textContent:lost?((!$('soft').checked&&!lowered&&w.captureVariant?.end)||(w.lostByJet?'火柱が消えてから渡ろう。':'怪異に捕まった。')):('第'+w.number+'夜クリア。'+(advance?'次は '+F.STAGES[w.number].place+'。':w.stage.trial?'罠の体験クリア。':'体験版クリア。子猫を2匹とも連れ帰った。'))+' · '+$('clock').textContent;
   if(typeof prepareResultCapture==='function')prepareResultCapture(w);
   playFX(w.phase==='lost'?'lose':'home');if(w.phase==='won')meow(.7);
  }
@@ -1179,7 +1187,7 @@ function handleState(dt){
  const caption=$('acoustic');
  const shout=world.cryCaption&&world.cryCaption.until>world.seconds&&world.phase!=='lost';
  const soundCaption=shout?world.cryCaption.name+'　怪異が飛びかかる！':heard?(world.hidden||F.inGrass(world)?'物陰で聞こえる：':'')+['爪が擦れる音','水をかき分ける音','硬い足音'][heard.type]+' · '+(Math.abs(heard.p[0]-world.p[0])<1.2?'近く':heard.p[0]<world.p[0]?'左':'右'):'';
- if(caption.textContent!==soundCaption)caption.textContent=soundCaption;
+ if(caption.textContent!==T(soundCaption,'Creature nearby'))caption.textContent=T(soundCaption,'Creature nearby');
  caption.dataset.near=String(shout||!!heard&&F.near(world.p,heard.p)<3.4);
  if(before==='play'&&world.phase==='caught')beginCapture(world,world.debug?nextTerrainCapture(world.by,world.captureTerrain,null).plan:takeCapture(world.by,world.captureTerrain));
  if(pol&&!world.hidden){pol=null;$('poll').hidden=true;}sync();
@@ -1233,7 +1241,7 @@ document.addEventListener('keyup',e=>{
  if(k===' '&&actionId===null)endAction();else held.delete(k);
 });
 window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{release();if(document.hidden&&world?.phase==='play'&&!paused)togglePause();});
-function pauseIcon(on){const b=$('pause'),label=on?'再開':'一時停止';b.dataset.paused=String(on);b.setAttribute('aria-label',label);b.title=label;}
+function pauseIcon(on){const b=$('pause'),label=on?'再開':'一時停止';b.dataset.paused=String(on);b.setAttribute('aria-label',T(label));b.title=T(label);}
 function togglePause(){
  if(world?.phase!=='play')return;paused=!paused;release();pauseIcon(paused);if(!paused)wakeAudio();
  $('board').dataset.state=paused?'paused':'play';applyAudio();sync();
@@ -1566,7 +1574,7 @@ function playFX(k,impactPos=null){
  f.forEach((a,i)=>tone(a,t+i*.13,k==='home'?.64:.18,.088,bus.sfx,'sine'));
 }
 document.querySelectorAll('[data-audio]').forEach(s=>s.addEventListener('input',()=>{volumes[s.dataset.audio]=Number(s.value)/100;applyAudio()}));
-$('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',String(muted));$('mute').textContent=muted?'音を出す':'音をミュート';applyAudio();};
+$('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',String(muted));$('mute').textContent=T(muted?'音を出す':'音をミュート');applyAudio();};
 
 /* Three original pixel silhouettes: the timed threat is the creature, not a light. */
 const creatures=[
@@ -1693,7 +1701,7 @@ function drawCan(u,v,nearby,now){
  if(!nearby)return;
  if(lowered||Math.floor(now/315)%3!==1){R('#fff1c8',x+11,y-2,1,5);R('#fff1c8',x+9,y,5,1);}
  c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#131922';c.fillStyle='#ffe2af';
- c.strokeText('空き缶',u+11,v-2,40);c.fillText('空き缶',u+11,v-2,40);
+ c.strokeText(T('空き缶'),u+11,v-2,40);c.fillText(T('空き缶'),u+11,v-2,40);
 }
 function coverEntrance(u,v,hot,type){
  const edge=hot?'#c6ffe2':'#8ec6b1',back=hot?'#204139':'#1b2e2b';
@@ -1703,14 +1711,14 @@ function coverEntrance(u,v,hot,type){
  for(const dx of [0,19]){R(edge,u+dx,v+1,3,2);R(edge,u+dx,v+1,1,6);}
  const label=F.COVER_NAMES[type];
  c.font='700 10px system-ui';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#0a141a';
- c.strokeText(label,u+11,v-3,60);c.fillStyle='#e3fff0';c.fillText(label,u+11,v-3,60);
+ c.strokeText(T(label),u+11,v-3,60);c.fillStyle='#e3fff0';c.fillText(T(label),u+11,v-3,60);
 }
 function gateMark(u,v,open,hot,showText){
  if(open){R('#324047',u,v,22,22);R('#ddbd80',u+2,v+4,18,2);R('#795e48',u+2,v+17,18,2);return;}
  R('#5b4b58',u+1,v+1,20,20);R('#352c40',u+2,v+3,18,17);
  for(let i=0;i<4;i++)R('#92745b',u+4+i*4,v+3,1,16);
  R(hot?'#ffe29a':'#bc9760',u+13,v+9,3,4);
- if(showText){c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#120e1b';c.strokeText('近道',u+11,v-3);c.fillStyle='#ffe49c';c.fillText('近道',u+11,v-3);}
+ if(showText){c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#120e1b';c.strokeText(T('近道'),u+11,v-3);c.fillStyle='#ffe49c';c.fillText(T('近道'),u+11,v-3);}
 }
 function fangs(x,y,count,span,height,down,colors){
  for(let j=0;j<count;j++){
@@ -2024,13 +2032,13 @@ function draw(now){
     const glow=s.trialTrapGlow>s.seconds,spent=s.trialTrapReady>s.seconds;
     R('#172b37',u+1,v+2,20,17);R(glow?'#ffe6ae':spent?'#a37452':'#66dddf',u+2,v+3,18,2);
     for(let j=3;j<20;j+=4)R(glow?'#ffce77':spent?'#765c54':'#7db0c5',u+j,v+(glow?5:12),2,glow?12:4);
-    if(n<3.1){c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#101521';c.strokeText(glow?'足止め中':'足止め格子',u+11,v-2,62);c.fillStyle=glow?'#ffe4a2':'#a8fcff';c.fillText(glow?'足止め中':'足止め格子',u+11,v-2,62);}
+    if(n<3.1){c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#101521';c.strokeText(T(glow?'足止め中':'足止め格子'),u+11,v-2,62);c.fillStyle=glow?'#ffe4a2':'#a8fcff';c.fillText(T(glow?'足止め中':'足止め格子'),u+11,v-2,62);}
    }else if(cell){
     R(s.trapSpent?'#353b46':'#573a43',u+1,v+3,20,16);
     for(let j=3;j<21;j+=4){R(s.trapSpent?'#73747c':'#f09f81',u+j,v+5,1,12);}
     if(trap.kind==='flame'){
      R('#25232c',u+3,v+3,7,11);R(s.trapAt?'#ffac87':s.flameReady>s.seconds?'#865d52':'#ffce73',u+5,v+5,3,3);
-     if(n<3.25){c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#171822';c.strokeText('火炎センサー',u+11,v-2,61);c.fillStyle='#ffdc9e';c.fillText('火炎センサー',u+11,v-2,61);}
+     if(n<3.25){c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#171822';c.strokeText(T('火炎センサー'),u+11,v-2,61);c.fillStyle='#ffdc9e';c.fillText(T('火炎センサー'),u+11,v-2,61);}
     }
    }
    if(lever){R('#20232c',u+6,v+4,9,14);R(s.trapSpent?'#6d6463':'#ffb865',u+9,v+3,3,6);}
@@ -2038,7 +2046,7 @@ function draw(now){
   if(s.bait?.landed&&!s.bait.consumed&&G.same([x,y],s.bait.pos)&&F.line(s,s.p,[x,y])&&n<6.3)drawCan(u,v,n<2.6,now);
   if(s.stage.aid&&!s.stageAidSpent&&G.same([x,y],s.stage.aid.home)&&n<7&&F.line(s,s.p,[x,y])){
    R('#28272f',u+6,v+6,11,9);R('#e8be67',u+8,v+7,8,6);R('#f4d88e',u+11,v+5,2,2);R('#eed286',u+10,v+13,4,2);
-   if(n<2.8){c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#151820';c.strokeText('小鈴',u+11,v+2,39);c.fillStyle='#f4dba2';c.fillText('小鈴',u+11,v+2,39);}
+   if(n<2.8){c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#151820';c.strokeText(T('小鈴'),u+11,v+2,39);c.fillStyle='#f4dba2';c.fillText(T('小鈴'),u+11,v+2,39);}
   }
   if(s.lure&&s.lure.cause!=='can'&&G.same([x,y],s.lure.p)){R('#efc271',u+5,v+13,12,2);R('#c39870',u+9,v+9,4,6);}
   const visible=F.line(s,s.p,[x,y]),reach=s.blackout?4.4:s.dark>0?4.8:6.5,lit=visible&&n<reach;
@@ -2046,7 +2054,7 @@ function draw(now){
   c.globalAlpha=shade;R(damp?'#080a10':'#070d17',u,v,tile,tile);c.globalAlpha=1;
   if(lit&&n<6&&F.stageLedges(s).some(pair=>pair.some(p=>G.same(p,[x,y])))){
    R('#302542',u+3,v+5,16,11);R('#b899ee',u+3,v+5,16,3);R('#705a97',u+7,v+16,8,3);
-   if(landing&&n<1){c.textAlign='center';c.font='700 9px system-ui';c.strokeStyle='#1c1833';c.lineWidth=3;c.strokeText('足場',u+11,v+1);c.fillStyle='#f3daff';c.fillText('足場',u+11,v+1);}
+   if(landing&&n<1){c.textAlign='center';c.font='700 9px system-ui';c.strokeStyle='#1c1833';c.lineWidth=3;c.strokeText(T('足場'),u+11,v+1);c.fillStyle='#f3daff';c.fillText(T('足場'),u+11,v+1);}
   }
   if(s.number===1&&x===8&&(y===14||y===15)&&visible&&n<5.6){
    const closed=s.shutter==='closed',warn=s.shutter==='warning';
@@ -2104,7 +2112,7 @@ function draw(now){
     const sx=px(x,ox)+11,sy=py(y,oy)-3;
     if(sx<25||sx>cv.width-25||sy<12||sy>cv.height-6||!F.line(s,s.p,[x,y]))continue;
     c.lineWidth=3;c.strokeStyle='#0b1218';c.fillStyle=label==='足場の近道'?'#dac5f0':'#d0dcc2';c.textAlign='center';c.font='700 9px system-ui';
-    c.strokeText(label,sx,sy,60);c.fillText(label,sx,sy,60);
+    c.strokeText(T(label),sx,sy,60);c.fillText(T(label),sx,sy,60);
    }
   }
  }
@@ -2117,7 +2125,7 @@ function draw(now){
  if(impact&&age<.23&&F.near(s.p,impact.p)<6.3&&F.line(s,s.p,impact.p)){
   const x=px(impact.p[0],ox)+11,y=py(impact.p[1],oy)+7;
   c.globalAlpha=1-age/.23;c.font='750 9px system-ui';c.textAlign='center';c.strokeStyle='#131821';c.lineWidth=3;
-  c.strokeText('カン！',x,y,42);c.fillStyle='#e7d3ad';c.fillText('カン！',x,y,42);c.globalAlpha=1;
+  c.strokeText(T('カン！'),x,y,42);c.fillStyle='#e7d3ad';c.fillText(T('カン！'),x,y,42);c.globalAlpha=1;
  }
  if(F.jetState(s)==='fire'&&F.near(s.p,F.JET.cell)<8){
   const x=px(F.JET.cell[0],ox)+11,y=py(F.JET.cell[1],oy)+14;
@@ -2175,7 +2183,7 @@ function draw(now){
   if(s.cryCaption?.monster===e&&s.cryCaption.until>s.seconds&&s.phase==='play'){
    const x=Math.max(42,Math.min(cv.width-42,u+11)),y=Math.max(15,v-11),soft=$('soft').checked;
    c.font='800 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#160e13';c.fillStyle=soft?'#e0c9b4':'#ffd28f';
-   const label=s.cryCaption.name;c.strokeText(label,x,y,82);c.fillText(label,x,y,82);
+   const label=s.cryCaption.name;c.strokeText(T(label),x,y,82);c.fillText(T(label),x,y,82);
   }
   if(e.pauseUntil>s.seconds){R('#131824',u+4,v-13,15,12);R('#f3dfb2',u+6,v-11,11,8);R('#f3dfb2',u+12,v-3,2,3);R('#342b37',u+9,v-10,5,1);R('#342b37',u+13,v-9,1,2);R('#342b37',u+11,v-8,2,2);R('#342b37',u+11,v-5,2,1);}
   if(e.hot){R('#ff654e',u+10,v+1,2,4);R('#ff9e74',u+10,v+7,2,1);}
@@ -2236,9 +2244,9 @@ if(!debugEnabled&&isLocal&&new URLSearchParams(location.search).get('obs')==='1'
     if((v!=='1'&&v!=='2')||d.hasGift||d.autoModerated||d.commentVisible===false||!id||!user||id.length>220||user.length>220||!Number.isFinite(date)||date<pol.open||date>Date.now()+30000||pol.seen.has(id)||pol.seen.size>=1000)continue;
     pol.seen.add(id);count(String(raw.service??'')+':'+user,Number(v));
    }
-  }});await sdk.connect();online=Boolean((await sdk.getInfo())?.version);$('connection').textContent=online?'わんコメ接続中。隠れて右ボタンを長押しして離すと投票が開き、コメント1／2を受付。':'わんコメ未接続。';
+  }});await sdk.connect();online=Boolean((await sdk.getInfo())?.version);$('connection').textContent=T(online?'わんコメ接続中。隠れて右ボタンを長押しして離すと投票が開き、コメント1／2を受付。':'わんコメ未接続。');
   if(world)sync();
- }catch{$('connection').textContent='わんコメ未接続。コメント受信とテンプレートURLを確認。';}};
+ }catch{$('connection').textContent=T('わんコメ未接続。コメント受信とテンプレートURLを確認。');}};
  document.head.append(sdkTag);
 }
 
