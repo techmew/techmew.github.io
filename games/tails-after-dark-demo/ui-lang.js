@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const copy=Object.freeze({"月夜のしっぽ | 無料体験版":"Tails After Dark | Free Demo","体験版クリア。":"Demo cleared.","クモの鋭いクリック音":"The spider clicks sharply",
+const copy=Object.freeze({"月夜のしっぽ | 無料体験版":"Tails After Dark | Free Demo","体験版クリア。":"Demo cleared.","トラバサミ":"Snap trap","クモの鋭いクリック音":"The spider clicks sharply",
 "クモの脚が鳴る音":"The spider’s legs tick",
 "ダンゴムシの殻が転がる音":"The pill bug’s shell rattles as it rolls",
 "ダンゴムシの殻がこすれる音":"The pill bug’s shell scrapes",
