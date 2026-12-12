@@ -1,4 +1,5 @@
 const fs=require("node:fs"), path=require("node:path"), vm=require("node:vm"), assert=require("node:assert/strict");
+const centerTimes=new Map();
 const read=file=>fs.readFileSync(path.join(__dirname,file),"utf8");
 function traverse(type,route,year=1,weatherKind="SNOW"){
  const noop=()=>{}, nodes=new Map(), store=new Map();
@@ -20,32 +21,43 @@ function traverse(type,route,year=1,weatherKind="SNOW"){
 
  const game=read("game.js"),end=game.lastIndexOf("})();");
  run(game.slice(0,end)+`
- window.trial=function(type,year,weatherKind){
+ window.trial=function(type,year,weatherKind,route){
   choice=type;if(!start(false))throw Error("start failed");
   weather=debugWeatherOverride=weatherKind;elapsed=year*120+27.2;weatherTimer=100;mobs.length=0;
   const service=window.WildCaveRockfall, center=window.WildMountain.center;
   const events=[],warnings=[],labels=[];
   const tick=service.tick;
-  service.tick=(p,now,o)=>tick(p,now,{...o,signal:(...args)=>{events.push(args);o.signal(...args);}});
+  service.tick=(p,now,o)=>tick(p,now,{...o,signal:(...args)=>{events.push([...args,{px:p.x,py:p.y}]);o.signal(...args);}});
   P.x=13060;P.y=center(P.x);P.hunger=37;P.sp=36;P.vx=P.vy=0;
   const clear=[13060,13124,13196,13262,13320,13372].map(x=>!collides(x,center(x),P.r));
   function step(n=1){for(let i=0;i<n;i++)update(1/30);}
-  function walk(x){
-   for(let i=0;i<180&&Math.hypot(P.x-x,P.y-center(x))>9;i++){
+  function walk(x,y){
+   for(let i=0;i<180&&Math.hypot(P.x-x,P.y-(y??center(x)))>5;i++){
     const targetX=P.x+Math.max(-24,Math.min(24,x-P.x));
-    const dx=x-P.x,dy=center(targetX)-P.y;joy.x=VIEW.a*dx+VIEW.c*dy;joy.y=VIEW.b*dx+VIEW.d*dy;
+    const dx=x-P.x,dy=(y??center(targetX))-P.y;joy.x=VIEW.a*dx+VIEW.c*dy;joy.y=VIEW.b*dx+VIEW.d*dy;
     const length=Math.hypot(joy.x,joy.y)||1;const gain=Math.min(1,Math.max(.18,Math.hypot(dx,dy)/58));joy.x*=gain/length;joy.y*=gain/length;step();
    }
-   joy.x=joy.y=0;step(6);return Math.hypot(P.x-x,P.y-center(x));
+   joy.x=joy.y=0;step(6);return Math.hypot(P.x-x,P.y-(y??center(x)));
   }
   step(3);
-  const misses=[...([13124,13196,13262,13320,13372,13320,13262,13196,13124,13060].map(walk))];
+  const paths=service.bypasses(P,caveRockfallOptions());
+  const outward=route?paths.flat():null;
+  const points=outward?[...outward,...outward.slice(0,-1).reverse(),{x:13060,y:center(13060)}]:null;
+  const marks=[];
+  service.draw(new Proxy({fillText:s=>marks.push(s)},{get:(o,k)=>o[k]??(()=>{})}),P,elapsed,
+    {...caveRockfallOptions(),width:900,height:460,project:(x,y,z)=>({x:450+(x-P.x)*.8,y:230+(y-P.y)*.8-(z||0)*.4})});
+  const english=[];
+  service.draw(new Proxy({fillText:s=>english.push(s)},{get:(o,k)=>o[k]??(()=>{})}),P,elapsed,
+    {...caveRockfallOptions(),en:true,width:900,height:460,project:(x,y,z)=>({x:450+(x-P.x)*.8,y:230+(y-P.y)*.8-(z||0)*.4})});
+  const t0=elapsed;
+  const misses=points?points.map(spot=>walk(spot.x,spot.y)):[13124,13196,13262,13320,13372,13320,13262,13196,13124,13060].map(x=>walk(x));
+  const took=elapsed-t0;
   service.draw(new Proxy({fillText:s=>labels.push(s)},{get:(o,k)=>o[k]??(()=>{})}),P,elapsed,
     {...caveRockfallOptions(),width:800,height:400,project:(x,y,z)=>({x:400+(x-P.x)*.55,y:200+(y-P.y)*.55-(z||0)*.4})});
-  return {events,clear,misses,labels,x:P.x,y:P.y,save:!!getAutoSnapshot(),oldLedger:caveRouteProgress()};
+  return {events,clear,misses,labels,marks,english,pathCount:paths.length,took,x:P.x,y:P.y,save:!!getAutoSnapshot(),oldLedger:caveRouteProgress()};
  };
  `+game.slice(end),"game.js");
- return world.trial(type,year,weatherKind);
+ return world.trial(type,year,weatherKind,route);
 }
 for(const era of [1,12,56,99])for(const type of ["cat","fox","deer"]){
  const r=traverse(type,0,era,"CLEAR"),kinds=Array.from(r.events,e=>e[0]);
@@ -53,7 +65,30 @@ for(const era of [1,12,56,99])for(const type of ["cat","fox","deer"]){
   assert(r.clear.every(Boolean)&&r.misses.every(d=>d<30),JSON.stringify(r));
   assert(kinds.includes("entry")&&kinds.includes("turn")&&kinds.includes("finish")&&r.save,JSON.stringify(r));
   assert.equal(r.oldLedger.join(","),"entrance,narrows,depths");
+  centerTimes.set(type+":"+era,r.took);
  } catch(e){ console.error({type,era,r});throw e; }
+}
+for(const era of [1,12,99])for(const type of ["cat","dog","deer"]){
+ const r=traverse(type,1,era,"CLEAR"),kinds=Array.from(r.events,e=>e[0]);
+ assert.equal(r.pathCount,2,JSON.stringify({type,era,r}));
+ assert(r.misses.every(d=>d<21),JSON.stringify({type,era,r}));
+ assert(kinds.includes("turn")&&kinds.includes("finish")&&r.save,JSON.stringify({type,era,r}));
+ assert(!kinds.includes("hit"),JSON.stringify({type,era,r}));
+ assert.equal(kinds.filter(k=>k==="ledge").length,2,JSON.stringify({type,era,r}));
+ assert.equal(Math.round(r.events.find(e=>e[0]==="finish")[2][0]),23,JSON.stringify({type,era,r}));
+ assert(r.marks.includes("岩ぞいの迂回"),JSON.stringify({type,era,r}));
+ assert(r.english.includes("Wall-side detour"),JSON.stringify({type,era,r}));
+ if(centerTimes.has(type+":"+era))assert(r.took>centerTimes.get(type+":"+era)+2);
+}
+{
+ const where={center:()=>3800,clear:(_,r)=>r<30};
+ const sample={r:18};
+ const loaded={window:{}};
+ vm.runInNewContext(read("cave-rockfall.js"),loaded);
+ const checker=loaded.window.WildCaveRockfall;
+ assert.equal(checker.bypasses(sample,where).length,2);
+ sample.r=54;
+ assert.equal(checker.bypasses(sample,where).length,0,"do not advertise a cramped path to a large animal");
 }
 const context={window:{}};vm.runInNewContext(read("cave-rockfall.js"),context);
 const mod=context.window.WildCaveRockfall;
@@ -84,4 +119,4 @@ for(const [type,scenario] of [["cat","hit"],["deer","hit"],["cat","evade"],["fox
 for(const [type,t,closed] of [["cat",0,false],["carp",140,false],["cat",140,true]]){
  let n=0;mod.tick({type,x:13060,y:3800,hp:40},t,{center:()=>3800,closed,signal:()=>n++});assert.equal(n,0);
 }
-console.log("Cave rockfall: 12 real full round trips across species/eras; old cache ledger, dodge/jump, per-pulse hit, body size, save rollback and cooldown.");
+console.log("Cave rockfall: 12 centre and 9 ledge round trips across species/eras; timing and ledge reward tradeoff, JP/EN, size gating, old ledger, dodge/jump, per-pulse hit, rollback and cooldown.");

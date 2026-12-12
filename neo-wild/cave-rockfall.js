@@ -2,7 +2,13 @@
  const WEST=13060,EAST=13372,CYCLE=7.2,HOLD=.33,WARN=1.45;
  const SPOTS=[[13196,0,49,0],[13320,0,41,2.8]];
  const names={entry:["落石洞：奥から戻ろう","Rockfall cave: reach the far shelf and return"],depth:["奥の岩棚：入口へ戻る","Far shelf: return to the entrance"],danger:["地鳴り：落石が来る","Rumble: falling rocks"],exit:["出口への目印","Way back"]};
- const rows=new WeakMap();
+ // Offset in world coordinates from the existing cave centre, not screen space.
+ // Pillars alternate sides. These two branches rejoin between the fall zones.
+ const BANKS=[
+  [[13121,0],[13136,-27],[13156,-64],[13185,-76],[13213,-76],[13242,-66],[13263,-34],[13263,0]],
+  [[13263,0],[13265,38],[13280,70],[13303,75],[13344,75],[13365,64],[13380,30],[13387,0]]
+ ];
+ const rows=new WeakMap(), routes=new WeakMap();
  const gap=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
  const near=p=>p&&p.x>=12960&&p.x<=13515&&p.y>=3530&&p.y<=4130;
  const at=(x,o)=>({x,y:o.center(x)});
@@ -12,6 +18,18 @@
   const y=o.center(x)+dy,k=Math.floor((t+offset)/CYCLE),phase=t+offset-k*CYCLE;
   return {x,y,r,k,phase};
  }
+ function bypasses(p,o){
+  if(!o.clear)return [];
+  const old=routes.get(p);
+  if(old?.r===p.r)return old.points;
+  const points=BANKS.map(bank=>bank.map(([x,offset])=>({x,y:o.center(x)+offset}))).filter(bank=>
+   bank.every((q,i)=>{
+    const a=bank[i-1]||q,n=Math.max(1,Math.ceil(gap(a,q)/5));
+    for(let j=0;j<=n;j++)if(!o.clear({x:a.x+(q.x-a.x)*j/n,y:a.y+(q.y-a.y)*j/n},p.r))return false;
+    return true;
+   }));
+  routes.set(p,{r:p.r,points});return points;
+ }
  function tick(p,t,o){
   if(!ready(p,t,o)){ if(rows.get(p)?.state!=="done")rows.delete(p);return; }
   let s=rows.get(p);
@@ -20,7 +38,7 @@
   if(s.state==="run"&&t>s.until)s.state="idle";
   if(!grounded(p))return;
   if(s.state==="idle"&&gap(p,at(WEST,o))<38){
-   s.state="run";s.deep=false;s.touched=false;s.until=t+40;o.signal("entry",at(WEST,o));
+   s.state="run";s.deep=false;s.touched=false;s.banks=new Set();s.retry=0;s.until=t+40;o.signal("entry",at(WEST,o));
   }
   for(let i=0;i<SPOTS.length;i++){
    const q=spot(SPOTS[i],t,o),d=gap(p,q);
@@ -34,20 +52,49 @@
    }
   }
   if(s.state!=="run")return;
+  for(const bank of bypasses(p,o)){
+   const a=bank[3],b=bank[4],q={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+   if(gap(p,q)<19&&!s.banks.has(a.x)){s.banks.add(a.x);o.signal("ledge",q);}
+  }
   if(!s.deep&&gap(p,at(EAST,o))<38){
    s.deep=true;o.signal("turn",at(EAST,o));
   }else if(s.deep&&gap(p,at(WEST,o))<34&&(s.retry||0)<=t){
    const a=p.hunger,b=p.sp;
-   p.hunger=Math.min(100,a+(s.touched?8:17));p.sp=Math.min(p.maxSp||100,b+(s.touched?11:26));
+   const wallRun=!s.touched&&s.banks.size===2;
+   p.hunger=Math.min(100,a+(s.touched?8:wallRun?23:17));p.sp=Math.min(p.maxSp||100,b+(s.touched?11:26));
    if(!o.save()){
     p.hunger=a;p.sp=b;s.retry=t+1;s.until=Math.max(s.until,t+3);o.signal("saveError",at(WEST,o));return;
    }
-   s.state="done";s.until=t+165;o.signal("finish",at(WEST,o),[p.hunger-a,p.sp-b]);
+   s.state="done";s.until=t+165;o.signal("finish",at(WEST,o),[p.hunger-a,p.sp-b,wallRun]);
   }
  }
  function draw(c,p,t,o){
   if(!ready(p,t,o))return;
   const s=rows.get(p),marks=[];
+  const paths=bypasses(p,o);
+  // Each green foothold is actual walkable ground. Safe marks are visible in
+  // either renderer (projectGroundLabel), not painted over the rock itself.
+  for(const bank of paths){
+   if(p.x<bank[0].x-160||p.x>bank.at(-1).x+160)continue;
+   for(let i=0;i<bank.length-1;i++){
+    const a=bank[i],b=bank[i+1],n=Math.max(1,Math.ceil(gap(a,b)/17));
+    for(let k=0;k<n;k++){
+     const f=k/n,x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;
+     const q=o.project(x,y,3);if(!q||q.x<-15||q.x>o.width+15||q.y<-15||q.y>o.height+15)continue;
+     c.save();c.translate(q.x,q.y);c.beginPath();c.moveTo(0,-4);c.lineTo(6,0);c.lineTo(0,3);c.lineTo(-6,0);c.closePath();
+     c.fillStyle='#82c6a5';c.fill();c.lineWidth=1.5;c.strokeStyle='#263d35';c.stroke();c.restore();
+    }
+   }
+   const hint=p.x<(bank[0].x+bank.at(-1).x)*.5?bank[1]:bank.at(-2);
+   if(gap(p,hint)<95){
+    const q=o.project(hint.x,hint.y,13);
+    if(q&&q.x>=20&&q.x<=o.width-20&&q.y>=30&&q.y<=o.height){
+     const msg=o.en?'Wall-side detour':'岩ぞいの迂回';
+     c.save();c.font='bold 12px sans-serif';c.textAlign='center';c.strokeStyle='#172b24';c.lineWidth=4;c.fillStyle='#b7e9cb';
+     c.strokeText(msg,q.x,q.y-13);c.fillText(msg,q.x,q.y-13);c.restore();
+    }
+   }
+  }
   if(s?.state==="run")marks.push([s.deep?WEST:EAST,s.deep?"exit":"depth","#e5e2a6"]);
   else if(s?.state!=="done")marks.push([WEST,"entry","#bceab9"]);
   for(const [x,id,color] of marks){
@@ -87,7 +134,9 @@
   const s=rows.get(p);
   const x=s?.state==="run"&&!s.deep?EAST:WEST;
   if(s?.state!=="done"){c.fillStyle="#d9eeac";c.fillRect(X(x)-2,Y(o.center(x))-2,5,5);}
+  c.fillStyle="#82c6a5";
+  for(const bank of bypasses(p,o))for(const q of bank.slice(1,-1))c.fillRect(X(q.x)-1,Y(q.y)-1,2,2);
   for(const loc of SPOTS){const q=spot(loc,t,o);c.fillStyle=q.phase<WARN?"#ffc45e":"#8b826f";c.fillRect(X(q.x)-2,Y(q.y)-2,4,4);}
  }
- window.WildCaveRockfall={near,tick,draw,map};
+ window.WildCaveRockfall={near,tick,draw,map,bypasses};
 })();

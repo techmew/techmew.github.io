@@ -8857,17 +8857,18 @@ function headwaterFordOptions(){
  return {...o,rain:weather==="RAIN"};
 }
 function caveRockfallOptions(){
- return {center:MOUNTAIN.center,closed:mode!=="play"||debugTutorialSession||!!window.WildDebugSandbox?.active||
+ return {center:MOUNTAIN.center,clear:(q,r)=>!collides(q.x,q.y,r)&&!waterBlocksLand(q.x,q.y),closed:mode!=="play"||debugTutorialSession||!!window.WildDebugSandbox?.active||
    !!P?._ufoAbducting||!!P?._ufoAbducted||!!window.WildTornado?.captured(P),save:()=>saveAuto()===true,
    signal:(kind,q,reward)=>{
     const en=window.WildI18n?.locale==="en",msg={
-     entry:["地鳴りを避けて、奥の岩棚から戻ろう","Dodge the rockfalls, reach the far shelf and turn back"],
+     entry:["中央を急ぐか、緑の足場で横を回ろう","Cross the centre between falls or take the green footholds"],
      turn:["奥の岩棚に到着。入口へ引き返そう","Far shelf reached. Return to the entrance"],
      hit:["落石！ スタミナを消耗","Rockfall! Stamina lost"],
      saveError:["保存できません。いったん待って再試行","Unable to save. Wait briefly to retry"],
-     finish:["洞窟を往復：満腹 +"+Math.round(reward?.[0]||0)+"・スタミナ +"+Math.round(reward?.[1]||0),
-      "Cave round trip: food +"+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
+     finish:[(reward?.[2]?"岩棚の備蓄：満腹 +":"洞窟を往復：満腹 +")+Math.round(reward?.[0]||0)+"・スタミナ +"+Math.round(reward?.[1]||0),
+      (reward?.[2]?"Ledge provisions: food +":"Cave round trip: food +")+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
     if(msg[kind])label(P.x,P.y-P.r-38,msg[kind][en?1:0],kind==="hit"?"#ffd0a0":"#d9eeb9");
+    if(kind==="ledge"){playEffect("collect",{volume:.14});label(q.x,q.y-19,en?"Provisions":"備蓄を発見","#a9e5bd");}
     if(kind==="hit"){shake=Math.max(shake,3);startleCaveWildlife(q,235,5);}
     if(kind==="hit"||kind==="warning"||kind==="finish")playEffect(kind==="hit"?"hit":kind==="finish"?"advance":"warning",{volume:kind==="hit"?.20:.16});
    }};
