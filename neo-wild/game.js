@@ -5935,6 +5935,7 @@ function contextAction(longPress=false){
  }))return;
  if(longPress&&P.spirit?.kind==="chef"&&spiritCook(true))return;
  if(longPress&&tryReleaseCaveSeal())return;
+ if(longPress&&window.WildFactoryCart?.near(P)&&window.WildFactoryCart.activate(P,elapsed,factoryCartOptions()))return;
  if(longPress&&P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110&&window.WildRuinSupply?.interact(P,elapsed,ruinSupplyOptions()))return;
  // Repeatable terrain-specific supplies: hold Action at a visited east trail post.
  if(longPress&&!P.carry&&tryEastTrailSupplies())return;
@@ -8900,6 +8901,22 @@ function snowYetiOptions(){
   }
  };
 }
+function factoryCartOptions(vx=0){
+ return {vx,dash:P.dashTime>0,closed:mode!=="play"||!!P?.carry||boarDeadfallOptions().closed||weather==="THUNDER",
+  clear:q=>!collides(q.x,q.y,23)&&waterDepth(q.x,q.y)<.045,save:()=>saveAuto()===true,
+  signal:(kind,q,reward)=>{
+   const en=window.WildI18n?.locale==="en",msgs={
+    take:["台車の後ろから押して、荷物を運ぼう","Push from behind to move the supplies"],
+    warning:["ゆがんだ継ぎ目。ダッシュせずに押そう","Bent joint ahead. Walk, do not dash"],
+    jam:["継ぎ目で車輪が止まった。ゆっくり押し直そう","Wheel jammed. Back off and push gently"],
+    passed:["継ぎ目を抜けた！","Past the bent joint"],
+    saveError:["保存できません。少し待って再試行","Unable to save. Wait and retry"],
+    finish:["荷物運び成功：満腹 +"+Math.round(reward?.[0]||0)+"・持久 +"+Math.round(reward?.[1]||0),
+     "Cart delivered: food +"+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
+   if(msgs[kind])label(q.x,q.y-43,msgs[kind][en?1:0],kind==="jam"?"#ffc786":"#e7dcb8");
+   if(kind==="warning"||kind==="jam"||kind==="finish")playEffect(kind==="finish"?"advance":kind==="jam"?"land":"warning",{volume:.18,rate:kind==="jam"?.73:1});
+ }};
+}
 function snowLedgeOptions(speed=0){
  return {speed,walkable:q=>!collides(q.x,q.y,P.r,P)&&waterDepth(q.x,q.y)<.09,
   closed:mode!=="play"||passWindlineOptions().closed,save:()=>saveAuto()===true,signal:(kind,q,reward)=>{
@@ -9472,6 +9489,7 @@ function update(dt){
    }
   });
   if(MOUNTAIN&&(window.WildSnowYeti?.near(P)||window.WildSnowYeti?.get(P)))window.WildSnowYeti.tick(P,elapsed,dt,snowYetiOptions());
+  if(window.WildFactoryCart?.near(P))window.WildFactoryCart.tick(P,elapsed,dt,factoryCartOptions((P.x-boarStartX)/Math.max(dt,.001)));
   if(window.WildSnowLedge?.near(P))window.WildSnowLedge.tick(P,elapsed,dt,snowLedgeOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.tick(P,elapsed,dt,snowShelterOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.tick(P,elapsed,ruinSupplyOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
@@ -10378,6 +10396,7 @@ function drawWorldMap(){
  if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.map(bm,X,Y,P,elapsed,ravineSurgeOptions());
  if(elapsed>=120&&P&&P.x>11155&&P.x<11645&&Math.abs(P.y-MOUNTAIN?.headwater?.yAt(11400))<225)window.WildHeadwaterFord?.map(bm,X,Y,P,elapsed,headwaterFordOptions());
  if(MOUNTAIN&&window.WildCaveRockfall?.near(P))window.WildCaveRockfall.map(bm,X,Y,P,elapsed,caveRockfallOptions());
+ if(window.WildFactoryCart?.near(P))window.WildFactoryCart.map(bm,X,Y,P,elapsed,factoryCartOptions());
  if(window.WildSnowLedge?.near(P))window.WildSnowLedge.map(bm,X,Y,P,elapsed,snowLedgeOptions());
  if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.map(bm,X,Y,P,elapsed,snowShelterOptions());
  if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.map(bm,X,Y,P,elapsed,ruinSupplyOptions());
@@ -12303,6 +12322,7 @@ function drawScene(){
    window.WildSnowYeti.overlays(ctx,P,elapsed,o);
    const yeti=window.WildSnowYeti.get(P);if(yeti&&!use3D)window.WildYetiShape?.canvas(ctx,yeti,o);
   }
+  if(window.WildFactoryCart?.near(P))window.WildFactoryCart.draw(ctx,P,elapsed,{...factoryCartOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(window.WildSnowLedge?.near(P))window.WildSnowLedge.draw(ctx,P,elapsed,{...snowLedgeOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.draw(ctx,P,elapsed,{...snowShelterOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
