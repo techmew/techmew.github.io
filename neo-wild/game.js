@@ -8737,6 +8737,10 @@ function passWindlineOptions(){
    (window.WildDisaster?.floodDepth?.(P.x,P.y,elapsed/120)||0)>.12,
   snow:weather==="SNOW",move};
 }
+function ravineSurgeOptions(){
+ const o=passWindlineOptions();
+ return {...o,rain:weather==="RAIN"};
+}
 function riverSlalomOptions(){
  return {axis:riverAxis,depth:waterDepth,
   closed:weather==="THUNDER"||debugTutorialSession||!!window.WildDebugSandbox?.active||!!window.WildTornado?.captured(P)||
@@ -9246,6 +9250,17 @@ function update(dt){
     if(msg)label(q[0],q[1]-43,msg,"#ffe08e");
     if(kind==="gust")playEffect("warning",{volume:.21});
     if(kind==="finish"||kind==="shelter")playEffect(kind==="finish"?"advance":"step",{volume:kind==="finish"?.29:.13});
+   }
+  });
+  if(elapsed>=120&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.tick(P,elapsed,dt,{
+   ...ravineSurgeOptions(),signal:(kind,q)=>{
+    const en=window.WildI18n?.locale==="en";
+    if(kind==="warn")playEffect("warning",{volume:.14});
+    if(kind==="surge")playEffect("stepWater",{volume:.24});
+    if(kind==="finish"){
+     label(q[0],q[1]-36,en?"Dry crossing: food +18 / stamina +26":"渓谷の備蓄：満腹 +18・スタミナ +26","#91efd4");
+     playEffect("advance",{volume:.25});
+    }
    }
   });
   const speed=Math.hypot(P.vx,P.vy);
@@ -10144,6 +10159,7 @@ function drawWorldMap(){
  if(elapsed>=120&&P?.type==="boar")window.WildBoarDeadfall?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
  if(elapsed>=120)window.WildForestListening?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
  if(elapsed>=120&&P)window.WildPassWindline?.map(bm,X,Y,P,elapsed,passWindlineOptions());
+ if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.map(bm,X,Y,P,elapsed,ravineSurgeOptions());
  if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.map(bm,X,Y,P,elapsed,riverSlalomOptions());
  if(elapsed>=120){window.WildReturnSurf?.map(bm,X,Y,P);if(FLYING_PLAYABLES.has(P?.type))window.WildRoofWind?.map(bm,X,Y,P,elapsed,roofWindOptions());}
  window.WildKelpCover?.map(bm,X,Y,P);
@@ -12057,6 +12073,7 @@ function drawScene(){
   window.WildPortCrossing?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
   window.WildSunkenStation?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
   window.WildCoastalTyphoon?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
+  if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.draw(ctx,P,elapsed,{...ravineSurgeOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>8520&&P.x<10750&&P.y>900&&P.y<2790)window.WildForestListening?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P?.type==="boar"&&P.x>8720&&P.x<10260&&P.y>1520&&P.y<2625)window.WildBoarDeadfall?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
