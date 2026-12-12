@@ -1319,7 +1319,18 @@ function bridgeAt(w,p=w.p){
 function bridgeRush(w,p=w.p){
  return w.stage.cycle?.kind==='tide'&&cycleActive(w)&&bridgeAt(w,p);
 }
-function stageMask(w){const m=stairMotorState(w);return railMask(w)||(w.stage.cycle?.kind==='drum'&&cycleActive(w))||!!(m?.near&&m.active)||bridgeRush(w);}
+function drainPumpTile(w,p){
+ const [x,y]=block(p);
+ return w.number===2&&x>=11&&x<=18&&y>=5&&y<=8&&worldTile(w,x,y)==='~';
+}
+function drainPump(w){
+ if(w.number!==2||!w.kin||!w.blackout||w.searchRun||w.lab||w.labTest)return null;
+ const age=w.seconds-(w.rescueAt??w.seconds),period=7.6,t=Math.max(0,age)%period;
+ return {cycle:Math.floor(Math.max(0,age)/period),stage:t<1.2?'settled':t<2.1?'warn':t<4.0?'rush':'settled',t};
+}
+function drainPumpMask(w){return !w.hop&&drainPump(w)?.stage==='rush'&&drainPumpTile(w,w.p);}
+function stageMask(w){const m=stairMotorState(w);return railMask(w)||(w.stage.cycle?.kind==='drum'&&cycleActive(w))||!!(m?.near&&m.active)||bridgeRush(w)||drainPumpMask(w);}
+
 function festivalCover(w){
  return !!w.curtainDrawn&&!w.hop&&w.stage.aid.cells.some(p=>G.same(p,block(w.p)));
 }
@@ -2778,7 +2789,7 @@ function searchRevive(w){
  w.weatherDeath=null;w.fireDeath=null;w.captureVariant=null;w.captureSpecies=null;w.debugSafe=run.invulnerable;
  return true;
 }
-return {create,trapControlPreview,slimeLandingCells,bridgeAt,bridgeRush,buildSearch,searchStep,searchCryRoute,searchGround,worldTile,searchRevive,fakePosition,fakeMorph,PORTABLE,kittenPos,kittenWarning,kittenCue,floorSpecs,GRAB_TAPS,GRAB_SECONDS,TRAP_HOLD_SECONDS,LAB_CASES,labCase,labHint,setupLab,observeLab,labMapSetup,labBatch,labTryPortable,placeLabRoom,nextFormation,ENEMY_FORMATIONS,STAGES,MAIN_NIGHTS,HIDDEN_NIGHTS,CHALLENGE_LAST,challengeUnlocked,canAdvance,relayGoal,missionGoal,missionTarget,escapeExit,missionText,moonState,moonShadow,returnWatch,markKey,secretClearKey,cycleActive,stageCue,stageWarning,JET,jetState,fireSpecs,fireState,enemyTrapContact,trappedNow,trapBusy,trapKey,enemyPace,weatherSpecs,weatherState,boltAim,windLanding,windState,roofExposure,stairMotorState,hearingRange,railStatus,railMask,RAIL_GATE,signState,signRoad,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,beastScale,mutantSpec,mutantPhase,slimeUnder,strikeReach,strikeHalfWidth,strikeTarget,strikeMoment,update,posture,act,tapKind,assist,throwCan,automaticTrapState,gateNear,GATE,LEDGES,hopTarget,hopOption,ladderOption,possibleCover,tile,line,fits,slide,near,block};
+return {create,trapControlPreview,slimeLandingCells,bridgeAt,bridgeRush,drainPump,drainPumpTile,drainPumpMask,buildSearch,searchStep,searchCryRoute,searchGround,worldTile,searchRevive,fakePosition,fakeMorph,PORTABLE,kittenPos,kittenWarning,kittenCue,floorSpecs,GRAB_TAPS,GRAB_SECONDS,TRAP_HOLD_SECONDS,LAB_CASES,labCase,labHint,setupLab,observeLab,labMapSetup,labBatch,labTryPortable,placeLabRoom,nextFormation,ENEMY_FORMATIONS,STAGES,MAIN_NIGHTS,HIDDEN_NIGHTS,CHALLENGE_LAST,challengeUnlocked,canAdvance,relayGoal,missionGoal,missionTarget,escapeExit,missionText,moonState,moonShadow,returnWatch,markKey,secretClearKey,cycleActive,stageCue,stageWarning,JET,jetState,fireSpecs,fireState,enemyTrapContact,trappedNow,trapBusy,trapKey,enemyPace,weatherSpecs,weatherState,boltAim,windLanding,windState,roofExposure,stairMotorState,hearingRange,railStatus,railMask,RAIL_GATE,signState,signRoad,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,beastScale,mutantSpec,mutantPhase,slimeUnder,strikeReach,strikeHalfWidth,strikeTarget,strikeMoment,update,posture,act,tapKind,assist,throwCan,automaticTrapState,gateNear,GATE,LEDGES,hopTarget,hopOption,ladderOption,possibleCover,tile,line,fits,slide,near,block};
 })();
 // Each scene has its own staging, cat poses, hit sounds and aftermath.
 const CAPTURE_SCENES=[
@@ -3637,6 +3648,24 @@ function handleState(dt){
  }
  if(world.audioCue&&!world.attackCue){creatureNoise(world.audioCue.monster,world);world.heard={type:world.audioCue.monster.type,species:F.mutantSpec(world,world.audioCue.monster)?.key,p:[...world.audioCue.monster.p]};world.heardUntil=world.seconds+1.18;}
  if(world.tideAudio===world.seconds){playFX('tideRise');world.tideAudio=-1;}
+ const pump=F.drainPump(world);
+ if(pump&&pump.stage!=='settled'){
+  const at=[[12,7],[17,8]].filter(p=>F.drainPumpTile(world,p)&&F.near(world.p,p)<6.0&&F.line(world,world.p,p))
+   .sort((a,b)=>F.near(world.p,a)-F.near(world.p,b))[0];
+  const cue=pump.cycle+':'+pump.stage;
+  if(at&&world.drainPumpHeard!==cue){
+   world.drainPumpHeard=cue;
+   if(ac?.state==='running'&&!muted){
+    const sound=ear(world,at),t=ac.currentTime;
+    if(pump.stage==='warn')tone(208,t,.26,.066*sound.strength,bus.sfx,'triangle',sound.pan,128);
+    else{
+     grit(t,.72,.11*sound.strength,670,bus.rain,sound.pan,.86);
+     grit(t+.47,.56,.079*sound.strength,960,bus.rain,sound.pan,.9);
+    }
+   }
+  }
+ }
+ if(world.stairSound){playFX(world.stairSound);world.stairSound=null;}
  if(world.stairSound){playFX(world.stairSound);world.stairSound=null;}
  if(world.bridgeAudio){
   if(ac?.state==='running'&&!muted){
@@ -3646,7 +3675,7 @@ function handleState(dt){
   world.bridgeAudio=null;
  }
  const stair=F.stairMotorState(world);
- walkerSound(world,(F.railMask(world)||stair?.near&&stair.active)?(world.travel||0)*.2:world.travel||0);
+ walkerSound(world,(F.railMask(world)||stair?.near&&stair.active||F.drainPumpMask(world))?(world.travel||0)*.2:world.travel||0);
  const frameImpacts=world.trapImpactCues??[],seenImpact=frameImpacts.filter(h=>trapVisible(world,h.e.p));
  if(frameImpacts.length&&!seenImpact.length&&/(命中|拘束|足止め|捕らえ)/.test(world.focus))world.focus=priorFocus;
  const invisible=frameImpacts.length&&!seenImpact.length;
@@ -6186,6 +6215,21 @@ function paintFork(s,ox,oy){
   }
  }
 }
+function drawDrainPumpTile(u,v,phase,x,y,soft){
+ if(phase.stage==='settled')return;
+ const fast=phase.stage==='rush',offset=soft?0:Math.floor(phase.t*(fast?28:8));
+ c.save();c.globalAlpha=fast?.88:.65;
+ for(let j=0;j<(fast?5:2);j++){
+  const x0=1+(offset+x*7+y*2+j*8)%17,y0=v+3+j*3,span=fast?5+j%4:3;
+  R(fast?'#9dcacc':'#d9ad83',u+x0,y0,Math.min(21-x0,span),1);
+  if(fast)R('#527980',u+x0-1,y0+1,Math.min(22-x0,span+1),1);
+ }
+ if(fast){
+  R('#527885',u+4,v+20,13,1);
+  for(let j=0;j<3;j++)R('#d3dfcb',u+3+(offset+j*7)%16,v+18+j%2,2,1);
+ }else R('#df9c79',u+9,v+15,4,2);
+ c.restore();
+}
 function drawWetStep(s,x,y){
  if(!s.wetPulse)return;
  const age=s.seconds-s.wetPulse.at;
@@ -6284,6 +6328,10 @@ function draw(now){
   const visible=!!s.labTest||F.line(s,s.p,[x,y]),reach=s.blackout?4.4:s.dark>0?4.8:6.5,lit=visible&&n<reach;
   const shade=s.labTest?.10:lit?Math.min(.66,Math.max(.04,(n-1)*.106-lamp*.58)):.86-lamp*.18;
   c.globalAlpha=shade;R(damp?'#080a10':'#070d17',u,v,tile,tile);c.globalAlpha=1;
+  if(lit&&t==='~'&&s.number===2&&F.drainPumpTile(s,[x,y])){
+   const pump=F.drainPump(s);
+   if(pump)drawDrainPumpTile(u,v,pump,x,y,lowered);
+  }
   if(visible&&n<6&&s.stage.mission&&!s.labTest){
    const m=s.stage.mission,at=p=>p&&G.same([x,y],p),goal=F.missionGoal(s);
    if(at(goal)){
