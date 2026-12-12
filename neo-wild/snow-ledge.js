@@ -11,10 +11,11 @@
   if(!s){
    if(p.flying||p.jumpTime||p.fallTime||Math.min(d(p,west),d(p,east))>38||!safe(p,o))return;
    const out=d(p,west)<d(p,east)?east:west;
-   s={phase:"cross",out,until:t+21,stress:0,broke:false,jumped:false,onSide:false};
+   s={phase:"cross",out,until:t+21,stress:0,broke:false,jumped:false,onSide:false,carefulDistance:0,lastX:p.x};
    states.set(p,s);o.signal("start",d(p,west)<d(p,east)?west:east);return;
   }
   if(t>s.until){states.delete(p);return;}
+  const advance=(p.x-s.lastX)*Math.sign(s.out.x-edge.x);s.lastX=p.x;
   const lane=Math.abs(p.x-edge.x)<34&&Math.abs(p.y-edge.y)<48;
   const offGround=(p.jumpTime>0&&(p.jumpHeight||0)>(p.groundZ||0)+14)||p.flying;
   if(lane){
@@ -22,14 +23,24 @@
    if(!offGround&&!s.broke){
     const weight=p.type==="deer"||p.type==="boar"?1.29:p.type==="cat"||p.type==="fox"?.82:1;
     const speed=o.speed>90?1.6:1;
-    s.stress+=dt*weight*speed;
+    // Slow, continuous movement spreads the load; stopping still strains
+    // the shelf. Count only supported progress toward the chosen exit.
+    const careful=o.speed>=8&&o.speed<=Math.max(54,(p.speed||120)*.50);
+    if(careful){
+     s.carefulDistance=Math.max(0,s.carefulDistance+advance);
+     s.stress=Math.max(0,s.stress-dt*.37);
+    }else{
+     if(advance<0)s.carefulDistance=Math.max(0,s.carefulDistance+advance);
+     s.stress+=dt*weight*speed;
+    }
     if(s.stress>.16&&!s.warned){s.warned=true;o.signal("crack",edge);}
     if(s.stress>.31){s.broke=t;p.sp=Math.max(1,p.sp-12);o.signal("collapse",edge);}
    }
   }else if(Math.abs(p.x-edge.x)<24&&p.y>edge.y+58&&p.y<low.y+55)s.onSide=true;
-  if(d(p,s.out)>33||(!s.jumped&&!s.onSide&&!s.broke)||(s.retry||0)>t||p.flying||p.jumpTime||p.fallTime)return;
+  const walked=s.carefulDistance>=38;
+  if(d(p,s.out)>33||(!s.jumped&&!s.onSide&&!s.broke&&!walked)||(s.retry||0)>t||p.flying||p.jumpTime||p.fallTime)return;
   const a=p.hunger,b=p.sp;
-  p.hunger=Math.min(100,a+(s.broke?7:s.jumped?14:19));p.sp=Math.min(p.maxSp||100,b+(s.broke?9:s.jumped?25:16));
+  p.hunger=Math.min(100,a+(s.broke?7:s.jumped?14:s.onSide?19:16));p.sp=Math.min(p.maxSp||100,b+(s.broke?9:s.jumped?25:s.onSide?16:20));
   if(!o.save()){p.hunger=a;p.sp=b;s.retry=t+1;s.until=Math.max(s.until,t+4);o.signal("saveError",s.out);return;}
   s.phase="cool";s.until=t+150;o.signal("finish",s.out,[p.hunger-a,p.sp-b]);
  }
@@ -40,7 +51,7 @@
   if(!s){if(!safe(p,o))return [];return [[west,"start"],[east,"start"],[edge,"edge"],[low,"side"]];}
   return [[s.out,"arrival"],[edge,"edge"],[low,"side"]];
  }
- const copy={start:["白い雪庇：跳ぶか回り道","Snow shelf: leap or go around"],arrival:["向こう側","Far side"],edge:["もろい雪：踏むと割れる","Brittle snow: avoid standing here"],side:["岩の脇の回り道","Rockside detour"]};
+ const copy={start:["白い雪庇：そっと歩く・跳ぶ・迂回","Snow shelf: creep, leap or detour"],arrival:["向こう側","Far side"],edge:["もろい雪：止まらずそっと進む","Brittle snow: move slowly, don’t stop"],side:["岩の脇の回り道","Rockside detour"]};
  function draw(c,p,t,o){
   const s=states.get(p);
   for(const [a,id] of visual(p,t,o)){

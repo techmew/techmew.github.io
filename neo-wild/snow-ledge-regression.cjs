@@ -36,9 +36,9 @@ function traverse(type,route,year=1,weatherKind="SNOW"){
    joy.x=VIEW.a*dx+VIEW.c*dy;joy.y=VIEW.b*dx+VIEW.d*dy;
    const length=Math.hypot(joy.x,joy.y)||1;joy.x*=gain/length;joy.y*=gain/length;
   }
-  function walk({x,y}){
-   for(let i=0;i<165&&Math.hypot(P.x-x,P.y-y)>9;i++){
-    const dx=x-P.x,dy=y-P.y;aim(dx,dy,Math.min(1,Math.max(.16,Math.hypot(dx,dy)/47)));step();
+  function walk({x,y},top=1){
+   for(let i=0;i<340&&Math.hypot(P.x-x,P.y-y)>9;i++){
+    const dx=x-P.x,dy=y-P.y;aim(dx,dy,Math.min(top,Math.max(.16,Math.hypot(dx,dy)/47)));step();
    }
    joy.x=joy.y=0;step(5);return Math.hypot(P.x-x,P.y-y);
   }
@@ -46,27 +46,31 @@ function traverse(type,route,year=1,weatherKind="SNOW"){
     {...snowLedgeOptions(),width:800,height:400,project:(x,y,z)=>({x:400+(x-P.x)*.65,y:200+(y-P.y)*.65-(z||0)*.4})});
   service.map({fillRect:(...a)=>map.push(a)},x=>x,y=>y,P,elapsed,snowLedgeOptions());
   step(3);
-  const misses=[];let usedJump=false;
+  const misses=[];let usedJump=false;const carefulRoute=route.endsWith("careful");
   if(jumpRoute){
    misses.push(walk({x:edge.x-sgn*54,y:edge.y}));
    aim(sgn,0,1);usedJump=jump();step(17);joy.x=joy.y=0;
+  }else if(carefulRoute){
+   misses.push(walk({x:edge.x-sgn*61,y:edge.y}));
   }else{
    misses.push(walk({x:from.x,y:low.y}),walk(low),walk({x:to.x,y:low.y}));
   }
-  misses.push(walk(to));
+  if(carefulRoute&&reverse)keys.add("c");
+  misses.push(walk(to,carefulRoute?(reverse?.55:.30):1));
+  if(carefulRoute)keys.delete("c");
   const clear=[from,edge,low,to].map(q=>snowLedgeOptions().walkable(q));
   return {events,clear,usedJump,misses,labels,map,x:P.x,y:P.y,save:!!getAutoSnapshot()};
  };
  `+game.slice(end),"game.js");
  return world.trial(type,route,year,weatherKind);
 }
-for(const type of ["cat","fox","deer"])for(const route of ["fjump","rjump","fdetour","rdetour"]){
+for(const type of ["cat","fox","deer"])for(const route of ["fjump","rjump","fdetour","rdetour","fcareful","rcareful"]){
  const r=traverse(type,route,route.startsWith("f")?1:56,"CLEAR"),kinds=Array.from(r.events,e=>e[0]);
  try {
   assert(r.clear.every(Boolean)&&r.misses.every(d=>d<28)&&r.map.length===4&&r.labels.length>0,JSON.stringify(r));
   assert.deepEqual(kinds,["start","finish"]);assert.equal(r.usedJump,route.endsWith("jump"));
-  assert.equal(Math.round(r.events.at(-1)[2][0]),route.endsWith("jump")?14:19);assert(r.save);
- } catch(e){ console.error({type,route,r});throw e; }
+  assert.equal(Math.round(r.events.at(-1)[2][0]),route.endsWith("jump")?14:route.endsWith("careful")?16:19);assert(r.save);
+ } catch(e){ console.error(JSON.stringify({type,route,r}));throw e; }
 }
 const ctx={window:{}};vm.runInNewContext(read("snow-ledge.js"),ctx);
 const mod=ctx.window.WildSnowLedge;
@@ -85,4 +89,4 @@ function fixture(scenario,type){
  at(mod.west);at(mod.low);at(mod.east);assert.equal(p.hunger,39);
 }
 fixture("break","deer");fixture("break","cat");fixture("retry","fox");
-console.log("Snow ledge: 12 real full crossings, actual jump and walking detour, 3 player species, 2 eras, both directions; crack/collapse, save failure, cooldown.");
+console.log("Snow ledge: 18 real full crossings, actual jump, rockside detour and careful progress, 3 player species, 2 eras, both directions; crack/collapse, save failure, cooldown.");
