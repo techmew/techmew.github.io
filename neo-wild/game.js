@@ -3629,8 +3629,8 @@ function caveRouteTick(dt){
    localStorage.setItem(CAVE_ROUTE_KEY,encoded);
    if(localStorage.getItem(CAVE_ROUTE_KEY)!==encoded)throw Error("cave route readback");
   }catch(_){notify("洞窟の探索記録を保存できず、報酬を保留");return;}
-  // Hazardous middle section causes a real stamina penalty and startles prey.
-  if(stop.id==="narrows"){
+  // When the timed cave hazard is not loaded, preserve the original fallback.
+  if(stop.id==="narrows"&&!window.WildCaveRockfall){
    P.sp=Math.max(0,P.sp-22);
    shake=Math.max(shake,3);
    startleCaveWildlife(P,260,6);
@@ -8772,6 +8772,22 @@ function headwaterFordOptions(){
  const o=passWindlineOptions();
  return {...o,rain:weather==="RAIN"};
 }
+function caveRockfallOptions(){
+ return {center:MOUNTAIN.center,closed:mode!=="play"||debugTutorialSession||!!window.WildDebugSandbox?.active||
+   !!P?._ufoAbducting||!!P?._ufoAbducted||!!window.WildTornado?.captured(P),save:()=>saveAuto()===true,
+   signal:(kind,q,reward)=>{
+    const en=window.WildI18n?.locale==="en",msg={
+     entry:["地鳴りを避けて、奥の岩棚から戻ろう","Dodge the rockfalls, reach the far shelf and turn back"],
+     turn:["奥の岩棚に到着。入口へ引き返そう","Far shelf reached. Return to the entrance"],
+     hit:["落石！ スタミナを消耗","Rockfall! Stamina lost"],
+     saveError:["保存できません。いったん待って再試行","Unable to save. Wait briefly to retry"],
+     finish:["洞窟を往復：満腹 +"+Math.round(reward?.[0]||0)+"・スタミナ +"+Math.round(reward?.[1]||0),
+      "Cave round trip: food +"+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
+    if(msg[kind])label(P.x,P.y-P.r-38,msg[kind][en?1:0],kind==="hit"?"#ffd0a0":"#d9eeb9");
+    if(kind==="hit"){shake=Math.max(shake,3);startleCaveWildlife(q,235,5);}
+    if(kind==="hit"||kind==="warning"||kind==="finish")playEffect(kind==="hit"?"hit":kind==="finish"?"advance":"warning",{volume:kind==="hit"?.20:.16});
+   }};
+}
 function snowShelterOptions(speed=0){
  const o=passWindlineOptions();
  return {...o,speed,closed:o.closed||mode!=="play",save:()=>saveAuto()===true,signal:(kind,a,r,reward)=>{
@@ -8949,6 +8965,7 @@ function update(dt){
  updateBirdFlocks(dt);
  tickCaveSeal(dt);
  caveRouteTick(dt);
+ if(MOUNTAIN&&window.WildCaveRockfall?.near(P))window.WildCaveRockfall.tick(P,elapsed,caveRockfallOptions());
  for(const site of EXPLORE_SITES)if(!discoveredSites.includes(site.id)&&dist(P,site)<(site.seaWreck?98:125)){
   if(site.seaWreck&&(P.hp<=0||P.flying||P._ufoAbducting||P._ufoAbducted||(P.groundZ||0)>4||
     (P.jumpHeight||0)>18||(window.WildCoast?.depth(P.x,P.y)||0)<.6||lineBlocked(P,site)))continue;
@@ -10223,6 +10240,7 @@ function drawWorldMap(){
  if(elapsed>=120&&P)window.WildPassWindline?.map(bm,X,Y,P,elapsed,passWindlineOptions());
  if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.map(bm,X,Y,P,elapsed,ravineSurgeOptions());
  if(elapsed>=120&&P&&P.x>11155&&P.x<11645&&Math.abs(P.y-MOUNTAIN?.headwater?.yAt(11400))<225)window.WildHeadwaterFord?.map(bm,X,Y,P,elapsed,headwaterFordOptions());
+ if(MOUNTAIN&&window.WildCaveRockfall?.near(P))window.WildCaveRockfall.map(bm,X,Y,P,elapsed,caveRockfallOptions());
  if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.map(bm,X,Y,P,elapsed,snowShelterOptions());
  if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.map(bm,X,Y,P,elapsed,ruinSupplyOptions());
  if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.map(bm,X,Y,P,elapsed,riverSlalomOptions());
@@ -12141,6 +12159,7 @@ function drawScene(){
   window.WildCoastalTyphoon?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.draw(ctx,P,elapsed,{...ravineSurgeOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>11155&&P.x<11645&&Math.abs(P.y-MOUNTAIN?.headwater?.yAt(11400))<225)window.WildHeadwaterFord?.draw(ctx,P,elapsed,{...headwaterFordOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(MOUNTAIN&&window.WildCaveRockfall?.near(P))window.WildCaveRockfall.draw(ctx,P,elapsed,{...caveRockfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.draw(ctx,P,elapsed,{...snowShelterOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
