@@ -558,18 +558,29 @@ function canRoute(w,from,to){
  if(line(w,from,to)&&fits(w,(from[0]+to[0])/2,(from[1]+to[1])/2,.21))return to;
  return G.path(w.g,block(from),block(to));
 }
+const CAN_FLIGHT=.19;
 function throwCan(w){
+ if(w.bait&&!w.bait.landed)return false;
  if(w.phase!=='play'||!w.can||w.hidden||w.hop)return false;
  const aim=canAim(w);
  if(!aim){w.focus='缶が壁に当たりそう。通れる方向を向いて投げよう。';return false;}
  const foe=w.enemies.filter(e=>(!e.pauseUntil||w.seconds>=e.pauseUntil)&&near(e.p,w.p)<=8.2&&canRoute(w,e.p,aim)).sort((a,b)=>near(a.p,w.p)-near(b.p,w.p))[0];
  w.can=0;
- if(foe){foe.last=null;foe.track=null;foe.hot=false;}
  if(w.bait&&!w.bait.consumed&&!w.cans.some(p=>G.same(p,w.bait.pos)))w.cans.push([...w.bait.pos]);
  if(w.bait?.foe&&w.bait.foe!==foe&&!w.bait.consumed){w.bait.foe.last=null;w.bait.foe.track=null;w.bait.foe.hot=false;}
- if(foe||!w.lure)w.lure={p:aim,cause:'can',left:Infinity};
- w.bait={pos:aim,foe:foe||null,from:[...w.p],at:w.seconds,consumed:false};
- w.focus=foe?'カラン。いちばん近い怪異が空き缶を追った。':'カラン。誰も来ない。落ちた缶はまた拾える。';w.event='can';return true;
+ w.bait={pos:aim,foe:foe||null,from:[...w.p],at:w.seconds,landed:false,consumed:false};
+ w.focus='空き缶を投げた。';return true;
+}
+function landCan(w){
+ const b=w.bait;
+ if(!b||b.landed||w.seconds-b.at+1e-9<CAN_FLIGHT)return;
+ b.landed=true;
+ const available=e=>w.enemies.includes(e)&&(!e.pauseUntil||w.seconds>=e.pauseUntil)&&canRoute(w,e.p,b.pos);
+ if(!b.foe||!available(b.foe))b.foe=w.enemies.filter(e=>near(e.p,b.from)<=8.2&&available(e)).sort((a,c)=>near(a.p,b.from)-near(c.p,b.from))[0]||null;
+ if(b.foe){b.foe.last=null;b.foe.track=null;b.foe.hot=false;w.lure={p:b.pos,cause:'can',left:Infinity};}
+ w.canImpact={at:w.seconds,p:[...b.pos]};
+ w.canImpactFx=w.canImpact;
+ w.focus=b.foe?'カン！ 怪異が着地音に振り向いた。':'カン！ 誰も来ない。空き缶は拾い直せる。';
 }
 function baitTick(w,e,h){
  if(e.pauseUntil){
@@ -578,8 +589,7 @@ function baitTick(w,e,h){
   if(w.bait?.foe===e&&w.bait.consumed){w.bait=null;if(w.lure?.cause==='can')w.lure=null;}
   e.last=null;e.track=null;e.hot=false;
  }
- if(w.bait?.foe!==e)return false;
- if(w.seconds-w.bait.at<.19)return true;
+ if(!w.bait?.landed||w.bait.foe!==e)return false;
  const q=w.bait.pos;
  if(near(e.p,q)<=.36){
   e.pauseUntil=w.seconds+3;e.hot=false;e.track='decoy';w.bait.consumed=true;if(w.lure?.cause==='can')w.lure=null;w.event='question';
@@ -596,7 +606,7 @@ function baitTick(w,e,h){
 }
 function recoverCan(w){
  const b=w.bait;
- if(!b||b.consumed||w.can||w.hop||w.hidden||w.seconds-b.at<.26||near(w.p,b.pos)>.50)return false;
+ if(!b?.landed||b.consumed||w.can||w.hop||w.hidden||w.seconds-b.at<.26||near(w.p,b.pos)>.50)return false;
  w.can=1;w.bait=null;if(w.lure?.cause==='can')w.lure=null;
  if(b.foe){b.foe.last=null;b.foe.track=null;b.foe.hot=false;}
  w.focus='落ちた空き缶を拾い直した。';w.event='item';return true;
@@ -722,6 +732,7 @@ function lose(w,e){
 }
 function update(w,input,dt){
  const h=clamp(dt,0,.035);
+ w.canImpact=null;
  if(w.phase==='caught'){w.loss+=h;if(w.loss>=1.50)w.phase='lost';return;}
  if(w.phase!=='play')return;
  w.seconds+=h;railTick(w);w.ready=Math.max(0,w.ready-h);w.dark=Math.max(0,w.dark-h);if(w.lure&&(w.lure.left-=h)<=0)w.lure=null;
@@ -754,7 +765,7 @@ function update(w,input,dt){
  if(w.noise){w.noiseRange=w.noise;w.noiseAt=[...w.p];w.notice=w.seconds+.26;}
  if(!w.can&&!w.hop){const pick=w.cans.findIndex(p=>near(w.p,p)<.55);if(pick>=0){w.cans.splice(pick,1);w.can=1;w.focus='空き缶を拾った。';w.event='item';}}
  if(!w.hop&&!w.kin&&near(w.p,w.stage.kit)<.67&&!w.hidden){w.kin=true;w.rescueAt=w.seconds;w.beat=w.seconds+6;kittenCall(w,grass);w.blackout=w.number===2;w.scareUntil=w.seconds+2;w.focus=w.blackout?'子猫を抱いた瞬間、灯りが落ちた。東端の非常灯の下に、帰りの足場が見える。':w.stage.trial?'北の通用口か格子の通路を通って、黄色い出口に戻ろう。':w.stage.sign?'子猫を抱えた。看板の周期が速まった。南の紫のひさしを渡っても帰れる。':w.stage.rail?'子猫を抱えた。来た踏切へ戻るか、東の歩道橋を渡って帰ろう。':'子猫を抱き上げた。西の路地で、シャッターがきしむ音がする。';w.event=w.blackout?'blackout':'meow';}
- recoverCan(w);shutterTick(w);trapTick(w);if(jetTick(w))return;respawnTick(w);
+ landCan(w);recoverCan(w);shutterTick(w);trapTick(w);if(jetTick(w))return;respawnTick(w);
  if(showHome(w)&&!w.hidden){w.phase='won';w.focus='子猫といっしょに出口へ帰った。';return;}
  const lure=w.lure?.cause==='can'?null:w.lure;
  let chase=false,seen=false,search=false,noise=false,decoy=false;
@@ -815,12 +826,12 @@ function update(w,input,dt){
   if(now==='seen'){if(!w.event)w.event='alert';if(w.event==='alert')w.focus='見つかった。角を曲がるか、草むらで視線を切ろう。';}
   else if(now==='search'&&!w.event){w.focus='視線は切れた。怪異はさっきの場所を探している。';}
   else if(now==='clear'&&!w.event){w.event='allclear';w.focus='追跡が途切れた。足音を立てずに先へ。';}
-  else if(now==='decoy'&&!w.event){w.focus='怪異がおとりの音を追っている。その隙に離れよう。';}
+  else if(now==='decoy'&&!w.event&&!w.canImpact){w.focus='怪異がおとりの音を追っている。その隙に離れよう。';}
  }
  w.awareness=now;w.mood=chase?'chase':'roam';
 }
 function sameTile(a,b){return Math.round(a[0])===Math.round(b[0])&&Math.round(a[1])===Math.round(b[1]);}
-return {create,nextFormation,ENEMY_FORMATIONS,STAGES,STORY_NIGHTS,TRAP_TRIAL,JET,jetState,windState,hearingRange,railStatus,railMask,RAIL_GATE,signState,signRoad,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,update,posture,act,tapKind,assist,throwCan,trapNear,gateNear,GATE,LEDGES,hopTarget,possibleCover,tile,line,fits,slide,near,block};
+return {create,nextFormation,ENEMY_FORMATIONS,STAGES,STORY_NIGHTS,TRAP_TRIAL,CAN_FLIGHT,JET,jetState,windState,hearingRange,railStatus,railMask,RAIL_GATE,signState,signRoad,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,update,posture,act,tapKind,assist,throwCan,trapNear,gateNear,GATE,LEDGES,hopTarget,possibleCover,tile,line,fits,slide,near,block};
 })();
 // Each scene has its own staging, cat poses, hit sounds and aftermath.
 const CAPTURE_SCENES=[
@@ -1160,8 +1171,9 @@ function handleState(dt){
  if(world.audioCue&&!world.attackCue){creatureNoise(world.audioCue.monster,world);world.heard={type:world.audioCue.monster.type,p:[...world.audioCue.monster.p]};world.heardUntil=world.seconds+1.18;}
  walkerSound(world,F.railMask(world)?(world.travel||0)*.2:world.travel||0);
  const ev=world.event;
+ if(world.canImpact)playFX('can',world.canImpact.p);
  if(world.kitVoiceAt===world.seconds){meow(world.kitVoice,0,!world.hidden);world.kitVoiceAt=-1;}
- if(ev==='shutterwarn'){playFX('shutterwarn');}else if(ev==='blackout'){playFX(ev);}else if(ev){const fx={scrape:'scrape',alert:'danger',item:'route',gate:'tin',flamearm:'flamearm',flamewin:'flamewin',firemiss:'firemiss',returning:'returning',traparm:'traparm',trapwin:'trapwin',trapmiss:'trapmiss',question:'question',wind:'wind',breaker:'breaker',railwarn:'railwarn',railpass:'railpass',railopen:'railopen',railhit:'railhit',bell:'bell',jetwarn:'jetwarn',jetfire:'jetfire',can:'can',jump:'jump',land:'land',hide:'hide',reveal:'reveal',grass:'grass',shutter:'shutter' ,allclear:'allclear'}[ev];if(fx)playFX(fx);}
+ if(ev==='shutterwarn'){playFX('shutterwarn');}else if(ev==='blackout'){playFX(ev);}else if(ev){const fx={scrape:'scrape',alert:'danger',item:'route',gate:'tin',flamearm:'flamearm',flamewin:'flamewin',firemiss:'firemiss',returning:'returning',traparm:'traparm',trapwin:'trapwin',trapmiss:'trapmiss',question:'question',wind:'wind',breaker:'breaker',railwarn:'railwarn',railpass:'railpass',railopen:'railopen',railhit:'railhit',bell:'bell',jetwarn:'jetwarn',jetfire:'jetfire',jump:'jump',land:'land',hide:'hide',reveal:'reveal',grass:'grass',shutter:'shutter' ,allclear:'allclear'}[ev];if(fx)playFX(fx);}
  world.event=null;
  const heard=world.heardUntil>world.seconds&&world.phase==='play'?world.heard:null;
  const caption=$('acoustic');
@@ -1464,15 +1476,14 @@ function shriek(type,variant,pan=0,amount=1){
  return true;
 }
 
-function playFX(k){
+function playFX(k,impactPos=null){
  if(!ac||muted||paused)return;const t=ac.currentTime;
  const impactMap={tin:['grate',.57,.88],can:['metal',.63,1.18],shutter:['grate',.74,.72],shutterwarn:['grate',.32,.92],bell:['bell',.47,1],trapwin:['crack',.68,.84],trapmiss:['grate',.33,.83],flamewin:['flame',.72,.90],firemiss:['flame',.52,1],jetfire:['flame',.72,1.09],railhit:['metal',.61,.69],land:['step2',.47,.84],hide:['grass2',.42,.76],reveal:['grass1',.43,.84],grass:['grass2',.27,1.15]};
  if(impactMap[k]){
   const [key,power,rate]=impactMap[k],soft=$('soft').checked;
-  const p=k==='can'?world?.bait?.pos:null,pan=p?ear(world,p).pan:0;
-  const at=t+(k==='can'?.19:0);
+  const p=k==='can'?impactPos:null,pan=p?ear(world,p).pan:0;
+  const at=t;
   if(fieldSample(key,{power:soft?power*.67:power,rate,pan,at})){
-   if(k==='can')fieldSample('metal',{power:.22,rate:.93,pan,at:at+.13});
    if(k==='trapwin')fieldSample(world?.number===2?'water':'grate',{power:soft?.29:.58,rate:.89,at:at+.06});
    return;
   }
@@ -1536,9 +1547,14 @@ function playFX(k){
   p.hit.forEach((at,i)=>{const [band,note,duration,amp]=mixes[p.sfx][i],pan=p.sfx==='drag'?-.10+.26*i:p.sfx==='shadow'?.36:0;grit(t+at,duration,amp,band,bus.sfx,pan,wet?1.5:2.8,.008);tone(note,t+at,duration+.06,amp*.88,bus.sfx,'triangle',pan,Math.max(33,note*.42));});
   return;
  }
- if(k==='tin'||k==='can'){
-  const pan=world?.lure?ear(world,world.lure.p).pan:0,gate=k==='tin';
-  for(const [i,f] of (gate?[471,764,342,199]:[1248,1851,837]).entries()){tone(f,t+i*(gate?.085:.126),.25,.13/(1+i*.72),bus.sfx,'triangle',pan,f*.84);grit(t+i*.1,.09,.27/(i+1),f*2.1,bus.sfx,pan,2.1);}return;
+ if(k==='can'){
+  const pan=impactPos&&world?ear(world,impactPos).pan:0;
+  tone(1248,t,.18,.19,bus.sfx,'triangle',pan,928);
+  grit(t,.07,.22,2300,bus.sfx,pan,2.1);return;
+ }
+ if(k==='tin'){
+  const pan=world?.lure?ear(world,world.lure.p).pan:0;
+  for(const [i,f] of [471,764,342,199].entries()){tone(f,t+i*.085,.25,.13/(1+i*.72),bus.sfx,'triangle',pan,f*.84);grit(t+i*.1,.09,.27/(i+1),f*2.1,bus.sfx,pan,2.1);}return;
  }
  if(k==='land'||k==='hide'||k==='reveal'||k==='grass'){
   const f=k==='land'?280:k==='grass'?2670:540;grit(t,.20,k==='land'?.35:k==='grass'?.075:.22,f,bus.sfx,0,.7,.019);if(k==='land')tone(97,t,.26,.14,bus.sfx,'sine',0,49);return;
@@ -2019,7 +2035,7 @@ function draw(now){
    }
    if(lever){R('#20232c',u+6,v+4,9,14);R(s.trapSpent?'#6d6463':'#ffb865',u+9,v+3,3,6);}
   }
-  if(s.bait&&!s.bait.consumed&&s.seconds-s.bait.at>=.19&&G.same([x,y],s.bait.pos)&&F.line(s,s.p,[x,y])&&n<6.3)drawCan(u,v,n<2.6,now);
+  if(s.bait?.landed&&!s.bait.consumed&&G.same([x,y],s.bait.pos)&&F.line(s,s.p,[x,y])&&n<6.3)drawCan(u,v,n<2.6,now);
   if(s.stage.aid&&!s.stageAidSpent&&G.same([x,y],s.stage.aid.home)&&n<7&&F.line(s,s.p,[x,y])){
    R('#28272f',u+6,v+6,11,9);R('#e8be67',u+8,v+7,8,6);R('#f4d88e',u+11,v+5,2,2);R('#eed286',u+10,v+13,4,2);
    if(n<2.8){c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#151820';c.strokeText('小鈴',u+11,v+2,39);c.fillStyle='#f4dba2';c.fillText('小鈴',u+11,v+2,39);}
@@ -2092,10 +2108,16 @@ function draw(now){
    }
   }
  }
- if(s.bait&&s.seconds-s.bait.at<.19){
-  const {from,pos,at}=s.bait,f=Math.max(0,Math.min(1,(s.seconds-at)/.19));
+ if(s.bait&&!s.bait.landed){
+  const {from,pos,at}=s.bait,f=Math.max(0,Math.min(1,(s.seconds-at)/F.CAN_FLIGHT));
   const x=px(from[0]+(pos[0]-from[0])*f,ox)+10,y=py(from[1]+(pos[1]-from[1])*f,oy)+11-10*Math.sin(Math.PI*f);
   R('#e3bd81',x-2,y-2,5,4);R('#7796a1',x+1,y-2,2,4);
+ }
+ const impact=s.canImpactFx,age=impact?s.seconds-impact.at:1;
+ if(impact&&age<.23&&F.near(s.p,impact.p)<6.3&&F.line(s,s.p,impact.p)){
+  const x=px(impact.p[0],ox)+11,y=py(impact.p[1],oy)+7;
+  c.globalAlpha=1-age/.23;c.font='750 9px system-ui';c.textAlign='center';c.strokeStyle='#131821';c.lineWidth=3;
+  c.strokeText('カン！',x,y,42);c.fillStyle='#e7d3ad';c.fillText('カン！',x,y,42);c.globalAlpha=1;
  }
  if(F.jetState(s)==='fire'&&F.near(s.p,F.JET.cell)<8){
   const x=px(F.JET.cell[0],ox)+11,y=py(F.JET.cell[1],oy)+14;
