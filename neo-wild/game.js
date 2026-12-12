@@ -8871,6 +8871,21 @@ function caveRockfallOptions(){
     if(kind==="hit"||kind==="warning"||kind==="finish")playEffect(kind==="hit"?"hit":kind==="finish"?"advance":"warning",{volume:kind==="hit"?.20:.16});
    }};
 }
+function snowLedgeOptions(speed=0){
+ return {speed,walkable:q=>!collides(q.x,q.y,P.r,P)&&waterDepth(q.x,q.y)<.09,
+  closed:mode!=="play"||passWindlineOptions().closed,save:()=>saveAuto()===true,signal:(kind,q,reward)=>{
+   const en=window.WildI18n?.locale==="en",msgs={
+    start:["雪庇の手前から跳ぶか、岩の脇へ回る","Leap from the lip or walk around the rocks"],
+    crack:["ピシッ… 雪が割れる","Crack… the snow is breaking"],
+    collapse:["雪が崩れた！ スタミナを消耗","Snow gave way! Stamina lost"],
+    saveError:["保存できません。少し待って再試行","Unable to save. Wait and retry"],
+    finish:["雪庇を通過：満腹 +"+Math.round(reward?.[0]||0)+"・持久 +"+Math.round(reward?.[1]||0),
+     "Snow shelf crossed: food +"+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
+   if(msgs[kind])label(q.x,q.y-40,msgs[kind][en?1:0],kind==="collapse"?"#d4eeff":"#edf3d5");
+   if(kind==="collapse")shake=Math.max(shake,3);
+   if(kind==="collapse"||kind==="crack"||kind==="finish")playEffect(kind==="collapse"?"land":kind==="finish"?"advance":"step",{volume:.23,rate:kind==="crack"?.8:1});
+ }};
+}
 function snowShelterOptions(speed=0){
  const o=passWindlineOptions();
  return {...o,speed,closed:o.closed||mode!=="play",save:()=>saveAuto()===true,signal:(kind,a,r,reward)=>{
@@ -9427,6 +9442,7 @@ function update(dt){
     }
    }
   });
+  if(window.WildSnowLedge?.near(P))window.WildSnowLedge.tick(P,elapsed,dt,snowLedgeOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.tick(P,elapsed,dt,snowShelterOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.tick(P,elapsed,ruinSupplyOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   const speed=Math.hypot(P.vx,P.vy);
@@ -10332,6 +10348,7 @@ function drawWorldMap(){
  if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.map(bm,X,Y,P,elapsed,ravineSurgeOptions());
  if(elapsed>=120&&P&&P.x>11155&&P.x<11645&&Math.abs(P.y-MOUNTAIN?.headwater?.yAt(11400))<225)window.WildHeadwaterFord?.map(bm,X,Y,P,elapsed,headwaterFordOptions());
  if(MOUNTAIN&&window.WildCaveRockfall?.near(P))window.WildCaveRockfall.map(bm,X,Y,P,elapsed,caveRockfallOptions());
+ if(window.WildSnowLedge?.near(P))window.WildSnowLedge.map(bm,X,Y,P,elapsed,snowLedgeOptions());
  if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.map(bm,X,Y,P,elapsed,snowShelterOptions());
  if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.map(bm,X,Y,P,elapsed,ruinSupplyOptions());
  if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.map(bm,X,Y,P,elapsed,riverSlalomOptions());
@@ -12251,6 +12268,7 @@ function drawScene(){
   if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.draw(ctx,P,elapsed,{...ravineSurgeOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>11155&&P.x<11645&&Math.abs(P.y-MOUNTAIN?.headwater?.yAt(11400))<225)window.WildHeadwaterFord?.draw(ctx,P,elapsed,{...headwaterFordOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(MOUNTAIN&&window.WildCaveRockfall?.near(P))window.WildCaveRockfall.draw(ctx,P,elapsed,{...caveRockfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(window.WildSnowLedge?.near(P))window.WildSnowLedge.draw(ctx,P,elapsed,{...snowLedgeOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.draw(ctx,P,elapsed,{...snowShelterOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
