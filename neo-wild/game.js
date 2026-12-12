@@ -5929,6 +5929,7 @@ function contextAction(longPress=false){
  }))return;
  if(longPress&&P.spirit?.kind==="chef"&&spiritCook(true))return;
  if(longPress&&tryReleaseCaveSeal())return;
+ if(longPress&&P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110&&window.WildRuinSupply?.interact(P,elapsed,ruinSupplyOptions()))return;
  // Repeatable terrain-specific supplies: hold Action at a visited east trail post.
  if(longPress&&!P.carry&&tryEastTrailSupplies())return;
  if(atDen()){
@@ -8741,6 +8742,32 @@ function ravineSurgeOptions(){
  const o=passWindlineOptions();
  return {...o,rain:weather==="RAIN"};
 }
+function ruinSupplyOptions(speed=0){
+ return {buildings,speed,closed:mode!=="play"||debugTutorialSession||!!window.WildDebugSandbox?.active||!!P?._ufoAbducting||
+  !!P?._ufoAbducted||!!window.WildTornado?.captured(P)||waterDepth(P.x,P.y)>.12,
+  visible:(a,b)=>!lineBlocked(a,b),save:()=>saveAuto()===true,signal:(type,q,reward)=>{
+   const en=window.WildI18n?.locale==="en";
+   const line=type==="take"?(en?"Supply sack! Back to the alley":"物資袋を回収！ 路地に戻る"):type==="creak"?(en?"The boards creak!":"床がきしんだ！"):
+    type==="finish"?(en?"Supplies delivered · food +"+Math.round(reward.food)+" / stamina +"+Math.round(reward.sp):"備蓄を回収：満腹 +"+Math.round(reward.food)+"・持久 +"+Math.round(reward.sp)):
+    type==="saveError"?(en?"Could not save. The sack is still with you":"保存に失敗。物資袋は手元に残した"):
+    type==="lost"?(en?"Supply run interrupted":"物資運びを中断しました"):
+    type==="busy"?(en?"Put other food down first":"先に運んでいる食料を置いてください"):
+    type==="restock"?(en?"The shop is still empty":"まだ物資が補充されていない"):
+    (en?"The sack is already with you":"すでに物資袋を運んでいる");
+   label(q.x,q.y-37,line,type==="creak"?"#ffc183":"#a7e7bc");
+   if(type==="creak"){
+    playEffect("land",{volume:.21,rate:.72});
+    let count=0;
+    for(const m of mobs){
+     if(count>=2)break;
+     if(!m||m.hp<=0||m.companion||m.strongBoss||m.releasedIndividualId||m.squadIndividualId||m.bossIndividualId||m._ufoAbducted||!species[m.type]||species[m.type].prey||dist(m,P)>310||lineBlocked(m,P))continue;
+     m.alert=Math.max(m.alert||0,2.3);m.search=Math.max(m.search||0,2.15);m.lastX=P.x;m.lastY=P.y;count++;
+    }
+   }
+   if(type==="finish"||type==="take")playEffect(type==="finish"?"advance":"collect",{volume:.24});
+   if(type==="finish")syncHUD();
+  }};
+}
 function headwaterFordOptions(){
  const o=passWindlineOptions();
  return {...o,rain:weather==="RAIN"};
@@ -9179,7 +9206,7 @@ function update(dt){
     P.sp=Math.max(0,P.sp-(43+16*carryBurden)*dt);
     if(P.sp<=10)P.sprintExhausted=true;
    }
-   const target=P.speed*(window.WildCoastalTyphoon?.multiplier(P,elapsed)??1)*(window.WildCoastalTyphoon?.recoverySpeed(P,elapsed)??1)*(window.WildWreckSalvage?.burden(P)??1)*(1-.24*carryBurden)*(P.flying?(roofWindLift?1.68:1.35):1)*(sneaking?.34:1)*(P.pendingStrike?.7:1)*boost*(sprinting?1.62:1)*(P.type==="shoebill"&&waterDepth(P.x,P.y)>.0001?.79:1)*(P.type==="otter"&&fishWaterAt(P.x,P.y)?1.20:P.type==="hippo"&&fishWaterAt(P.x,P.y)?.77:1)*(paddling?window.WildCoast.paddleSpeed(P.type)*(earnedDiscoveries.includes("westWreck")?1.08:1):coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!P.flying?.74:1)*rainStrength(P.type)*traction*(P.strongSlow>0?traitEffect("giantAnaconda",.54):1)*(P.hauntedTime>0?.72:1);
+   const target=P.speed*(window.WildCoastalTyphoon?.multiplier(P,elapsed)??1)*(window.WildCoastalTyphoon?.recoverySpeed(P,elapsed)??1)*(window.WildWreckSalvage?.burden(P)??1)*(1-.24*carryBurden)*((P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)?(window.WildRuinSupply?.burden(P)??1):1)*(P.flying?(roofWindLift?1.68:1.35):1)*(sneaking?.34:1)*(P.pendingStrike?.7:1)*boost*(sprinting?1.62:1)*(P.type==="shoebill"&&waterDepth(P.x,P.y)>.0001?.79:1)*(P.type==="otter"&&fishWaterAt(P.x,P.y)?1.20:P.type==="hippo"&&fishWaterAt(P.x,P.y)?.77:1)*(paddling?window.WildCoast.paddleSpeed(P.type)*(earnedDiscoveries.includes("westWreck")?1.08:1):coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!P.flying?.74:1)*rainStrength(P.type)*traction*(P.strongSlow>0?traitEffect("giantAnaconda",.54):1)*(P.hauntedTime>0?.72:1);
    if(ghostSteering){
     // Steering belongs entirely to the ghost; physical collisions still apply.
     P.ghostWanderClock=(P.ghostWanderClock||0)-dt;
@@ -9281,6 +9308,7 @@ function update(dt){
     }
    }
   });
+  if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.tick(P,elapsed,ruinSupplyOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   const speed=Math.hypot(P.vx,P.vy);
   if(P.type==="giantTreeFrog"||P.type==="pacmanFrog"){
    const grounded=P.jumpTime<=0&&P.pounceTime<=0&&P.fallTime<=0;
@@ -10179,6 +10207,7 @@ function drawWorldMap(){
  if(elapsed>=120&&P)window.WildPassWindline?.map(bm,X,Y,P,elapsed,passWindlineOptions());
  if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.map(bm,X,Y,P,elapsed,ravineSurgeOptions());
  if(elapsed>=120&&P&&P.x>11155&&P.x<11645&&Math.abs(P.y-MOUNTAIN?.headwater?.yAt(11400))<225)window.WildHeadwaterFord?.map(bm,X,Y,P,elapsed,headwaterFordOptions());
+ if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.map(bm,X,Y,P,elapsed,ruinSupplyOptions());
  if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.map(bm,X,Y,P,elapsed,riverSlalomOptions());
  if(elapsed>=120){window.WildReturnSurf?.map(bm,X,Y,P);if(FLYING_PLAYABLES.has(P?.type))window.WildRoofWind?.map(bm,X,Y,P,elapsed,roofWindOptions());}
  window.WildKelpCover?.map(bm,X,Y,P);
@@ -11550,6 +11579,7 @@ function drawShelterEntranceMarker(){
  if(mode!=="play")return;
  const entry=nearestShelterEntrance();
  if(!entry)return;
+ if(window.WildRuinSupply?.handlesDoor(entry.building,P,elapsed,ruinSupplyOptions()))return;
  const b=entry.building,door={x:entry.approach.x,y:b.y-10},raw=projectGroundLabel(door.x,door.y);
  const top=vh<=520?104:Math.min(190,vh*.23),bottom=vh<=520?90:Math.min(175,vh*.21);
  const px=clamp(raw.x,52,Math.max(53,vw-52));
@@ -12094,6 +12124,7 @@ function drawScene(){
   window.WildCoastalTyphoon?.draw(ctx,P,{project:projectGroundLabel,width:vw,height:vh,elapsed,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.draw(ctx,P,elapsed,{...ravineSurgeOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>11155&&P.x<11645&&Math.abs(P.y-MOUNTAIN?.headwater?.yAt(11400))<225)window.WildHeadwaterFord?.draw(ctx,P,elapsed,{...headwaterFordOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>8520&&P.x<10750&&P.y>900&&P.y<2790)window.WildForestListening?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P?.type==="boar"&&P.x>8720&&P.x<10260&&P.y>1520&&P.y<2625)window.WildBoarDeadfall?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});

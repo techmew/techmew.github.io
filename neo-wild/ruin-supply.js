@@ -1,0 +1,103 @@
+(() => {
+"use strict";
+const X=2570,Y=705, YEAR=120, EASE=95;
+const inventory=new WeakMap();
+const movers=new Set(["cat","dog","wolf","fox","raccoon","tanuki","badger","deer","boar","serow","blackBear","macaque","otter","tibetanFox","cheetah","leopard","snowLeopard","jaguar"]);
+function local(p,t,o){return !!(p&&p.hp>0&&t>=YEAR&&!o.closed&&movers.has(p.type)&&Math.abs(p.x-2750)<470&&Math.abs(p.y-Y)<370);}
+function location(buildings){
+ const b=buildings?.find(b=>b.interior&&b.x===X&&b.y===Y);
+ if(!b)return null;
+ const x=b.x+b.w*.5;
+ return {x,door:{x,y:b.y-45},crate:{x,y:b.y+b.h*.71},safe:{x,y:b.y-150},from:b.y+32,to:b.y+b.h*.58};
+}
+const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const ground=p=>!p.flying&&!(p.jumpTime>0||p.pounceTime>0||p.fallTime>0||p.groundZ>14);
+function burden(p){const s=p&&inventory.get(p);return s?.phase==="return"?1-Math.max(.07,Math.min(.23,.34-.0065*(p.r||16))):1;}
+function interact(p,t,o){
+ const site=location(o.buildings);
+ if(!site||!local(p,t,o)||!ground(p)||gap(p,site.crate)>36||!o.visible(p,site.crate))return false;
+ let s=inventory.get(p);
+ if(s?.phase==="return"){o.signal("already",site.crate);return true;}
+ if((s?.until??0)>t){o.signal("restock",site.crate);return true;}
+ if(p.carry){o.signal("busy",site.crate);return true;}
+ s={phase:"return",until:0,noisy:!!s?.noisy,at:t,walkout:false,lastCreak:s?.lastCreak??-Infinity};
+ inventory.set(p,s);o.signal("take",site.crate);
+ return true;
+}
+function tick(p,t,o){
+ const s=p&&inventory.get(p),site=location(o.buildings);
+ if(!site||!p)return;
+ if(!local(p,t,o)){
+  if(s?.phase==="return"){
+   s.phase="leave";s.noisy=false;
+   if(!o.closed&&p.hp>0)o.signal("lost",p);
+  }
+  return;
+ }
+ if(!ground(p))return;
+ const step=s||{phase:"seek",until:0,noisy:false,lastCreak:-Infinity};
+ if(!s)inventory.set(p,step);
+ if((step.until??0)>t)return;
+ if(step.phase==="return"&&t-step.at>65){step.phase="seek";step.noisy=false;o.signal("lost",p);}
+ if(p.y>=site.from&&p.y<=site.to&&Math.abs(p.x-site.x)<20&&o.speed>EASE&&t-step.lastCreak>1.25){
+  step.lastCreak=t;step.noisy=true;o.signal("creak",p);
+ }
+ if(step.phase!=="return")return;
+ if(gap(p,site.door)<39)step.walkout=true;
+ if(!step.walkout||gap(p,site.safe)>44||!o.visible(p,site.safe))return;
+ const food=Math.min(100-p.hunger,step.noisy?14:23),sp=Math.min((p.maxSp||100)-p.sp,step.noisy?15:32);
+ const snapshot=[p.hunger,p.sp],wasNoisy=step.noisy;
+ p.hunger+=Math.max(0,food);p.sp+=Math.max(0,sp);
+ step.phase="cool";step.until=t+145;step.noisy=false;
+ if(!o.save()){
+  [p.hunger,p.sp]=snapshot;step.phase="return";step.noisy=wasNoisy;step.until=t+1.25;o.signal("saveError",site.safe);
+  return;
+ }
+ o.signal("finish",site.safe,{food:Math.max(0,food),sp:Math.max(0,sp)});
+}
+function draw(c,p,t,o){
+ const s=p&&inventory.get(p),site=location(o.buildings);
+ if(!site||!local(p,t,o)||(s?.phase!=="return"&&(s?.until??0)>t))return;
+ const goal=s?.phase==="return"?(s.walkout?site.safe:site.door):p.y<Y+12?site.door:site.crate;
+ const q=o.project(goal.x,goal.y,12);
+ if(!q)return;
+ const ink=s?.phase==="return"?"#aff1bf":"#ffc888";
+ c.save();c.strokeStyle=ink;c.fillStyle=ink;
+ for(let i=0;i<=7;i++){
+  const y=site.from+(site.to-site.from)*i/7;
+  const wood=o.project(site.x,y,4),mat=o.project(site.x-35,y,4);if(!wood||!mat)continue;
+  c.globalAlpha=.7;
+  c.strokeStyle="#c7955f";c.lineWidth=2;c.beginPath();c.moveTo(wood.x-9,wood.y+1);c.lineTo(wood.x+9,wood.y-1);c.stroke();
+  c.fillStyle="#6da18f";c.fillRect(mat.x-2,mat.y-2,4,4);
+ }
+ c.globalAlpha=1;c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=2;
+ if(q.x>=0&&q.x<=o.width&&q.y>=0&&q.y<=o.height){
+  c.beginPath();c.ellipse(q.x,q.y,13,6,0,0,6.29);c.stroke();
+  const take=goal===site.crate;
+  if(take){c.fillStyle="#5b402d";c.fillRect(q.x-10,q.y-14,20,11);c.strokeRect(q.x-10,q.y-14,20,11);c.fillStyle=ink;c.fillRect(q.x-2,q.y-13,4,9);}
+  const label=s?.phase==="return"?(goal===site.safe?(o.en?"Safe drop-off":"路地の受け渡し場"):(o.en?"Back through the door":"入口から戻る")):
+   take?(o.en?"Hold action: supply sack":"○長押し：物資袋"):(o.en?"Ruined supply shop":"廃商店の備蓄");
+  c.textAlign="center";c.font="bold 12px sans-serif";c.strokeStyle="#191a19";c.lineWidth=4;c.strokeText(label,q.x,q.y-19);c.fillText(label,q.x,q.y-19);
+ }
+ if(s?.phase==="return"){
+  const r=o.project(p.x,p.y,23);
+  if(r){
+   c.fillStyle="#6f4c2f";c.fillRect(r.x+10,r.y+1,10,8);c.strokeStyle="#ffdfaa";c.lineWidth=1.5;c.strokeRect(r.x+10,r.y+1,10,8);
+   c.fillStyle="#ffdfaa";c.fillRect(r.x+13,r.y,3,8);
+  }
+ }
+ c.restore();
+}
+function map(c,Xm,Ym,p,t,o){
+ const s=p&&inventory.get(p),site=location(o.buildings);
+ if(!site||!local(p,t,o)||(s?.phase!=="return"&&(s?.until??0)>t))return;
+ const a=s?.phase==="return"?(s.walkout?site.safe:site.door):site.door;
+ c.fillStyle=s?.phase==="return"?"#aff1bf":"#ffc888";
+ c.fillRect(Xm(a.x)-3,Ym(a.y)-3,6,6);
+}
+function handlesDoor(b,p,t,o){
+ const s=p&&inventory.get(p);
+ return b?.x===X&&b?.y===Y&&local(p,t,o)&&(s?.phase==="return"||(s?.until??0)<=t);
+}
+window.WildRuinSupply={tick,draw,map,interact,burden,location,handlesDoor};
+})();
