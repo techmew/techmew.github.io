@@ -29,13 +29,13 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
   const tick=service.tick,interact=service.interact;
   service.tick=(p,now,o)=>{
    const before=[p.hunger,p.sp];
-   tick(p,now,{...o,save:scenario==="fail"?()=>false:o.save,signal:(...args)=>{events.push(args);o.signal(...args);}});
+   tick(p,now,{...o,save:scenario.endsWith("fail")?()=>false:o.save,signal:(...args)=>{events.push(args);o.signal(...args);}});
    if(p.hunger>before[0]&&events.at(-1)?.[0]==="finish")gains.push([p.hunger-before[0],p.sp-before[1]]);
   };
   service.interact=(p,now,o)=>interact(p,now,{...o,signal:(...args)=>{events.push(args);o.signal(...args);}});
   function step(n=1){for(let i=0;i<n;i++)update(1/30);}
-  function walk({x,y},throttle=1){
-   for(let i=0;i<260&&Math.hypot(P.x-x,P.y-y)>11;i++){
+  function walk({x,y},throttle=1,tolerance=11){
+   for(let i=0;i<260&&Math.hypot(P.x-x,P.y-y)>tolerance;i++){
      const dx=x-P.x,dy=y-P.y;joy.x=VIEW.a*dx+VIEW.c*dy;joy.y=VIEW.b*dx+VIEW.d*dy;
      const length=Math.hypot(joy.x,joy.y)||1;const gain=Math.min(throttle,Math.max(.18,Math.hypot(dx,dy)/68));joy.x*=gain/length;joy.y*=gain/length;step();
    }
@@ -56,7 +56,16 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
    return {wild,animal,behindWall,labels};
   }
   const miss=[];
-  probe();miss.push(walk(q.door));miss.push(walk({x:q.x,y:q.from-12}));
+  if(scenario.startsWith("parcel")){
+   probe();const t0=elapsed;miss.push(walk(q.door));miss.push(walk({x:q.x,y:q.from-27},1,14));miss.push(walk({x:q.parcel.x,y:q.from-12},1,18));miss.push(walk(q.parcel,1,15));probe();
+   contextAction(false);contextAction(true);probe();
+   const handled=service.burden(P),first=events.find(x=>x[0]==="take");
+   miss.push(walk({x:q.parcel.x,y:q.from-2},1,19));miss.push(walk({x:q.x,y:q.from-27},1,16));miss.push(walk(q.door,1,18));miss.push(walk(q.safe,1,22));
+   const returned=elapsed-t0;
+   if(scenario==="parcel-repeat"){miss.push(walk(q.door));miss.push(walk(q.crate));contextAction(true);}
+   return {miss,handled,first,afterBurden:service.burden(P),gains,events,labels,returned,save:!!getAutoSnapshot()};
+  }
+  const t0=elapsed;probe();miss.push(walk(q.door));miss.push(walk({x:q.x,y:q.from-12}));
   if(scenario!=="noise"){
    miss.push(walk({x:q.x-35,y:q.from-12}));
    miss.push(walk({x:q.x-35,y:q.to+12}));
@@ -75,7 +84,7 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
    P.x=q.crate.x;P.y=q.crate.y;
    contextAction(true);
   }
-  return {q,miss,events,labels,gains,burden,afterBurden,attempt,after:[P.hunger,P.sp],save:!!getAutoSnapshot()};
+  return {q,miss,events,labels,gains,burden,afterBurden,attempt,returned:elapsed-t0,after:[P.hunger,P.sp],save:!!getAutoSnapshot()};
  };
  `+game.slice(end),"game.js");
  return world.trial(type,reverse,year,weatherKind,scenario);
@@ -92,3 +101,17 @@ const repeat=traverse("cat",false,12,"CLEAR","repeat");assert.equal(repeat.gains
 const wild=traverse("cat",false,12,"CLEAR","wild");assert.ok(wild.wild.alert>2&&wild.animal.alert===0&&wild.behindWall.alert===0&&wild.labels.length===1);
 const early=traverse("cat",false,0,"CLEAR","idle");assert.equal(early.labels.length,0);assert.equal(early.events.length,0);
 console.log("Dry city supplies: 12 real enter→collect→return runs, worn floor penalty, load burden, actual wild alert, map, save rollback, cooldown, and initial-year exclusion.");
+
+for(const year of [1,12,99])for(const type of ["cat","dog","deer"]){
+ const small=traverse(type,false,year,"CLEAR","parcel"),deep=traverse(type,false,year,"CLEAR","walk");
+ assert(small.miss.every(d=>d<35));assert(small.first?.[2].light,true);assert(small.handled>deep.burden);assert(small.afterBurden===1);
+ assert(small.returned+1<deep.returned,JSON.stringify({type,year,light:small.returned,deep:deep.returned}));
+ assert.equal(Array.from(small.events,e=>e[0]).join(","),"take,finish");
+ assert.equal(Math.round(small.gains[0][0]),11);assert(small.gains[0][1]>=0&&small.gains[0][1]<=18);
+ assert(small.save&&small.labels.some(t=>t.includes("軽い小包")));
+}
+const lightFail=traverse("cat",false,12,"CLEAR","parcel-fail");
+assert(!lightFail.gains.length&&lightFail.afterBurden===.97&&lightFail.events.some(e=>e[0]==="saveError"));
+const oneOnly=traverse("cat",false,12,"CLEAR","parcel-repeat");
+assert(oneOnly.gains.length===1&&oneOnly.events.some(e=>e[0]==="restock"));
+console.log("Side parcel: nine live engine journeys, faster retreat and lower burden than deep sack, smaller reward, one shared cooldown and rollback.");

@@ -8,20 +8,22 @@ function location(buildings){
  const b=buildings?.find(b=>b.interior&&b.x===X&&b.y===Y);
  if(!b)return null;
  const x=b.x+b.w*.5;
- return {x,door:{x,y:b.y-45},crate:{x,y:b.y+b.h*.71},safe:{x,y:b.y-150},from:b.y+32,to:b.y+b.h*.58};
+ return {x,door:{x,y:b.y-45},crate:{x,y:b.y+b.h*.71},parcel:{x:x-47,y:b.y+63},safe:{x,y:b.y-150},from:b.y+32,to:b.y+b.h*.58};
 }
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const ground=p=>!p.flying&&!(p.jumpTime>0||p.pounceTime>0||p.fallTime>0||p.groundZ>14);
-function burden(p){const s=p&&inventory.get(p);return s?.phase==="return"?1-Math.max(.07,Math.min(.23,.34-.0065*(p.r||16))):1;}
+function burden(p){const s=p&&inventory.get(p);return s?.phase==="return"?(s.light?.97:1-Math.max(.07,Math.min(.23,.34-.0065*(p.r||16)))):1;}
 function interact(p,t,o){
  const site=location(o.buildings);
- if(!site||!local(p,t,o)||!ground(p)||gap(p,site.crate)>36||!o.visible(p,site.crate))return false;
+ if(!site||!local(p,t,o)||!ground(p))return false;
+ const pickup=[site.crate,site.parcel].filter(q=>gap(p,q)<=36&&o.visible(p,q)).sort((a,b)=>gap(p,a)-gap(p,b))[0];
+ if(!pickup)return false;
  let s=inventory.get(p);
- if(s?.phase==="return"){o.signal("already",site.crate);return true;}
- if((s?.until??0)>t){o.signal("restock",site.crate);return true;}
- if(p.carry){o.signal("busy",site.crate);return true;}
- s={phase:"return",until:0,noisy:!!s?.noisy,at:t,walkout:false,lastCreak:s?.lastCreak??-Infinity};
- inventory.set(p,s);o.signal("take",site.crate);
+ if(s?.phase==="return"){o.signal("already",pickup);return true;}
+ if((s?.until??0)>t){o.signal("restock",pickup);return true;}
+ if(p.carry){o.signal("busy",pickup);return true;}
+ s={phase:"return",light:pickup===site.parcel,until:0,noisy:!!s?.noisy,at:t,walkout:false,lastCreak:s?.lastCreak??-Infinity};
+ inventory.set(p,s);o.signal("take",pickup,{light:s.light});
  return true;
 }
 function tick(p,t,o){
@@ -45,7 +47,7 @@ function tick(p,t,o){
  if(step.phase!=="return")return;
  if(gap(p,site.door)<39)step.walkout=true;
  if(!step.walkout||gap(p,site.safe)>44||!o.visible(p,site.safe))return;
- const food=Math.min(100-p.hunger,step.noisy?14:23),sp=Math.min((p.maxSp||100)-p.sp,step.noisy?15:32);
+ const food=Math.min(100-p.hunger,step.light?11:step.noisy?14:23),sp=Math.min((p.maxSp||100)-p.sp,step.light?18:step.noisy?15:32);
  const snapshot=[p.hunger,p.sp],wasNoisy=step.noisy;
  p.hunger+=Math.max(0,food);p.sp+=Math.max(0,sp);
  step.phase="cool";step.until=t+145;step.noisy=false;
@@ -71,19 +73,29 @@ function draw(c,p,t,o){
   c.fillStyle="#6da18f";c.fillRect(mat.x-2,mat.y-2,4,4);
  }
  c.globalAlpha=1;c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=2;
+ if(goal===site.crate){
+  const v=o.project(site.parcel.x,site.parcel.y,10);
+  if(v&&v.x>=0&&v.x<=o.width&&v.y>=0&&v.y<=o.height){
+   c.strokeStyle="#ade8c6";c.fillStyle="#354235";c.fillRect(v.x-7,v.y-10,14,9);c.strokeRect(v.x-7,v.y-10,14,9);
+   c.fillStyle="#ade8c6";c.fillRect(v.x-1,v.y-10,2,8);
+   c.textAlign="center";c.font="bold 12px sans-serif";c.strokeStyle="#1b2420";c.lineWidth=4;
+   const small=o.en?"Hold: light parcel · quick exit":"○長押し：軽い小包・すぐ退ける";
+   c.strokeText(small,v.x,v.y-16);c.fillText(small,v.x,v.y-16);
+  }
+ }
  if(q.x>=0&&q.x<=o.width&&q.y>=0&&q.y<=o.height){
   c.beginPath();c.ellipse(q.x,q.y,13,6,0,0,6.29);c.stroke();
   const take=goal===site.crate;
   if(take){c.fillStyle="#5b402d";c.fillRect(q.x-10,q.y-14,20,11);c.strokeRect(q.x-10,q.y-14,20,11);c.fillStyle=ink;c.fillRect(q.x-2,q.y-13,4,9);}
   const label=s?.phase==="return"?(goal===site.safe?(o.en?"Safe drop-off":"路地の受け渡し場"):(o.en?"Back through the door":"入口から戻る")):
-   take?(o.en?"Hold action: supply sack":"○長押し：物資袋"):(o.en?"Ruined supply shop":"廃商店の備蓄");
+   take?(o.en?"Hold: full sack · better haul":"○長押し：奥の物資袋・中身多め"):(o.en?"Ruined supply shop":"廃商店の備蓄");
   c.textAlign="center";c.font="bold 12px sans-serif";c.strokeStyle="#191a19";c.lineWidth=4;c.strokeText(label,q.x,q.y-19);c.fillText(label,q.x,q.y-19);
  }
  if(s?.phase==="return"){
   const r=o.project(p.x,p.y,23);
   if(r){
-   c.fillStyle="#6f4c2f";c.fillRect(r.x+10,r.y+1,10,8);c.strokeStyle="#ffdfaa";c.lineWidth=1.5;c.strokeRect(r.x+10,r.y+1,10,8);
-   c.fillStyle="#ffdfaa";c.fillRect(r.x+13,r.y,3,8);
+   c.fillStyle="#6f4c2f";c.fillRect(r.x+10,r.y+1,s.light?7:10,s.light?6:8);c.strokeStyle="#ffdfaa";c.lineWidth=1.5;c.strokeRect(r.x+10,r.y+1,s.light?7:10,s.light?6:8);
+   c.fillStyle="#ffdfaa";c.fillRect(r.x+13,r.y,s.light?2:3,s.light?6:8);
   }
  }
  c.restore();
