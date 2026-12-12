@@ -1245,7 +1245,7 @@ function normalizeDenStores(raw,legacy=0){
 const SHARED_DEN_KEY="wild-reclaim-shared-den-v1";
 const SHARED_DEN_BACKUP_KEY="wild-reclaim-shared-den-last-good-v1";
 let denMeatLots=[];
-// Freeze durable world/pantry writes after an unresolved cross-key mismatch.
+// Freeze pantry changes, but allow independent world actions with the old pantry mirror.
 let pantrySaveConflict=false;
 function normalizeMeatLots(raw,meatPoints){
  const lots=[],target=Math.max(0,Math.round(Number(meatPoints)||0));let remaining=target;
@@ -2257,10 +2257,27 @@ function currentSnapshot(){
  };
 }
 // Retain only the last verified bytes and clock, never references to live actors.
-let verifiedAutoRaw=null,verifiedAutoElapsed=0;
+let verifiedAutoRaw=null,verifiedAutoElapsed=0,verifiedAutoPantry=null;
+let worldSaveConflict=false,lastSaveFailure="";
+function failWorldSave(reason,message,error){
+ lastSaveFailure=reason;
+ if(message)console.warn("WILD RECLAIM: "+message,error||"");
+ return false;
+}
+function pantryMirror(snapshot){
+ if(!snapshot)return {};
+ const {denLevel,denStash,denStores}=snapshot;
+ return {denLevel,denStash,denStores:denStores&&typeof denStores==="object"?{...denStores}:denStores};
+}
+function worldSaveHint(){
+ return lastSaveFailure==="other_tab"?"別タブでプレイ中です。ほかのタブを閉じ、この画面を再読み込みして「続きから」を選んでください":
+  lastSaveFailure==="quota"?"ブラウザの保存容量が不足しています。セーブは削除せず、JSONバックアップを確認してください":
+  lastSaveFailure==="blocked"?"ブラウザのデータ保存が許可されていません":
+  lastSaveFailure==="data"?"前回のセーブを保護するため、上書きを停止しました。JSONバックアップを確認してください":"";
+}
 function saveAuto(){
- // A conflicting pantry must not be made authoritative by a later autosave.
- if(pantrySaveConflict){console.warn("WILD RECLAIM: autosave withheld after pantry/world conflict");return false;}
+ lastSaveFailure="";
+ if(worldSaveConflict)return failWorldSave("data","autosave withheld after unverified rollback");
  // A menu reload or backup import must never persist a stale actor over restored roster data.
  const snapshot=currentSnapshot();
  if(!snapshot)return false;
@@ -2271,38 +2288,46 @@ function saveAuto(){
   persistWorldChronicle();
   return false;
  }
- let validatedRaw;
+ let validatedRaw,previousPantry=null;
  try{
   validatedRaw=localStorage.getItem(AUTOSAVE_KEY);
   if(validatedRaw){
    const explicitReset=localStorage.getItem("wild-reclaim-explicit-new-world-v1")==="1";
    let priorElapsed=null;
    if(validatedRaw===verifiedAutoRaw){
-    priorElapsed=verifiedAutoElapsed;
+    priorElapsed=verifiedAutoElapsed;previousPantry=verifiedAutoPantry;
    }else{
     let previous;
     try{previous=JSON.parse(validatedRaw)}catch(_){
-     console.warn("WILD RECLAIM: existing autosave unreadable; refusing overwrite");return false;
+     return failWorldSave("data","existing autosave unreadable; refusing overwrite");
     }
     // Cross-tab / stale-version protection. Only a user-authorized NEW GAME resets the clock.
     // A new Continue may claim precisely the autosave it loaded, once.
     // An older tab is blocked even when its local world clock has advanced.
     if(previous?.saveSessionId&&previous.saveSessionId!==SAVE_TAB_ID&&!explicitReset&&
        (approvedForeignSaveAt===null||previous.savedAt!==approvedForeignSaveAt)){
-     console.warn("WILD RECLAIM: another tab owns this autosave; stale write refused");
-     return false;
+     return failWorldSave("other_tab","another tab owns this autosave; stale write refused");
     }
     const valid=isValidSnapshot(previous);
     if(previous&&!valid&&!explicitReset){
-     console.warn("WILD RECLAIM: existing autosave invalid; preserve raw data for backup");return false;
+     return failWorldSave("data","existing autosave invalid; preserve raw data for backup");
     }
-    if(valid)priorElapsed=previous.elapsed;
+    if(valid){priorElapsed=previous.elapsed;previousPantry=pantryMirror(previous);}
    }
    if(priorElapsed!==null&&snapshot.elapsed+1<priorElapsed&&!explicitReset&&!window.WildDebugSandbox?.active){
-    console.warn("WILD RECLAIM: refusing older tab to overwrite newer world");return false;
+    return failWorldSave("other_tab","refusing older tab to overwrite newer world");
    }
   }
- }catch(error){console.warn("WILD RECLAIM: cannot verify current autosave",error);return false;}
+ }catch(error){return failWorldSave(error?.name==="SecurityError"?"blocked":"data","cannot verify current autosave",error);}
+ // A pantry mismatch locks the pantry only. Carry forward the last
+ // verified den mirror verbatim so a later Continue can still detect it.
+ if(pantrySaveConflict){
+  const protectedDen=previousPantry||{};
+  for(const k of ["denLevel","denStash","denStores"]){
+   if(Object.prototype.hasOwnProperty.call(protectedDen,k))snapshot[k]=protectedDen[k];
+   else delete snapshot[k];
+  }
+ }
  // Persist roster vitals only after the world snapshot is durably verified.
  // A quota/readback failure must not advance roster HP/XP ahead of Continue.
  let snapshotSaved=false;
@@ -2311,11 +2336,11 @@ function saveAuto(){
   // Preserve exact previous bytes so a failed readback cannot destroy the last valid run.
   encodedAuto=JSON.stringify(snapshot);
   previousAutoRaw=localStorage.getItem(AUTOSAVE_KEY);
-  if(previousAutoRaw!==validatedRaw)return false;
+  if(previousAutoRaw!==validatedRaw)return failWorldSave("other_tab","autosave changed before commit");
   previousAutoRead=true;
   localStorage.setItem(AUTOSAVE_KEY,encodedAuto);
   if(localStorage.getItem(AUTOSAVE_KEY)!==encodedAuto)throw Error("autosave readback mismatch");
-  verifiedAutoRaw=encodedAuto;verifiedAutoElapsed=snapshot.elapsed;
+  verifiedAutoRaw=encodedAuto;verifiedAutoElapsed=snapshot.elapsed;verifiedAutoPantry=pantryMirror(snapshot);
   snapshotSaved=true;
   approvedForeignSaveAt=null;
  }catch(error){
@@ -2327,14 +2352,14 @@ function saveAuto(){
     else localStorage.setItem(AUTOSAVE_KEY,previousAutoRaw);
     if(localStorage.getItem(AUTOSAVE_KEY)!==previousAutoRaw)throw Error("autosave rollback mismatch");
    }else if(current!==previousAutoRaw){
-    pantrySaveConflict=true;
+    worldSaveConflict=true;
     console.warn("WILD RECLAIM: concurrent autosave changed; further writes frozen");
    }
   }catch(rollbackError){
-   pantrySaveConflict=true;
+   worldSaveConflict=true;
    console.warn("WILD RECLAIM: autosave rollback failed; further writes frozen",rollbackError);
   }
-  console.warn("WILD RECLAIM: autosave storage quota, permissions, or readback",error);
+  failWorldSave(error?.name==="QuotaExceededError"?"quota":error?.name==="SecurityError"?"blocked":"data","autosave storage quota, permissions, or readback",error);
  }
  // Keep roster vitals in step with a verified world save, never a rejected write.
  if(snapshotSaved)persistSquadVitals();
@@ -5755,7 +5780,7 @@ function pickWeaponScrap(){
    "%強化。"+(owned?"巣の武器保管庫で装備可能":"別の動物専用。全巣共通の保管庫へ格納")+
    (worldSaved&&bonus?"｜掃討得点+"+bonus.points+"・現地食料"+bonus.amount:""),5);
  }else notify("このガラクタは鑑定済みです。武器保管庫に保存されています",3);
- if(!worldSaved)notify("武器は保管庫に保存済み。ワールド保存に失敗したため、再開時は重複を除去します",4);
+ if(!worldSaved){const hint=worldSaveHint();notify("武器は保管庫に保存済み。"+(hint||"ワールド保存に失敗したため、再開時は重複を除去します"),4);}
  syncHUD();return true;
 }
 function equipWeaponAtDen(id){
@@ -6836,7 +6861,8 @@ function eat(){
   }
   P.hunger=before.hunger;P.hp=before.hp;P.strongWound=before.strongWound;meals=before.meals;
   c.amount=before.amount;P.carry=before.carry;
-  notify("世界セーブ失敗のため食事を取り消しました。食料と体力を維持しました");syncHUD();return false;
+  const hint=worldSaveHint();
+  notify(hint?"食事は取り消しました。"+hint:"世界セーブ失敗のため食事を取り消しました。食料と体力を維持しました");syncHUD();return false;
  }
  finishSpecialistContests(contests,true);
  label(P.x,P.y-30,foodName(c)+" 満腹+"+gain+" 生命+"+heal+(woundRelief>0?" 出血緩和":""),"#bfe89e");
