@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10141d">
 <title>月夜のしっぽ 体験版 | TAILS AFTER DARK</title>
-<meta name="description" content="雨の路地と排水路で、怪異に見つからず子猫を連れ帰る無料ブラウザホラー。第1夜・第2夜を収録。">
+<meta name="description" content="雨の路地と排水路で、怪異に見つからず子猫を連れ帰る無料ブラウザホラー。第1夜・第2夜と、短い罠の体験ステージを収録。">
 <meta property="og:title" content="月夜のしっぽ 体験版">
 <meta property="og:description" content="怪異はびこる街ではぐれた子猫を探す、無料ステルスホラーの第1夜・第2夜。">
 <meta property="og:image" content="https://techmew.github.io/games/tails-after-dark-demo/cover-tabby.webp">
@@ -37,6 +37,7 @@ footer{color:var(--muted);font-size:11px;margin:14px 0 0}
 footer a{color:var(--muted);text-decoration-color:#53636c;text-underline-offset:3px}
 @media(min-width:620px){.actions{grid-template-columns:minmax(0,1fr) minmax(190px,240px);align-items:center}.gore{font-size:12px}.landing footer{text-align:right}}
 .howto{margin-top:16px;border-top:1px solid var(--line);padding-top:7px;color:var(--ink);font-size:12px}.howto summary{color:var(--warm);font-weight:750;cursor:pointer;padding:3px 0}.howto dl{margin:2px 0 0}.howto dl div{display:grid;grid-template-columns:6.1em minmax(0,1fr);gap:8px;padding:4px 0}.howto dt{color:#dfb780;font-weight:720}.howto dd{margin:0}
+.actions .secondary{display:flex;justify-content:space-between;padding:11px 14px;border:1px solid #62818f;border-radius:7px;color:#c6e3e5;text-decoration:none;background:#172630;font-weight:700;font-size:.9rem}
 </style>
 <script src="./soft-preference.js" defer></script>
 </head>
@@ -47,17 +48,18 @@ footer a{color:var(--muted);text-decoration-color:#53636c;text-underline-offset:
 <header class="title-area">
  <p class="eyebrow">TAILS AFTER DARK · 体験版</p>
  <h1><span class="titlename">月夜のしっぽ</span></h1>
- <p class="pitch">怪異はびこる街ではぐれた子猫を探すゲーム。体験版では「雨の抜け道」と「排水路の赤い灯」を遊べます。</p>
+ <p class="pitch">怪異はびこる街ではぐれた子猫を探すゲーム。第1・2夜に加え、足止め罠を試せる短い第3夜を用意しました。</p>
 </header>
 <nav class="actions" aria-label="ゲームを始める">
  <div class="gore"><span>グロ注意：怪異による猫の捕食・流血表現があります。</span><label><input type="checkbox" id="landing-soft">捕食演出を控えめにする</label></div>
  <a class="play" href="./stalk.html">無料で体験版を遊ぶ <span aria-hidden="true">›</span></a>
+ <a class="secondary" href="./stalk.html?trial=trap">第3夜だけ遊ぶ：罠の体験 <span aria-hidden="true">›</span></a>
 </nav>
 <details class="howto" open><summary>遊び方</summary><dl>
  <div><dt>左スティック</dt><dd>移動。浅く倒すと忍び足。草むらは歩いて入るだけで隠れる。</dd></div>
  <div><dt>右ボタン</dt><dd>土管・木箱の入口でタップすると入る。もう一度で出る。移動しながら長押しすると走る。</dd></div>
- <div><dt>空き缶</dt><dd>各面に3個。場所はプレイごとに抽選。拾ったら、向きを決めて右ボタン。近くの怪異が缶を追い、着いたら「？」を出して3秒止まり、缶は消える。誰も調べなかった缶は拾い直せる。</dd></div>
- <div><dt>仕掛け・ゴール</dt><dd>レバーや足場のそばで右ボタン。第1夜は中央の格子が近道。第2夜は西の整備足場からも水路を越えられる。怪異を罠へ誘導して倒せる。子猫が鳴くと近くの怪異が寄ってくる。黄色い出口まで連れて帰ろう。</dd></div>
+ <div><dt>空き缶</dt><dd>各面に3個。第1・2夜では配置を抽選。拾ったら、向きを決めて右ボタン。近くの怪異が缶を追い、着いたら「？」を出して3秒止まり、缶は消える。誰も調べなかった缶は拾い直せる。</dd></div>
+ <div><dt>仕掛け・ゴール</dt><dd>レバーや足場のそばで右ボタン。第1夜は中央の格子が近道。第2夜は西の整備足場からも水路を越えられる。第3夜の青い格子は怪異を3秒だけ足止めする。子猫が鳴くと近くの怪異が寄ってくる。黄色い出口まで連れて帰ろう。</dd></div>
 </dl></details>
 <details class="howto"><summary>素材クレジット</summary><p>猫の実録音：<a href="https://commons.wikimedia.org/wiki/File:Meow.ogg">Dan Crosby / CC BY-SA 3.0</a>（原音）。効果音素材：<a href="https://opengameart.org/content/sound-effects-pack">OwlishMedia</a>、<a href="https://opengameart.org/content/ghost-monster-voice-moaning-growling">qubodup</a>、<a href="https://opengameart.org/content/100-cc0-sfx-2">rubberduck</a>（CC0、加工あり）。</p></details>
 

@@ -138,7 +138,7 @@ body[data-field] #clock{display:none}
 }
 </style>
 <main>
-<header><div><div class="brand">TAILS AFTER DARK · 体験版</div><h1>月夜のしっぽ</h1><small id="chapter">第1夜　雨の抜け道</small></div><div class="header-meta"><span class="tag" id="seed">第1・2夜 体験版</span><nav class="field-nav" aria-label="ゲームメニュー">
+<header><div><div class="brand">TAILS AFTER DARK · 体験版</div><h1>月夜のしっぽ</h1><small id="chapter">第1夜　雨の抜け道</small></div><div class="header-meta"><span class="tag" id="seed">第1・2夜＋罠の体験版</span><nav class="field-nav" aria-label="ゲームメニュー">
 <button id="soundMenu" type="button" aria-label="音と配信の設定" title="音と配信の設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
 <button id="pause" type="button" aria-label="一時停止" title="一時停止" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-sign" d="M9 5v14m6-14v14"/><path class="play-sign" d="m8 5 11 7-11 7z"/></svg></button>
 <a href="./" aria-label="タイトルへ戻る" title="タイトルへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9m-10 11v-7h6v7"/></svg></a></nav></div></header>
@@ -315,16 +315,26 @@ const COVER_LAYOUT=[
 ];
 function coverType(w,p){
  if(!p||w.g[G.cell(...p)]!=='h')return null;
- for(const [kind,spots] of Object.entries(COVER_LAYOUT[w.number-1]))if(spots.some(q=>G.same(p,q)))return kind;
+ for(const [kind,spots] of Object.entries(w.stage?.cover||COVER_LAYOUT[w.number-1]))if(spots.some(q=>G.same(p,q)))return kind;
  return 'crate';
 }
 const STAGES=[
  {name:'第1夜　雨の抜け道',place:'住宅街',home:G.home,kit:G.kit,lamps:[[1,15],[7,15],[8,8],[14,7],[21,2]],ledges:LEDGES,
-  gateLabel:'近道を開ける', intro:'雨に混じって、爪がアスファルトをひっかく。子猫の声は路地の奥。', can:[6,15],trap:{kind:'grille',lever:[4,14],cell:[7,14],label:'鉄柵レバー'}},
+  gateLabel:'近道を開ける', intro:'雨に混じって、爪がアスファルトをひっかく。子猫の声は路地の奥。', can:[6,15]},
  {name:'第2夜　排水路の赤い灯',place:'旧排水路',home:[3,15],kit:[20,8],lamps:[[3,15],[10,12],[12,7],[20,8],[20,12]],ledges:[],
-  returnLedges:[[[20,8],[20,12]]],gateLabel:'格子を開ける', intro:'向こう岸から声がする。格子の手前に、身を隠せる土管がある。', can:[6,14],trap:{kind:'flush',lever:[8,13],cell:[9,14],label:'排水弁'}},
-
+  returnLedges:[[[20,8],[20,12]]],gateLabel:'格子を開ける', intro:'向こう岸から声がする。格子の手前に、身を隠せる土管がある。', can:[6,14]},
+ {name:'第3夜　閉じた配送所',place:'配送所',trial:true,home:[3,11],kit:[13,9],lamps:[[3,11],[5,9],[8,9],[10,9],[13,9]],ledges:[],
+  cover:{grass:[[4,10],[9,10],[12,10]],pipe:[[5,11]],crate:[[7,6],[12,5]]},
+  trap:{kind:'trial-bar',cell:[8,9],label:'足止め格子'},intro:'空き缶を格子に向けて投げ、怪異を足止めした隙に子猫を救おう。'}
 ];
+const STORY_NIGHTS=2,TRAP_TRIAL=3;
+function trialMap(){
+ const g=Array(G.W*G.H).fill('#');
+ for(let y=5;y<=12;y++)for(let x=2;x<=14;x++)g[G.cell(x,y)]='.';
+ for(let y=5;y<=12;y++)if(y!==6&&y!==9)g[G.cell(8,y)]='#';
+ for(const p of [[3,5],[4,5],[6,7],[6,8],[10,5],[10,11],[12,12],[13,12]])g[G.cell(...p)]='#';
+ return g;
+}
 function stageLedges(w){return w.number===2?(w.blackout?[DRAIN_SERVICE,...w.stage.returnLedges]:[DRAIN_SERVICE]):w.stage.ledges;}
 function drain(){
  const g=Array(G.W*G.H).fill('#');
@@ -404,6 +414,7 @@ function jetState(w){
  return t>=JET.burst&&t<JET.end?'fire':t>=JET.windup&&t<JET.burst?'warn':'';
 }
 function initialCans(w,number,variant){
+ if(number===TRAP_TRIAL)return [[4,9],[6,10],[12,9]];
  return CAN_ZONES[number-1].map((zone,i)=>{
   const choices=zone.filter(p=>w.g[G.cell(...p)]==='.'&&near(p,w.p)>1.2&&fits(w,...p,.20)&&!w.enemies.some(e=>near(e.p,p)<.45)&&G.path(w.g,w.p,p));
   const fallback=zone.find(p=>G.path(w.g,w.p,p)&&near(p,w.p)>1.2&&fits(w,...p,.20));
@@ -429,7 +440,12 @@ function create(stageNumber=1,formation=0,canVariant=0){
  }
  if(stage.rail){w.g=railLayout();const routes=[[[6,14],[6,11],[9,11],[9,14]],[[19,13],[19,14],[17,15],[16,12]],[[11,2],[16,2],[16,5],[11,5]]];w.enemies=routes.map((route,type)=>({type,p:[...route[0]],route,pick:1,last:null,heat:0}));}
  if(stage.sign){w.g=arcade();const routes=[[[6,14],[8,14],[9,12],[9,9]],[[19,12],[17,11],[20,12],[21,14]],[[16,8],[16,7],[18,5],[20,5]]];w.enemies=routes.map((route,type)=>({type,p:[...route[0]],route,pick:1,last:null,heat:0}));}
- for(const spots of Object.values(COVER_LAYOUT[number-1]))for(const [x,y] of spots)if(G.pass(w.g,x,y))w.g[G.cell(x,y)]='h';
+ if(stage.trial){
+  w.g=trialMap();
+  const route=[[10,9],[11,8],[12,7],[10,7]];
+  w.enemies=[{type:0,p:[...route[0]],route,pick:1,last:null,heat:0}];
+ }
+ for(const spots of Object.values(stage.cover||COVER_LAYOUT[number-1]))for(const [x,y] of spots)if(G.pass(w.g,x,y))w.g[G.cell(x,y)]='h';
  if(number===1)w.g[G.cell(8,13)]='~';
  w.formation=Number.isInteger(formation)&&ENEMY_FORMATIONS[formation]?formation:0;
  if(w.formation!==0)for(const [i,e] of w.enemies.entries()){
@@ -457,7 +473,7 @@ function posture(w){
  if(p){w.p=p;w.hidden=true;w.sneak=false;w.event='hide';w.focus=COVER_NAMES[coverType(w,p)]+'に身を隠した。赤い目が遠ざかるまで待とう。';return true;}
  return false;
 }
-function gateNear(w){return !w.stage.sign&&!w.stage.rail&&!w.gateOpen&&!w.hidden&&GATE.ends.some(p=>near(w.p,p)<.82&&line(w,w.p,p));}
+function gateNear(w){return !w.stage.trial&&!w.stage.sign&&!w.stage.rail&&!w.gateOpen&&!w.hidden&&GATE.ends.some(p=>near(w.p,p)<.82&&line(w,w.p,p));}
 function windState(w){
  const dir=w.stage.wind;if(!dir)return null;
  const t=w.seconds%13;
@@ -636,6 +652,17 @@ function jetTick(w){
 }
 function trapTick(w){
  const t=w.stage.trap;if(!t)return;
+ if(t.kind==='trial-bar'){
+  if((w.trialTrapReady||0)>w.seconds)return;
+  const target=w.enemies.find(e=>near(e.p,t.cell)<.41);
+  if(!target)return;
+  target.pauseUntil=w.seconds+3;
+  target.hot=false;target.last=null;target.track='decoy';
+  if(w.bait?.foe===target){w.bait.consumed=true;if(w.lure?.cause==='can')w.lure=null;}
+  w.trialTrapReady=w.seconds+4;w.trialTrapGlow=w.seconds+3;w.trialTrapUses=(w.trialTrapUses||0)+1;
+  w.focus='格子が怪異を3秒だけ足止めした！ 今のうちに抜けよう。';w.event='trapwin';
+  return;
+ }
  const inZone=e=>near(e.p,t.cell)<.84;
  if(t.kind==='rail'&&!w.trapAt&&railStatus(w)==='closed'&&w.enemies.some(inZone)){
   const head=(w.seconds%12-7.55)/3.10*38-12,railX=t.cell[0];
@@ -713,7 +740,7 @@ function update(w,input,dt){
   if(f>=1){w.hop=null;landed=true;w.focus='着地。怪異が回り込む前に、離れるか隠れよう。';}
  }else if(moving)slide(w,w.p,input.x/unit*speed*h*gain,input.y/unit*speed*h*gain);
  const gust=gustStep(w,h);if(gust&&!w.windPush){w.event='wind';w.focus='強い横風に押された。';}w.windPush=gust;
- if(!w.arrival&&w.enemies.length&&w.p[0]>(w.number===1?2.45:4.8)&&w.p[1]>=12){w.arrival=true;w.scareUntil=w.seconds+1.5;w.focus=w.number===1?'屋根の向こうで、何かが爪を立てた。':w.stage.sign?'看板の音が一瞬消えた。路地の向こうから足音がする。':w.stage.rail?'線路の奥で警報が鳴りかけた。草むらのそばから赤い目が近づく。':'赤灯が一度だけ明滅した。水の奥で何かが動いた。';w.event='scrape';}
+ if(!w.arrival&&w.enemies.length&&w.p[0]>(w.number===1?2.45:4.8)&&w.p[1]>=12){w.arrival=true;w.scareUntil=w.seconds+1.5;w.focus=w.number===1?'屋根の向こうで、何かが爪を立てた。':w.stage.trial?'空き缶を格子の方に投げると、怪異をおびき寄せられる。':w.stage.sign?'看板の音が一瞬消えた。路地の向こうから足音がする。':w.stage.rail?'線路の奥で警報が鳴りかけた。草むらのそばから赤い目が近づく。':'赤灯が一度だけ明滅した。水の奥で何かが動いた。';w.event='scrape';}
  const delta=near(pre,w.p),moved=delta>.002;w.motion=moved;w.travel=moved&&!w.hop&&!landed?delta:0;w.running=running;
  const grass=inGrass(w),concealed=w.hidden||grass;
  if(moved&&!w.hop&&mag>.24)w.aim=Math.abs(input.x)>=Math.abs(input.y)?[Math.sign(input.x),0]:[0,Math.sign(input.y)];
@@ -726,7 +753,7 @@ function update(w,input,dt){
  if(w.kin&&w.beat<=w.seconds){w.beat=w.seconds+7.5;const loud=kittenCall(w,grass);w.focus=loud?'子猫が鳴いた。怪異が声の方を探る。':'列車が子猫の声をかき消した。';w.event='meow';}
  if(w.noise){w.noiseRange=w.noise;w.noiseAt=[...w.p];w.notice=w.seconds+.26;}
  if(!w.can&&!w.hop){const pick=w.cans.findIndex(p=>near(w.p,p)<.55);if(pick>=0){w.cans.splice(pick,1);w.can=1;w.focus='空き缶を拾った。';w.event='item';}}
- if(!w.hop&&!w.kin&&near(w.p,w.stage.kit)<.67&&!w.hidden){w.kin=true;w.rescueAt=w.seconds;w.beat=w.seconds+6;kittenCall(w,grass);w.blackout=w.number===2;w.scareUntil=w.seconds+2;w.focus=w.blackout?'子猫を抱いた瞬間、灯りが落ちた。東端の非常灯の下に、帰りの足場が見える。':w.stage.sign?'子猫を抱えた。看板の周期が速まった。南の紫のひさしを渡っても帰れる。':w.stage.rail?'子猫を抱えた。来た踏切へ戻るか、東の歩道橋を渡って帰ろう。':'子猫を抱き上げた。西の路地で、シャッターがきしむ音がする。';w.event=w.blackout?'blackout':'meow';}
+ if(!w.hop&&!w.kin&&near(w.p,w.stage.kit)<.67&&!w.hidden){w.kin=true;w.rescueAt=w.seconds;w.beat=w.seconds+6;kittenCall(w,grass);w.blackout=w.number===2;w.scareUntil=w.seconds+2;w.focus=w.blackout?'子猫を抱いた瞬間、灯りが落ちた。東端の非常灯の下に、帰りの足場が見える。':w.stage.trial?'北の通用口か格子の通路を通って、黄色い出口に戻ろう。':w.stage.sign?'子猫を抱えた。看板の周期が速まった。南の紫のひさしを渡っても帰れる。':w.stage.rail?'子猫を抱えた。来た踏切へ戻るか、東の歩道橋を渡って帰ろう。':'子猫を抱き上げた。西の路地で、シャッターがきしむ音がする。';w.event=w.blackout?'blackout':'meow';}
  recoverCan(w);shutterTick(w);trapTick(w);if(jetTick(w))return;respawnTick(w);
  if(showHome(w)&&!w.hidden){w.phase='won';w.focus='子猫といっしょに出口へ帰った。';return;}
  const lure=w.lure?.cause==='can'?null:w.lure;
@@ -793,7 +820,7 @@ function update(w,input,dt){
  w.awareness=now;w.mood=chase?'chase':'roam';
 }
 function sameTile(a,b){return Math.round(a[0])===Math.round(b[0])&&Math.round(a[1])===Math.round(b[1]);}
-return {create,nextFormation,ENEMY_FORMATIONS,STAGES,JET,jetState,windState,hearingRange,railStatus,railMask,RAIL_GATE,signState,signRoad,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,update,posture,act,tapKind,assist,throwCan,trapNear,gateNear,GATE,LEDGES,hopTarget,possibleCover,tile,line,fits,slide,near,block};
+return {create,nextFormation,ENEMY_FORMATIONS,STAGES,STORY_NIGHTS,TRAP_TRIAL,JET,jetState,windState,hearingRange,railStatus,railMask,RAIL_GATE,signState,signRoad,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,update,posture,act,tapKind,assist,throwCan,trapNear,gateNear,GATE,LEDGES,hopTarget,possibleCover,tile,line,fits,slide,near,block};
 })();
 // Each scene has its own staging, cat poses, hit sounds and aftermath.
 const CAPTURE_SCENES=[
@@ -1004,16 +1031,22 @@ const ActionGesture=Object.freeze({
 
 let phase='lobby',world=null,pol=null,online=false,paused=false,prior=0,navX=null,navY=null,priorHUD='',stickId=null,actionId=null,gesture=null,joy=[0,0],held=new Set();
 const unlockKey='tails-demo-unlocked-v1',clearedKey='tails-demo-cleared-v1';
+const trialLaunch=new URLSearchParams(location.search).get('trial')==='trap';
 function chapterProgress(){
  let unlocked=1,cleared=0;
  try{
   const n=Number(localStorage.getItem(unlockKey)),m=Number(localStorage.getItem(clearedKey));
-  if(Number.isInteger(n)&&n>=1&&n<=F.STAGES.length)unlocked=n;
+  if(Number.isInteger(n)&&n>=1&&n<=F.STORY_NIGHTS)unlocked=n;
   cleared=Math.max(unlocked-1,Number.isInteger(m)&&m>=1&&m<=unlocked?m:0);
  }catch{}
  return {unlocked,cleared};
 }
 function renderLauncher(){
+ if(trialLaunch){
+  $('start').textContent='第3夜 罠の体験を始める';$('start').hidden=false;$('resume2').hidden=true;$('replayMenu').hidden=true;
+  $('chapter').textContent=F.STAGES[F.TRAP_TRIAL-1].name;
+  $('cap').textContent=F.STAGES[F.TRAP_TRIAL-1].intro;return;
+ }
  const {unlocked,cleared}=chapterProgress(),hasSave=cleared>0;
  $('start').hidden=hasSave;$('resume2').hidden=!hasSave;$('replayMenu').hidden=!hasSave;
  if(!hasSave)return;
@@ -1105,12 +1138,12 @@ function sync(){
   }
   $('controls').hidden=true;$('pause').hidden=true;
   $('acoustic').textContent='';$('end').hidden=false;
-  const advance=w.phase==='won'&&w.number<F.STAGES.length;
+  const advance=w.phase==='won'&&w.number<F.STORY_NIGHTS;
   $('next').hidden=!advance;
   if(advance)$('next').textContent='第'+(w.number+1)+'夜へ進む';
-  if(!lost&&!w.debug){try{const {unlocked,cleared}=chapterProgress();localStorage.setItem(clearedKey,String(Math.max(cleared,w.number)));localStorage.setItem(unlockKey,String(Math.max(unlocked,Math.min(F.STAGES.length,w.number+1))));}catch{}}
+  if(!lost&&!w.debug&&!w.stage.trial){try{const {unlocked,cleared}=chapterProgress();localStorage.setItem(clearedKey,String(Math.max(cleared,w.number)));localStorage.setItem(unlockKey,String(Math.max(unlocked,Math.min(F.STORY_NIGHTS,w.number+1))));}catch{}}
   $('endTitle').textContent=w.phase==='lost'?'夜に呑まれた。':'子猫を連れて帰った。';
-  $('endDesc').textContent=lost?((!$('soft').checked&&!lowered&&w.captureVariant?.end)||(w.lostByJet?'火柱が消えてから渡ろう。':'怪異に捕まった。')):('第'+w.number+'夜クリア。'+(advance?'次は '+F.STAGES[w.number].place+'。':'体験版クリア。子猫を2匹とも連れ帰った。'))+' · '+$('clock').textContent;
+  $('endDesc').textContent=lost?((!$('soft').checked&&!lowered&&w.captureVariant?.end)||(w.lostByJet?'火柱が消えてから渡ろう。':'怪異に捕まった。')):('第'+w.number+'夜クリア。'+(advance?'次は '+F.STAGES[w.number].place+'。':w.stage.trial?'罠の体験クリア。':'体験版クリア。子猫を2匹とも連れ帰った。'))+' · '+$('clock').textContent;
   if(typeof prepareResultCapture==='function')prepareResultCapture(w);
   playFX(w.phase==='lost'?'lose':'home');if(w.phase==='won')meow(.7);
  }
@@ -1197,7 +1230,7 @@ $('pause').onclick=togglePause;
 let resumeAfterSettings=false;
 $('soundMenu').onclick=()=>{resumeAfterSettings=world?.phase==='play'&&!paused;if(resumeAfterSettings)togglePause();$('soundSettings').showModal();};
 $('soundSettings').onclose=()=>{if(resumeAfterSettings&&paused&&world?.phase==='play'&&!document.hidden)togglePause();resumeAfterSettings=false;};
-$('start').onclick=()=>start(1);$('again').onclick=()=>{if(world?.phase==='lost'||world?.phase==='won')start(world.number,world.debug);};$('next').onclick=()=>{if(world?.phase==='won'&&world.number<F.STAGES.length)start(world.number+1,world.debug?{...world.debug,point:'start'}:null);};$('resume2').onclick=()=>{const p=chapterProgress();if(p.cleared)start(p.unlocked);};
+$('start').onclick=()=>start(trialLaunch?F.TRAP_TRIAL:1);$('again').onclick=()=>{if(world?.phase==='lost'||world?.phase==='won')start(world.number,world.debug);};$('next').onclick=()=>{if(world?.phase==='won'&&world.number<F.STORY_NIGHTS)start(world.number+1,world.debug?{...world.debug,point:'start'}:null);};$('resume2').onclick=()=>{const p=chapterProgress();if(p.cleared)start(p.unlocked);};
 function beginCapture(w,plan){
  if(typeof freezeResultFrame==='function')freezeResultFrame(w);
  w.captureVariant=plan;$('board').dataset.captureVariant=plan.id;playFX('bite');release();$('board').dataset.state='caught';
@@ -1930,7 +1963,7 @@ function glassLight(s,u,v,amount,x,y,t){
  }
 }
 
-const tile=22, cols=13,teaser=F.create(1);
+const tile=22, cols=13,teaser=F.create(trialLaunch?F.TRAP_TRIAL:1);
 function lampAt(w,x,y){
  let out=0;
  for(const p of w.stage.lamps){
@@ -1971,7 +2004,12 @@ function draw(now){
   const trap=s.stage.trap;
   if(trap&&n<5.7&&F.line(s,s.p,[x,y])){
    const cell=G.same([x,y],trap.cell),lever=trap.lever&&G.same([x,y],trap.lever);
-   if(cell){
+   if(cell&&trap.kind==='trial-bar'){
+    const glow=s.trialTrapGlow>s.seconds,spent=s.trialTrapReady>s.seconds;
+    R('#172b37',u+1,v+2,20,17);R(glow?'#ffe6ae':spent?'#a37452':'#66dddf',u+2,v+3,18,2);
+    for(let j=3;j<20;j+=4)R(glow?'#ffce77':spent?'#765c54':'#7db0c5',u+j,v+(glow?5:12),2,glow?12:4);
+    if(n<3.1){c.font='700 9px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#101521';c.strokeText(glow?'足止め中':'足止め格子',u+11,v-2,62);c.fillStyle=glow?'#ffe4a2':'#a8fcff';c.fillText(glow?'足止め中':'足止め格子',u+11,v-2,62);}
+   }else if(cell){
     R(s.trapSpent?'#353b46':'#573a43',u+1,v+3,20,16);
     for(let j=3;j<21;j+=4){R(s.trapSpent?'#73747c':'#f09f81',u+j,v+5,1,12);}
     if(trap.kind==='flame'){
