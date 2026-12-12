@@ -39,6 +39,7 @@
 <nav class="mininav" aria-label="ゲーム切り替え"><button data-game="fish" aria-label="一文字つり">釣</button><button data-game="dash" aria-label="名前ダッシュ">走</button><button data-game="roof" aria-label="ひとこと屋根">守</button><button data-game="tower" aria-label="漢字タワー">積</button></nav>
 </main>
 </div><div id="toast" class="toast hidden"></div>
+<script src="/assets/indie-game-metrics.js?v=1" data-game="hitomoji-park"></script>
 <script>
 (function(){
 "use strict";
@@ -80,7 +81,7 @@ function closeOverlay(){$("#overlay").classList.add("hidden");}
 function showHome(){mode="home";id="";G=null;$("#home").classList.remove("hidden");$("#play").classList.add("hidden");activePointer=false;particles=[];window.scrollTo(0,0);}
 function setup(which){id=which;mode="ready";particles=[];activePointer=false;var d=defs[id];$("#home").classList.add("hidden");$("#play").classList.remove("hidden");$("#number").textContent=d.n;$("#title").textContent=d.title;$("#subtitle").textContent=d.sub;$("#scorelabel").textContent=d.score;$("#help").textContent=d.help;$("#pills").innerHTML=d.pills.map(function(x){return "<span>"+x+"</span>";}).join("");$("#hint").textContent=d.hint;$("#inputlabel").textContent=d.label;$("#word").maxLength=d.limit*2;$("#word").value=clean(defaultText(),d.limit,d.word);$("#word").disabled=false;$("#action").textContent="スタート →";$("#best").textContent="自己ベスト "+readBest();$$("[data-game]").forEach(function(b){b.classList.toggle("active",b.dataset.game===which);});G=createGame();updateHud();overlay(d.intro,d.desc,"あそぶ →",false);resize();cn.focus({preventScroll:true});window.scrollTo(0,0);}
 function createGame(){return id==="fish"?new Fish():id==="dash"?new Dash():id==="roof"?new Roof():new Tower();}
-function start(){if(!id)return;if(mode==="paused"){mode="playing";closeOverlay();return;}G=createGame();particles=[];mode="playing";$("#word").disabled=true;closeOverlay();$("#action").textContent=defs[id].button;tone(550,.15);last=performance.now();}
+function start(){if(!id)return;if(mode==="paused"){mode="playing";closeOverlay();return;}G=createGame();window.HimanekoGameCount?.track('start',0);particles=[];mode="playing";$("#word").disabled=true;closeOverlay();$("#action").textContent=defs[id].button;tone(550,.15);last=performance.now();}
 function finish(title,description,points){if(mode!=="playing")return;mode="finished";endingScore=Math.floor(points);resultTitle=title;saveBest(endingScore);$("#best").textContent="自己ベスト "+readBest();$("#word").disabled=false;$("#action").textContent="もう一度 ↻";overlay(title,description,"もう一度 →",true);tone(780,.25);}
 function pause(){if(mode==="playing"){mode="paused";overlay("ひと休み。","続きから遊べるよ。","つづける →",false);}else if(mode==="paused")start();}
 function act(){if(mode==="playing"){G.action();tone(530,.07,"triangle");}else if(mode==="paused")start();else if(mode==="finished"||mode==="ready")start();}

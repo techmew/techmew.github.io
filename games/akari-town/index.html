@@ -45,6 +45,7 @@ header{display:flex;align-items:center;gap:16px;justify-content:space-between;ma
 </div>
 <footer class="footer"><div><strong>これは架空の町です。</strong> 現実の出来事・報道と町の物語は別です。<br>ニュース出典は各章に記載します。年表を過去に遡って書き換えない運用です。</div><div>保存元：<a href="https://github.com/techmew/techmew.github.io/tree/main/games/akari-town" target="_blank" rel="noopener noreferrer">GitHub</a> ／ データ：<a href="./world.json">world.json</a><br><span id="sync-status">データ同期中</span></div></footer>
 </div>
+<script src="/assets/indie-game-metrics.js?v=1" data-game="akari-town"></script>
 <script>
 "use strict";
 const CAN=document.getElementById("map"),CTX=CAN.getContext("2d"),W=1000,H=620;
@@ -78,7 +79,7 @@ function renderList(){
   el.innerHTML=world.chronicle.slice().reverse().map(e=>'<button class="entry '+(selected&&selected.type==="e"&&selected.id===e.id?"selected":"")+'" data-e="'+safe(e.id)+'"><span class="avatar">📜</span><span class="entry-body"><div class="entry-kicker">'+safe(when(e.at))+' JST</div><div class="entry-title">'+safe(e.title)+'</div><div class="entry-note">'+safe(e.summary)+'</div></span></button>').join("");
  }
 }
-function detail(type,id){
+function detail(type,id){window.HimanekoGameCount?.track('start',0);
  if(!world)return;selected={type,id};let html="";
  if(type==="r"){
   const r=resident(id);if(!r)return;

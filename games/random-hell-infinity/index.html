@@ -235,6 +235,7 @@ box-shadow:0 3px 18px #0009,inset 0 0 14px #8ccaff22;text-shadow:0 1px 3px #000}
 <div id="portraitTip" aria-hidden="true"></div><div id="turnDevice" role="status" aria-live="polite"><span class="rotateIcon" aria-hidden="true">↻</span>スマホを縦向きにしてください</div><div id="toast"></div>
 <div id="overlay"><div class="panel" id="panelBody"></div></div>
 </main>
+<script src="/assets/indie-game-metrics.js?v=1" data-game="astral"></script>
 <script src="./sprites-v35.js"></script>
 <!-- Legacy hero rendering disabled. -->
 <script src="./sprites-v35-slime.js"></script>
@@ -1091,7 +1092,7 @@ function rhShouldResumeClear(snapshot,runSeed,idx){
 // V6.66: Menu preview must not overwrite a pending clear or checkpoint save.
 function saveState(){if(mode==='gameover'||mode==='menu'||player?.hp===0)return;save=rhSaveSnapshot();try{localStorage.setItem('randomHellSave',JSON.stringify(save));localStorage.setItem('randomHellBest',String(best));localStorage.setItem('randomHellMuted',muted?'1':'0')}catch(e){}}
 // V6.11: Release stale control holds before a new or continued run.
-function begin(newSeed=randSeed(),idx=0,d=0,restore=null){resetInputs();seed=clamp(Number(newSeed)||0,0,999999999);levelIndex=clamp(idx,0,23);deaths=d;loadout=restore?.loadout?.length?restore.loadout:[{id:'fist',tier:1,affix:'none'}];relics=restore?.relics||[];activeSlot=clamp(restore?.activeSlot||0,0,loadout.length-1);kills=restore?.kills||0;score=restore?.score||0;autoWeaponCooldowns=[];checkpointIndex=clamp(restore?.checkpointIndex||0,0,2);survivorXP=restore?.survivorXP||0;survivorLevel=restore?.survivorLevel||1;survivorPending=restore?.survivorPending||0;mode='playing';createLevel(!!restore,restore?.hp);
+function begin(newSeed=randSeed(),idx=0,d=0,restore=null){resetInputs();seed=clamp(Number(newSeed)||0,0,999999999);levelIndex=clamp(idx,0,23);window.HimanekoGameCount?.track('start',0);deaths=d;loadout=restore?.loadout?.length?restore.loadout:[{id:'fist',tier:1,affix:'none'}];relics=restore?.relics||[];activeSlot=clamp(restore?.activeSlot||0,0,loadout.length-1);kills=restore?.kills||0;score=restore?.score||0;autoWeaponCooldowns=[];checkpointIndex=clamp(restore?.checkpointIndex||0,0,2);survivorXP=restore?.survivorXP||0;survivorLevel=restore?.survivorLevel||1;survivorPending=restore?.survivorPending||0;mode='playing';createLevel(!!restore,restore?.hp);
  if(rhShouldResumeClear(restore,seed,levelIndex)){
   stageTime=clamp(Number(restore.clearTime)||0,0,36000);
   showClear();return;
@@ -1101,7 +1102,7 @@ function showMenu(){if(mode==='playing'||mode==='clear'||mode==='survivorDraft')
  $('newGame').onclick=()=>begin(randSeed());
  if(save)$('continueGame').onclick=()=>begin(save.seed,save.levelIndex,save.deaths,save);
 }
-function showClear(){mode='clear';best=Math.max(best,levelIndex+1);saveState();overlay.classList.remove('hidden');const finished=levelIndex===23;const w=level.world+1,st=level.stage+1,medal=stageTime<28?'S':stageTime<50?'A':stageTime<85?'B':'C';
+function showClear(){window.HimanekoGameCount?.track('checkpoint',levelIndex+1);if(levelIndex===23)window.HimanekoGameCount?.track('clear',0);mode='clear';best=Math.max(best,levelIndex+1);saveState();overlay.classList.remove('hidden');const finished=levelIndex===23;const w=level.world+1,st=level.stage+1,medal=stageTime<28?'S':stageTime<50?'A':stageTime<85?'B':'C';
  panel.innerHTML=`<div class="eyebrow">${finished?'ALL WORLDS CONQUERED':'STAGE CLEARED'}</div><div class="messageTitle blue">${finished?'ASTRAL RESTORED':`WORLD ${w}-${st}　${medal} RANK`}</div><p>${finished?'ルルは世界から消えた友達の名を呼んだ。「忘れてしまうことは、なくなることじゃない。もう一度、出会えばいい」。友達は振り返り、二人は新しい朝へ歩きだした。<br>崩れゆく星界の向こうに、初めての明日が生まれた。<br><br>':(level.stage===2?STORY[level.world].end+'<br><br>':'')}<strong>物語：</strong>${LORE[levelIndex]}<br><br>「${level.title}」を突破<br>タイム：${stageTime.toFixed(1)}秒　｜　総死亡：${deaths}回<br>スコア：${Math.floor(score)}　｜　連続撃破：${maxCombo}<br>装備：${itemName(loadout[activeSlot])}<br>SEED：${String(seed).padStart(9,'0')}</p><div class="panelBtns"><button id="continueNext" class="primary">${finished?'新しい星界を生成':'次のステージ →'}</button><button id="retrySeed" class="secondary">同じシードを最初から</button></div>`;
  $('continueNext').onclick=()=>{if(finished)begin(randSeed());else{const changeWorld=level.stage===2;const carryHp=player.hp;levelIndex++;mode='playing';createLevel(false,carryHp);overlay.classList.add('hidden');saveState();soundCue('stage');if(changeWorld)toast('第'+(level.world+1)+'星界：'+STORY[level.world].start,5)}};
  $('retrySeed').onclick=()=>begin(seed,0,0);

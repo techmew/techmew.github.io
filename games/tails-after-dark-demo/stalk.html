@@ -157,6 +157,7 @@ body[data-field="play"] #action{flex:1;min-height:44px}
  body[data-field="play"] :is(#actionLabel,#actionSub){min-width:0;overflow-wrap:anywhere}
 }
 </style>
+<script src="/assets/indie-game-metrics.js?v=1" data-game="tails"></script>
 <script src="./demo-language.js"></script>
 <main>
 <header><div><div class="brand">TAILS AFTER DARK · 体験版</div><h1>月夜のしっぽ</h1><small id="chapter">第1夜　雨の抜け道</small></div><div class="header-meta"><span class="tag" id="seed">第1・2夜＋罠の体験版</span><nav class="field-nav" aria-label="ゲームメニュー">
@@ -1159,6 +1160,7 @@ function start(number=1,debug=null){
  const formation=debug&&Number.isInteger(debug.formation)?debug.formation:F.nextFormation(old,Math.random());
  if(!debug){try{localStorage.setItem('tails-demo-last-enemies-v1-'+number,String(formation));}catch{}}
  release();world=F.create(number,formation,debug?0:Math.floor(Math.random()*6));
+ if(!debug)window.HimanekoGameCount?.track('start',number);
  if(!debug&&document.body)document.body.dataset.field='play';
  if(debug){
   world.debug={...debug};world.debugSafe=!!debug.safe;
@@ -1243,7 +1245,9 @@ function handleState(dt){
  if(!lowered&&world.trialShot?.left>0){world.trialShot.left=Math.max(0,world.trialShot.left-dt);return;}
  const ax=(held.has('ArrowRight')||held.has('d')?1:0)-(held.has('ArrowLeft')||held.has('a')?1:0),ay=(held.has('ArrowDown')||held.has('s')?1:0)-(held.has('ArrowUp')||held.has('w')?1:0);
  const digital=!!(ax||ay),x=digital?ax:joy[0],y=digital?ay:joy[1];gestureStep(x,y);const select=gesture?.mode==='can'||gesture?.mode==='poll';
- const before=world.phase;world.audioCue=null;world.attackCue=null;F.update(world,{x:select?0:x,y:select?0:y,run:gesture?.mode==='dash',digital,sneak:digital&&held.has('Shift')},dt);
+ const before=world.phase,hadKit=world.kin;world.audioCue=null;world.attackCue=null;F.update(world,{x:select?0:x,y:select?0:y,run:gesture?.mode==='dash',digital,sneak:digital&&held.has('Shift')},dt);
+ if(!world.debug&&world.kin&&!hadKit)window.HimanekoGameCount?.track('checkpoint',world.number);
+ if(!world.debug&&before==='play'&&world.phase==='won')window.HimanekoGameCount?.track('clear',world.number);
  if(world.attackCue){
   const a=world.attackCue;cueShriek(world,a);
   world.cryCaption={name:CRIES[a.type][a.variant].name,type:a.type,monster:a.monster,until:world.seconds+1.25};

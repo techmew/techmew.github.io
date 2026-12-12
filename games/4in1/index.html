@@ -104,6 +104,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:500/470;touch-action:no
 </section>
 </main><footer class="foot">© HIMANEKO LAB · 4 TINY GAMES</footer>
 </div>
+<script src="/assets/indie-game-metrics.js?v=1" data-game="4in1"></script>
 <script>
 (function(){
 "use strict";
@@ -128,7 +129,7 @@ function say(s){caption.textContent=s}
 function beep(hz){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.setValueAtTime(hz,audio.currentTime);g.gain.setValueAtTime(.025,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.11);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.12)}catch(e){}}
 function button(text,fn,klass){let b=document.createElement("button");b.type="button";b.className="btn "+(klass||"");b.textContent=text;b.addEventListener("click",fn);controls.appendChild(b);return b}
 function setControls(){controls.replaceChildren();if(active===0){button("この面をやりなおす",()=>resetStroke(), "wide soft")}else if(active===1){button("← 左から通す",()=>dispatch(0),"main");button("右から通す →",()=>dispatch(1),"main")}else if(active===2){button("ここで置く",drop,"main wide")}else if(active===3){button("傘を中央へ",()=>{if(state)state.umbrella=250},"soft")}}
-function start(i){cancelAnimationFrame(raf);active=i;veil.classList.remove("open");home.style.display="none";play.style.display="block";document.getElementById("game-title").textContent=titles[i];document.getElementById("game-tip").textContent=tips[i];document.getElementById("score-name").textContent=["クリア","通せた人数","積んだ数","守れた人数"][i];refreshBest();setControls();init();resize();last=0;raf=requestAnimationFrame(loop)}
+function start(i){window.HimanekoGameCount?.track('start',0);cancelAnimationFrame(raf);active=i;veil.classList.remove("open");home.style.display="none";play.style.display="block";document.getElementById("game-title").textContent=titles[i];document.getElementById("game-tip").textContent=tips[i];document.getElementById("score-name").textContent=["クリア","通せた人数","積んだ数","守れた人数"][i];refreshBest();setControls();init();resize();last=0;raf=requestAnimationFrame(loop)}
 function back(){cancelAnimationFrame(raf);active=-1;state=null;home.style.display="block";play.style.display="none";veil.classList.remove("open");refreshBest()}
 function init(){if(active===0){state={level:0};resetStroke()}if(active===1)initPass();if(active===2)initStack();if(active===3)initRain()}
 function finish(icon,heading,desc,n){if(!state||state.ended)return;state.ended=true;saveBest(active,n);document.getElementById("end-icon").textContent=icon;document.getElementById("end-title").textContent=heading;document.getElementById("end-desc").textContent=desc;veil.classList.add("open");beep(670)}

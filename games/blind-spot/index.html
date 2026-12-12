@@ -66,6 +66,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}button:disabled{opa
 </head>
 <body>
 <div id="app"></div>
+<script src="/assets/indie-game-metrics.js?v=1" data-game="blind-spot"></script>
 <script>
 (()=>{'use strict';
 const KEY='blind-spot-save-v3';
@@ -132,7 +133,7 @@ function planGuard(s){
  s.inspectorMemo=s.tone==='挑発'?'挑発的な口調。3日ごとの声明はブラフが多い。':'通常の声明。おおむね本気だが、ブラフも混じる。';
  s.baitRoute=null;
 }
-function start(){
+function start(){window.HimanekoGameCount?.track('start',0);
  state={version:3,role:setup.role,diff:setup.diff,day:1,edits:0,pressure:0,intel:4,evidence:[2,2,2,2],history:[],logs:[{day:0,title:'捜査開始',text:'監察官・黒瀬 葵が、改稿者の存在を公表した。'}],baitRoute:null,guard:null,claim:0,tone:'声明',inspectorLine:'',inspectorMemo:'',peekLocked:false,peekSeen:false,plan:{action:'edit',route:CASES[0].routes.find(i=>PEOPLE[setup.role].routes.includes(i))??CASES[0].routes[0],prep:'none',frame:(setup.role+1)%4,decoy:1},status:'playing',report:null,sceneIndex:0,interview:null};
  planGuard(state);save();render();window.scrollTo({top:0,behavior:'instant'});
 }
@@ -226,7 +227,7 @@ function verdict(){
   else{outcome='win';head='誤認逮捕';description+=`\n黒瀬は${PEOPLE[first.i].name}の逮捕を決断した。あなたの置いた偽の証拠が、正しい答えを覆った。`;after+='\n別の人間が犯人として扱われ、あなたの正体は守られた。'}
  }
  else if(d>=DIFF[s.diff].days){outcome='lose';head='記録、封鎖';description+='\n黒瀬は最後の原本を封鎖した。期限切れ。残りの改稿は永遠にできない。';after+='\n改稿期限を迎えた。'}
- if(outcome){s.status=outcome;addLog(d,outcome==='win'?'決着：勝利':'決着：敗北',head);}
+ if(outcome){s.status=outcome;if(outcome==='win')window.HimanekoGameCount?.track('clear',0);addLog(d,outcome==='win'?'決着：勝利':'決着：敗北',head);}
  const shift=probs()[s.role]-before;
  s.report={title:head,description,after,day:d,outcome,pressureDelta:s.pressure-originalPressure,shift:Math.round(shift),edits:s.edits};
  s.intel=clamp(s.intel+1,0,6); // 次のターン分を付与。

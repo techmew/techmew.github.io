@@ -97,6 +97,7 @@ h1 span{color:#ff557d}h2{font-size:clamp(14px,2vw,24px);margin:.5em 0}
 </section>
 <div id="rotateHint">画面のどこでもタップ・長押し・フリック（横画面推奨）</div>
 <div id="footer">BREAK//LIMIT ・ 画面全体：タップ / 長押し / フリック / ジグザグ</div>
+<script src="/assets/indie-game-metrics.js?v=1" data-game="break-limit"></script>
 <script>
 'use strict';
 (()=>{
@@ -184,7 +185,7 @@ function reset(){
  
  p={x:215,y:FLOOR,w:44,h:76,vx:0,vy:0,face:1,grounded:true,jumps:2,dashCd:0,dashTime:0,inv:0,hp:8,hpMax:8,attack:null,attackT:0,attackHit:false,attackN:0,chainT:0,attackBuffer:0,heavyBuffer:0,heavyCd:0,stun:0,glow:0,land:0,web:null,stroke:null,flight:null,charge:0};
  b={x:955,y:FLOOR,w:112,h:188,vx:0,hp:videoMode&&(videoDuration>0||clip.enabled)?hpByDuration(clipLength()):22000,max:videoMode&&(videoDuration>0||clip.enabled)?hpByDuration(clipLength()):22000,face:-1,state:'idle',phaseT:1.8,attackKind:'',attackHit:false,pattern:0,stun:0,rage:false,blink:0};
- mode='play';paused=false;elapsed=0;levelClock=0;
+ mode='play';window.HimanekoGameCount?.track('start',0);paused=false;elapsed=0;levelClock=0;
  resetBeatChart();beatGame.perfect=0;beatGame.good=0;beatGame.miss=0;beatGame.streak=0;beatGame.best=0;beatGame.fever=0;beatGame.energy=0;beatGame.pulse=0;beatGame.bonusFlash=0;beatGame.total=0;combo=0;maxCombo=0;comboTime=0;damageTotal=0;score=0;lastMove='';floatingLife=0;freeze=0;flash=0;screenShake=0;bossDefeated=false;metronome=0;trackTick=0;projectiles=[];sparks=[];texts=[];rings=[];ghosts=[];strikes=[];dust=[];camX=0;
  overlay.classList.add('hidden');$('pause').textContent='Ⅱ';clearGesture();for(let k in KEY){KEY[k]=false;old[k]=false;}
  audio();
@@ -192,7 +193,7 @@ function reset(){
 function fmtTime(t){return Math.floor(t/60).toString().padStart(2,'0')+':'+Math.floor(t%60).toString().padStart(2,'0')+'.'+Math.floor((t%1)*100).toString().padStart(2,'0');}
 function records(){ $('best').textContent=`BEST TIME ${bestTime===null?'—':fmtTime(bestTime)}   |   BEST COMBO ${bestCombo||'—'}`;}
 records();
-function showEnd(won){mode=won?'won':'dead';overlay.classList.remove('hidden');$('overlayTitle').textContent=won?'BOSS BREAK — 撃破！':'YOU BROKE — 再挑戦';
+function showEnd(won){if(won)window.HimanekoGameCount?.track('clear',0);mode=won?'won':'dead';overlay.classList.remove('hidden');$('overlayTitle').textContent=won?'BOSS BREAK — 撃破！':'YOU BROKE — 再挑戦';
  $('overlayDesc').textContent=(won?`撃破 ${fmtTime(elapsed)}`:`ボス残りHP ${Math.ceil(b.hp/b.max*100)}%`)+` ｜ 最大コンボ ${maxCombo} HIT ｜ BEAT RANK ${rhythmRank()} ｜ PERFECT ${beatGame.perfect} / GOOD ${beatGame.good} / MISS ${beatGame.miss} ｜ 最長BEAT連鎖 ${beatGame.best}`;
  $('start').textContent=videoMode?'動画を再生して再挑戦 ▶':(won?'練習をもう一度 ▶':'練習リトライ ▶');
  if(videoMode&&videoPlayer&&videoReady&&!videoEnded){try{videoPlayer.pauseVideo();}catch(e){}}

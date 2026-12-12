@@ -7219,7 +7219,7 @@ function awardGameplayGachaTicket(kind,milestone){
  // an existing animal can provide another gacha ticket.
  return false;
 }
-function advanceMission(next){
+function advanceMission(next){if(next===7&&!window.WildDebugSandbox?.active)window.HimanekoGameCount?.track('checkpoint',7);
  const previous=mission;
  if(next===1)hiddenHold=0;
  if(next===2)tutorialHuntBase=kills;
@@ -7510,7 +7510,7 @@ function advanceDeath(dt){
  if(deathSequenceTime>=DEATH_SEQUENCE_SECONDS)finish(false);
  return true;
 }
-function finish(won=false){
+function finish(won=false){if(won&&!window.WildDebugSandbox?.active)window.HimanekoGameCount?.track('clear',0);
  if(!P||mode==="over"||mode==="clear")return;
  const deathAlreadyPlayed=mode==="dying";
  // The autosave was cleared when death began, exactly once.
@@ -12266,7 +12266,7 @@ function launchGame(snapshot=null,newWorld=false){
   if(snapshot){
    if(restoreSnapshot(snapshot)){
     pendingBossRecruit=window.WildBossRoster?.pendingOffer?.()||null;
-    debugLaunchCompleted();return true;
+    debugLaunchCompleted();if(!window.WildDebugSandbox?.active)window.HimanekoGameCount?.track('start',0);return true;
    }
    reportLaunchFailure(new Error("snapshot restore returned false"));
    note.textContent="保存データを再開できません。最初からプレイを選んでください。";
@@ -12281,7 +12281,7 @@ function launchGame(snapshot=null,newWorld=false){
     reportLaunchFailure(new Error("selected boss placement failed"));return false;
    }
    pendingBossRecruit=newWorld?null:window.WildBossRoster?.pendingOffer?.()||null;
-   announceObjective();debugLaunchCompleted();return true}
+   announceObjective();debugLaunchCompleted();if(!window.WildDebugSandbox?.active)window.HimanekoGameCount?.track('start',0);return true}
   reportLaunchFailure(new Error("world initialization returned false"));return false;
  }catch(error){reportLaunchFailure(error);return false}
 }
