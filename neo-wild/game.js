@@ -8731,6 +8731,22 @@ function boarDeadfallOptions(){
   closed:debugTutorialSession||!!window.WildDebugSandbox?.active||!!window.WildTornado?.captured(P)||!!P?._ufoAbducting||!!P?._ufoAbducted||
    (window.WildDisaster?.floodDepth?.(P.x,P.y,elapsed/120)||0)>.12};
 }
+function forestRabbitOptions(speed=0){
+ return {trail:MOUNTAIN.northTrail,speed,
+  clear:(x,y,r)=>waterDepth(x,y)<.045&&!collides(x,y,r,P),
+  closed:mode!=="play"||boarDeadfallOptions().closed||weather==="THUNDER",
+  save:()=>saveAuto()===true,signal:(kind,q,reward)=>{
+   const en=window.WildI18n?.locale==="en",lines={
+    start:["野ウサギが迷っている。少し離れてついていこう","A lost hare. Keep a little distance and follow"],
+    scare:["野ウサギが物陰へ逃げた","The hare bolted into cover"],
+    lost:["野ウサギを見失った","You lost sight of the hare"],
+    saveError:["保存できません。少し待って再試行","Unable to save. Wait and retry"],
+    finish:["巣穴まで見届けた：満腹 +"+Math.round(reward?.[0]||0)+"・持久 +"+Math.round(reward?.[1]||0),
+     "Hare sheltered: food +"+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
+   if(lines[kind])label(q.x,q.y-42,lines[kind][en?1:0],kind==="scare"?"#ffbd84":"#e8ecbb");
+   if(kind==="hop"||kind==="scare"||kind==="finish")playEffect(kind==="finish"?"advance":kind==="scare"?"step":"land",{volume:kind==="finish"?.23:.12});
+ }};
+}
 function passWindlineOptions(){
  return {clear:(x,y)=>waterDepth(x,y)<.11&&!collides(x,y,P?.r||18,P),
   closed:debugTutorialSession||!!window.WildDebugSandbox?.active||weather==="THUNDER"||
@@ -9291,6 +9307,7 @@ function update(dt){
     }
    });
   }
+  if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.tick(P,elapsed,dt,forestRabbitOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(elapsed>=120&&P.x>8720&&P.x<10500&&P.y>1130&&P.y<2550)window.WildForestListening?.tick(P,elapsed,dt,{
    ...boarDeadfallOptions(),speed:Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001),signal:(kind,a,r)=>{
     const en=window.WildI18n?.locale==="en";
@@ -10236,6 +10253,7 @@ function drawWorldMap(){
  window.WildSeaRefuge?.map(bm,X,Y,P);
  window.WildSunkenStation?.map(bm,X,Y,P);
  if(elapsed>=120&&P?.type==="boar")window.WildBoarDeadfall?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
+ if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.map(bm,X,Y,P,elapsed,forestRabbitOptions());
  if(elapsed>=120)window.WildForestListening?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
  if(elapsed>=120&&P)window.WildPassWindline?.map(bm,X,Y,P,elapsed,passWindlineOptions());
  if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.map(bm,X,Y,P,elapsed,ravineSurgeOptions());
@@ -12163,6 +12181,7 @@ function drawScene(){
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.draw(ctx,P,elapsed,{...snowShelterOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.draw(ctx,P,elapsed,{...forestRabbitOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>8520&&P.x<10750&&P.y>900&&P.y<2790)window.WildForestListening?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P?.type==="boar"&&P.x>8720&&P.x<10260&&P.y>1520&&P.y<2625)window.WildBoarDeadfall?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.draw(ctx,P,elapsed,{...riverSlalomOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
