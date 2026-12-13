@@ -50,7 +50,7 @@ function tick(p,t,o){
   step.lastCreak=t;step.noisy=true;o.signal("creak",p);
  }
  if(step.phase!=="return")return;
- if(gap(p,site.door)<39)step.walkout=true;
+ if(gap(p,site.door)<39||o.sideExit?.(p))step.walkout=true;
  if(!step.walkout)return;
  const medic=medicalRoute(p,o,site);
  if(medic&&!step.medicalCorner&&gap(p,site.corner)<32&&o.visible(p,site.corner)){step.medicalCorner=true;o.signal("corner",site.corner);}

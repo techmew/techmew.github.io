@@ -2959,7 +2959,7 @@ function render(o){
    return sx>-margin&&sx<vw+margin&&sy>-margin&&sy<vh+margin;
   };
   // Rebuild the static room only when the roof changes to its playable cutaway.
-  const interiorReveal=buildings.filter(b=>b.interior).map(b=>P&&Math.hypot(P.x-b.x-b.w*.5,P.y-b.y-b.h*.5)<Math.max(b.w,b.h)*.92?1:0).join("");
+  const interiorReveal=buildings.filter(b=>b.interior).map(b=>P&&Math.hypot(P.x-b.x-b.w*.5,P.y-b.y-b.h*.5)<Math.max(b.w,b.h)*.92?(window.WildRuinSideDoor?.opened(b)?2:1):0).join("");
   const regionKey=[vw,vh,...[VIEW.a,VIEW.b,VIEW.c,VIEW.d].map(v=>Math.round(v*12)),buildings.length,(o.streetProps||[]).length,(o.scenicProps||[]).length,(o.disasterEvents||[]).filter(e=>(e.kind==="fallen_tree"||e.kind==="fissure")&&(e.permanent||(o.elapsed||0)/120-e.year<e.duration)).map(e=>[e.kind,e.kind==="fissure"&&window.WildDisaster.openSections(e,o.elapsed/120)===12,e.angle,e.length,e.width,Math.round(e.x),Math.round(e.y),Math.round(e.year),Number.isFinite(e.fallAtSeconds)?Math.min(12,Math.floor(Math.max(0,((o.elapsed||0)-e.fallAtSeconds)/1.4)*12)):12].join(",")).join(";"),
    // The static mesh is refreshed exactly when a slope deposit appears or fades.
    (o.disasterEvents||[]).filter(e=>e.kind==="landslide"&&((o.elapsed||0)/120)>=e.year&&
@@ -3033,7 +3033,7 @@ function render(o){
      [b.x,b.y,door-half-b.x,wall],
      [door+half,b.y,b.x+b.w-door-half,wall],
      [b.x,b.y,wall,b.h],
-     [b.x+b.w-wall,b.y,wall,b.h],
+     ...(window.WildRuinSideDoor?.isShop(b)?window.WildRuinSideDoor.eastWalls(b).map(r=>[r.x,r.y,r.w,r.h]):[[b.x+b.w-wall,b.y,wall,b.h]]),
      [b.x,b.y+b.h-wall,b.w,wall]
     ];
     for(const [x,y,w,h] of walls)texturedBuildingBox(b,x,y,0,w,h,high,"#5c6c67","#9caba0",true);
@@ -3042,12 +3042,20 @@ function render(o){
       [b.x+b.w-92,b.y+b.h*.58,54,30]
     ])box(x,y,0,w,h,24,"#5b675a","#8e927a");
     box(door-half,b.y-3,0,2*half,6,3,"#9a8658","#d4c58a");
+    if(window.WildRuinSideDoor?.isShop(b)){
+     const q=window.WildRuinSideDoor.center(b),open=window.WildRuinSideDoor.opened(b);
+     if(open)box(q.x-19,q.y-41,0,41,82,3,"#536958","#86b68e");
+     else box(q.x-18,q.y-42,1,18,84,46,"#8b6849","#ce9d67");
+    }
     const reveal=!!P&&Math.hypot(P.x-b.x-b.w*.5,P.y-b.y-b.h*.5)<Math.max(b.w,b.h)*.92;
     if(!reveal)box(b.x,b.y,high,b.w,b.h,8,"#394b4a","#67766c");
     else{
      // Roof cutaway exposes animals and furniture after the player approaches.
      box(b.x,b.y,high,b.w*.15,b.h,7,"#455653","#7c8979");
-     box(b.x+b.w*.85,b.y,high,b.w*.15,b.h,7,"#455653","#7c8979");
+     if(window.WildRuinSideDoor?.opened(b)){
+      for(const part of window.WildRuinSideDoor.eastWalls(b))
+       box(b.x+b.w*.85,part.y,high,b.w*.15,part.h,7,"#455653","#7c8979");
+     }else box(b.x+b.w*.85,b.y,high,b.w*.15,b.h,7,"#455653","#7c8979");
      box(b.x+b.w*.15,b.y+b.h*.84,high,b.w*.70,b.h*.16,7,"#455653","#7c8979");
     }
     continue;

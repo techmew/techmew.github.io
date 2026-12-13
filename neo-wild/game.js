@@ -2090,7 +2090,7 @@ function show(id){
 }
 function start(newWorld=false){
  if(!ensureWorldReady())return false;
- window.WildEastExpedition?.resetTracks?.();
+ window.WildEastExpedition?.resetTracks?.();window.WildRuinSideDoor?.reset();
  deathSharePending=false;window.WildDeathShare?.reset?.();
  resetAnimalMoves();
  window.WildPackTactics?.reset?.();
@@ -4014,7 +4014,7 @@ function shelterWalls(b){
   {x:b.x,y:b.y,w:door-half-b.x,h:t},
   {x:door+half,y:b.y,w:b.x+b.w-door-half,h:t},
   {x:b.x,y:b.y,w:t,h:b.h},
-  {x:b.x+b.w-t,y:b.y,w:t,h:b.h},
+  ...(window.WildRuinSideDoor?.isShop(b)?window.WildRuinSideDoor.eastWalls(b):[{x:b.x+b.w-t,y:b.y,w:t,h:b.h}]),
   {x:b.x,y:b.y+b.h-t,w:b.w,h:t}
  ];
 }
@@ -5936,6 +5936,7 @@ function contextAction(longPress=false){
  if(longPress&&P.spirit?.kind==="chef"&&spiritCook(true))return;
  if(longPress&&tryReleaseCaveSeal())return;
  if(longPress&&window.WildFactoryCart?.near(P)&&window.WildFactoryCart.activate(P,elapsed,factoryCartOptions()))return;
+ if(longPress&&window.WildRuinSideDoor?.near(P)&&window.WildRuinSideDoor.activate(P,elapsed,ruinSideOptions()))return;
  if(longPress&&P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110&&window.WildRuinSupply?.interact(P,elapsed,ruinSupplyOptions()))return;
  // Repeatable terrain-specific supplies: hold Action at a visited east trail post.
  if(longPress&&!P.carry&&tryEastTrailSupplies())return;
@@ -8853,8 +8854,25 @@ function ravineSurgeOptions(){
  const o=passWindlineOptions();
  return {...o,rain:weather==="RAIN"};
 }
+function ruinSideOptions(){
+ const base=ruinSupplyOptions();
+ return {...base,signal:(kind,q)=>{
+  const en=window.WildI18n?.locale==="en";
+  if(kind==="jam"){label(q.x,q.y-38,en?"Side exit blocked: use the front":"脇道は通れない。正面へ","#efc98e");return;}
+  label(q.x,q.y-37,en?"Side door unbarred":"かんぬきが外れた","#b6ecc4");
+  playEffect("land",{volume:.26,rate:.76});playEffect("collect",{volume:.15,rate:.68});
+  P.noiseBurst=Math.max(.45,P.noiseBurst||0);
+  let n=0;
+  for(const m of mobs){
+   if(n>=2)break;
+   if(!m||m.hp<=0||m.companion||m.strongBoss||m.sealGuardian||m.releasedIndividualId||m.squadIndividualId||m.bossIndividualId||
+    !WILD_PREDATOR_TYPES.has(m.type)||species[m.type]?.prey||m.windup>0||m.chargeTime>0||dist(m,q)>225||lineBlocked(m,q))continue;
+   m.alert=Math.max(m.alert||0,1.8);m.lastX=q.x;m.lastY=q.y;m.search=Math.max(m.search||0,1.6);n++;
+  }
+ }};
+}
 function ruinSupplyOptions(speed=0){
- return {buildings,speed,closed:mode!=="play"||debugTutorialSession||!!window.WildDebugSandbox?.active||!!P?._ufoAbducting||
+ return {buildings,speed,sideExit:p=>{const door=window.WildRuinSideDoor;return door?door.crossedOutside(p,buildings.find(door.isShop)):false;},closed:mode!=="play"||debugTutorialSession||!!window.WildDebugSandbox?.active||!!P?._ufoAbducting||
   !!P?._ufoAbducted||!!window.WildTornado?.captured(P)||waterDepth(P.x,P.y)>.12,
   visible:(a,b)=>!lineBlocked(a,b),clear:(q,p)=>!collides(q.x,q.y,p.r,p)&&waterDepth(q.x,q.y)<.045,save:()=>saveAuto()===true,signal:(type,q,reward)=>{
    const en=window.WildI18n?.locale==="en";
@@ -10448,6 +10466,7 @@ function drawWorldMap(){
  if(window.WildFactoryCart?.near(P))window.WildFactoryCart.map(bm,X,Y,P,elapsed,factoryCartOptions());
  if(window.WildSnowLedge?.near(P))window.WildSnowLedge.map(bm,X,Y,P,elapsed,snowLedgeOptions());
  if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.map(bm,X,Y,P,elapsed,snowShelterOptions());
+ if(window.WildRuinSideDoor?.near(P))window.WildRuinSideDoor.map(bm,X,Y,P,elapsed,ruinSideOptions());
  if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.map(bm,X,Y,P,elapsed,ruinSupplyOptions());
  if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.map(bm,X,Y,P,elapsed,riverSlalomOptions());
  if(elapsed>=120){window.WildReturnSurf?.map(bm,X,Y,P);if(FLYING_PLAYABLES.has(P?.type))window.WildRoofWind?.map(bm,X,Y,P,elapsed,roofWindOptions());}
@@ -12374,6 +12393,7 @@ function drawScene(){
   if(window.WildFactoryCart?.near(P))window.WildFactoryCart.draw(ctx,P,elapsed,{...factoryCartOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(window.WildSnowLedge?.near(P))window.WildSnowLedge.draw(ctx,P,elapsed,{...snowLedgeOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(window.WildSnowShelter?.nearZone(P))window.WildSnowShelter.draw(ctx,P,elapsed,{...snowShelterOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(window.WildRuinSideDoor?.near(P))window.WildRuinSideDoor.draw(ctx,P,elapsed,{...ruinSideOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)window.WildRuinSupply?.draw(ctx,P,elapsed,{...ruinSupplyOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>10165&&P.x<11150&&P.y>2105&&P.y<3445)window.WildPassWindline?.draw(ctx,P,elapsed,{...passWindlineOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(MOUNTAIN&&window.WildMeadowSeed?.near(P))window.WildMeadowSeed.draw(ctx,P,elapsed,{...meadowSeedOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
