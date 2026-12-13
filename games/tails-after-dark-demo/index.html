@@ -32,7 +32,7 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
 .controls{margin-bottom:17px}.controls h2{font-size:clamp(18px,5.3vw,32px);letter-spacing:.018em;line-height:1.16}
 .controls .lede{margin:.45em 0 .75em;color:var(--sub);font-size:.87rem}
 .diagram{margin:0;position:relative;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#11161e}
-.diagram img{width:100%;height:auto;aspect-ratio:1080/550;display:block}
+.diagram img{width:100%;height:auto;aspect-ratio:1080/440;display:block}
 .diagram figcaption{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#3e4854;color:#e2e8ed}
 .diagram figcaption span{display:flex;align-items:center;justify-content:center;gap:.44em;min-height:35px;background:#171f2a;font-size:clamp(.72rem,3.6vw,.95rem);font-weight:750;text-align:center;padding:4px}
 .diagram figcaption span:last-child{background:#2b2422;color:#ffe5bc}.diagram figcaption span:first-child .i{color:#a4c8cd}
@@ -80,25 +80,25 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
 </defs></svg>
 <main class="landing">
 <header class="title-block">
- <figure class="cover"><img src="./cover-watercolor-omen.webp" alt="雨の路地の水彩画。薄茶トラが奥の子猫を見つめ、暗がりから怪異の長い手と紫のもやが伸びる。" width="1440" height="810" fetchpriority="high"></figure>
+ <figure class="cover"><img src="./demo223/cover-watercolor-omen.webp" alt="雨の路地の水彩画。薄茶トラが奥の子猫を見つめ、暗がりから怪異の長い手と紫のもやが伸びる。" width="1440" height="810" fetchpriority="high"></figure>
  <div class="title-area"><p class="kicker">Tails After Dark</p><h1><img class="title-wordmark" src="./moon-title.svg" width="528" height="119" alt="月夜のしっぽ" draggable="false"></h1>
  <p class="pitch">怪異はびこる街ではぐれた子猫を探すゲーム</p>
  <p class="stage-count">無料体験版｜第1〜5章</p></div>
 </header>
 <p class="locale"><a lang="en" href="./en.html">English ›</a></p>
-<a class="play" data-pad-primary href="./stalk.html?from=title&amp;lang=ja&amp;v=152"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>第1〜5章をプレイ</a><a class="ranked-entry" href="./ranked.html?lang=ja&amp;v=rank1" style="display:block;text-align:center;margin:.55rem auto 0;color:#f3d099;font-weight:650;min-height:42px;padding:.45rem .7rem">🏆 体験版ランキングに挑戦</a>
+<a class="play" data-pad-primary href="./stalk.html?from=title&amp;lang=ja&amp;v=223d"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>第1〜5章をプレイ</a><p style="margin:.65rem 0;text-align:center"><a style="color:#edd1a6" href="./stalk.html?from=prologue&amp;lang=ja&amp;v=223d">はじめの物語を見る</a></p><a class="ranked-entry" href="./ranked.html?lang=ja&amp;v=rank1" style="display:block;text-align:center;margin:.55rem auto 0;color:#f3d099;font-weight:650;min-height:42px;padding:.45rem .7rem">🏆 体験版ランキングに挑戦</a>
 <section class="gore" aria-label="表現について"><p><svg class="i" aria-hidden="true"><use href="#ico-alert"/></svg><span><strong>グロ注意：</strong>怪異による猫の捕食・流血表現があります。</span></p><label><input type="checkbox" id="landing-soft">捕食演出を控えめにする</label></section>
 <section class="controls" aria-label="遊び方">
  <h2 id="controls-title">移動 ＋ ボタンひとつ。</h2>
  <p class="lede">場所や持ち物によって、右タップでできることが変わる。</p>
  <figure class="diagram">
-  <img src="./controls-current.jpg" alt="現在の操作画面。左は矢印つきの丸いスティック、右下は肉球マークのアクションボタン。" width="1080" height="550" loading="lazy">
+  <img src="./demo223/action-controls-219.svg" alt="現在の操作画面。左は矢印つきの丸いスティック、右下は肉球マークのアクションボタン。" width="1080" height="440" loading="lazy">
   <figcaption><span><svg class="i" aria-hidden="true"><use href="#ico-move"/></svg>左：スティックで移動</span><span><svg class="i" aria-hidden="true"><use href="#ico-tap"/></svg>右下全体：タップで行動</span></figcaption>
  </figure>
  <ul class="actions">
   <li style="--tone:#a3c4b0"><svg class="i" aria-hidden="true"><use href="#ico-hide"/></svg><div><strong>隠れる</strong><small>土管・木箱の前でタップ</small></div></li>
   <li style="--tone:#afca92"><svg class="i" aria-hidden="true"><use href="#ico-grass"/></svg><div><strong>草むらに入る</strong><small>歩いて入るだけで隠れる</small></div></li>
-  <li style="--tone:#ccb2f2"><svg class="i" aria-hidden="true"><use href="#ico-jump"/></svg><div><strong>飛び移る</strong><small>紫の矢印に寄ってタップ</small></div></li>
+  <li style="--tone:#ccb2f2"><svg class="i" aria-hidden="true"><use href="#ico-jump"/></svg><div><strong>飛び移る</strong><small>足場の端に寄って右タップ</small></div></li>
   <li style="--tone:#e68f83"><svg class="i" aria-hidden="true"><use href="#ico-can"/></svg><div><strong>缶でおびき寄せる</strong><small>右タップで投げる。缶の音に反応するのは怪異だけ</small></div></li>
   <li style="--tone:#f0c866"><svg class="i" aria-hidden="true"><use href="#ico-trap"/></svg><div><strong>罠を運ぶ</strong><small>第3章から。光る枠が出た場所で右タップして拾う・置く</small></div></li>
   <li style="--tone:#b3cddf"><svg class="i" aria-hidden="true"><use href="#ico-run"/></svg><div><strong>走って逃げる</strong><small>移動しながら右を長押し</small></div></li>
@@ -109,8 +109,8 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
 </section>
 <section class="trailer" aria-labelledby="trailer-title">
  <h2 id="trailer-title">プレイ動画</h2>
- <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/zuRsrz960hM" title="月夜のしっぽのプレイ動画（閲覧注意）" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
- <a class="yt" href="https://www.youtube.com/watch?v=zuRsrz960hM" target="_blank" rel="noopener noreferrer">再生できない場合はYouTubeで見る ↗</a>
+ <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/AA3KBawI-hU" title="月夜のしっぽのプレイ動画（閲覧注意）" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+ <a class="yt" href="https://www.youtube.com/watch?v=AA3KBawI-hU" target="_blank" rel="noopener noreferrer">再生できない場合はYouTubeで見る ↗</a>
 </section>
 <div class="aux">
 <details class="howto"><summary><svg class="i" aria-hidden="true"><use href="#ico-sound"/></svg>配信・音の設定</summary><p>プレイ中の音アイコンから音量・模擬投票を設定。わんコメ用のOBSテンプレートURLには <code>?obs=1</code> を付け、配信概要欄に「配信者のためのコメントアプリ『わんコメ』」を記載してください。隠れて右を長押しするとコメント1／2で投票できます。</p><p><a href="./stalk.html" download="tsukiyo-stalk.html">配信用HTML</a></p></details>

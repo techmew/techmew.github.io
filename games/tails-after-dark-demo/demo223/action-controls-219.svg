@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="440" viewBox="0 0 1080 440">
+<title>Move stick and dual-inventory action controls</title>
+<defs>
+ <linearGradient id="background" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#222d39"/><stop offset="1" stop-color="#101720"/></linearGradient>
+ <radialGradient id="disc" cx=".45" cy=".32" r=".72"><stop stop-color="#4d6665"/><stop offset=".77" stop-color="#233740"/><stop offset="1" stop-color="#111921"/></radialGradient>
+ <radialGradient id="thumb" cx=".4" cy=".32" r=".72"><stop stop-color="#e0edc9"/><stop offset=".62" stop-color="#95b5a3"/><stop offset="1" stop-color="#3e655d"/></radialGradient>
+ <linearGradient id="pad" x2=".55" y2="1"><stop stop-color="#60453d"/><stop offset="1" stop-color="#191e2a"/></linearGradient>
+ <linearGradient id="key" x2="0" y2="1"><stop stop-color="#4a4e53"/><stop offset="1" stop-color="#222a35"/></linearGradient>
+ <linearGradient id="energy"><stop stop-color="#8fcb81"/><stop offset="1" stop-color="#e2ffaf"/></linearGradient>
+</defs>
+<rect width="1080" height="440" fill="url(#background)"/>
+<circle cx="238" cy="222" r="164" fill="url(#disc)" stroke="#d8c69c" stroke-width="4"/>
+<circle cx="238" cy="222" r="146" fill="none" stroke="#899b8c" stroke-width="2" opacity=".45"/>
+<circle cx="238" cy="222" r="76" fill="url(#thumb)" stroke="#e4ecd4" stroke-width="5"/>
+<path d="m221 115 17-17 17 17m-34 214 17 17 17-17M130 205l-17 17 17 17m216-34 17 17-17 17" fill="none" stroke="#e3edcc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="452" y="46" width="552" height="52" rx="14" fill="#111a23" stroke="#92a596" stroke-width="2"/>
+<path d="m487 54-14 18h11l-2 16 16-21h-11z" fill="#deffb9"/>
+<rect x="513" y="59" width="379" height="26" rx="9" fill="#283742" stroke="#72827a" stroke-width="2"/>
+<rect x="515" y="61" width="259" height="22" rx="7" fill="url(#energy)"/>
+<text x="976" y="81" fill="#deffb9" text-anchor="end" font-family="system-ui,sans-serif" font-size="27" font-weight="800">69%</text>
+<rect x="452" y="115" width="552" height="282" rx="25" fill="url(#pad)" stroke="#eac58c" stroke-width="3"/>
+<rect x="463" y="126" width="530" height="260" rx="17" fill="none" stroke="#f0c68d" opacity=".29" stroke-width="2"/>
+<rect x="466" y="128" width="100" height="91" rx="17" fill="url(#key)" stroke="#c3b392" stroke-width="3"/>
+<rect x="890" y="128" width="100" height="91" rx="17" fill="url(#key)" stroke="#c3b392" stroke-width="3"/>
+<g transform="translate(487 145) scale(2.4)"><path fill="#ffedd4" d="M6 2h12v3H6zm0 17h12v3H6z"/><path fill="#e57f66" d="M5 5h14l-1 14H6z"/><path d="M8 8v8m1-5h7" fill="none" stroke="#ffe2ad" stroke-width="2" stroke-linecap="round"/></g>
+<g transform="translate(911 145) scale(2.4)" fill="none" stroke="#f3d6a4" stroke-width="1.9" stroke-linejoin="round"><path d="M3 14h18l-2 6H5zm1 0 2-7 4 4 2-5 2 5 4-4 2 7M8 16h8"/><circle cx="12" cy="17" r="1.1" fill="#ffaf69" stroke="none"/></g>
+<g transform="translate(696 226) scale(1.6)" fill="none" stroke="#f4c999" stroke-width="2.3" stroke-linejoin="round"><path d="M7 11h26v18H7Zm0 6h26M7 23h26M16 12v17m8-17v17"/></g>
+</svg>
