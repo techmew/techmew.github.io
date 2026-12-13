@@ -1,2 +1,0 @@
-# techmew.github.io
-いろいろ
