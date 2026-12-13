@@ -8955,17 +8955,19 @@ function factoryCartOptions(vx=0){
  }};
 }
 function snowLedgeOptions(speed=0){
- return {speed,walkable:q=>!collides(q.x,q.y,P.r,P)&&waterDepth(q.x,q.y)<.09,
+ return {speed,move,walkable:q=>!collides(q.x,q.y,P.r,P)&&waterDepth(q.x,q.y)<.0001,
   closed:mode!=="play"||passWindlineOptions().closed,save:()=>saveAuto()===true,signal:(kind,q,reward)=>{
    const en=window.WildI18n?.locale==="en",msgs={
     start:["雪庇の手前から跳ぶか、岩の脇へ回る","Leap from the lip or walk around the rocks"],
     crack:["ピシッ… 雪が割れる","Crack… the snow is breaking"],
     collapse:["雪が崩れた！ スタミナを消耗","Snow gave way! Stamina lost"],
+    slide:["雪といっしょに下の道へ！","Swept down to the lower trail!"],
     saveError:["保存できません。少し待って再試行","Unable to save. Wait and retry"],
     finish:["雪庇を通過：満腹 +"+Math.round(reward?.[0]||0)+"・持久 +"+Math.round(reward?.[1]||0),
      "Snow shelf crossed: food +"+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
    if(msgs[kind])label(q.x,q.y-40,msgs[kind][en?1:0],kind==="collapse"?"#d4eeff":"#edf3d5");
-   if(kind==="collapse")shake=Math.max(shake,3);
+   if(kind==="collapse"||kind==="slide")shake=Math.max(shake,kind==="slide"?4:3);
+   if(kind==="slide")playEffect("quake",{volume:.25,rate:1.18});
    if(kind==="collapse"||kind==="crack"||kind==="finish")playEffect(kind==="collapse"?"land":kind==="finish"?"advance":"step",{volume:.23,rate:kind==="crack"?.8:1});
  }};
 }

@@ -25,7 +25,7 @@ function traverse(type,route,year=1,weatherKind="SNOW"){
   choice=type;if(!start(false))throw Error("start failed");
   weather=debugWeatherOverride=weatherKind;elapsed=year*120+27.2;weatherTimer=100;mobs.length=0;
   const service=window.WildSnowLedge, {west,edge,east,low}=service;
-  const reverse=route.startsWith("r"), jumpRoute=route.endsWith("jump");
+  const reverse=route.startsWith("r"), jumpRoute=route.endsWith("jump"), slideRoute=route.endsWith("slide");
   const from=reverse?east:west,to=reverse?west:east,sgn=reverse?-1:1;
   const events=[],labels=[],map=[];
   const tick=service.tick;
@@ -47,7 +47,11 @@ function traverse(type,route,year=1,weatherKind="SNOW"){
   service.map({fillRect:(...a)=>map.push(a)},x=>x,y=>y,P,elapsed,snowLedgeOptions());
   step(3);
   const misses=[];let usedJump=false;const carefulRoute=route.endsWith("careful");
-  if(jumpRoute){
+  let slideDelta=0;
+  if(slideRoute){
+   misses.push(walk(edge,.30));const y=P.y;step(36);slideDelta=P.y-y;
+   misses.push(walk({x:to.x,y:low.y}));
+  }else if(jumpRoute){
    misses.push(walk({x:edge.x-sgn*54,y:edge.y}));
    aim(sgn,0,1);usedJump=jump();step(17);joy.x=joy.y=0;
   }else if(carefulRoute){
@@ -59,7 +63,7 @@ function traverse(type,route,year=1,weatherKind="SNOW"){
   misses.push(walk(to,carefulRoute?(reverse?.55:.30):1));
   if(carefulRoute)keys.delete("c");
   const clear=[from,edge,low,to].map(q=>snowLedgeOptions().walkable(q));
-  return {events,clear,usedJump,misses,labels,map,x:P.x,y:P.y,save:!!getAutoSnapshot()};
+  return {events,clear,usedJump,slideDelta,misses,labels,map,x:P.x,y:P.y,save:!!getAutoSnapshot()};
  };
  `+game.slice(end),"game.js");
  return world.trial(type,route,year,weatherKind);
@@ -71,6 +75,12 @@ for(const type of ["cat","fox","deer"])for(const route of ["fjump","rjump","fdet
   assert.deepEqual(kinds,["start","finish"]);assert.equal(r.usedJump,route.endsWith("jump"));
   assert.equal(Math.round(r.events.at(-1)[2][0]),route.endsWith("jump")?14:route.endsWith("careful")?16:19);assert(r.save);
  } catch(e){ console.error(JSON.stringify({type,route,r}));throw e; }
+}
+for(const type of ["cat","fox","deer"])for(const route of ["fslide","rslide"]){
+ const r=traverse(type,route,route.startsWith("f")?1:56,"SNOW"),k=Array.from(r.events,e=>e[0]);
+ assert(k.includes("crack")&&k.includes("slide")&&k.includes("finish"),JSON.stringify({type,route,r}));
+ assert(r.save&&r.clear.every(Boolean)&&r.slideDelta>35,JSON.stringify({type,route,r}));
+ assert.equal(Math.round(r.events.at(-1)[2][0]),7);
 }
 const ctx={window:{}};vm.runInNewContext(read("snow-ledge.js"),ctx);
 const mod=ctx.window.WildSnowLedge;
