@@ -2,6 +2,30 @@
  "use strict";
  const near=(p,q)=>!!(p&&q&&Math.abs(p.x-q.x)<290&&Math.abs(p.y-q.y)<235);
  const small=(p,q)=>p.r*2<q.width;
+ // These are per-run impressions, not save data or map markers.
+ const trackActors=new WeakMap(), trackFields=new WeakMap(), trackLife=8.5, trackLimit=30;
+ function field(q,t){
+  let f=trackFields.get(q);
+  if(!f||t<f.last){f={list:[],last:t};trackFields.set(q,f);}
+  if(t>f.last){f.last=t;while(f.list.length&&f.list[0].at+trackLife<t)f.list.shift();}
+  return f;
+ }
+ function tracks(p,q,t){
+  if(!near(p,q)||!Number.isFinite(t))return [];
+  return field(q,t).list.filter(v=>Math.hypot(v.x-p.x,v.y-p.y)<=215);
+ }
+ function stamp(m,q,t){
+  if(!Number.isFinite(t)||m.flying||m.jumpTime>0||m.fallTime>0||m._ufoAbducted||m._ufoAbducting)return;
+  const prev=trackActors.get(m),f=field(q,t);
+  if(!prev||prev.q!==q||prev.at>t||t-prev.at>2){trackActors.set(m,{q,x:m.x,y:m.y,at:t,foot:0});return;}
+  const dx=m.x-prev.x,dy=m.y-prev.y,gap=Math.hypot(dx,dy);
+  if(gap>85){trackActors.set(m,{q,x:m.x,y:m.y,at:t,foot:0});return;}
+  const broad=!small(m,q);if(gap<(broad?21:16)||t-prev.at<.12)return;
+  const sign=prev.foot^1, side=(broad?5.1:3.4)*(sign?1:-1);
+  f.list.push({x:m.x-dy/gap*side,y:m.y+dx/gap*side,dx:dx/gap,dy:dy/gap,broad,at:t});
+  if(f.list.length>trackLimit)f.list.shift();
+  trackActors.set(m,{q,x:m.x,y:m.y,at:t,foot:sign});
+ }
  const crossed=new WeakMap(), routeCache=new WeakMap(), pursuits=new WeakMap();
  function tick(p,t,o){
   const q=o.gap;
@@ -19,6 +43,7 @@
   if(!near(m,q)||!near(target,q)||m.hp<=0||m.companion||m.strongBoss||m.releasedIndividualId||m.sealGuardian){
    pursuits.delete(m);return null;
   }
+  stamp(m,q,t);
   const from=Math.sign(m.x-q.x),to=Math.sign(target.x-q.x);
   const old=pursuits.get(m);
   if(old&&old.to===to&&t<old.until){
@@ -68,6 +93,18 @@
    const a=o.project(q.x+x,q.y+y,3);if(!a)continue;
    c.beginPath();c.ellipse(a.x,a.y,4.8,2.2,0,0,Math.PI*2);c.stroke();c.fillRect(a.x-1,a.y-1,2,2);
   }
+  for(const v of tracks(p,q,o.now)){
+   const a=o.project(v.x,v.y,1.5),b=o.project(v.x+v.dx*12,v.y+v.dy*12,1.5);
+   if(!a||!b||a.x<-14||a.x>o.width+14||a.y<-14||a.y>o.height+14)continue;
+   const angle=Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2, size=v.broad?1.12:.82;
+   c.save();c.translate(a.x,a.y);c.rotate(angle);c.scale(size,size);
+   c.globalAlpha=Math.min(.82,Math.max(0,(v.at+trackLife-o.now)/trackLife));
+   c.fillStyle="#456577";c.beginPath();c.ellipse(0,1.3,3.1,2.1,0,0,Math.PI*2);c.fill();
+   for(const [x,y] of [[-2.5,-2],[-.75,-3],[.75,-3],[2.5,-2]]){
+    c.beginPath();c.ellipse(x,y,1.01,.86,0,0,Math.PI*2);c.fill();
+   }
+   c.restore();
+  }
   if(Math.hypot(p.x-q.x,p.y-q.y)<118){
    const a=o.project(q.x,q.y,38);if(a){
     const words=low?(o.en?"Rock gap":"岩のすき間"):(o.en?"Too narrow. Go around":"細くて通れない。岩の外へ");
@@ -83,5 +120,5 @@
   c.fillStyle=small(p,q)?"#91dbea":"#efd29f";
   for(const [x,y] of points)c.fillRect(X(q.x+x)-1,Y(q.y+y)-1,3,3);
  }
- window.WildSnowGap={near,small,marks,tick,draw,map,pursue};
+ window.WildSnowGap={near,small,marks,tick,draw,map,pursue,tracks};
 })();
