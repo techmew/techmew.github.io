@@ -8924,7 +8924,7 @@ function ruinSupplyOptions(speed=0){
   !!P?._ufoAbducted||!!window.WildTornado?.captured(P)||waterDepth(P.x,P.y)>.12,
   visible:(a,b)=>!lineBlocked(a,b),clear:(q,p)=>!collides(q.x,q.y,p.r,p)&&waterDepth(q.x,q.y)<.045,save:()=>saveAuto()===true,signal:(type,q,reward)=>{
    const en=window.WildI18n?.locale==="en";
-   const line=type==="corner"?(en?"Blue markings lead to first aid":"青い印の先に手当て台"):type==="take"?(en?"Supplies picked up. Back to the alley.":"物資を回収。路地に戻る。"):type==="creak"?(en?"The boards creak!":"床がきしんだ！"):
+   const line=type==="stash"?(en?"Bag stashed. You can move freely again.":"荷物を預けた。身軽になった。"):type==="retrieve"?(en?"You picked up your bag again.":"預けた荷物を取り出した。"):type==="stashWaiting"?(en?"Your bag is in the recess.":"荷物は青い置き場にある。"):type==="corner"?(en?"Blue markings lead to first aid":"青い印の先に手当て台"):type==="take"?(en?"Supplies picked up. Back to the alley.":"物資を回収。路地に戻る。"):type==="creak"?(en?"The boards creak!":"床がきしんだ！"):
     type==="finish"?(reward.aid?(en?"Patched up · HP +"+Math.round(reward.hp)+" / food +"+Math.round(reward.food):"手当て完了：体力 +"+Math.round(reward.hp)+"・満腹 +"+Math.round(reward.food)):(en?"Supplies delivered · food +"+Math.round(reward.food)+" / stamina +"+Math.round(reward.sp):"備蓄を回収：満腹 +"+Math.round(reward.food)+"・持久 +"+Math.round(reward.sp))):
     type==="saveError"?(en?"Could not save. The sack is still with you":"保存に失敗。物資袋は手元に残した"):
     type==="lost"?(en?"Supply run interrupted":"物資運びを中断しました"):
@@ -8941,6 +8941,7 @@ function ruinSupplyOptions(speed=0){
      m.alert=Math.max(m.alert||0,2.3);m.search=Math.max(m.search||0,2.15);m.lastX=P.x;m.lastY=P.y;count++;
     }
    }
+   if(type==="stash"||type==="retrieve")playEffect("collect",{volume:.13,rate:type==="stash"?.78:1.2});
    if(type==="finish"||type==="take"||type==="corner")playEffect(type==="finish"?"advance":"collect",{volume:type==="corner"?.16:.24,rate:type==="corner"?1.16:1});
    if(type==="finish")syncHUD();
   }};

@@ -64,6 +64,20 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
   function row(y,x=q.x){return {x,y};}
   const miss=[walk(q.door),walk(row(q.from-16)),walk(row(q.from-12,q.x-35)),walk(row(q.to+16,q.x-35)),walk(q.crate,1,17)];
   contextAction(true);
+  let stashResults=null;
+  if(scenario==="stash"){
+   const loaded=service.burden(P);
+   miss.push(walk(q.stash,1,13));
+   contextAction(true);
+   const empty=service.burden(P);
+   const marks=[],words=[];
+   service.map({fillRect:(...v)=>marks.push(v)},x=>x,y=>y,P,elapsed,ruinSupplyOptions());
+   for(const en of [false,true])service.draw(new Proxy({fillText:t=>words.push(t)},{get:(o,k)=>o[k]??(()=>{})}),P,elapsed,
+    {...ruinSupplyOptions(),width:720,height:450,en,project:(x,y)=>({x:360+(x-P.x)/2,y:225+(y-P.y)/2})});
+   miss.push(walk(row(q.from-17,q.stash.x),1,14),walk(q.stash,1,13));
+   contextAction(true);
+   stashResults={loaded,empty,again:service.burden(P),marks,words};
+  }
   miss.push(walk(row(s.y)),walk(inside,1,12));
   const wall=collision(),blocked=lineBlocked(inside,out),sack=service.burden(P);
   if(scenario==="jam"){
@@ -88,7 +102,7 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
    {...ruinSideOptions(),width:720,height:450,en,project:(x,y)=>({x:360+(x-P.x)/2,y:225+(y-P.y)/2})});
   const save=!!getAutoSnapshot();
   api.reset();
-  return {miss,wall,blocked,sack,afterWall,afterSight,events,released,map,fields,save,wallAfterRestart:collision()};
+  return {stashResults,miss,wall,blocked,sack,afterWall,afterSight,events,released,map,fields,save,wallAfterRestart:collision()};
  };
  `+game.slice(end),"game.js");
  return world.trial(type,reverse,year,weatherKind,scenario);
@@ -109,3 +123,15 @@ for(const kind of ["outside","jam"]){
  assert(kind==="jam"?r.jammed:r.wall&&!r.opened,JSON.stringify({kind,r}));
 }
 console.log(n+" real movement runs across 3 species and eras, alternate supply return, double-back, line of sight, bilingual markers and reset; blocked exit and exterior latch checked");
+
+let stashes=0;
+for(const year of [1,12,99])for(const type of ["cat","dog","deer"]){
+ const r=traverse(type,false,year,"CLEAR","stash"),q=r.stashResults;
+ assert(r.miss.every(d=>d<26),JSON.stringify({year,type,r}));
+ assert(q.loaded<1&&q.empty===1&&q.again===q.loaded,JSON.stringify({year,type,r}));
+ assert(q.marks.length===1&&q.words.includes("Hold: take the bag")&&q.words.includes("長押し：荷物を取り出す"));
+ assert(r.events.filter(e=>e[0]==="stash").length===1&&r.events.filter(e=>e[0]==="retrieve").length===1);
+ assert(r.events.filter(e=>e[0]==="finish").length===1&&r.released===1&&r.save);
+ stashes++;
+}
+console.log(stashes+" real movement runs: stash → move unburdened → retrieve → take side exit → single saved reward");
