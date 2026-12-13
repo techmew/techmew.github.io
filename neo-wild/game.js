@@ -9555,7 +9555,7 @@ function update(dt){
   if(MOUNTAIN&&window.WildSnowGap?.near(P,MOUNTAIN.rockGap))window.WildSnowGap.tick(P,elapsed,snowGapOptions());
   if(MOUNTAIN&&window.WildFoothillHerd?.near(P))window.WildFoothillHerd.tick(P,elapsed,foothillHerdOptions());
   if(MOUNTAIN&&window.WildForestRoost?.near(P))window.WildForestRoost.tick(P,elapsed,forestRoostOptions());
-  if(MOUNTAIN&&window.WildForestEcho?.near(P))window.WildForestEcho.tick(P,elapsed,forestEchoOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001),P.dashTime>0));
+  if(MOUNTAIN&&window.WildForestEcho?.near(P))window.WildForestEcho.tick(P,elapsed,forestEchoOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001),P.dashTime>0),dt);
   if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.tick(P,elapsed,dt,forestRabbitOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(elapsed>=120&&P.x>8720&&P.x<10500&&P.y>1130&&P.y<2550)window.WildForestListening?.tick(P,elapsed,dt,{
    ...boarDeadfallOptions(),speed:Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001),signal:(kind,a,r)=>{
