@@ -8096,6 +8096,21 @@ function steerPursuit(m,tx,ty){
    m.navProbeAt=elapsed;m.navProbeX=m.x;m.navProbeY=m.y;
   }
  }else m.navProbeAt=-1;
+ if(MOUNTAIN&&m.alert>0&&WILD_PREDATOR_TYPES.has(m.type)&&window.WildSnowGap?.near(m,MOUNTAIN.rockGap)){
+  const rock=window.WildSnowGap.pursue(m,goal,elapsed,{gap:MOUNTAIN.rockGap,
+   segment:(a,b,r,actor)=>{
+    const steps=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/8));
+    for(let j=0;j<=steps;j++){
+     const f=j/steps,x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;
+     if(waterDepth(x,y)>=.025||collides(x,y,r,actor))return false;
+    }
+    return true;
+   },detour:actor=>{
+    if(dist(P,actor)>330)return;
+    playEffect("step",{volume:.19,rate:.68,pan:clamp((actor.x-P.x)/260,-1,1)});
+   }});
+  if(rock){m.navPath=null;return Math.atan2(rock.y-m.y,rock.x-m.x);}
+ }
  if(routeClear(m,goal,m.r)){m.navPath=null;return desired}
  const bridge=wildlifeBridgeWaypoint(m,goal);
  if(bridge){m.navPath=null;return Math.atan2(bridge.y-m.y,bridge.x-m.x)}
