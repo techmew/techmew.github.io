@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'games/otodama/index.html'
+      - 'games/otodama/verify-public-page.mjs'
       - '.github/workflows/verify-otodama-online.yml'
   workflow_dispatch:
 permissions:
@@ -13,21 +14,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Live Worker health and random matchmaking via WebSockets
         run: |
           node --input-type=module <<'JS'
+          import {readFile} from 'node:fs/promises';
+          import {waitForPublishedGame} from './games/otodama/verify-public-page.mjs';
           const origin = 'https://otodama-room.nekokichi005.workers.dev';
           const healthResponse = await fetch(origin+'/health', {signal:AbortSignal.timeout(15000)});
           if (!healthResponse.ok) throw new Error('Health HTTP '+healthResponse.status);
           const health = await healthResponse.json();
           if (health.ok !== true || health.randomMatch !== true) throw new Error('Unexpected health: '+JSON.stringify(health));
           console.log('LIVE HEALTH PASS', JSON.stringify(health));
-          const page = await fetch('https://techmew.github.io/games/otodama/?online-check='+Date.now(), {signal:AbortSignal.timeout(15000)});
-          if(!page.ok)throw new Error('Game page HTTP '+page.status);
-          const gameHtml=await page.text();
+          const expectedHtml = process.env.GITHUB_EVENT_NAME === 'push'
+            ? await readFile('games/otodama/index.html', 'utf8') : undefined;
+          const gameHtml = await waitForPublishedGame({expectedHtml});
           if(!gameHtml.includes("const DEFAULT_SERVER_URL='https://otodama-room.nekokichi005.workers.dev'"))
             throw new Error('Published game has no default online server URL');
           if(!gameHtml.includes('id="battleChallengerOptIn"')||!gameHtml.includes('function startChallengerHandoff()')||!gameHtml.includes('function restoreCpuAfterHandoff()'))

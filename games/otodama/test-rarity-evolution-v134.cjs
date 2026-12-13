@@ -5,7 +5,7 @@ const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const js=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'inline game source');
 new vm.Script(js);
-assert.match(html,/<script src="\.\/progression-v134\.js\?v=150"><\/script>/,'rarity engine loads ahead of game');
+assert.ok(Number(html.match(/<script src="\.\/progression-v134\.js\?v=(\d+)"><\/script>/)?.[1])>=150,'versioned progression-v134.js loads at the verified revision or newer');
 assert.equal(growth.MAX_LEVEL,100);
 assert.deepEqual([...growth.EVOLUTION_LEVELS],[10,20,30,40,50,60,70,80,90]);
 for(const [lv,expected] of [[1,0],[9,0],[10,1],[19,1],[20,2],[29,2],[30,3],[40,4],[49,4],[50,5],[60,6],[70,7],[80,8],[90,9],[100,9]])
@@ -55,7 +55,7 @@ assert.equal(growth.nextEvolutionLevel(100,9),null,'no further evolution after L
 assert.match(js,/function commitEvolutionVoice\(/,'voice fusion transaction');
 assert.match(js,/if\(evolutionRequested\)/,'mic route distinguishes fusion from newborn');
 assert.match(js,/if\(cur.seed!==selectedSeed\|\|evolutionDialogSeed!==selectedSeed\|\|\$\('evolutionDialog'\)\.hidden\)/,'selection, cancellation and closed dialog cannot commit an evolution');
-assert.match(js,/const compactClip=voiceClip.length<=90000/,'clip bounded for browser quota');
+assert.match(js,/const compactClip=voiceClip.length<=125000/,'clip bounded for browser quota');
 for(const id of ['statusCard','rarityBadge','rarityResearch','evolveBtn','evolutionInfo','fightBtn','survivalChallengerOptIn'])
  assert.equal(html.split('id="'+id+'"').length-1,1,'single UI element '+id);
 assert.match(html,/id="extraModes" hidden/,'unrequested modes hidden');

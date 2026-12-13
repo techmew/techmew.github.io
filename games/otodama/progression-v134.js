@@ -107,7 +107,7 @@
     const item={voice:Object.fromEntries(['vol','pitch','res','rhythm','stable','breath'].map(k=>[k,Math.round(voice[k])])),
       signature:(dna.signature>>>0),focus:phaseAt(instant).name,addedAt:Number(instant),boost:result.boost,
       attackBonus:result.attackBonus,hpBonus:result.hpBonus,quality:result.quality,
-      voiceClip:typeof clip==='string'&&clip.startsWith('data:audio/')&&clip.includes('base64,')&&clip.length<=90000?clip:''};
+      voiceClip:typeof clip==='string'&&clip.startsWith('data:audio/')&&clip.includes('base64,')&&clip.length<=125000?clip:''};
     const stats=(cr.stats||[]).slice(0,5).map((v,i)=>Math.round(cap(Number(v)+result.boost[i],25,99)));
     return {...cr,stats,evolutionVoices:[...old,item],evolutionStage:old.length+1};
   }

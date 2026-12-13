@@ -9,9 +9,9 @@ const start=script.indexOf('const AUTO_STYLES='),end=script.indexOf('// v0.4 kin
 assert.ok(start>=0&&end>start,'creature battle simulation');
 const hash=n=>{n=Math.imul(n^n>>>16,0x45d9f3b);n=Math.imul(n^n>>>16,0x45d9f3b);return (n^n>>>16)>>>0};
 const getRand=seed=>{let x=seed>>>0;return ()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296}};
-const sim=new Function('hash','levelOf','clamp','getRand','elementalEdge',
+const sim=new Function('hash','levelOf','clamp','getRand','elementalEdge','GROWTH',
  script.slice(start,end)+'return {randCombat,specimenProfile,specimenMutation,specimenAppearance};')(
- hash,c=>c.level||1,(n,a,b)=>Math.min(b,Math.max(a,n)),getRand,()=>1);
+ hash,c=>c.level||1,(n,a,b)=>Math.min(b,Math.max(a,n)),getRand,()=>1,require('./test-growth-fixture.cjs'));
 const make=(seed,stats,level=7)=>({seed,stats,level,voice:{rhythm:60,res:60},parts:{crest:1,pattern:1,ears:1,back:1}});
 assert.equal(sim.specimenMutation(make(1,[60,60,60,60,60],1)).tier,0);
 assert.equal(sim.specimenMutation(make(1,[60,60,60,60,60],25)).tier,4);

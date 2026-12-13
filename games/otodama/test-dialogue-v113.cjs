@@ -53,7 +53,7 @@ const synth={speaking:false,cancel(){this.speaking=false},speak(v){this.speaking
 const ctx={first,window:{speechSynthesis:synth,SpeechSynthesisUtterance:class{constructor(text){this.text=text}}},document:{get hidden(){return invisible}},
  localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))},
  performance:{now:()=>now},$,displayName:x=>x.name,VOLUME:()=>.12,clipData:x=>x.voiceClip||null,
- decodeVoice:async()=>({buffer:{},offset:.2,duration:.7,gain:1}),
+ decodeVoice:async()=>({buffer:{duration:1},offset:.2,duration:.7,gain:1}),
  unlockBattleAudio:()=>audio,voiceOutput:()=>({}),trackAttackSource:()=>{},stopAttackVoices:()=>{},
  setTimeout:(fn,delay)=>{const task={fn,delay,cancelled:false};timers.push(task);return task},
  clearTimeout:t=>{if(t)t.cancelled=true},
@@ -65,7 +65,7 @@ const env='let match=d.first;let survivalActive=true,survivalAwaitingVisibility=
  'unlockBattleAudio=d.unlockBattleAudio,voiceOutput=d.voiceOutput,trackAttackSource=d.trackAttackSource,'+
  'stopAttackVoices=d.stopAttackVoices,setTimeout=d.setTimeout,clearTimeout=d.clearTimeout,'+
  'doCom=d.doCom,nextSurvivalBattle=d.nextSurvivalBattle,closeBattle=d.closeBattle,'+
- 'startRandomMatch=d.startRandomMatch,serverBase=d.serverBase,activatePendingChallenge=()=>false;';
+ 'startRandomMatch=d.startRandomMatch,serverBase=d.serverBase,activatePendingChallenge=()=>false,playDecodedVoice={busyUntil:0};';
 const api=new Function('d',env+src+
  'return {showBattleQuote,playVictoryRoar,scheduleNextAfterQuote,nextTaunt,advanceAfterWin,isCpuResult,'+
  'set match(v){match=v},get deferred(){return survivalAwaitingVisibility}}')(ctx);
@@ -134,7 +134,7 @@ const api=new Function('d',env+src+
  const priorStale=voices.length;
  delayedApi.showBattleQuote(pending);
  delayedApi.match={...pending,done:false};
- completeDecode({buffer:{},offset:.2,duration:.7,gain:1});
+ completeDecode({buffer:{duration:1},offset:.2,duration:.7,gain:1});
  await Promise.resolve();await Promise.resolve();
  assert.equal(voices.length,priorStale,'delayed previous match audio must never play');
  // Explicit user audio interaction should recover a suspended mobile AudioContext.

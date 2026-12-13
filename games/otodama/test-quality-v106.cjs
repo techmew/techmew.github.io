@@ -8,8 +8,8 @@ assert.ok(script,'inline game script');new Function(script);
 function part(start,end){const a=script.indexOf(start),b=script.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'segment '+start);return script.slice(a,b)}
 let checks=0;function check(value,reason){assert.ok(value,reason);checks++}
 const stageCode=part('function stageHazard(stage,turn)','function showStage()');
-const stages=new Function('gen','hash','clamp','levelOf',stageCode+'return {stageEnemy,learningRelief,enemyAdvice};')(
- seed=>({seed,stats:[80,80,80,80,80],name:'敵',parts:{},voice:{}}),n=>n>>>0,(n,a,b)=>Math.max(a,Math.min(b,n)),()=>3);
+const stages=new Function('gen','hash','clamp','levelOf','GROWTH',stageCode+'return {stageEnemy,learningRelief,enemyAdvice};')(
+ seed=>({seed,stats:[80,80,80,80,80],name:'敵',parts:{},voice:{}}),n=>n>>>0,(n,a,b)=>Math.max(a,Math.min(b,n)),()=>3,require('./test-growth-fixture.cjs'));
 check(stages.learningRelief(1,0)===0,'first attempt');
 check(stages.learningRelief(1,1)===0,'first loss new challenger');
 check(stages.learningRelief(1,2)===2,'second loss aid');

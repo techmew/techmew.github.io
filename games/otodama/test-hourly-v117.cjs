@@ -16,9 +16,8 @@ assert.ok(client.includes("if(!won){$('rematchBtn').textContent="),'survival los
 assert.ok(client.includes('function pcmWavDataUrl(')&&client.includes('function stopRecord('),'record/stop retained');
 assert.ok(client.includes('function exportSave(')&&client.includes('function importSave('),'save import/export retained');
 
-const starts=[],banners=[],data='data:audio/wav;base64,ZGVtbw==';
+const starts=[],banners=[],rushHits=[],data='data:audio/wav;base64,ZGVtbw==';
 const creature={seed:42,voiceClip:data,voiceReview:'passed',voice:{rhythm:40}};
-const key=creature.seed+'_'+data.length+'_'+data.slice(-32);
 const gainParam={setValueAtTime(){},linearRampToValueAtTime(){}};
 const ac={currentTime:2,createBufferSource(){return{playbackRate:{value:1},connect(){},start(...args){starts.push(args)},stop(){}}},createGain(){return{gain:gainParam,connect(){}}}};
 const battle={done:false,mode:'COM MATCH',turn:2,live:false,a:creature,b:creature};
@@ -28,25 +27,26 @@ const soundCtx={
  match:battle,$:id=>ui[id]||{},clamp:(v,a,b)=>Math.min(b,Math.max(a,v)),VOLUME:()=>.18,unlockBattleAudio:()=>ac,
  voiceOutput:()=>({}),audioMaster:()=>({}),trackAttackSource:()=>{},synthVoice:()=>{},
  stopAttackVoices:()=>{sound.playDecodedVoice.busyUntil=0;sound.playDecodedVoice.generation=(sound.playDecodedVoice.generation||0)+1},
- voiceCache:new Map([[key,{buffer:{duration:1},offset:.1,duration:.65,gain:1.8}]]),
+ voiceCache:new Map(),
  pendingVoice:new Map(),performance:{now:()=>soundClock},hash:()=>0,
- showRushBanner:x=>banners.push(x),bgmDuckUntil:0,lastSoundStatus:''
+ showRushBanner:x=>banners.push(x),playRushHitSounds:(_,hits)=>rushHits.push(hits),bgmDuckUntil:0,lastSoundStatus:''
 };
-const sound=vm.runInNewContext(slice('function clipData(cr)','function previewRecordedVoice()')+';({attackVoice,maybeSpecialRush,playDecodedVoice})',soundCtx);
+const sound=vm.runInNewContext(slice('function clipData(cr)','function previewRecordedVoice()')+';({attackVoice,maybeSpecialRush,playDecodedVoice,decodedVoiceKey})',soundCtx);
+soundCtx.voiceCache.set(sound.decodedVoiceKey(creature),{buffer:{duration:1},offset:.1,duration:.65,gain:1.8});
 sound.attackVoice(creature,0,{hits:2});
 assert.equal(starts.length,1,'2-hit combo must use one voice');
 sound.attackVoice(creature,0,{hits:5});assert.equal(starts.length,1,'no overlapping second recording');
-soundClock+=800;
+soundClock+=1200;
 sound.attackVoice(creature,0,{hits:5});assert.equal(starts.length,2,'5-hit combo uses one voice');
-soundClock+=800;
+soundClock+=1200;
 const ev={skill:true,atk:0};
 assert.equal(sound.maybeSpecialRush(battle,ev),true,'special triggers on selected deterministic seed');
-assert.equal(starts.length,9,'only explicit special rush plays seven voices');
-assert.ok(starts[8][0]>starts[2][0],'special voices must be staggered');
+assert.equal(starts.length,3,'special rush plays exactly one full recording');
+assert.deepEqual(rushHits,[7],'all seven impacts have dedicated sound cues');
 assert.equal(banners.length,1,'special banner');
 assert.equal(sound.maybeSpecialRush(battle,ev),false,'special once per attack');
-soundClock+=2300; // seven full recorded voices plus 200 ms spacing and guard window
-sound.attackVoice(creature,0);assert.equal(starts.length,10,'normal single voice');
+soundClock+=1200; // natural recording end and guard window
+sound.attackVoice(creature,0);assert.equal(starts.length,4,'normal single voice');
 const button={textContent:''};
 let testVolume=0;
 const audioCtx={battleSoundCtx:{state:'running'},$:id=>id==='audioResumeBtn'?button:{checked:false},VOLUME:()=>testVolume};

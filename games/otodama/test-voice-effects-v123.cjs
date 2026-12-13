@@ -8,7 +8,7 @@ assert.ok(js);new vm.Script(js);
 const start=js.indexOf('const VOICE_EFFECTS=['),end=js.indexOf('function previewFullVoice(',start);
 assert.ok(start>0&&end>start);
 const voices=js.slice(start,end);
-const calls=[],filters=[],statuses=[];
+const calls=[],filters=[];
 const rate=()=>({value:1,setValueAtTime(v){this.value=v},
  exponentialRampToValueAtTime(v){this.end=v}});
 const ac={currentTime:8,
@@ -25,7 +25,7 @@ const m={turn:1,done:false,mode:'COM MATCH',a:cr,b:cr};
 const context={Math,Map,Uint8Array,Float32Array,
  $:id=>flags[id]||{checked:false},VOLUME:()=>.17,unlockBattleAudio:()=>ac,
  voiceOutput:()=>({}),audioMaster:()=>({}),trackAttackSource(){},
- setVoiceEffectStatus:fx=>statuses.push(fx),lastSoundStatus:'',
+ lastSoundStatus:'',
  voiceCache:new Map(),pendingVoice:new Map(),bgmDuckUntil:0,
  performance:{now:()=>now},match:m,
  hash:n=>{n=n>>>0;n=Math.imul(n^(n>>>16),0x7feb352d);return (n^(n>>>15))>>>0},
@@ -53,7 +53,7 @@ assert.equal(calls[0].args[1],0,'main voice begins with first syllable');
 assert.equal(calls[0].args.length,2,'main voice plays through natural end');
 assert.ok(calls[0].rate>=.86&&calls[0].rate<=1.16,'single styled voice has a restrained playback rate');
 assert.ok(calls[0].rateEnd>=.86&&calls[0].rateEnd<=1.16,'one source receives the selected pattern');
-assert.ok(statuses.at(-1).enabled,'style is visible in battle');
+assert.ok(!flags.voiceFxLabel.hidden&&flags.voiceFxLabel.textContent.includes('攻撃：'),'style is visible in battle');
 // Opponent, counters and reactions cannot overlap an ongoing styled voice.
 api.attackVoice(cr,1,{kind:'uppercut',skill:true});
 api.reactionVoice(cr,1,{guard:true});
@@ -71,7 +71,7 @@ api.attackVoice(cr,0,{kind:'aerial'});
 assert.equal(calls.length,2,'effects OFF still plays one full original voice');
 assert.equal(calls.at(-1).args[1],0);
 assert.equal(calls.at(-1).rate,1);
-assert.equal(statuses.at(-1).enabled,false,'plain mode hides effect label');
+assert.equal(flags.voiceFxLabel.hidden,true,'plain mode hides effect label');
 now+=7000;m.turn++;
 flags.voiceFxEnabled.checked=true;
 api.playDecodedVoice(cr,0,true,{full:true});

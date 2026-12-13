@@ -1,23 +1,23 @@
-name: STAR FIGHTER buyer access QA
+name: STAR FIGHTER public browser and storefront routing QA
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - 'games/star-fighter/mobile-sale/**'
+      - 'games/star-fighter/**'
+      - 'games/star-fighter-lite/**'
       - '.github/workflows/star-fighter-buyer-access.yml'
 permissions:
   contents: read
 jobs:
-  test:
+  public-browser:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: games/star-fighter
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check mobile-sale/server.cjs
-      - run: node --test mobile-sale/qa.cjs
+      - name: Check migration page, storefront routing and legacy save export
+        run: node --test games/star-fighter/qa_public_routes.cjs
+      - name: Exercise public Lite game, progression and storage
+        run: node games/star-fighter-lite/qa_lite.cjs

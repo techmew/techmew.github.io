@@ -8,7 +8,7 @@ assert.ok(start>0&&end>start,'isolated save/restore code');
 const snippet=js.slice(start,end);
 const clip='data:audio/wav;base64,QUJDRA==';
 const mkVoice=()=>({vol:40,pitch:50,res:60,rhythm:70,stable:80,breath:50});
-const mock={clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),levelOf:c=>c.level||1,rarityOf:c=>c.rarity||'B',
+const mock={GROWTH:require('./test-growth-fixture.cjs'),clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),levelOf:c=>c.level||1,rarityOf:c=>c.rarity||'B',
  validAudioDNA:()=>null,clipData:c=>c.voiceClip?.startsWith('data:audio/')?c.voiceClip:null,
  gen:(seed,voice)=>({seed,voice,stats:[45,46,47,48,49],level:1,type:'小動物',rank:'B'})};
 const api=vm.runInNewContext(snippet+';({compactCreature,restoreCreature})',mock);
@@ -27,8 +27,25 @@ const backup=api.compactCreature(restored);
 assert.ok(!backup.evolutionVoices[0].voiceClip,'downloadable backup excludes recording bytes');
 const corrupt=JSON.parse(JSON.stringify(old));corrupt.evolutionVoices[0].voiceClip='https://evil.example/test';
 assert.equal(api.restoreCreature(corrupt).evolutionVoices[0].voiceClip,'','reject external voice reference');
-const huge=JSON.parse(JSON.stringify(old));huge.evolutionVoices[0].voiceClip='data:audio/wav;base64,'+'A'.repeat(100000);
-assert.equal(api.restoreCreature(huge).evolutionVoices[0].voiceClip,'','reject oversized voice data');
+// Real mono PCM fallback at the largest representable WAV URL under the 125,000-character limit.
+const pcmStart=js.indexOf('function pcmWavDataUrl('),pcmEnd=js.indexOf('function changeCaptureButtons(',pcmStart);
+assert.ok(pcmStart>0&&pcmEnd>pcmStart);
+const pcmWavDataUrl=vm.runInNewContext(js.slice(pcmStart,pcmEnd)+';pcmWavDataUrl',{clamp:mock.clamp,btoa});
+const sampleRate=24000;
+const samples=Array.from({length:46844},(_,i)=>.3*Math.sin(i*.15));
+const maxClip=pcmWavDataUrl(samples,sampleRate);
+const tooLarge=pcmWavDataUrl([...samples,.1,.2],sampleRate);
+assert.equal(maxClip.length,124998);
+assert.ok(tooLarge.length>125000);
+const dna={version:1,signature:55,features:Array(36).fill(65)};
+const evolved=mock.GROWTH.applyEvolution(restored,mkVoice(),dna,maxClip);
+assert.equal(evolved.evolutionVoices[2].voiceClip,maxClip,'evolution keeps the largest valid recording');
+const savedAgain=api.restoreCreature(JSON.parse(JSON.stringify(evolved)));
+assert.equal(savedAgain.evolutionVoices[0].voiceClip,clip,'older evolution recordings survive unchanged');
+assert.equal(savedAgain.evolutionVoices[2].voiceClip,maxClip,'largest recording survives browser JSON round-trip');
+assert.equal(mock.GROWTH.applyEvolution(restored,mkVoice(),dna,tooLarge).evolutionVoices[2].voiceClip,'','progression rejects oversized voice data');
+const huge=JSON.parse(JSON.stringify(old));huge.evolutionVoices[0].voiceClip=tooLarge;
+assert.equal(api.restoreCreature(huge).evolutionVoices[0].voiceClip,'','save restore rejects oversized voice data');
 assert.match(html,/自分の録音声を相手に送る/,'optional opt-in microphone transmission');
 assert.match(html,/相手の録音声を再生する/,'optional opt-in listening');
 assert.match(js,/creature:\{seed:cur\.seed,parts:cur\.parts,voice:cur\.voice,stats:cur\.stats/,'PvP sends stats preview but not recorded voice');
