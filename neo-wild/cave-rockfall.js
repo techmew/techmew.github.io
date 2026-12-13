@@ -38,6 +38,17 @@
   const q={x:bank[4].x,y:bank[4].y+10};
   return o.clear?.(q,p.r)?q:bank[4];
  }
+ const shelves=(p,o)=>bypasses(p,o).map((row,i)=>({x:row[3].x,y:row[3].y,id:i})).filter(q=>
+  o.clear?.(q,p.r)&&SPOTS.every(([x,dy,r])=>gap(q,{x,y:o.center(x)+dy})>r+Math.min(11,p.r*.32)+14));
+ function ledgeRest(p,t,o,s){
+  const q=shelves(p,o).find(q=>gap(p,q)<20);
+  if(!q||s.rested?.has(q.id)||p.carry||Math.hypot(p.vx||0,p.vy||0)>9||p.dashTime>0){s.rest=null;return;}
+  if(!s.rest||s.rest.id!==q.id){s.rest={id:q.id,at:t};return;}
+  if(t-s.rest.at<1.4)return;
+  (s.rested??=new Set()).add(q.id);s.rest=null;
+  const stamina=p.sp;p.sp=Math.min(p.maxSp||100,p.sp+17);
+  if(p.sp>stamina)o.signal("catchBreath",q,p.sp-stamina);
+ }
  function tick(p,t,o){
   if(!ready(p,t,o)){ if(rows.get(p)?.state!=="done")rows.delete(p);return; }
   let s=rows.get(p);
@@ -46,7 +57,7 @@
   if(s.state==="run"&&t>s.until)s.state="idle";
   if(!grounded(p))return;
   if(s.state==="idle"&&gap(p,at(WEST,o))<38){
-   s.state="run";s.deep=false;s.touched=false;s.water=false;s.spilled=false;s.banks=new Set();s.retry=0;s.until=t+40;o.signal("entry",at(WEST,o));
+   s.state="run";s.deep=false;s.touched=false;s.water=false;s.spilled=false;s.banks=new Set();s.rested=new Set();s.rest=null;s.retry=0;s.until=t+40;o.signal("entry",at(WEST,o));
   }
   for(let i=0;i<SPOTS.length;i++){
    const q=spot(SPOTS[i],t,o),d=gap(p,q);
@@ -61,6 +72,7 @@
    }
   }
   if(s.state!=="run")return;
+  ledgeRest(p,t,o,s);
   if(s.deep&&!s.water&&!s.spilled&&!p.carry){
    const q=spring(p,o);
    if(q&&gap(p,q)<14){s.water=true;o.signal("springFill",q);}
@@ -88,6 +100,23 @@
   if(!ready(p,t,o))return;
   const s=rows.get(p),marks=[];
   const paths=bypasses(p,o);
+  if(s?.state==="run")for(const perch of shelves(p,o)){
+   if(gap(p,perch)>175)continue;
+   const q=o.project(perch.x,perch.y,2);
+   if(!q||q.x<-20||q.x>o.width+20||q.y<0||q.y>o.height+14)continue;
+   const used=s.rested?.has(perch.id), active=s.rest?.id===perch.id, fill=active?Math.min(1,(t-s.rest.at)/1.4):0;
+   c.save();c.translate(q.x,q.y);
+   for(let j=0;j<4;j++){
+    c.fillStyle=used?'#54534a':j%2?'#968752':'#ad9b57';
+    c.beginPath();c.ellipse((j-1.5)*6,2-j%2,6,4,0,0,Math.PI*2);c.fill();
+   }
+   if(active){c.fillStyle="#d7eac9";c.fillRect(-10,-9,20*fill,2);}
+   if(!used&&gap(p,perch)<60&&q.y>20){
+    c.font="bold 12px sans-serif";c.textAlign="center";c.strokeStyle="#172624";c.lineWidth=3;
+    c.fillStyle="#efe2ae";const label=o.en?"Moss shelf: rest":"苔の岩棚で休む";c.strokeText(label,0,-12);c.fillText(label,0,-12);
+   }
+   c.restore();
+  }
   const source=s?.state==="run"&&s.deep&&!s.water&&!s.spilled?spring(p,o):null;
   const carried=s?.state==="run"&&s.water;
   const water=source|| (carried?p:null);
@@ -171,9 +200,12 @@
   if(s?.state!=="done"){c.fillStyle="#d9eeac";c.fillRect(X(x)-2,Y(o.center(x))-2,5,5);}
   c.fillStyle="#82c6a5";
   for(const bank of bypasses(p,o))for(const q of bank.slice(1,-1))c.fillRect(X(q.x)-1,Y(q.y)-1,2,2);
+  if(s?.state==="run")for(const q of shelves(p,o))if(!s.rested?.has(q.id)){
+   c.fillStyle="#b9a65f";c.fillRect(X(q.x)-2,Y(q.y)-2,4,4);
+  }
   const water=s?.state==="run"&&s.deep&&!s.water&&!s.spilled?spring(p,o):null;
   if(water){c.fillStyle="#9ae7f9";c.fillRect(X(water.x)-2,Y(water.y)-2,5,5);}
   for(const loc of SPOTS){const q=spot(loc,t,o);c.fillStyle=q.phase<WARN?"#ffc45e":"#8b826f";c.fillRect(X(q.x)-2,Y(q.y)-2,4,4);}
  }
- window.WildCaveRockfall={near,tick,draw,map,bypasses,spring};
+ window.WildCaveRockfall={near,tick,draw,map,bypasses,spring,shelves};
 })();
