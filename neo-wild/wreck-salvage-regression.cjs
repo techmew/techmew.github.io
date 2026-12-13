@@ -1,0 +1,23 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const s={};vm.createContext(s);for(const f of ["coast.js","wreck-salvage.js"])vm.runInContext(fs.readFileSync(__dirname+"/"+f,"utf8"),s);
+const m=s.WildWreckSalvage,c=s.WildCoast,[west,east]=m.SITES;
+const p={hp:100,type:"cat",r:16},log=[],reward=[];
+const set=(x,y)=>Object.assign(p,{x,y});
+const tick=(t,more={})=>m.tick(p,t,{onNotice:(msg,k)=>log.push(k),onReward:e=>reward.push(e.key),...more});
+for(const year of [0,40,100]){c.setYear(year);for(const site of m.SITES){assert.ok(c.depth(site.x+site.offset,site.y)>.18);assert.ok(!c.blocked(site.x+site.offset,site.y,16));}}
+c.setYear(0);
+m.restore(null);assert.equal(m.snapshot().length,0);
+set(west.x+west.offset,west.y);tick(1,{lineBlocked:()=>true});assert.equal(m.burden(p),1);
+p.flying=true;tick(2);assert.equal(m.burden(p),1);p.flying=false;
+tick(3);assert.equal(m.burden(p),.9);
+set(3500,7700);assert.equal(m.drop(p,4,(_msg,k)=>log.push(k)),true);tick(4.2);assert.equal(m.burden(p),1);
+tick(5.4);assert.equal(m.burden(p),.9);set(6100,6600);assert.equal(c.area(p.x,p.y),"port");tick(6);assert.deepEqual(reward,[]);
+set(3500,c.shore(3500)-24);tick(7);assert.deepEqual(reward,["westWreck"]);tick(8);assert.equal(reward.length,1);
+assert.deepEqual(JSON.parse(JSON.stringify(m.snapshot())),["westWreck"]);
+m.restore(["westWreck","corrupt","westWreck"]);set(west.x+west.offset,west.y);tick(16);assert.equal(m.burden(p),1);
+p.type="dog";set(east.x+east.offset,east.y);tick(18);assert.equal(m.burden(p),.9);p.hp=0;tick(19);assert.equal(m.burden(p),1);p.hp=100;tick(20);assert.equal(m.burden(p),.9);
+set(9600,c.shore(9600)-18);tick(24);assert.deepEqual(reward,["westWreck","eastWreck"]);
+const game=fs.readFileSync(__dirname+"/game.js","utf8"),index=fs.readFileSync(__dirname+"/index.html","utf8");
+for(const pat of ["wreckSalvage:window.WildWreckSalvage?.snapshot()","restore(snapshot.wreckSalvage)","?.burden(P)","?.render(ctx,P","?.drop(P,elapsed","?.tick(P,elapsed"])assert.ok(game.includes(pat),pat);
+assert.ok(index.indexOf("./wreck-salvage.js?rev=")<index.indexOf("./game.js?rev="));
+console.log("PASS two wrecks, real coastal geometry, drop/cooldown, beach-only reward, old-save validation, dependency order");

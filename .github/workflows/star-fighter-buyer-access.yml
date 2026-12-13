@@ -1,0 +1,23 @@
+name: STAR FIGHTER buyer access QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'games/star-fighter/mobile-sale/**'
+      - '.github/workflows/star-fighter-buyer-access.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: games/star-fighter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check mobile-sale/server.cjs
+      - run: node --test mobile-sale/qa.cjs

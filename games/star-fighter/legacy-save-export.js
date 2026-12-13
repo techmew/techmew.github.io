@@ -1,0 +1,6 @@
+'use strict';
+const KEYS=Object.freeze(["star_fighter_checkpoint_v1","star_fighter_medals_v1","star_fighter_trophies_v1","star_fighter_best","star_fighter_sound","star_fighter_mix","star_fighter_difficulty","star_fighter_locale_v1","star_fighter_rush_records_v1","star_fighter_attack_records_v1","star_fighter_boss_mode_checkpoint_v1"]);
+function snapshot(store){return {format:'star-fighter-save',version:3,data:Object.fromEntries(KEYS.map(k=>[k,store.getItem(k)]))}}
+function bind(){const status=document.getElementById('status');document.getElementById('backup').addEventListener('click',()=>{try{const s=snapshot(localStorage);if(Object.values(s.data).every(v=>v===null)){status.textContent='このブラウザには旧版セーブがありません。 / No legacy save found.';return}const url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='STAR-FIGHTER-save.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='保存ファイルを出力しました。 / Save export requested.'}catch(e){status.textContent='保存に失敗しました。元のブラウザで開いてください。 / Open in your original browser.'}})}
+if(typeof document!=='undefined')bind();
+if(typeof module!=='undefined')module.exports={KEYS,snapshot};

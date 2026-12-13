@@ -1,0 +1,2 @@
+# STAR FIGHTER LITE — migration candidate
+Frozen from public source 3bf25b19e1172c3c3a1136593c7305a924245112. Two-stage cap; 30 trophies; no boss mode, score attack or debug entry; separate browser storage. Existing historic full public code cannot be recalled; not DRM. Do not publish this branch until the separate private full service passes production verification. Run node qa_lite.cjs. Physical QA pending.

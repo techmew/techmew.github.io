@@ -1,0 +1,1657 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081b2c">
+<title>CLOSET CATCH — アクション釣り×10,000着コーデ</title>
+<style>
+:root{--navy:#0a2133;--deep:#102c41;--ink:#14364c;--cream:#f4f7ee;--sea:#2babc1;--mint:#baf1d8;--coral:#ff7a66;--gold:#ffc76c;--line:#deebe9;--shadow:0 18px 60px #0b293522}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;background:radial-gradient(circle at 85% -15%,#c9e6df 0,transparent 42%),#eff4ed;min-height:100vh}button{font:inherit;cursor:pointer;border:0}button:focus-visible,[tabindex]:focus-visible{outline:3px solid #e79554;outline-offset:3px}button:disabled{cursor:default;opacity:.5}
+.app{max-width:1510px;margin:0 auto;padding:22px 24px 70px}
+header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px;flex-wrap:wrap}.logo{display:flex;align-items:center;gap:14px}.logo-badge{width:53px;height:53px;display:grid;place-items:center;background:var(--navy);color:#a9eddd;border-radius:19px;font-size:26px;box-shadow:0 8px 0 #185a69;transform:rotate(-7deg)}h1{font-family:Impact,"Arial Black",system-ui,sans-serif;letter-spacing:.045em;font-size:clamp(27px,3.1vw,43px);line-height:1;margin:0;color:#0e3449}.logo p{margin:6px 0 0;font-size:12px;letter-spacing:.13em;font-weight:800;color:#6f8a90}.status{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#fffdfa;border:1px solid #d4e5e0;border-radius:20px;padding:11px 17px;min-width:114px;box-shadow:0 6px 22px #213e4610}.stat small{display:block;color:#6e8e98;font-weight:800;font-size:10px;letter-spacing:.07em}.stat b{display:block;color:#153649;font-size:19px;font-variant-numeric:tabular-nums}.stat b em{font-size:11px;font-style:normal;color:#7199a0}
+main{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(320px,.94fr);gap:18px;align-items:stretch}.panel{min-width:0;border:1px solid #d5e5df;border-radius:27px;background:#fff;box-shadow:var(--shadow);overflow:hidden;position:relative}.panel-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:18px 22px 13px}.section-label{font-weight:950;letter-spacing:.10em;font-size:12px;color:#208598}.section-label strong{font-size:20px;letter-spacing:.015em;color:#153c50;display:block;margin-top:1px}.mini-tag{border-radius:30px;background:#eff7f4;padding:8px 12px;color:#397b80;font-weight:900;font-size:11px;white-space:nowrap}.ocean-wrap{position:relative;margin:0 13px;border-radius:19px;overflow:hidden;background:#6fc4ce;touch-action:none;cursor:crosshair}.ocean-wrap canvas{display:block;width:100%;height:clamp(390px,33vw,500px)}.ocean-glass{pointer-events:none;position:absolute;left:15px;top:15px;background:#073246b8;color:white;border:1px solid #ffffff40;border-radius:13px;padding:11px 14px;backdrop-filter:blur(7px);font-size:11px;font-weight:900;line-height:1.75}.ocean-glass span{color:#b2eedb}.hint{pointer-events:none;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:90%;background:#fffcebdc;color:#244d5a;border:1px solid #ffffffc9;padding:10px 16px;border-radius:30px;font-weight:900;font-size:12px;text-align:center;box-shadow:0 10px 30px #10344533}.ocean-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 20px;flex-wrap:wrap}.sea-note{font-size:12px;color:#64858e;font-weight:750}.sea-note b{color:#1c5264}.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.primary{background:var(--navy);color:white;border-radius:15px;padding:13px 22px;box-shadow:0 5px 0 #315d65;font-size:14px;font-weight:950;transition:transform .15s}.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #315d65}.icon-btn,.secondary{font-size:12px;border-radius:14px;padding:12px 14px;background:#e8f5f0;color:#2e6d73;font-weight:900}.secondary{background:#fff5e7;color:#815c3d}.icon-btn.active{background:#174152;color:white}
+.model-panel{background:linear-gradient(150deg,#f3f8ee,#e1f3ec 62%,#ffeedf)}.model-panel .panel-head{padding-bottom:6px}.model-frame{margin:0 19px 4px;position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 39%,#fffcef 0,#d9efe8 68%,#c3e1da 100%)}.model-frame canvas{width:100%;height:auto;aspect-ratio:440/510;display:block}.score-chip{position:absolute;left:12px;bottom:12px;background:#fffdf4ed;border:1px solid #fff;border-radius:14px;padding:9px 12px;box-shadow:0 7px 20px #1a584122}.score-chip small{color:#7b938b;font-weight:800;font-size:10px;display:block}.score-chip b{font-size:20px;letter-spacing:.06em}.rank{font-size:18px;margin-left:8px;color:#b46c48}.model-bottom{padding:14px 20px 20px}.equip-status{font-size:12px;color:#466c73;font-weight:850;min-height:24px}.model-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.model-actions button{flex:1;min-width:80px}.wardrobe{margin-top:18px;padding-bottom:16px}.wardrobe .panel-head{align-items:start;padding:22px 23px 13px}.tabs{display:flex;gap:7px;overflow:auto;padding:0 22px 14px;scrollbar-width:thin}.tab{flex:none;background:#f1f6f3;border:1px solid #e4edec;border-radius:18px;color:#5a7781;padding:9px 12px;font-weight:950;font-size:12px}.tab.active{background:#10394b;color:white;border-color:#10394b}.closet-meta{padding:0 23px 14px;color:#69888b;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.closet-meta .small{font-size:11px}.filters{display:flex;align-items:center;gap:9px}.filters select{font:inherit;color:#315569;font-size:12px;font-weight:800;background:#f7fbf8;border:1px solid #d9e9e7;border-radius:10px;padding:7px 10px}.inventory{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:11px;padding:0 22px}.garment-card{position:relative;background:#f8fbf9;border:2px solid #e5efec;border-radius:18px;padding:9px 7px 11px;min-width:0;transition:transform .15s,border-color .15s;cursor:pointer;text-align:center}.garment-card:hover{transform:translateY(-3px);border-color:#98cecb}.garment-card.equipped{border-color:#ed976b;background:#fff8ed}.garment-card canvas{display:block;width:100%;aspect-ratio:1/1;border-radius:12px}.garment-card b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:30px;line-height:1.4;font-size:11px;margin-top:4px;color:#234456;overflow-wrap:anywhere}.garment-card small{font-weight:900;font-size:9px;letter-spacing:.05em}.rarity-N{color:#719196}.rarity-R{color:#258bc6}.rarity-SR{color:#9b55c6}.rarity-SSR{color:#ce7d28}.tag-equip{position:absolute;top:6px;right:6px;background:#f09b68;color:#fff;border-radius:8px;font-size:9px;font-weight:950;padding:3px 6px}.tag-multi{position:absolute;top:6px;left:6px;background:#fff;color:#557782;border-radius:8px;font-size:10px;font-weight:900;padding:3px 6px}.empty{text-align:center;padding:42px 14px 55px;color:#739398;font-size:13px;font-weight:900}.empty .empty-icon{font-size:45px;display:block;margin-bottom:10px}.more{display:block;margin:16px auto 0;padding:11px 28px;border:1px solid #bcdad7;background:white;color:#2d737b;font-size:12px;font-weight:950;border-radius:30px}.more[hidden]{display:none}.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.bottom-box{background:#fff;border:1px solid #d7e6e1;border-radius:21px;box-shadow:0 8px 22px #193b4310;padding:18px 23px}.bottom-box h3{margin:0 0 13px;font-size:15px;color:#153b4e}.progress-label{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#588088}.progress{background:#e5f1ed;height:11px;border-radius:50px;overflow:hidden;margin:9px 0}.progress>span{height:100%;display:block;background:linear-gradient(90deg,#31bfac,#81dcaa);width:0;border-radius:50px;transition:width .5s}.bottom-box p{font-size:12px;color:#65848a;line-height:1.7;margin:9px 0 0}.upgrade{display:flex;justify-content:space-between;gap:12px;align-items:center}.upgrade b{font-size:12px}.upgrade small{font-size:11px;color:#679095}.upgrade button{padding:11px 17px;border-radius:12px;background:#153b4e;color:white;font-weight:950;font-size:12px}.footer-note{text-align:center;color:#789195;font-size:11px;font-weight:750;margin-top:20px}
+.toast{position:fixed;z-index:20;right:22px;bottom:22px;width:min(400px,calc(100vw - 32px));display:flex;align-items:center;gap:12px;border-radius:22px;padding:14px;background:#fffef9;border:1px solid #e6d7bb;box-shadow:0 22px 90px #1538476e;animation:toastin .34s both}.toast.hidden{display:none}.toast canvas{width:78px;height:78px;background:#e9f3ed;border-radius:14px;flex:none}.toast .info{flex:1;min-width:0}.toast .info b{font-size:15px;display:block;line-height:1.4}.toast .info small{font-size:11px;font-weight:900}.toast .info p{font-size:11px;color:#668187;margin:4px 0 8px}.toast button{font-size:11px;background:#173b4e;color:white;border-radius:11px;padding:9px 12px;font-weight:900}.toast .close{background:#e9f0ed;color:#527478;padding:8px 10px}.event-msg{z-index:9;pointer-events:none;position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);padding:15px 24px;white-space:nowrap;max-width:95%;text-align:center;color:#fff;background:#112f46dc;border:2px solid #d9fcff70;border-radius:17px;box-shadow:0 14px 50px #09294777;font-weight:950;font-size:clamp(17px,2.5vw,27px);opacity:0;transition:opacity .2s}.event-msg.show{opacity:1}.quests{margin:0 20px 20px;padding-top:15px;border-top:1px solid #e0ece8;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.quest{background:#f4faf7;border:1px solid #e4efeb;border-radius:14px;padding:11px 11px 9px;display:flex;flex-direction:column;gap:4px;min-height:95px}.quest-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.quest b{font-size:11px}.quest small{font-size:10px;color:#6a9295;font-weight:750}.quest button{background:#d8efea;color:#306f72;border-radius:10px;padding:6px 9px;font-size:10px;font-weight:900}.quest button.claimable{background:#f9b763;color:#563e2b}.model-slot{display:flex;gap:7px;margin-top:9px}.model-slot button{flex:1;font-size:11px;font-weight:900;background:#ffffffa8;color:#49747c;border-radius:11px;border:1px solid #c9e0d9;padding:9px 5px}
+@keyframes toastin{from{opacity:0;transform:translateY(25px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:1050px){main{grid-template-columns:1fr}.model-panel{display:grid;grid-template-columns:1fr 1fr;gap:0}.model-panel>.panel-head{grid-column:1/-1}.model-frame{max-width:460px;align-self:start}.model-bottom{align-self:center;padding:20px}.model-slot{flex-direction:column}.bottom-row{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.app{padding:13px 10px 45px}header{align-items:center;margin-bottom:12px}.logo{gap:9px}.logo-badge{height:39px;width:39px;border-radius:13px;font-size:20px;box-shadow:0 4px 0 #185a69}.logo h1{font-size:28px}.logo p{font-size:10px;margin:3px 0 0}.status{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.stat{padding:8px 10px;min-width:0;border-radius:14px}.stat b{font-size:16px}.stat small{font-size:9px}.panel{border-radius:21px}.panel-head{padding:15px 14px 10px}.section-label strong{font-size:18px}.ocean-wrap{margin:0 8px;border-radius:15px}.ocean-glass{font-size:9px;padding:7px 9px;left:8px;top:8px}.ocean-wrap canvas{height:auto;aspect-ratio:1000/650}.hint{font-size:10px;bottom:8px;padding:7px 10px}.ocean-bottom{padding:12px;gap:9px}.quests{margin:0 12px 14px;gap:5px}.quest{padding:9px 7px;min-height:88px}.quest b{font-size:9px}.quest small{font-size:9px}.quest button{padding:6px 5px;font-size:9px}.sea-note{font-size:10px}.primary{padding:11px 18px}.model-panel{display:block}.model-frame{max-width:440px;margin:0 auto;max-height:400px}.model-frame canvas{max-height:400px;object-fit:contain}.model-bottom{padding:12px 15px 17px}.model-slot{flex-direction:row}.wardrobe .panel-head{padding:17px 15px 10px}.tabs{padding:0 12px 12px}.closet-meta{padding:0 13px 12px}.inventory{padding:0 11px;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}.garment-card{padding:6px 5px 9px;border-radius:13px}.garment-card b{font-size:10px}.bottom-row{grid-template-columns:1fr;gap:10px;margin-top:10px}.bottom-box{padding:16px}.toast{right:9px;bottom:9px;width:calc(100vw - 18px)}}
+
+/* Fishing Battle update */
+.ocean-wrap{touch-action:none}
+.fight-hud{position:absolute;z-index:6;left:50%;bottom:48px;transform:translateX(-50%);width:min(510px,calc(100% - 22px));background:linear-gradient(145deg,#082b41ee,#114b65f5);border:1px solid #ffffff58;box-shadow:0 15px 38px #001d3470;border-radius:18px;color:#fff;padding:13px 18px 12px;pointer-events:none;display:none;backdrop-filter:blur(13px)}
+.fight-hud.show{display:block}
+.fight-head{display:flex;justify-content:space-between;gap:7px;align-items:center;font-size:12px;font-weight:900;margin-bottom:9px}
+.fight-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fight-head b span{font-size:10px;color:#b8eadc;margin-left:4px}
+.fight-head strong{color:#ffe69a;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fight-row{display:flex;gap:11px;align-items:center;margin:7px 0}
+.fight-row>span{min-width:66px;font-size:11px;font-weight:950;color:#d6ede9}
+.fight-track{border:1px solid #ffffff3d;background:#102e43;height:14px;border-radius:99px;flex:1;overflow:hidden}
+.fight-track i{display:block;height:100%;border-radius:99px;transition:width .075s linear}
+.fight-row output{flex:0 0 48px;min-width:48px;text-align:right;color:#fff;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+.tension-track{position:relative;background:linear-gradient(90deg,#102e43 0 30%,#225a61 30% 68%,#102e43 68% 100%)}
+.tension-track::after{content:"";position:absolute;inset:0 auto 0 30%;width:38%;border-left:2px dashed #d5f3ba;border-right:2px dashed #d5f3ba;pointer-events:none;box-sizing:border-box}
+.reel-fill{width:0;background:linear-gradient(90deg,#45e7bb,#b1ff80)}
+.tension-fill{width:0;background:linear-gradient(90deg,#5bc5e8,#ffcc81)}
+.fight-call{color:#ffeab9;font-size:11px;font-weight:950;text-align:center;margin-top:8px}
+#castBtn.reeling{background:#ffad57;box-shadow:0 5px 0 #ad643c;color:#133746}
+#castBtn{user-select:none;-webkit-user-select:none;touch-action:none}
+@media(max-width:620px){.fight-hud{bottom:37px;padding:9px 11px;border-radius:13px}.fight-head{font-size:10px}.fight-row{margin:5px 0}.fight-row>span{font-size:10px;min-width:58px}.fight-track{height:11px}.fight-call{font-size:10px}.fight-row output{flex-basis:38px;min-width:38px;font-size:11px}}
+
+#castBtn{touch-action:none;user-select:none;-webkit-user-select:none}
+/* Broadway five-look runway */
+.round-dock{margin:0 18px 17px;padding:10px 13px;border-radius:14px;background:#153448;color:white;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.round-dock b{font-size:12px}.round-dock span{font-size:11px;color:#eac4a8}.round-pips{display:flex;gap:5px;flex:1;justify-content:center}.round-pips i{width:23px;height:13px;background:#496474;border:1px solid #ffffff35;border-radius:50px}.round-pips i.on{background:#ffc77e;box-shadow:0 0 12px #ffd5969c}
+.round-dock button{background:#ffd49b;color:#422c29;border-radius:9px;font-size:11px;font-weight:900;padding:9px}.round-dock button:disabled{background:#687f87;color:white}
+.show-record{padding:12px 20px 16px;font-size:12px;font-weight:900;color:#285e66}.show-record b{color:#aa4f71}
+.show-overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#070d20e8;padding:12px;backdrop-filter:blur(8px)}.show-overlay.hidden{display:none}
+.show-shell{width:min(1030px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:17px;background:linear-gradient(145deg,#31213e,#111b32);color:#fff;border:1px solid #a479a6;border-radius:22px;box-shadow:0 18px 90px #000a}
+.show-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.show-head h2{font-family:Impact,system-ui,sans-serif;letter-spacing:.07em;font-size:clamp(24px,4vw,35px);margin:0}.show-head span{font-weight:900;color:#f9cba3;font-size:12px;text-align:right}
+#showCanvas{display:block;width:100%;aspect-ratio:900/510;background:#1f1836;border-radius:14px;border:1px solid #765b7b;margin-top:12px}
+.show-help{font-size:12px;color:#f7cee2;font-weight:800;margin:12px 0;line-height:1.5}
+.show-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.show-slot-wrap{min-width:0;display:flex;flex-direction:column;gap:5px}.show-slot-wrap .show-slot{width:100%;flex:1}.show-special-btn{background:#2b5065;color:#fff;border:1px solid #9bb5c6;border-radius:8px;padding:7px 2px;font-size:10px;font-weight:900;min-height:36px}.show-special-btn[aria-pressed="true"]{background:#e49e55;color:#302c36}.show-special-btn:disabled{opacity:.45}
+@media(max-width:620px){.show-slots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:9px;padding-bottom:10px;overscroll-behavior-inline:contain}.show-slot-wrap{flex:0 0 136px;scroll-snap-align:start}.show-slot small{font-size:10px;min-height:46px}.show-special-btn{font-size:11px;min-height:45px}}
+.show-slot{color:white;display:flex;flex-direction:column;align-items:center;min-width:0;gap:4px;padding:7px 5px;border:2px solid #ffffff28;background:#ffffff13;border-radius:12px}.show-slot.selected{border-color:#ffc783;background:#ffffff2c}.show-slot:disabled{opacity:.8}
+.show-slot strong{color:#ffd2a7;font-size:11px}.show-slot canvas{display:block;width:min(100%,90px);height:auto;aspect-ratio:1;border-radius:8px}.show-slot small{font-size:10px;line-height:1.4;overflow-wrap:anywhere;min-height:28px}
+.show-actions{display:flex;gap:9px;margin-top:12px;align-items:center}.show-actions button{border-radius:11px;background:#ffdaad;color:#493045;font-size:12px;font-weight:950;padding:12px 17px}.show-actions .main{background:linear-gradient(110deg,#ff8c89,#ffd595);flex:1}
+.show-judges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:12px}.show-judges[hidden],.show-result[hidden]{display:none}
+.show-judge{border:1px solid #ffffff2b;background:#ffffff16;border-radius:12px;text-align:center;padding:11px 5px}.show-judge b{display:block;color:#f9c79c;font-size:12px}.show-judge strong{font-size:17px;white-space:nowrap}.show-judge span{font-size:10px;display:block}
+.show-result{font-size:14px;font-weight:950;line-height:1.7;margin:12px 0;color:#ffe3a4}
+.show-pose-hud{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#493658;color:#ffe6b0;border-radius:11px;margin-top:8px;padding:9px 12px;font-size:11px;font-weight:900}
+.show-pose-hud[hidden],#showPose[hidden]{display:none}
+.show-actions #showPose{background:linear-gradient(115deg,#ffecae,#ffb28c);min-width:100px}
+.show-overlay.pose-active #showCanvas{cursor:pointer;touch-action:manipulation}
+@media(max-width:620px){.show-pose-hud{font-size:10px;padding:7px}.show-actions #showPose{min-width:75px}}
+@media(max-width:620px){.round-dock{margin:0 8px 13px;gap:5px;padding:9px}.round-pips i{width:13px;height:11px}.round-dock b,.round-dock button{font-size:10px}.show-overlay{padding:0}.show-shell{min-height:100dvh;max-height:100dvh;border-radius:0;padding:10px}.show-slots{gap:8px}.show-slot{padding:8px 6px;gap:4px}.show-slot strong{font-size:12px}.show-slot small{font-size:11px;min-height:40px}.show-help{font-size:12px}.show-actions button{padding:12px 10px;font-size:13px;min-height:48px}.show-judge{padding:8px 3px}.show-judge b{font-size:10px}.show-judge strong{font-size:16px}}
+.fight-hud.surge-warning{border-color:#ffd88e;box-shadow:0 0 0 2px #ffc66c55,0 15px 38px #001d3470}
+.fight-hud.tension-danger{border-color:#ff7087;box-shadow:0 0 0 2px #ff70874a,0 15px 38px #001d3470}
+.fight-head .surge-badge{display:none;font-size:10px;font-weight:950;letter-spacing:.03em;padding:3px 6px;border-radius:6px;background:#ffca80;color:#3d2434}
+.fight-hud.surge-warning .surge-badge,.fight-hud.tension-danger .surge-badge{display:inline-block}
+.fight-hud.tension-danger .surge-badge{background:#ff7286;color:white}
+@media(prefers-reduced-motion:no-preference){.fight-hud.tension-danger .surge-badge{animation:dangerPulse .65s ease-in-out infinite alternate}@keyframes dangerPulse{from{opacity:.55}to{opacity:1}}}
+.fight-track.tension-track{position:relative}.fight-track.tension-track::after{content:"";position:absolute;left:30%;width:38%;top:0;bottom:0;border-left:2px dashed #eaffc9b8;border-right:2px dashed #eaffc9b8;pointer-events:none}
+.show-slot small{min-height:40px}.show-slot small em{display:block;color:#ffcb8b;font-style:normal;font-weight:900;font-size:9px;margin-top:3px}
+@media(max-width:620px){.show-slot small{min-height:52px}.show-slot small em{font-size:8px}}
+
+/* V7: pose input stays visible over the runway, including narrow phones */
+.show-stage-wrap{position:relative}
+.show-stage-wrap #showCanvas{margin-top:12px}
+.show-stage-wrap .show-pose-hud{position:absolute;left:12px;bottom:12px;z-index:2;margin:0;width:min(330px,calc(100% - 135px));min-height:42px;background:#201b37e8;border:1px solid #ffd89d7c;box-shadow:0 5px 22px #0807187d}
+.show-stage-wrap .show-pose-float{position:absolute;right:15px;bottom:14px;z-index:3;min-width:108px;min-height:76px;border:2px solid #fff3c4;background:linear-gradient(125deg,#ffe8a0,#ff9682);color:#34243e;border-radius:19px;box-shadow:0 6px 0 #9b5e67,0 0 28px #ffd1a26b;font-size:17px;font-weight:950;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.show-stage-wrap .show-pose-float:active{transform:translateY(3px);box-shadow:0 3px 0 #9b5e67}
+.show-stage-wrap .show-pose-float[hidden],#showPhoto[hidden]{display:none}
+.show-stage-wrap .show-pose-float.ready{background:linear-gradient(120deg,#fff7ba,#a8ffcc);box-shadow:0 6px 0 #41846f,0 0 35px #fff2a8a8}
+.show-actions #showPhoto{background:#d8f3ee;color:#284c5d}
+@media(max-width:620px){.show-stage-wrap .show-pose-hud{left:5px;bottom:5px;width:calc(100% - 102px);min-height:38px;padding:5px 7px;font-size:9px;gap:3px}.show-stage-wrap .show-pose-float{right:5px;bottom:5px;min-width:90px;min-height:56px;font-size:13px;border-radius:12px}.show-stage-wrap .show-pose-float.ready{box-shadow:0 4px 0 #41846f,0 0 18px #fff2a8a8}}
+
+.show-analysis[hidden]{display:none}
+.show-analysis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.show-analysis-team{border:1px solid #ffffff30;background:#0d1a31a8;border-radius:12px;padding:11px 12px;min-width:0}
+.show-analysis-team strong{display:block;color:#ffcf9d;font-size:12px;margin-bottom:6px}
+.show-analysis-team ol{margin:0;padding-left:18px;font-size:10px;line-height:1.8;color:#f3e6f1;overflow-wrap:anywhere}
+.show-analysis-team p{font-size:10px}
+.show-analysis-detail{grid-column:1/-1;background:#ffffff13;border-radius:10px;padding:9px 12px;margin:0;font-size:11px;color:#ffe3bd;line-height:1.6}
+@media(max-width:620px){.show-analysis{gap:5px}.show-analysis-team{padding:8px 5px}.show-analysis-team strong{font-size:10px}.show-analysis-team ol{font-size:9px;padding-left:15px}}
+
+.avatar-lab{background:linear-gradient(135deg,#fdf1e8,#e7f4f2);margin-top:18px;padding-bottom:17px}
+.avatar-lab .panel-head{padding-bottom:6px}.avatar-controls{padding:8px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.avatar-controls label{font-size:11px;font-weight:950;color:#456775;display:flex;align-items:center;gap:5px}.avatar-controls select{font:inherit;font-size:11px;color:#244455;background:#fff;border:1px solid #cfdcdb;padding:8px 5px;border-radius:9px;max-width:150px}.avatar-controls button{background:#184355;border-radius:10px;color:white;font-size:11px;font-weight:900;padding:9px 12px}
+.avatar-preview{display:flex;align-items:center;gap:13px;margin:7px 20px 4px;padding:11px;border-radius:15px;border:1px solid #d8e5e1;background:#ffffffb5}
+.avatar-preview canvas{width:110px;height:110px;background:radial-gradient(#fff,#e0e9eb);border-radius:13px;flex:none}
+.avatar-preview p{font-size:12px;font-weight:900;color:#30586b;line-height:1.6}.avatar-preview p small{font-size:10px;color:#6e8891;font-weight:800}
+.avatar-lab hr{border:0;border-top:1px solid #d0dfdf;margin:12px 20px}
+.avatar-lab h3{font-size:14px;color:#204b5e;padding:3px 20px;margin:0}
+@media(max-width:620px){.avatar-lab .panel-head{padding:14px 12px 7px}.avatar-controls{padding:7px 11px;gap:8px}.avatar-controls select{max-width:115px;font-size:10px}.avatar-preview{margin:6px 11px;padding:8px}.avatar-preview canvas{width:88px;height:88px}.avatar-preview p{font-size:11px}.avatar-lab h3{padding:3px 11px}}
+
+@media(max-width:750px){.show-judges{grid-template-columns:repeat(3,minmax(0,1fr))}.show-judge{padding:10px 4px}.show-judge strong{font-size:15px}}
+@media(max-width:420px){.show-judges{grid-template-columns:repeat(2,minmax(0,1fr))}.show-judge b{font-size:11px}}
+
+.free-lab{margin-top:18px;background:linear-gradient(140deg,#effaf7,#f7e9f7);padding-bottom:16px}
+.free-intro,.free-note{font-size:12px;line-height:1.7;color:#345666;margin:8px 20px 14px}
+.free-layout{display:grid;grid-template-columns:minmax(190px,380px) 1fr;gap:14px;margin:0 20px}
+.free-preview{position:relative;align-self:start;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px #24496016}
+.free-preview canvas{display:block;width:100%;height:auto}
+.free-status{position:absolute;bottom:10px;left:10px;background:#1d405cd9;color:#fff;border-radius:12px;padding:8px 11px;font-weight:900;font-size:12px}
+.free-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start}
+.free-slots button{min-width:0;min-height:48px;text-align:left;border:1px solid #c7d8d8;background:#fff;border-radius:10px;padding:10px;cursor:pointer;color:#23485b}
+.free-slots button.active{background:#fff3ca;border-color:#e3a74f;box-shadow:0 0 0 2px #f6c86b}
+.free-slots button b{display:block;font-size:13px}.free-slots button small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;margin-top:3px;color:#5b7381}
+.free-controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 20px}
+.free-controls button,.free-picker>button{background:#235a73;color:#fff;border:0;border-radius:9px;padding:10px 13px;font-weight:900;cursor:pointer}
+.free-picker{margin:0 20px;border-radius:13px;background:#fff9;padding:13px}
+.free-picker>b{color:#275166;font-size:13px}
+.free-filters{display:flex;gap:7px;margin:9px 0}.free-filters input{flex:1;min-width:0}.free-filters input,.free-filters select{border:1px solid #c3d7d7;border-radius:8px;padding:9px;background:white;color:#2a5261}
+.free-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:6px;max-height:270px;overflow:auto}
+.free-choices button{border:1px solid #d7e2e0;background:#fff;border-radius:8px;padding:7px 8px;text-align:left;cursor:pointer;font-size:11px;color:#345268;overflow-wrap:anywhere}
+.free-choices button.chosen{border-color:#dfae58;background:#fff0c9}
+.free-choices button small{display:block;color:#69818c;font-size:9px;margin-top:3px}
+.free-note{margin-bottom:0}.duel-panel{margin:12px 20px;padding:13px;border:1px solid #b5d6d4;border-radius:14px;background:#eff9f7}.duel-panel b{display:block;font-size:14px;color:#235669}.duel-panel small{display:block;font-size:11px;color:#526e78;line-height:1.6;margin-top:6px}.duel-panel button{margin:8px 0;background:#3a6784;color:#fff;border:0;border-radius:8px;padding:10px;font-weight:900}.duel-panel p{font-size:12px;font-weight:850;color:#2c5966}.duel-panel #duelOpponent{display:flex;align-items:center;gap:12px}.duel-panel #duelOpponent[hidden]{display:none}.duel-panel canvas{width:115px;height:auto;border-radius:10px;border:1px solid #9bc2ba;background:#fff}@media(max-width:620px){.duel-panel{margin:10px 11px}}
+@media(max-width:620px){.free-layout{grid-template-columns:1fr;margin:0 11px}.free-preview{width:min(100%,320px);margin:auto}.free-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.free-intro,.free-note{margin:9px 11px}.free-controls,.free-picker{margin-left:11px;margin-right:11px}.free-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Mobile-first runway results */
+.show-result{padding:14px 12px;margin:12px 0;background:#f8e8d8;color:#30233f;border-radius:16px;text-align:center}
+.show-result h3{font-size:21px;margin:0 0 9px;color:#482947}
+.result-scoreline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.result-scoreline>div{background:white;border-radius:12px;padding:10px 5px;min-width:0}
+.result-scoreline small{display:block;color:#60556c;font-size:12px}
+.result-scoreline strong{display:block;font-size:clamp(19px,4.8vw,28px);font-variant-numeric:tabular-nums;color:#2c3349;white-space:nowrap}
+.result-scoreline>span{font-size:13px;color:#73536c}
+.show-result p{font-size:14px;margin:9px 0 0}
+.show-judges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.show-judge{padding:12px;text-align:left;background:#ffffff12;border:1px solid #ffffff36;border-radius:13px;min-width:0}
+.show-judge b{font-size:13px;color:#ffe0b7}
+.judge-score-row{display:flex;align-items:baseline;justify-content:space-between;gap:5px;margin:7px 0}
+.show-judge .judge-score-row strong{font-size:clamp(15px,2.8vw,20px);color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.show-judge .judge-score-row span{font-size:12px;color:#fff1d5;white-space:nowrap}
+.judge-bar{height:6px;border-radius:6px;background:#ffffff30;overflow:hidden}
+.judge-bar i{display:block;height:100%;background:#ffd39b;border-radius:6px}
+.show-details{margin-top:13px;border:1px solid #ffffff40;border-radius:12px;background:#ffffff0b}
+.show-details[hidden]{display:none}
+.show-details summary{cursor:pointer;padding:14px;font-weight:850;color:#ffe0b7;font-size:13px}
+.show-details .show-analysis{padding:0 10px 12px;margin-top:0}
+.show-judge:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:620px){.show-judges{grid-template-columns:repeat(2,minmax(0,1fr))}.show-judge{padding:10px 8px}.show-judge b{font-size:12px}.show-judge .judge-score-row strong{font-size:15px}.show-judge .judge-score-row span{font-size:10px}.show-result{margin:10px 0}.show-help{line-height:1.5}}
+.free-extra-toggle{grid-column:1/-1;padding:12px 14px;border-radius:12px;background:#eaf3ef;color:#315b65;font-weight:900;min-height:44px;border:1px solid #c8dfdb}.free-all-items{padding:9px 12px;margin-left:9px;border-radius:11px;background:#e9f5ef;color:#285b68;font-size:12px;font-weight:850;min-height:40px}.free-all-items[aria-pressed="true"]{background:#16465a;color:#fff}@media(max-width:620px){.free-extra-toggle,.free-all-items{font-size:12px;min-height:44px}}/* Phone runway camera: enlarge both model and clothing with the same canvas transform. */
+@media(max-width:620px){
+ /* Keep the full runway and both models visible on narrow screens. */
+ .show-stage-wrap{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px;overflow:visible;border-radius:14px}
+ .show-stage-wrap #showCanvas{width:100%;max-width:100%;height:auto;margin:8px 0 0;flex:0 0 100%}
+ /* Put the pose controls below the picture instead of covering the judges. */
+ .show-stage-wrap .show-pose-hud{position:static;left:auto;bottom:auto;width:calc(100% - 122px);min-width:0;min-height:60px;margin:0;padding:8px 10px;font-size:11px;gap:6px;flex:1 1 155px}
+ .show-stage-wrap .show-pose-float{position:static;right:auto;bottom:auto;min-width:115px;min-height:60px;margin:0;flex:0 0 115px;font-size:15px;border-radius:13px}
+ .show-stage-wrap .show-pose-hud[hidden],.show-stage-wrap .show-pose-float[hidden]{display:none}
+ @media(max-width:350px){.show-stage-wrap .show-pose-hud{font-size:10px;padding:7px}.show-stage-wrap .show-pose-float{min-width:100px;flex-basis:100px}}
+ .show-head h2{font-size:23px}
+ .show-head span{font-size:11px}
+ .show-judge .judge-score-row{flex-wrap:wrap;gap:2px}
+ .show-judge .judge-score-row span{font-size:11px}
+}
+/* Visual outfit picker: preview each owned item before choosing it. */
+.free-choices button{display:flex;align-items:center;gap:8px;min-height:70px;padding:7px;text-align:left}
+.free-choice-thumb{display:block;flex:0 0 54px;width:54px;height:54px;border-radius:8px;background:#eaf4f0}
+.free-choice-label{display:block;min-width:0;flex:1;line-height:1.35}
+.free-choice-label b{display:block;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.free-choices button.chosen{box-shadow:inset 0 0 0 2px #e6b24c}
+@media(max-width:390px){.free-choices{grid-template-columns:1fr}.free-choices button{min-height:68px}.free-choice-thumb{flex-basis:56px;width:56px;height:56px}}
+
+/* Compare both contestants without opening the detailed breakdown. */
+.judge-bars{display:grid;gap:5px;margin-top:8px}
+.judge-bars .judge-bar{height:7px;background:#ffffff27}
+.judge-bars .judge-bar.cpu i{background:#88d6e7}
+.show-judge .judge-diff{display:block;margin-top:7px;color:#fff1d5;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums}
+@media(max-width:420px){.show-judge .judge-score-row{align-items:flex-start;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;text-align:left}.show-judge .judge-score-row strong{font-size:15px}.show-judge .judge-score-row span{font-size:11px}.show-judges>.show-judge:last-child:nth-child(odd){grid-column:1/-1}.result-scoreline{gap:5px}.result-scoreline strong{font-size:clamp(16px,4.7vw,23px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo"><div class="logo-badge">♧</div><div><h1>CLOSET CATCH</h1><p>釣って、着る。5着でランウェイ対決。</p></div></div><div class="status"><div class="stat"><small>コレクション</small><b><span id="count">0</span><em> / 10,000</em></b></div><div class="stat"><small>マイコイン</small><b>◈ <span id="coins">0</span></b></div><div class="stat"><small>釣った回数</small><b><span id="casts">0</span><em> 回</em></b></div></div></header>
+<main>
+<section class="panel"><div class="panel-head"><div class="section-label">01 / FISHING AREA<strong>ファッション・オーシャン</strong></div><span id="tideBadge" class="mini-tag" aria-live="polite">☀ 晴れ · おだやかな海</span></div><div id="oceanWrap" class="ocean-wrap"><canvas id="ocean" width="1000" height="545" aria-label="海に浮かぶ服・髪型・魚をタップして釣り上げます"></canvas><div class="ocean-glass">海のようす<br><span id="comboLabel">連続キャッチ 0</span></div><div class="hint" id="hint">服・髪型・魚を釣ろう！魚は釣りを邪魔する！</div><div id="fightHud" class="fight-hud" aria-live="polite"><div class="fight-head"><b>釣りバトル <span id="fishName"></span></b><span class="surge-badge" id="surgeBadge">抵抗に注意！</span><strong id="fightClock">15.0秒</strong></div><div class="fight-row"><span>引き寄せ</span><div class="fight-track"><i id="reelFill" class="reel-fill"></i></div><output id="reelValue" aria-label="引き寄せ進捗">0%</output></div><div class="fight-row"><span>糸の張り</span><div class="fight-track tension-track" title="点線の間が引きやすい範囲"><i id="tensionFill" class="tension-fill"></i></div><output id="tensionValue" aria-label="糸の張り">0%</output></div><div id="fightCall" class="fight-call">長押しで引く ／ 離して糸を緩める</div></div><div id="eventMsg" class="event-msg"></div></div><div class="ocean-bottom"><div class="sea-note">海をタップして狙う。長押しで引く／離して緩める。<br><b>SPACE</b> キーでも操作可能</div><div class="controls"><button id="soundBtn" class="icon-btn" title="サウンドの切替">♪ OFF</button><button id="castBtn" class="primary">釣り糸を投げる ↗</button></div></div><div class="quests" id="quests"></div><div class="round-dock"><b id="roundLabel">第1ラウンド</b><div class="round-pips" id="roundPips"><i></i><i></i><i></i><i></i><i></i></div><button id="showEntry" disabled>0 / 5点</button></div></section>
+<section class="panel model-panel"><div class="panel-head"><div class="section-label">02 / STYLING STUDIO<strong>今日のコーデ</strong></div><span id="fitTitle" class="mini-tag">パンツ一丁スタート</span></div><div class="model-frame"><canvas id="model" width="440" height="510" aria-label="着せ替えキャラクター"></canvas><div class="score-chip"><small>着用アイテム</small><b id="score">0</b><span class="rank" id="rank">着</span></div></div><div class="model-bottom"><div class="equip-status" id="equipStatus">いまは海パン一丁。服を釣って着せよう。</div><div class="model-actions"><button id="randomBtn" class="icon-btn">おまかせコーデ</button><button id="undressBtn" class="secondary">パンツ一丁に戻す</button><button id="photoBtn" class="icon-btn">写真を保存</button></div><div class="model-slot"><button data-slot="0">① 保存 / 呼出</button><button data-slot="1">② 保存 / 呼出</button><button data-slot="2">③ 保存 / 呼出</button></div></div></section>
+</main>
+<div class="show-record" id="showRecord">BROADWAY SHOW　勝利 <b>0</b> ／ ベスト <b>0</b> 点 ／ 連勝 <b>0</b></div>
+
+<section class="panel avatar-lab" id="avatarLab">
+ <div class="panel-head"><div class="section-label">03 / CHARACTER DESIGN<strong>髪型を選ぶ</strong></div><span class="mini-tag">釣って収集</span></div>
+ <h3>ヘアスタイル｜釣って集める300種類</h3>
+ <div class="avatar-controls"><label>所持ヘア<select id="hairStyleSelect"></select></label><button id="hairShuffle">所持品でおまかせ</button></div>
+ <div class="avatar-preview"><canvas id="hairSample" width="160" height="160"></canvas><p id="hairLabel">300種類のヘアアレンジ<br><small>選択するとモデルとショーに反映</small></p></div>
+</section>
+<section class="panel free-lab" id="freeLab"><div class="panel-head"><div class="section-label">04 / FREE STYLING<strong>対戦コーデ・基本8部位</strong></div><span class="mini-tag">所持品だけで作成</span></div><p class="free-intro">基本8部位を選んでコーデ完成。こだわりたい人は追加パーツも使えます。</p><div class="free-layout"><div class="free-preview"><canvas id="freeCanvas" width="440" height="510" aria-label="対戦コーデのプレビュー"></canvas><div id="freeStatus" class="free-status">0 / 8部位</div></div><div id="freeSlots" class="free-slots" aria-label="対戦コーデの着用部位"></div></div><div class="free-controls"><button id="freeAuto" type="button">所持品で自動コーデ</button><button id="freeClear" type="button">すべて外す</button><button id="freePhoto" type="button">コーデ画像を保存</button></div><div class="free-picker"><b id="freePickerTitle">部位を選んでください</b><button id="freeAllItems" type="button" class="free-all-items" aria-pressed="false">ほかの種類も見る</button><div class="free-filters"><input id="freeSearch" type="search" placeholder="衣装名・魚の名前で検索" aria-label="所持アイテムを検索"><select id="freeCategory" aria-label="アイテムの種類"><option value="all">すべて</option><option value="top">トップス</option><option value="bottom">ボトムス</option><option value="dress">ワンピース</option><option value="outer">アウター</option><option value="shoes">シューズ</option><option value="hat">帽子</option><option value="acc">小物</option><option value="under">パンツ</option><option value="fish">魚</option><option value="hair">髪型</option></select></div><div id="freeChoices" class="free-choices"></div><button id="freeMore" type="button" hidden>もっと見る</button></div><div class="duel-panel" id="duelPanel">
+ <div><b>非同期コーデ対決（招待リンク式）</b><small>他の人に招待リンクを送ると、その人の画面でコーデを比較できます。ランキング・所持品認証・勝敗のサーバー保存は未実装です。</small></div>
+ <button id="duelShare" type="button">自分のコーデの招待リンクをコピー</button>
+ <p id="duelScores" aria-live="polite">コーデを作って招待リンクを共有しよう</p>
+ <div id="duelOpponent" hidden><canvas id="duelCanvas" width="440" height="510" aria-label="共有された相手のコーデ"></canvas><p id="duelOpponentName"></p></div>
+</div><p class="free-note">リアルタイムのネット対戦とランキングはサーバー連携後に対応。招待リンクは本人確認できないため公式戦扱いになりません。</p></section>
+<section class="panel wardrobe"><div class="panel-head"><div class="section-label">05 / COLLECTION<strong>釣った服のクローゼット</strong></div><span class="mini-tag" id="itemSummary">所持 0着</span></div><div class="tabs" id="tabs"><button class="tab active" data-cat="all">すべて</button><button class="tab" data-cat="top">トップス</button><button class="tab" data-cat="bottom">ボトムス</button><button class="tab" data-cat="dress">ワンピース</button><button class="tab" data-cat="outer">アウター</button><button class="tab" data-cat="shoes">シューズ</button><button class="tab" data-cat="hat">帽子</button><button class="tab" data-cat="acc">小物</button><button class="tab" data-cat="under">パンツ</button><button class="tab" data-cat="fish">魚</button></div><div class="closet-meta"><span id="filterInfo">まだ服がありません。まずは海へ！</span><div class="filters"><select id="sort"><option value="new">新しく釣った順</option><option value="rare">レア順</option><option value="type">種類順</option></select></div></div><div id="inventory" class="inventory"></div><button id="moreBtn" class="more" hidden>さらに表示</button></section>
+<div class="bottom-row"><section class="bottom-box"><h3>10,000着コレクション</h3><div class="progress-label"><span>図鑑の発見率</span><span id="percent">0.00%</span></div><div class="progress"><span id="progressFill"></span></div><p>トップス2,000／ボトムス1,900／ワンピース1,200／アウター1,000／靴1,300／帽子850／小物1,050／パンツ700。色・形・柄の組み合わせはすべて固有です。</p></section><section class="bottom-box"><h3>釣りざおショップ</h3><div class="upgrade"><div><b>レア服を狙う確率UP</b><br><small id="rodLevel">釣りざお Lv.1 ／ レア率 標準</small></div><button id="upgradeBtn">◈ <span id="upgradeCost">100</span> 強化</button></div><p>重複して釣れた服はコインに交換。強化するとレア衣装が出やすくなります。</p></section></div>
+<div class="footer-note">CLOSET CATCH / ブラウザ保存対応・オフラインプレイ可・全年齢向け</div>
+</div>
+<div id="toast" class="toast hidden"><canvas id="toastCanvas" width="120" height="120"></canvas><div class="info"><small id="toastRare">NEW!</small><b id="toastName"></b><p id="toastText">クローゼットに追加！</p><button id="equipBtn">いま着る</button> <button id="toastClose" class="close">とじる</button></div></div>
+<div id="showOverlay" class="show-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="showTitle"><div class="show-shell"><div class="show-head"><h2 id="showTitle">ファッションショー</h2><span id="showTheme"></span></div><div class="show-stage-wrap"><canvas id="showCanvas" width="900" height="510" aria-label="釣った5着すべてでランウェイを歩くステージ。タップでポーズ"></canvas><div id="showPoseHud" class="show-pose-hud" hidden><span id="showPoseStatus">光る合図でポーズ！</span><b id="showPoseCounter">0 / 3</b></div><button id="showPose" class="show-pose-float" type="button" aria-label="ランウェイでポーズを決める" hidden>ポーズ！</button></div><div class="show-help" id="showHelp">釣った5点をすべて着用。2点タップで順番を交換。特殊な着方は任意。</div><div id="showSlots" class="show-slots"></div><section id="showResult" class="show-result" hidden aria-live="polite"></section><div id="showJudges" class="show-judges" hidden></div><details id="showDetails" class="show-details" hidden><summary>衣装・採点の詳しい内訳を見る</summary><div id="showAnalysis" class="show-analysis" hidden></div></details><div class="show-actions"><button id="showPhoto" type="button" hidden>ショー写真を保存</button><button id="showShuffle">並び替え</button><button id="showMain" class="main">ショーを始める</button></div></div></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), ocean=$('ocean'), sea=ocean.getContext('2d'), model=$('model'), mc=model.getContext('2d');
+const W=1000,H=545,TOTAL=10000,SAVE_KEY='closetcatch_save_v1';
+const conf=[
+ {cat:'top',label:'トップス',count:2000,styles:['Tシャツ','パーカー','シャツ','ニット','タンクトップ','ラグラン','セーラー','ポロ'],colors:25},
+ {cat:'bottom',label:'ボトムス',count:1900,styles:['デニム','スカート','ショートパンツ','カーゴ','ワイドパンツ','フレア','プリーツ','ジョガー','オーバーオール','チノ'],colors:19},
+ {cat:'dress',label:'ワンピース',count:1200,styles:['Aラインドレス','サロペット','ジャンパースカート','ロングワンピ','チュニック','フリルドレス'],colors:20},
+ {cat:'outer',label:'アウター',count:1000,styles:['ジャケット','ロングコート','カーディガン','ブルゾン','ポンチョ'],colors:20},
+ {cat:'shoes',label:'シューズ',count:1300,styles:['スニーカー','ブーツ','ローファー','サンダル','ハイカット'],colors:26},
+ {cat:'hat',label:'帽子',count:850,styles:['キャップ','ベレー帽','ニット帽','バケットハット','麦わら帽子'],colors:17},
+ {cat:'acc',label:'アクセサリー',count:1050,styles:['サングラス','バッグ','スカーフ','ネックレス','ヘッドホン','リボン','腕時計'],colors:15},
+ {cat:'under',label:'パンツ',count:700,styles:['ボクサー','トランクス','水着','ドットパンツ','ボーダーパンツ'],colors:14}
+];
+const palettes=[['ソーダ','#49bfd4'],['サクラ','#f18b9a'],['ミッドナイト','#243955'],['バニラ','#f6e4b8'],['グリーンティー','#4daa7a'],['レモン','#eddb64'],['ラベンダー','#af92d7'],['テラコッタ','#c46b55'],['スノー','#f2f5ed'],['ベリー','#b94171'],['オレンジ','#f3a04c'],['ミント','#95dab8'],['インディゴ','#4369aa'],['チョコ','#755044'],['スカイ','#8ac7ea'],['ライム','#acd957'],['アクア','#2da6a4'],['サンセット','#ef7777'],['サンド','#c6aa89'],['チャコール','#494f60'],['コーラル','#ffac9f'],['アメジスト','#7854a4'],['マスタード','#bda342'],['ピーチ','#efbe9f'],['ターコイズ','#2d9fbd'],['チェリー','#b8364c']];
+const patterns=[['無地','plain'],['ストライプ','stripe'],['ドット','dots'],['チェック','check'],['スター','star'],['フラワー','flower'],['タイダイ','tie'],['ウェーブ','wave'],['ダイヤ','diamond'],['ドローイング','scribble']];
+const rarityNames=['NORMAL','RARE','SUPER RARE','LEGEND'],rareSymbols=['N','R','SR','SSR'],rareColors=['#b8d9d5','#4eafd6','#b57cf6','#ffc665'];
+const byCat={}, catalog=[], rarityPools=[[],[],[],[]];let start=0;
+function hash(n){n=(n^0x9e3779b9)>>>0;n=Math.imul(n^(n>>>16),0x85ebca6b)>>>0;n=Math.imul(n^(n>>>13),0xc2b2ae35)>>>0;return (n^(n>>>16))>>>0}
+for(const cfg of conf){byCat[cfg.cat]=cfg;for(let i=0;i<cfg.count;i++){const a=cfg.styles.length,b=cfg.colors;let style=i%a,color=Math.floor(i/a)%b,pattern=Math.floor(i/(a*b))%10;const n=start+i;let r=hash(n+597)%10000;const rarity=r<100?3:r<750?2:r<3000?1:0;const item={id:n,cat:cfg.cat,idx:i,style,color,pattern,rarity,rarityLabel:rareSymbols[rarity],name:`${palettes[color][0]}${patterns[pattern][0]}の${cfg.styles[style]}`,hue:color};catalog.push(item);rarityPools[rarity].push(n)}start+=cfg.count}
+console.assert(catalog.length===TOTAL,'10,000種類が生成されていません');
+const AVATAR_HAIR_SHAPES=['ベリーショート','ショート','ボブ','マッシュ','ウルフ','ミディアム','ロング','ウェーブ','ポニーテール','ツインテール','おだんご','三つ編み','アフロ','モヒカン','スパイキー'];
+const AVATAR_HAIR_COLORS=[['ブラック','#293746'],['ダークブラウン','#634639'],['ブラウン','#a87552'],['ブロンド','#e8b966'],['シルバー','#c3ccdc'],['レッド','#aa4255'],['ピンク','#ed8eb7'],['ブルー','#4b93c3'],['パープル','#9981c6'],['ミント','#71b9a5']];
+const AVATAR_HAIR_BANGS=['流し前髪','ぱっつん前髪'];
+const AVATAR_BODY_SHAPES=['スリム','標準','スポーツ体型','ふっくら','筋肉質','下半身しっかり','肩幅広め','直線型','丸み型','しっかり型'];
+const AVATAR_HAIR=Array.from({length:300},(_,id)=>{const type=id%15,color=Math.floor(id/15)%10,bang=Math.floor(id/150);return{id,type,color,bang,name:AVATAR_HAIR_COLORS[color][0]+' '+AVATAR_HAIR_SHAPES[type]+'・'+AVATAR_HAIR_BANGS[bang]}});
+const AVATAR_BODY=Array.from({length:10},(_,id)=>({id,type:id,finish:0,name:AVATAR_BODY_SHAPES[id]}));
+console.assert(AVATAR_HAIR.length===300&&new Set(AVATAR_HAIR.map(x=>x.name)).size===300,'hairstyles unique');
+console.assert(AVATAR_BODY.length===10,'figure list');
+
+const FISH_TYPES=["金魚","コイ","フグ","ナマズ","サメ","タツノオトシゴ","マンボウ","エイ","アンコウ","熱帯魚","リュウグウノツカイ","シーラカンス","オウムガイ","クジラ","イルカ","ジンベエザメ","シュモクザメ","ホホジロザメ","カクレクマノミ","チョウチョウウオ","ナンヨウハギ","タツノオトシゴモドキ","ウツボ","アナゴ","ウナギ","マグロ","カジキ","トビウオ","サケ","ニシキゴイ","ピラニア","デンキウナギ","チョウチンアンコウ","ミノカサゴ","ハリセンボン","オニオコゼ","ハコフグ","クマノミ","ナポレオンフィッシュ","タイ","ヒラメ","カレイ","ホウボウ","ダンゴウオ","チンアナゴ","ベタ","アロワナ","ペンギン","シャチ","アザラシ"];
+const FISH_COLORS=[['ソーダ','#51cee0'],['サンゴ','#fc8b91'],['レモン','#fbd478'],['ミント','#64c8a1'],['ギャラクシー','#8a7fd7']];
+const FISH_COUNT=50,HAIR_ID_START=TOTAL+50,BODY_ID_START=HAIR_ID_START+300;
+const FISH_CATALOG=Array.from({length:50},(_,i)=>{const style=i,color=i%5,rarity=[0,1,2,2,3,2,1,1,2,0,3,3,3,3,3,3,2,3,0,0,0,1,1,0,1,1,2,2,1,2,1,2,2,2,1,2,1,0,2,1,0,0,1,0,0,1,2,1,3,2][i];return{id:TOTAL+i,cat:'fish',style,color,pattern:i%10,rarity,name:FISH_TYPES[i]}});
+catalog.push(...FISH_CATALOG);
+const HAIR_CATCH=AVATAR_HAIR.map((v,i)=>({id:HAIR_ID_START+i,cat:'hair',style:v.type,color:v.color,pattern:v.bang,rarity:Math.min(3,Math.floor(i/75)),name:v.name}));
+// Historical BODY_ID_START IDs are reserved for save migration only.
+// Keep the original 10,000 garment IDs untouched; register catchable avatar items
+// at their fixed IDs so all five successful catches can enter the runway.
+catalog.push(...HAIR_CATCH);
+function isAvatarCatch(it){return it.cat==='hair'}
+function drawSeaCollectible(ctx,item,x,y,size,rot=0){
+ if(item.cat==='hair'){ctx.save();ctx.translate(x,y);ctx.rotate(rot);avatarHair(ctx,0,9,size/110,item.id-HAIR_ID_START,'back');avatarHair(ctx,0,9,size/110,item.id-HAIR_ID_START,'front');ctx.restore()}
+ else drawGarment(ctx,item,x,y,size,rot)
+}
+function pickFishForSea(skipIds=[]){
+ // Unseen species get priority without flooding the sea with legendary catches.
+ const available=FISH_CATALOG.filter(it=>!skipIds.includes(it.id));
+ const pool=available.length?available:FISH_CATALOG;
+ const weight=it=>[8,5,2.8,1.3][it.rarity]*(ownSet.has(it.id)?1:2.1);
+ const total=pool.reduce((sum,it)=>sum+weight(it),0);
+ let roll=Math.random()*total;
+ for(const it of pool){roll-=weight(it);if(roll<=0)return it}
+ return pool[pool.length-1]
+}
+function replaceSeaSlot(delay=450){setTimeout(()=>{if(sceneItems.length<17)sceneItems.push(spawnSeaItem(sceneItems.map(e=>e.item.id)))},delay)}
+const defaultState=()=>({owned:[],seen:{},equip:{top:null,bottom:null,dress:null,outer:null,shoes:null,hat:null,acc:null,under:null,fish:null},coins:0,casts:0,catches:0,combo:0,rod:1,slots:[null,null,null],freeLook:null,sound:false,claimed:[],failStreak:0,hair:0,bodyCostume:0,hairOwned:[0],bodyOwned:[0],bodyMigration:0,show:{round:1,queue:[],order:[0,1,2,3,4],wins:0,best:0,streak:0,lossStreak:0,shows:0,completed:false,lastResult:null,pendingResult:null,special:[0,0,0,0,0],judgeMigration:10}});
+let st=defaultState();try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));if(v&&Array.isArray(v.owned)){st={...st,...v};st.equip={...defaultState().equip,...v.equip};st.owned=[...new Set(st.owned.filter(i=>Number.isInteger(i)&&i>=0&&i<TOTAL+FISH_COUNT))];st.seen=v.seen&&typeof v.seen==='object'?v.seen:{};st.slots=Array.isArray(v.slots)?v.slots.slice(0,3):[null,null,null]}}catch(e){}st.sound=false;st.hair=Number.isInteger(st.hair)&&st.hair>=0&&st.hair<300?st.hair:0;st.bodyCostume=Number.isInteger(st.bodyCostume)&&st.bodyCostume>=0?st.bodyCostume%10:0;
+st.hairOwned=Array.isArray(st.hairOwned)?[...new Set([0,...st.hairOwned])].filter(i=>Number.isInteger(i)&&i>=0&&i<300):[0,st.hair];if(!st.hairOwned.includes(st.hair))st.hair=0;
+if(st.bodyMigration!==1){
+ const oldBodyIds=Array.isArray(st.bodyOwned)?[...new Set(st.bodyOwned.filter(i=>Number.isInteger(i)&&i>0&&i<50))]:[];
+ st.coins=(Number.isFinite(st.coins)?st.coins:0)+oldBodyIds.length*75;
+ if(Array.isArray(st.show?.queue)){let changed=false;st.show.queue=st.show.queue.map(id=>{
+   if(!Number.isInteger(id)||id<BODY_ID_START||id>=BODY_ID_START+50)return id;
+   const replacement=(id-BODY_ID_START)*197+61;
+   if(!st.owned.includes(replacement))st.owned.unshift(replacement);
+   changed=true;return replacement;
+ });if(changed&&st.show.pendingResult)st.show.pendingResult=null}
+ st.bodyMigration=1;
+}
+delete st.bodyOwned;
+st.bodyCostume=1; // Fixed silhouette; old shared challenges may still render legacy shapes.
+st.failStreak=Number.isInteger(st.failStreak)?Math.max(0,Math.min(4,st.failStreak)):0;
+// Preserve valid legacy balances while rejecting broken state values before rendering.
+const savedCoins=Number(st.coins),savedRod=Number(st.rod);
+st.coins=Number.isFinite(savedCoins)?Math.max(0,Math.floor(savedCoins)):0;
+st.rod=Number.isFinite(savedRod)?Math.max(1,Math.min(8,Math.trunc(savedRod))):1;
+st.show={...defaultState().show,...(st.show||{})};
+// Normalize old/corrupt counters without touching valid inventory or coin balances.
+const savedCounter=(value,cap=1000000000)=>{const n=Number(value);return Number.isSafeInteger(n)&&n>=0?Math.min(n,cap):0};
+for(const key of ['casts','catches','combo'])st[key]=savedCounter(st[key]);
+for(const key of ['wins','shows','streak'])st.show[key]=savedCounter(st.show[key]);
+st.show.best=savedCounter(st.show.best,500);
+const savedRound=Number(st.show.round);
+st.show.round=Number.isSafeInteger(savedRound)&&savedRound>=1?savedRound:1;
+st.show.lossStreak=Number.isInteger(st.show.lossStreak)?Math.max(0,Math.min(6,st.show.lossStreak)):0;st.show.queue=Array.isArray(st.show.queue)?st.show.queue.filter(i=>Number.isInteger(i)&&i>=0&&i<catalog.length).slice(0,5):[];st.show.order=Array.isArray(st.show.order)&&new Set(st.show.order).size===5&&st.show.order.every(i=>Number.isInteger(i)&&i>=0&&i<5)?st.show.order:[0,1,2,3,4];st.show.special=Array.from({length:5},(_,i)=>{const mode=st.show.special?.[i];return mode===true?1:Number.isInteger(mode)&&mode>=0&&mode<=2?mode:0});if(st.show.queue.length<5){st.show.completed=false;st.show.lastResult=null;st.show.pendingResult=null}if(st.show.judgeMigration===9){
+ // A former task reduced the historical 500-point best score to 60%.
+ // Reverse its rounded conversion once, without touching prize balances or wins.
+ if(Number.isFinite(st.show.best)&&st.show.best>=0&&st.show.best<=300)st.show.best=Math.min(500,Math.round(st.show.best/.6));
+ if(st.show.lastResult&&Array.isArray(st.show.lastResult.judges)&&st.show.lastResult.judges.length===3){
+  st.show.lastResult={...st.show.lastResult,historical:true,legacyJudgeCount:3};
+ }
+}
+st.show.judgeMigration=10;
+// Validate saved show records before opening the runway. Never replay a paid show.
+const validStoredShowScore=(r,legacy=false)=>!!r&&typeof r==='object'&&
+ Array.isArray(r.judges)&&(r.judges.length===5||(legacy&&r.judges.length===3))&&
+ r.judges.every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&
+ Number.isFinite(r.total)&&r.total>=0&&r.total<=500&&
+ Number.isFinite(r.rival)&&r.rival>=0&&r.rival<=500&&
+ (!Array.isArray(r.components)||(r.components.length===5&&r.components.every(row=>Array.isArray(row)&&row.length===5&&row.every(Number.isFinite))));
+if(st.show.completed&&!validStoredShowScore(st.show.lastResult,true)){
+ // A completed show has already paid out. Advance without paying twice.
+ st.show.queue=[];st.show.order=[0,1,2,3,4];st.show.special=[0,0,0,0,0];
+ st.show.round++;st.show.completed=false;st.show.lastResult=null;st.show.pendingResult=null;
+}
+if(st.show.lastResult&&!validStoredShowScore(st.show.lastResult,true))st.show.lastResult=null;
+if(st.show.pendingResult&&(!validStoredShowScore(st.show.pendingResult)||st.show.pendingResult.version!==10))st.show.pendingResult=null;
+// Validate equipped items from old saves without discarding valid inventory or coins.
+for(const cat of Object.keys(defaultState().equip)){
+ const id=st.equip[cat];
+ if(id!==null&&(!Number.isInteger(id)||!st.owned.includes(id)||catalog[id]?.cat!==cat))st.equip[cat]=null;
+}
+if(st.equip.dress!==null){st.equip.top=null;st.equip.bottom=null}
+const FREE_PARTS=[
+ ['髪型',220,112,130,0],['帽子',220,66,145,0],['顔飾り',220,144,108,0],['耳飾り',278,152,70,.12],['首飾り',220,198,93,0],['インナー',220,253,125,0],['トップス',220,264,166,0],['アウター',220,260,190,0],['手袋・手元',300,284,91,.15],['腰飾り',220,311,126,0],['ボトムス',220,348,162,0],['レッグウェア',220,403,120,0],['シューズ',220,455,113,0],['背中',327,255,150,-.2],['魚・特殊アクセ',331,349,121,.16],['ワンピース',220,269,198,0]
+];
+const freeOwnedIds=()=>[...new Set([...st.owned,...st.hairOwned.map(i=>HAIR_ID_START+i)])].filter(i=>Number.isInteger(i)&&i>=0&&i<catalog.length);
+const freeOwnedSet=new Set(freeOwnedIds());
+if(!Array.isArray(st.freeLook)){
+ st.freeLook=Array(16).fill(null);
+ const mapped={hat:1,acc:2,under:5,top:6,outer:7,bottom:10,shoes:12,fish:14,dress:15};
+ for(const [cat,slot] of Object.entries(mapped)){const id=st.equip[cat];if(freeOwnedSet.has(id))st.freeLook[slot]=id}
+ st.freeLook[0]=HAIR_ID_START+st.hair;
+ // Body silhouette is a free character setting, not a collectible.
+}
+st.freeLook=Array.from({length:16},(_,i)=>{const id=st.freeLook[i];return Number.isInteger(id)&&freeOwnedSet.has(id)?id:null});
+const freeSeen=new Set();st.freeLook=st.freeLook.map(id=>{if(id===null||freeSeen.has(id))return null;freeSeen.add(id);return id});
+// Restore old one-piece outfits to the dedicated slot without deleting owned items.
+const savedDressSlot=[15,7,6,10].find(i=>catalog[st.freeLook[i]]?.cat==='dress');
+if(savedDressSlot!==undefined){
+ const dressId=st.freeLook[savedDressSlot];
+ for(const i of [6,10,15])st.freeLook[i]=null;
+ if(catalog[st.freeLook[7]]?.cat==='dress')st.freeLook[7]=null;
+ st.freeLook[15]=dressId;
+}
+let ownSet=new Set(st.owned),tab='all',shown=24,animTime=0,lastTime=performance.now(),focus=null,sceneItems=[],particles=[],ripples=[],hook={active:false,stage:0,progress:0,x:204,y:140,targetX:620,targetY:360,chosen:null,reel:0,tension:0,pull:false,elapsed:0,limit:15,result:false,surge:false,warning:false},pendingItem=null,toastTimeout,noticeTimeout,sessionCatch=0;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const WEATHER_HINTS=['おだやか・標準','猶予+0.5秒','張りが増えやすい・猶予+1.2秒','張りが強い・猶予+2.8秒','見通し低下・猶予+1.5秒'];
+const WEATHERS=[
+ {label:'☀ 晴れ',sky:'#ffedb7',tension:0,time:0,wave:0},
+ {label:'☁ 曇り',sky:'#cad9e1',tension:0,time:.5,wave:.3},
+ {label:'☂ 雨',sky:'#89b2c9',tension:.035,time:1.2,wave:.6},
+ {label:'☈ 嵐',sky:'#557a9a',tension:.08,time:2.8,wave:1.1},
+ {label:'≋ 霧',sky:'#d2e0e4',tension:.015,time:1.5,wave:.15}
+];
+let weatherIndex=(st.show.round-1)%WEATHERS.length,weatherPrev=weatherIndex,weatherFade=1,weatherChangedAt=performance.now();
+// Distinct sky and water palettes fade together with the weather mechanics.
+const SEA_WEATHER_COLORS=[
+ ['#78cfe3','#b8e8d9','#73c8ca','#0f6481','#79c5c5','#0c5274'],
+ ['#9bbcc8','#d0d9d5','#729eae','#315a76','#6e9fac','#244e6a'],
+ ['#769eb7','#a9c3ca','#527f9c','#1d496b','#5c8ca3','#143f63'],
+ ['#405a78','#7c91a4','#3b667f','#112f4e','#477188','#102e4c'],
+ ['#b3c9cb','#d8e2de','#91b5b4','#456c78','#8db0b0','#386574']
+];
+function blendWeatherColor(a,b,f){
+ const channel=i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-f)+parseInt(b.slice(i,i+2),16)*f).toString(16).padStart(2,'0');
+ return '#'+channel(1)+channel(3)+channel(5);
+}
+function currentSeaPalette(){
+ return SEA_WEATHER_COLORS[weatherPrev].map((color,i)=>blendWeatherColor(color,SEA_WEATHER_COLORS[weatherIndex][i],weatherFade));
+}
+function currentWeatherWave(){return WEATHERS[weatherPrev].wave*(1-weatherFade)+WEATHERS[weatherIndex].wave*weatherFade}
+function updateWeather(dt){
+ if(!hook.active&&performance.now()-weatherChangedAt>=110000){weatherPrev=weatherIndex;weatherIndex=(weatherIndex+1)%WEATHERS.length;weatherFade=0;weatherChangedAt=performance.now();showDock();showEvent('天候：'+WEATHERS[weatherIndex].label+'／'+WEATHER_HINTS[weatherIndex],1900)}
+ weatherFade=Math.min(1,weatherFade+dt/2500);
+}
+function drawWeather(ctx,t){
+ const fade=weatherFade,kind=WEATHERS[weatherIndex],prev=WEATHERS[weatherPrev];
+ if(weatherIndex!==0||weatherPrev!==0){ctx.save();ctx.globalAlpha=(1-fade)*.18;ctx.fillStyle=prev.sky;ctx.fillRect(0,0,W,168);ctx.globalAlpha=fade*.20;ctx.fillStyle=kind.sky;ctx.fillRect(0,0,W,168);ctx.restore()}
+ const fog=(weatherIndex===4?fade:0)+(weatherPrev===4?1-fade:0);
+ if(fog>0){ctx.save();ctx.globalAlpha=fog*.23;ctx.fillStyle='#f0f8f6';for(let i=0;i<5;i++)ctx.fillRect(0,175+i*70+Math.sin(t*.25+i)*9,W,23+i*5);ctx.restore()}
+ const rain=(weatherIndex===2||weatherIndex===3?fade*(weatherIndex===3?1.25:1):0)+(weatherPrev===2||weatherPrev===3?(1-fade)*(weatherPrev===3?1.25:1):0);
+ if(rain>0){ctx.save();ctx.strokeStyle='rgba(234,246,255,'+Math.min(.46,rain*.27)+')';ctx.lineWidth=1.3;ctx.beginPath();for(let i=0;i<110;i++){const h=hash(i*73+1041),x=((h%1200)+t*110)%1200-100,y=(((h>>>11)%660)+t*320)%660-70;ctx.moveTo(x,y);ctx.lineTo(x-8*rain,y+16*rain)}ctx.stroke();ctx.restore()}
+ const storm=(weatherIndex===3?fade:0)+(weatherPrev===3?1-fade:0);
+ if(storm>0){ctx.save();ctx.globalAlpha=storm*.11;ctx.fillStyle='#123653';ctx.fillRect(0,166,W,H-166);ctx.globalAlpha=1;ctx.strokeStyle='rgba(230,251,255,'+(storm*.27)+')';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<20;i++){const seed=hash(i*41+911),x=(seed%1100+t*37)%1100-50,y=188+((seed>>>9)%330);ctx.moveTo(x,y);ctx.quadraticCurveTo(x+16,y-5,x+37,y+1)}ctx.stroke();ctx.restore()}
+}
+
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({...st,sound:false}))}catch(e){}}
+function gradient(ctx,x,y,r,c1,c2){let g=ctx.createRadialGradient(x-r*.3,y-r*.45,2,x,y,r);g.addColorStop(0,c1);g.addColorStop(1,c2);return g}
+function round(ctx,x,y,w,h,r,fill,stroke){if(w<=0||h<=0)return;ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+function path(ctx,arr){ctx.beginPath();arr.forEach((pt,i)=>{if(i===0)ctx.moveTo(pt[0],pt[1]);else ctx.lineTo(pt[0],pt[1])});ctx.closePath()}
+function ellipse(ctx,x,y,rx,ry,color){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()}
+function textShadow(ctx,text,x,y,size,color,stroke='#133e51',lw=3){ctx.font=`900 ${size}px "Yu Gothic",sans-serif`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y)}
+function colorOf(item){if(item?.cat==='hair')return AVATAR_HAIR_COLORS[item.color][1];if(item?.cat==='fish')return FISH_COLORS[item.color][1];return palettes[item?.color??0][1]}
+function tint(hex,f){let n=parseInt(hex.slice(1),16);let c=[(n>>16)&255,(n>>8)&255,n&255];return '#'+c.map(v=>clamp(Math.round(v+(f>0?(255-v)*f:v*f)),0,255).toString(16).padStart(2,'0')).join('')}
+function patternFill(ctx,item,bounds,mask){if(!item)return;const {x,y,w,h}=bounds;ctx.save();ctx.clip(mask);let base=colorOf(item);let g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,tint(base,.17));g.addColorStop(.55,base);g.addColorStop(1,tint(base,-.24));ctx.fillStyle=g;ctx.fillRect(x,y,w,h);let bright=tint(base,.55),dark=tint(base,-.35);ctx.lineWidth=3;
+ const kind=item.pattern;ctx.strokeStyle=dark+'7e';ctx.fillStyle=bright+'bb';
+ if(kind===1||kind===3){for(let i=-h;i<w+h;i+=kind===1?17:23){ctx.beginPath();ctx.moveTo(x+i,y);ctx.lineTo(x+i+h*.35,y+h);ctx.lineWidth=kind===1?5:2;ctx.stroke()}}
+ if(kind===2||kind===5){for(let yy=y+11;yy<y+h;yy+=18)for(let xx=x+12;xx<x+w;xx+=20){let ex=xx+(Math.floor((yy-y)/18)%2)*9;ellipse(ctx,ex,yy,kind===2?4:3,kind===2?4:7,bright+'d5');if(kind===5){ellipse(ctx,ex,yy,6,2,dark+'55');ellipse(ctx,ex+1,yy,2,2,'#efc34d')}}}
+ if(kind===3){ctx.strokeStyle=bright+'aa';for(let j=0;j<h;j+=23){ctx.beginPath();ctx.moveTo(x,y+j);ctx.lineTo(x+w,y+j);ctx.stroke()}}
+ if(kind===4){for(let yy=y+16;yy<y+h;yy+=26)for(let xx=x+15;xx<x+w;xx+=26){ctx.fillStyle=bright+'e0';star(ctx,xx,yy,7,3,5);ctx.fill()}}
+ if(kind===6){for(let j=0;j<12;j++){let q=hash(item.id*19+j);ellipse(ctx,x+q%Math.max(1,Math.floor(w)),y+(q>>>8)%Math.max(1,Math.floor(h)),13+(q>>>15)%23,6+(q>>>22)%18,(j%2?bright:dark)+'59')}}
+ if(kind===7){ctx.strokeStyle=bright+'a0';for(let yy=y;yy<y+h;yy+=22){ctx.beginPath();for(let xx=x-10;xx<x+w+10;xx+=4){let vy=yy+Math.sin((xx-x)*.065)*5;if(xx===x-10)ctx.moveTo(xx,vy);else ctx.lineTo(xx,vy)}ctx.stroke()}}
+ if(kind===8){ctx.strokeStyle=bright+'bb';for(let yy=y;yy<y+h;yy+=22)for(let xx=x;xx<x+w;xx+=22){path(ctx,[[xx,yy-8],[xx+8,yy],[xx,yy+8],[xx-8,yy]]);ctx.stroke()}}
+ if(kind===9){ctx.strokeStyle=bright+'dd';for(let j=0;j<14;j++){let q=hash(item.id*37+j);let xx=x+q%Math.max(1,Math.floor(w)),yy=y+(q>>>10)%Math.max(1,Math.floor(h));ctx.beginPath();ctx.arc(xx,yy,5+(q>>>20)%8,(q%90)/100,2.8);ctx.stroke()}}
+ ctx.restore()}
+function star(ctx,cx,cy,r1,r2,n){ctx.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,r=i%2?r2:r1;let x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath()}
+function garmentShape(ctx,cat,style){ctx.beginPath();switch(cat){
+case 'top':{let slee=style===4?0:style===2?16:style===1?23:17;path(ctx,[[ -19,-31],[-32,-21],[-32-slee,-10],[-27-slee,8],[-27,0],[-26,34],[26,34],[27,0],[27+slee,8],[32+slee,-10],[32,-21],[19,-31],[12,-24],[-12,-24]]);break}
+case 'bottom':{if(style===1||style===5||style===6){path(ctx,[[-27,-31],[27,-31],[style===5?38:34,34],[-(style===5?38:34),34]])}else{let short=style===2?9:34;path(ctx,[[-27,-31],[27,-31],[29,short], [4,short],[0,-6],[-4,short],[-29,short]])}break}
+case 'dress':path(ctx,[[-17,-33],[-31,-22],[-38,-7],[-22,0],[-42,35],[42,35],[22,0],[38,-7],[31,-22],[17,-33],[9,-24],[-9,-24]]);break;
+case 'outer':path(ctx,[[-19,-33],[-35,-25],[-51,3],[-34,12],[-27,-3],[-31,39],[-2,39],[0,-7],[2,39],[31,39],[27,-3],[34,12],[51,3],[35,-25],[19,-33],[9,-23],[-9,-23]]);break;
+case 'shoes':path(ctx,[[-33,-3],[-6,-3],[1,13],[-2,25],[-41,25],[-45,16],[-33,-3]]);break;
+case 'hat':if(style===0||style===3){path(ctx,[[-29,5],[-27,-12],[-16,-28],[16,-28],[27,-12],[29,5],[39,9],[39,16],[-39,16],[-39,9]])}else if(style===1){ctx.ellipse(0,-2,36,23,-.08,0,2*Math.PI)}else{path(ctx,[[-28,12],[-24,-24],[-12,-34],[15,-34],[26,-21],[29,12]])}break;
+case 'acc':if(style===0||style===4){ctx.ellipse(0,0,33,17,0,0,2*Math.PI)}else if(style===1){path(ctx,[[-30,-10],[30,-10],[34,31],[-34,31]])}else if(style===6){path(ctx,[[-17,-10],[17,-10],[18,10],[-18,10]])}else{path(ctx,[[-8,-30],[12,-18],[10,29],[-15,21]])}break;
+case 'under':path(ctx,[[-29,-18],[29,-18],[27,25],[5,25],[0,9],[-5,25],[-27,25]]);break;
+}}
+function drawGarment(ctx,item,x,y,size,rotation=0){
+ if(!item)return;
+ if(item.cat==='fish'){
+  const t=item.style,z=size/115,color=FISH_COLORS[item.color%5][1],dark=tint(color,-.37),light=tint(color,.36);
+  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(z,z);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  const eye=(ex,ey,r=6)=>{ellipse(ctx,ex,ey,r,r,'#fff');ellipse(ctx,ex+1,ey,Math.max(2,r*.5),Math.max(2,r*.5),'#25344c')};
+  // Body silhouettes have different anatomies, not 50 recycled color swaps.
+  if([5,21,44].includes(t)){ // seahorses and upright garden eels
+    ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(5,-40);ctx.bezierCurveTo(44,-59,45,-25,15,-15);
+    ctx.bezierCurveTo(-24,4,-17,37,15,52);ctx.bezierCurveTo(42,61,12,84,-5,58);ctx.quadraticCurveTo(-41,31,-16,-22);ctx.closePath();ctx.fill();
+    ctx.fillStyle=light;path(ctx,[[20,-38],[52,-25],[25,-21]]);ctx.fill();eye(23,-39,5);
+  }else if([12].includes(t)){ // Nautilus: obvious spiral shell and many tentacles
+    ellipse(ctx,-7,0,43,43,color);ctx.strokeStyle=dark;ctx.lineWidth=6;ctx.beginPath();ctx.arc(-8,0,30,0,Math.PI*1.8);ctx.stroke();ctx.beginPath();ctx.arc(-8,0,14,.4,Math.PI*2);ctx.stroke();
+    for(let a=-2;a<=2;a++){ctx.strokeStyle=light;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(25,a*8);ctx.quadraticCurveTo(60,a*11,73,a*15);ctx.stroke()}eye(31,-18,5);
+  }else if([7,40,41].includes(t)){ // Rays/flatfish
+    ctx.fillStyle=dark;path(ctx,[[-13,0],[-82,-32],[-40,28],[0,22],[44,30],[78,-32],[17,-3]]);ctx.fill();
+    ctx.strokeStyle=dark;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-12,16);ctx.lineTo(-30,89);ctx.stroke();eye(23,-7,5);
+  }else if([10,22,23,24,31,44].includes(t)){ // Oarfish, eels and elongated species
+    ctx.strokeStyle=color;ctx.lineWidth=t===10?22:33;ctx.beginPath();ctx.moveTo(-67,7);ctx.bezierCurveTo(-24,-42,19,45,62,-10);ctx.stroke();
+    ctx.strokeStyle=light;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-58,-3);ctx.bezierCurveTo(-10,-42,31,28,54,-18);ctx.stroke();
+    if(t===10){ctx.strokeStyle='#fc5476';ctx.lineWidth=4;for(let i=-4;i<5;i++){ctx.beginPath();ctx.moveTo(i*15,-22);ctx.lineTo(i*15+5,-35);ctx.stroke()}}
+    eye(57,-13,5);
+  }else if(t===47){ // Penguin: flippers, snowy belly and orange beak.
+   ctx.fillStyle=dark;ctx.beginPath();ctx.ellipse(0,4,33,53,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#f7f5e9';ctx.beginPath();ctx.ellipse(4,14,24,37,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=dark;path(ctx,[[-25,-15],[-58,26],[-34,26]]);ctx.fill();path(ctx,[[27,-12],[58,29],[36,26]]);ctx.fill();
+   ctx.fillStyle='#eeb25f';path(ctx,[[20,-25],[46,-20],[21,-14]]);ctx.fill();eye(13,-32,6);
+  }else if([13,14,15,48,49].includes(t)){ // Whales/dolphins/orca/seal
+    ctx.fillStyle=dark;path(ctx,[[-36,0],[-86,-35],[-74,0],[-86,35]]);ctx.fill();
+    ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,t===13?77:65,t===49?37:29,0,0,Math.PI*2);ctx.fill();
+    if(t===14||t===48){ctx.fillStyle=dark;path(ctx,[[-16,-18],[0,-47],[22,-21]]);ctx.fill()}
+    if(t===48){ellipse(ctx,1,7,45,13,'#f9faf2');ellipse(ctx,35,-7,8,8,'#f9faf2')}
+    if(t===14){ctx.fillStyle=light;path(ctx,[[42,-10],[80,-5],[54,12]]);ctx.fill()}
+    if(t===15){for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)ellipse(ctx,a*20,b*9,3.7,3.7,'#fff0db')}
+    if(t===13){ctx.strokeStyle='#fff0dc';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(10,-29);ctx.quadraticCurveTo(18,-52,24,-35);ctx.stroke()}
+    eye(49,-8,7);
+  }else{
+    const big=[2,6,34,36,43].includes(t),shark=[4,16,17].includes(t),roundBody=[6,34,36,43].includes(t),blunt=[11,47].includes(t);
+    ctx.fillStyle=dark;path(ctx,[[-33,0],[shark?-87:-70,-31],[shark?-75:-66,32]]);ctx.fill();
+    ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,roundBody?42:blunt?59:48,roundBody?47:shark?21:big?34:29,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=light;path(ctx,[[-12,-23],[16,shark?-49:-40],[28,-14]]);ctx.fill();
+    if(shark){ctx.fillStyle=dark;path(ctx,[[-13,-18],[3,-51],[24,-18]]);ctx.fill();ctx.fillStyle='#fff';path(ctx,[[35,7],[63,5],[43,17]]);ctx.fill()}
+    if([2,34,35].includes(t)){for(let k=0;k<10;k++){let a=k*Math.PI/5;ctx.fillStyle=light;path(ctx,[[Math.cos(a)*35,Math.sin(a)*32],[Math.cos(a)*49,Math.sin(a)*45],[Math.cos(a+.13)*35,Math.sin(a+.13)*32]]);ctx.fill()}}
+    if([3,11,32].includes(t)){ctx.strokeStyle=light;ctx.lineWidth=3;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(38,i*5);ctx.quadraticCurveTo(59,9+i*12,68,18+i*15);ctx.stroke()}}
+    if([8,32].includes(t)){ctx.strokeStyle='#ffe89b';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-6,-20);ctx.quadraticCurveTo(-8,-67,32,-65);ctx.lineTo(45,-50);ctx.stroke();ellipse(ctx,45,-49,11,9,'#fff4c6')}
+    if(t===16){ctx.fillStyle=dark;path(ctx,[[34,-10],[80,-27],[79,-15],[46,-3],[78,8],[78,16]]);ctx.fill()}
+    if(t===45){ctx.fillStyle=dark;path(ctx,[[-20,-20],[-6,-49],[20,-20]]);ctx.fill();path(ctx,[[-35,1],[-81,-48],[-70,49]]);ctx.fill()}
+    if([18,19,37].includes(t)){
+      ctx.strokeStyle=t===18?'#fff4d0':dark;ctx.lineWidth=8;
+      for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(i*15,-18);ctx.lineTo(i*15+7,19);ctx.stroke()}
+    }
+    if(t===27){ctx.fillStyle=light;path(ctx,[[-20,-3],[-48,-71],[9,-11]]);ctx.fill();path(ctx,[[-11,10],[-39,63],[18,12]]);ctx.fill()}
+    if(t===33){ctx.strokeStyle=dark;ctx.lineWidth=4;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*10,-21);ctx.lineTo(i*15,-56);ctx.stroke()}}
+    if(t===30){ctx.fillStyle='#fff';for(let i=0;i<5;i++)path(ctx,[[37+i*4,2],[39+i*4,11],[42+i*4,3]]),ctx.fill()}
+    if([29,46].includes(t)){for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++){ctx.strokeStyle=light;ctx.lineWidth=2;ctx.beginPath();ctx.arc(i*15,j*13,6,.2,Math.PI);ctx.stroke()}}
+    if(t===27){ctx.fillStyle=light;path(ctx,[[-9,-20],[13,-60],[25,-14]]);ctx.fill()}
+    eye(30,-7,6);
+  }
+  ctx.restore();return
+ }
+ ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(size/115,size/115);ctx.shadowColor='#123f4f33';ctx.shadowBlur=10;ctx.shadowOffsetY=5;garmentShape(ctx,item.cat,item.style);const mask=new Path2D(); // traced from current shape via offscreen context-independent generated below
+ ctx.fillStyle=colorOf(item);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.save();ctx.clip();patternRect(ctx,item,-70,-65,140,130);ctx.restore();ctx.lineWidth=3;ctx.strokeStyle=tint(colorOf(item),-.3);ctx.stroke();
+ if(['top','outer','dress'].includes(item.cat)){ctx.beginPath();ctx.moveTo(-12,-26);ctx.quadraticCurveTo(0,-9,12,-26);ctx.strokeStyle=tint(colorOf(item),-.5);ctx.lineWidth=3;ctx.stroke()}
+ if(item.cat==='shoes'){ctx.beginPath();ctx.moveTo(-40,17);ctx.lineTo(-4,17);ctx.strokeStyle='#f5eee2';ctx.lineWidth=5;ctx.stroke();ctx.save();ctx.scale(-1,1);ctx.translate(49,-4);garmentShape(ctx,'shoes',item.style);ctx.fillStyle=tint(colorOf(item),-.05);ctx.fill();ctx.strokeStyle=tint(colorOf(item),-.3);ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+ ctx.restore()}
+function patternRect(ctx,item,x,y,w,h){const k=item.pattern,c=colorOf(item),bright=tint(c,.55),dark=tint(c,-.35);ctx.save();ctx.fillStyle=bright+'61';ctx.strokeStyle=bright+'a9';ctx.lineWidth=2;
+ if(k===1||k===3){for(let p=-h;p<w+h;p+=k===1?18:22){ctx.beginPath();ctx.moveTo(x+p,y);ctx.lineTo(x+p+h*.35,y+h);ctx.lineWidth=k===1?5:2;ctx.stroke()}}
+ if(k===2||k===5){for(let py=y+9;py<y+h;py+=18)for(let px=x+9;px<x+w;px+=19){if(k===2)ellipse(ctx,px,py,3.5,3.5,bright);else{ellipse(ctx,px,py,5,3,bright);ellipse(ctx,px,py,2,2,'#ffe4a5')}}}
+ if(k===3){ctx.strokeStyle=dark+'7f';for(let py=y+9;py<y+h;py+=22){ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x+w,py);ctx.stroke()}}
+ if(k===4){ctx.fillStyle=bright+'cb';for(let py=y+16;py<y+h;py+=27)for(let px=x+17;px<x+w;px+=27){star(ctx,px,py,6,2.5,5);ctx.fill()}}
+ if(k===6){for(let p=0;p<15;p++){let hsh=hash(item.id*47+p);ellipse(ctx,x+hsh%w,y+(hsh>>>8)%h,5+(hsh>>>16)%14,4+(hsh>>>20)%10,(p%2?bright:dark)+'7e')}}
+ if(k===7){for(let py=y+5;py<y+h;py+=20){ctx.beginPath();for(let px=x;px<x+w;px+=4){let yy=py+Math.sin(px*.15)*5;if(px===x)ctx.moveTo(px,yy);else ctx.lineTo(px,yy)}ctx.stroke()}}
+ if(k===8){for(let py=y+8;py<y+h;py+=22)for(let px=x+8;px<x+w;px+=22){path(ctx,[[px,py-8],[px+8,py],[px,py+8],[px-8,py]]);ctx.stroke()}}
+ if(k===9){for(let p=0;p<19;p++){let hsh=hash(item.id*61+p);ctx.beginPath();ctx.arc(x+hsh%w,y+(hsh>>>10)%h,4+(hsh>>>19)%6,0,2.4);ctx.stroke()}}
+ ctx.restore()}
+function pickRandomItem(){let w=[72,22,5.3,.7];let mul=st.rod-1;w=[Math.max(33,w[0]-mul*9),w[1]+mul*4,w[2]+mul*3.8,w[3]+mul*1.2];let sum=w.reduce((a,b)=>a+b,0),n=Math.random()*sum,r=0;for(let k=0;k<4;k++){r+=w[k];if(n<=r)return catalog[pick(rarityPools[k])]}return catalog[pick(rarityPools[0])]}
+function spawnSeaItem(skipIds=[],forced=null){
+ let tries=0,it;
+ do{const dice=Math.random();it=forced==='hair'?pick(HAIR_CATCH):forced==='fish'?pickFishForSea(skipIds):dice<.14?pick(HAIR_CATCH):dice<.22?pickRandomItem():dice<.38?pickFishForSea(skipIds):pickRandomItem();tries++}while(tries<30&&skipIds.includes(it.id));
+ const fish=it.cat==='fish',a=rand(0,Math.PI*2);return {item:it,x:rand(120,930),y:rand(240,491),vx:fish?Math.cos(a)*rand(35,85):rand(-.14,.14),vy:fish?Math.sin(a)*rand(25,72):0,phase:rand(0,6.28),scale:fish?rand(.85,1.22):rand(.9,1.1),born:performance.now(),ttl:rand(fish?23000:19000,fish?41000:35000),biteAt:0}
+}
+for(let i=0;i<17;i++)sceneItems.push(spawnSeaItem(sceneItems.map(v=>v.item.id),i===0?'hair':i===1?'fish':null));
+const snd=()=>{try{return new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}};let audio=null;
+function tone(freq=500,dur=.1,type='sine',vol=.08,delay=0){if(!st.sound)return;try{audio=audio||snd();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
+function sfxCatch(r){[392,494,587,784].slice(0,Math.max(2,r+1)).forEach((f,i)=>tone(f,.16,'sine',.06,i*.09))}
+function bubble(x,y,n=18,c='#c9fff3'){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-4.3,4.3),vy:rand(-5,-.6),life:rand(25,66),max:66,r:rand(2,7),color:c,gravity:rand(.01,.07)})}
+function showEvent(t,d=1300){const el=$('eventMsg');el.textContent=t;el.classList.add('show');clearTimeout(noticeTimeout);noticeTimeout=setTimeout(()=>el.classList.remove('show'),d)}
+function popup(item,duplicate){pendingItem=item;const t=$('toast');t.classList.remove('hidden');$('toastRare').textContent=(duplicate?'重複 · ':'新規 · ')+rarityNames[item.rarity];$('toastRare').style.color=rareColors[item.rarity];$('toastName').textContent=item.name;$('toastText').textContent=duplicate?'重複のためコインに交換！':isAvatarCatch(item)?'カスタマイズに追加！':'クローゼットに追加！';$('equipBtn').textContent=isAvatarCatch(item)?'このスタイルを使う':'いま着る';$('equipBtn').disabled=false;drawGarmentCard($('toastCanvas'),item);clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>t.classList.add('hidden'),7000)}
+function showDock(){let v=st.show;$('roundLabel').textContent='第'+v.round+'ラウンド ・ '+showTheme()[0];$('tideBadge').textContent=WEATHERS[weatherIndex].label+'｜'+WEATHER_HINTS[weatherIndex];$('tideBadge').title='現在の天候による釣りへの影響';$('roundPips').querySelectorAll('i').forEach((p,i)=>p.classList.toggle('on',i<v.queue.length));$('showEntry').disabled=v.queue.length!==5;$('showEntry').textContent=v.queue.length===5?'ショーに出場！':v.queue.length+' / 5点';$('showRecord').innerHTML='ショーの記録　勝利 <b>'+v.wins+'</b> ／ ベスト <b>'+v.best+'</b>点 ／ 連勝 <b>'+v.streak+'</b>'}
+function redrawUI(){showDock();ownSet=new Set(st.owned);$('count').textContent=st.owned.filter(i=>i<TOTAL).length.toLocaleString('ja-JP');$('coins').textContent=st.coins.toLocaleString('ja-JP');$('casts').textContent=st.casts.toLocaleString('ja-JP');$('itemSummary').textContent=`服 ${st.owned.filter(i=>i<TOTAL).length}着・魚 ${st.owned.filter(i=>i>=TOTAL).length}匹`;$('percent').textContent=(st.owned.filter(i=>i<TOTAL).length/100).toFixed(2)+'%';$('progressFill').style.width=(st.owned.filter(i=>i<TOTAL).length/100)+'%';$('rodLevel').textContent=`釣りざお Lv.${st.rod} ／ レア率 ${st.rod===1?'標準':'アップ中'}`;$('upgradeCost').textContent=(st.rod*100).toLocaleString('ja-JP');$('upgradeBtn').disabled=st.coins<st.rod*100||st.rod>=8;$('upgradeBtn').title=st.rod>=8?'最大強化済み':'';$('comboLabel').textContent=`連続キャッチ ${st.combo}`;renderQuests();$('hint').style.display=st.catches?'none':'block';renderModel();renderInventory();save()}
+function equipItem(item){if(!ownSet.has(item.id))return;st.equip[item.cat]=st.equip[item.cat]===item.id?null:item.id;if(item.cat==='dress'&&st.equip.dress!==null){st.equip.top=null;st.equip.bottom=null}if(['top','bottom'].includes(item.cat)&&st.equip[item.cat]!==null)st.equip.dress=null;redrawUI();tone(620,.1,'sine',.06);tone(780,.14,'sine',.05,.09)}
+function undress(trigger=false){for(let k of Object.keys(st.equip))st.equip[k]=null;redrawUI();if(trigger)showEvent('風でコーデが全部飛んだ！パンツ一丁！',2300)}
+function catchItem(sceneItem){const item=sceneItem.item;let duplicate;
+ // Every successful catch, including hair and body costumes, occupies a show slot.
+ if(st.show.queue.length<5)st.show.queue.push(item.id);
+ if(item.cat==='hair'){const id=item.id-HAIR_ID_START;duplicate=st.hairOwned.includes(id);if(!duplicate){st.hairOwned.push(id);st.hair=id}}
+ else{duplicate=ownSet.has(item.id);if(!duplicate){st.owned.unshift(item.id);ownSet.add(item.id)}if(item.cat==='fish')st.equip.fish=item.id}
+ st.catches++;sessionCatch++;st.combo++;st.failStreak=0;st.coins+=(duplicate?[5,12,25,60][item.rarity]:[10,19,40,90][item.rarity])+(item.cat==='fish'&&!duplicate?18:0);bubble(sceneItem.x,sceneItem.y,25,rareColors[item.rarity]);ripples.push({x:sceneItem.x,y:sceneItem.y,r:3,a:1});showEvent(item.rarity===3?'伝説級をゲット！':item.cat==='fish'&&!duplicate?'新しい魚を発見！ +18コイン':item.rarity===2?'超レアをゲット！':st.combo>=3?`${st.combo}連続キャッチ！`:'釣れた！',1200);sfxCatch(item.rarity);
+ popup(item,duplicate);
+ // Collected outfits remain equipped until the player explicitly changes them.
+ sceneItems=sceneItems.filter(s=>s!==sceneItem);replaceSeaSlot(400);renderAvatar();redrawUI();renderFreeSlots();renderFreePicker()}
+function fishApproach(s,target,dt){
+ const dx=target.x-s.x,dy=target.y-s.y,d=Math.max(1,Math.hypot(dx,dy));
+ const speed=clamp(143+(s.item.rarity*13),140,190);
+ const agility=Math.min(.28,dt*.0062);
+ s.vx+=(dx/d*speed-s.vx)*agility;s.vy+=(dy/d*speed-s.vy)*agility
+}
+function fishCanBite(fish,target,now,probability=Math.random){
+ if(!fish||fish.item.cat!=='fish'||fish.biteAt>now||fish===hook.chosen)return false;
+ const d=Math.hypot(fish.x-target.x,fish.y-target.y);
+ if(d>63)return false;
+ // Failed casts slightly improve the next bite chance; runway scoring remains deterministic.
+ const chance=Math.min(.96,.82+st.failStreak*.035);
+ const bit=probability()<chance;
+ fish.biteAt=now+(bit?1250:750);
+ return bit
+}
+function fishFightProfile(item){
+ if(!item||item.cat!=='fish')return {label:'衣装',drag:0,tension:0,surge:0.76,time:0};
+ const type=item.style;
+ if([13,15,17,48].includes(type))return {label:'巨体・重量級',drag:2.4,tension:4.5,surge:0.77,time:2.3};
+ if([10,14,25,26,27,28].includes(type))return {label:'俊敏・回遊型',drag:1.1,tension:2,surge:0.71,time:1.1};
+ if([2,11,12,34,36].includes(type))return {label:'硬い・防御型',drag:1.8,tension:2.8,surge:0.78,time:1.7};
+ return {label:'おだやか・小型',drag:0,tension:0,surge:0.82,time:0.5}
+}
+function castAt(x,y){
+ if(showPhase!=='closed')return;
+ if(st.show.queue.length===5){openShow();return}
+ if(hook.active)return;
+ st.casts++;let selected=null,best=10000;
+ for(const s of sceneItems){const d=Math.hypot(s.x-x,s.y+Math.sin(animTime*.002+s.phase)*6-y);if(d<best){best=d;selected=s}}
+ if(best>108)selected=null;
+ // Fish physically swim to this hook; the eventual bite is determined by proximity and probability.
+ const originalTarget=selected;
+ const castTarget={x:selected?selected.x:x,y:selected?selected.y:y};
+ Object.assign(hook,{active:true,stage:1,progress:0,chosen:originalTarget?.item.cat==='fish'?null:originalTarget,targetX:castTarget.x,targetY:castTarget.y,x:204,y:149,reel:0,tension:7,pull:false,elapsed:0,limit:15,result:false,surge:false,warning:false,biteWait:0,overstrain:0,skillCooldown:0,skillReleases:0});
+ focus=selected;tone(260,.13,'triangle',.06);updateFishingHud();$('casts').textContent=st.casts.toLocaleString('ja-JP');save()
+}
+function endFight(caught,reason){
+ if(hook.stage!==2)return;
+ if(!caught&&hook.chosen){
+  // Broken fishing line / timeout: the target is gone from the ocean too.
+  const lost=hook.chosen;sceneItems=sceneItems.filter(v=>v!==lost);
+  replaceSeaSlot(950)
+ }
+ hook.stage=3;hook.progress=0;hook.result=caught;hook.pull=false;
+ if(caught){showEvent(hook.chosen.item.cat==='fish'?'魚を釣り上げた！':'服を釣り上げた！',850);bubble(hook.x,hook.y,18,rareColors[hook.chosen.item.rarity]);tone(720,.18,'sine',.07)}
+ else{st.combo=0;st.failStreak=Math.min(4,st.failStreak+1);showEvent(reason||'逃げられた！ もう一度！',1500);bubble(hook.x,hook.y,12,'#fff4bf');tone(155,.28,'sawtooth',.045)}
+ updateFishingHud()
+}
+function finishCast(){
+ const caught=hook.result&&hook.chosen&&sceneItems.includes(hook.chosen);
+ const selected=hook.chosen;
+ Object.assign(hook,{active:false,stage:0,progress:0,pull:false,chosen:null,result:false});
+ focus=null;
+ if(caught){catchItem(selected)}
+ else{if(selected===null)showEvent('空振り！服や魚の近くをタップ',1350);save()}
+ updateFishingHud();if(st.show.queue.length===5)openShow()
+}
+function updateFishingHud(){
+ const fighting=hook.active&&hook.stage===2;
+ $('fightHud').classList.toggle('show',fighting);
+ $('fightHud').classList.toggle('surge-warning',fighting&&hook.warning);
+ $('fightHud').classList.toggle('tension-danger',fighting&&hook.tension>=82);
+ $('surgeBadge').textContent=hook.tension>=100?'限界！指を離して！':hook.tension>=82?'糸切れ寸前！':hook.warning?'もうすぐ暴れる！':'抵抗中！';
+ $('castBtn').textContent=fighting?(hook.tension>=76?(hook.pull?'危険！指を離す':'糸が張りすぎ・待つ'):hook.pull?'引いています・離すと緩む':'長押しで引く'):hook.active?'仕掛けを操作中…':'おまかせで投げる';
+ $('castBtn').classList.toggle('reeling',fighting&&hook.pull);
+ $('castBtn').setAttribute('aria-pressed',String(fighting&&hook.pull));
+ $('reelValue').textContent=Math.round(clamp(hook.reel,0,100))+'%';
+ $('tensionValue').textContent=Math.round(clamp(hook.tension,0,100))+'%';
+ if(!fighting)return;
+ const item=hook.chosen.item;
+ $('fishName').textContent=item.name+(item.cat==='fish'?' ／ '+fishFightProfile(item).label:'')+(st.failStreak?' ・再挑戦+'+(st.failStreak*1.1).toFixed(1)+'秒':'');
+ $('reelFill').style.width=clamp(hook.reel,0,100)+'%';
+ $('tensionFill').style.width=clamp(hook.tension,0,100)+'%';
+ $('tensionFill').style.background=hook.tension>75?'linear-gradient(90deg,#ffbb64,#ff506a)':'linear-gradient(90deg,#5bc5e8,#ffcc81)';
+ $('fightClock').textContent=Math.max(0,hook.limit-hook.elapsed).toFixed(1)+'秒';
+ $('fightCall').textContent=hook.pull?(hook.tension>=100?'限界！'+Math.max(0,.3-hook.overstrain).toFixed(1)+'秒以内に離して！':hook.tension>76?'危険！すぐ離して張りを下げよう':hook.surge?'暴れている！短く引こう':hook.warning?'抵抗予告！今は指を離そう':hook.tension>=30&&hook.tension<=68?(hook.skillCooldown<=0&&hook.skillReleases<4?'今離すと引き寄せ＋2.5%！':'張りは適正・短く引こう'):'引き寄せ中！'):hook.warning?'抵抗予告！糸を緩めて備えよう':hook.tension>38?'糸を休ませている…':'長押し→張り30〜68%で離す！';
+}
+function updateGame(dt){
+ // Expired targets dissolve and are eventually replaced. The hooked target
+ // is protected until the catch/fail result is decided.
+ for(const s of [...sceneItems]){
+  if(s===hook.chosen&&hook.active)continue;
+  if(performance.now()-s.born>=s.ttl){
+   sceneItems=sceneItems.filter(v=>v!==s);
+   replaceSeaSlot(550);
+   continue
+  }
+  // Fish move through water under their own power and hunt a dropped hook.
+  if(s.item.cat==='fish'){
+   const tracking=hook.active&&(hook.stage===1||hook.stage===2)&&s!==hook.chosen;
+   const target=hook.stage===1?{x:hook.targetX,y:hook.targetY}:{x:hook.x,y:hook.y};
+   if(tracking&&Math.hypot(s.x-target.x,s.y-target.y)<470)fishApproach(s,target,dt);
+   else{
+    const a=s.phase+performance.now()*.0008;const v=dt*.0016;
+    s.vx=clamp(s.vx+Math.cos(a)*v*55,-115,115);
+    s.vy=clamp(s.vy+Math.sin(a*1.2)*v*50,-90,90)
+   }
+   const seconds=dt/1000,weatherCurrent=currentWeatherWave();s.x+=s.vx*seconds*(1+weatherCurrent*.08);s.y+=s.vy*seconds*(1+weatherCurrent*.06);
+   if(s.x<72||s.x>950){s.vx*=-.9;s.x=clamp(s.x,72,950)}
+   if(s.y<205||s.y>495){s.vy*=-.9;s.y=clamp(s.y,205,495)}
+   continue
+  }
+  s.x+=s.vx*dt*.055;if(s.x<80||s.x>955)s.vx*=-1
+ }
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*.07;p.y+=p.vy*dt*.07;p.vy+=p.gravity*dt*.07;p.life-=dt*.065;if(p.life<=0)particles.splice(i,1)}
+ for(let i=ripples.length-1;i>=0;i--){const r=ripples[i];r.r+=dt*.12;r.a-=dt*.0012;if(r.a<=0)ripples.splice(i,1)}
+ if(!hook.active)return;
+ const sec=dt/1000;
+ if(hook.stage===1){
+  hook.progress+=dt/620;
+  const p=clamp(hook.progress,0,1),e=1-Math.pow(1-p,2);
+  hook.x=204+(hook.targetX-204)*e;hook.y=149+(hook.targetY-149)*e-Math.sin(p*Math.PI)*35;
+  if(p>=1){
+   const nearbyFish=sceneItems.filter(s=>s.item.cat==='fish'&&Math.hypot(s.x-hook.targetX,s.y-hook.targetY)<63).sort((a,b)=>Math.hypot(a.x-hook.targetX,a.y-hook.targetY)-Math.hypot(b.x-hook.targetX,b.y-hook.targetY));
+   const fish=nearbyFish.find(s=>fishCanBite(s,{x:hook.targetX,y:hook.targetY},performance.now()));
+   if(fish){hook.chosen=fish;focus=fish;hook.targetX=fish.x;hook.targetY=fish.y;showEvent('魚が針に食いついた！',1100)}
+   if(!hook.chosen&&hook.biteWait<2.8){if(hook.biteWait===0)showEvent('魚が針に近づいている…',1200);hook.biteWait=Math.min(2.8,hook.biteWait+sec);hook.progress=1;updateFishingHud();return}
+   hook.progress=0;if(!hook.chosen){hook.stage=3;hook.result=false;showEvent('空振り！獲物が針に来なかった',1200)}else{hook.stage=2;const rarity=hook.chosen.item.rarity;hook.weather=weatherIndex;hook.limit=14.3+WEATHERS[hook.weather].time+st.rod*.65-rarity*.25+(rarity===3?Math.max(2.5,6.8-(st.rod-1)*.65):0)+st.failStreak*1.1+Math.min(4.2,Math.max(0,st.show.round-1)*.28)+(hook.chosen.item.cat==='fish'?4.2:0)+fishFightProfile(hook.chosen.item).time;bubble(hook.x,hook.y,11);tone(500,.09,'square',.025);showEvent(hook.chosen.item.cat==='fish'?'魚が食いついた！長押しで引き上げよう！':isAvatarCatch(hook.chosen.item)?'カスタムアイテム発見！長押しで釣ろう！':'HIT! 長押しで引き寄せろ！',1200);if(heldPointers.size||spaceHeld)reelDown()}updateFishingHud()}
+ }else if(hook.stage===2){
+  const r=hook.chosen.item.cat==='fish'?Math.max(0,hook.chosen.item.rarity-1.65):hook.chosen.item.rarity;
+  const fishProfile=fishFightProfile(hook.chosen.item);
+  hook.skillCooldown=Math.max(0,(hook.skillCooldown||0)-sec);
+  const seaPressure=Math.min(.26,Math.max(0,st.show.round-1)*.018);
+  hook.elapsed+=sec;
+  const wavePhase=hook.elapsed*(2.5+r*.35)+hook.chosen.phase;
+  hook.surge=Math.sin(wavePhase)>fishProfile.surge||sceneItems.some(v=>v!==hook.chosen&&v.item.cat==='fish'&&Math.hypot(v.x-hook.x,v.y-hook.y)<75&&Math.sin(wavePhase*1.4+v.phase)>.88);
+  hook.warning=!hook.surge&&Math.sin(wavePhase+1.2)>0.76;
+  const rhythm=(Math.sin(hook.elapsed*4.5+hook.chosen.phase)+1)*.5;
+  if(hook.pull){
+   hook.reel+=(19+st.rod*1.4-r*2.2+(rhythm>.77?4:0)-(hook.surge?10:0)+(hook.tension>=30&&hook.tension<=68?10:0)+st.failStreak*1.3-fishProfile.drag)*sec*(1-seaPressure*.38);
+   hook.tension+=Math.max(22,34+r*7+(hook.surge?40:0)-st.rod*.9-st.failStreak*2.3+fishProfile.tension)*sec*(1+seaPressure*.4+WEATHERS[hook.weather??0].tension);
+   if(Math.random()<sec*11)bubble(hook.x,hook.y,1,'#fdf7a9');
+  }else{hook.reel-=Math.max(2.3,3.2+r*1.5+(hook.surge?2:0)-st.failStreak*.23)*sec;hook.tension-=(44+st.rod*2+st.failStreak*2.5)*sec}
+  hook.reel=clamp(hook.reel,0,100);hook.tension=clamp(hook.tension,0,105);
+  // Short reaction window avoids instantaneous losses on mobile touch screens.
+  hook.overstrain=hook.tension>=100?Math.min(.35,(hook.overstrain||0)+sec):0;
+  hook.x=hook.targetX+Math.sin(hook.elapsed*(3+r*.8))*((1-hook.reel/110)*17);
+  hook.y=hook.targetY+Math.sin(hook.elapsed*(5.5+r))*(5+8*(1-hook.reel/100));
+  if(hook.reel>=100)endFight(true);
+  else if(hook.overstrain>=.3)endFight(false,'糸が切れた！狙ったアイテムも消えた！');
+  else if(hook.elapsed>=hook.limit)endFight(false,'時間切れ！アイテムが流されて消えた！');
+  updateFishingHud()
+ }else if(hook.stage===3){
+  hook.progress+=dt/500;
+  const p=clamp(hook.progress,0,1);
+  hook.x=hook.targetX+(204-hook.targetX)*p;hook.y=hook.targetY+(149-hook.targetY)*p;
+  if(p>=1)finishCast()
+ }
+}
+
+const showThemes=[['エレガントな夜','classic'],['ストリートの革命児','street'],['前衛！何でもあり','avant'],['カラフルな冒険','color'],['いたずらファッション','chaos'],['レッドカーペット','glam']];
+const showRoles=['釣果1','釣果2','釣果3','釣果4','釣果5'],showNames=['着こなし / レイ','独創性 / ミオ','テーマ / ジン','組み合わせ / サラ','存在感 / カイ'];
+const sc=$('showCanvas'),sx=sc.getContext('2d');
+let showPhase='closed',showTime=0,showSelected=-1,showScores=null,showSaved=false,showCheckpointAt=0;
+const poseBeats=[1.3,2.65,4.0],poseTolerance=.48;
+let poseResults=[null,null,null],poseFeedback='',poseFlashAt=-10;
+function poseGrade(distance){return distance<=.15?10:distance<=.31?6:distance<=poseTolerance?3:0}
+function poseBonusJudges(judges,points){const bonus=[Math.floor(points*.20),Math.floor(points*.10),Math.floor(points*.12),Math.floor(points*.12),0];bonus[4]=points-bonus.slice(0,4).reduce((a,b)=>a+b,0);return judges.map((score,i)=>clamp(score+(bonus[i]||0),0,100))}
+function updatePoseHud(){
+ if(showPhase!=='walk')return;
+ const done=poseResults.filter(v=>v!==null).length;
+ const ready=poseBeats.findIndex((t,i)=>poseResults[i]===null&&Math.abs(showTime-t)<=poseTolerance);
+ $('showPoseCounter').textContent=done+' / 3';
+ $('showPoseStatus').textContent=ready>=0?'今！ ポーズ！':poseFeedback||'合図が光ったらポーズ！';
+ $('showPose').textContent=ready>=0?'今！ ポーズ！':'ポーズ！';$('showPose').classList.toggle('ready',ready>=0)
+}
+function recordPose(){
+ if(showPhase!=='walk')return;
+ let beat=-1,diff=Infinity;
+ for(let i=0;i<3;i++){const d=Math.abs(showTime-poseBeats[i]);if(poseResults[i]===null&&d<=poseTolerance&&d<diff){beat=i;diff=d}}
+ if(beat<0){poseFeedback='次の合図を待って！';updatePoseHud();return}
+ const points=poseGrade(diff);poseResults[beat]=points;poseFlashAt=showTime;persistShowProgress(true)
+ poseFeedback=points===10?'大成功！ +10点':points===6?'成功！ +6点':'いい感じ！ +3点';
+ tone(points===10?950:points===6?760:590,.14,'sine',.055);updatePoseHud()
+}
+function finalizePoseScore(){
+ if(!showScores||showScores.poseApplied)return;
+ const points=poseResults.reduce((sum,p)=>sum+(p||0),0);
+ showScores.posePoints=points;showScores.poseHits=poseResults.filter(p=>p>0).length;
+ showScores.judges=poseBonusJudges(showScores.judges,points);
+ showScores.total=showScores.judges.reduce((a,b)=>a+b,0);
+ showScores.win=showScores.total>=showScores.rival;showScores.poseApplied=true
+}
+
+// Persist elapsed time and hit/miss outcomes together, allowing an actual mid-show resume.
+function persistShowProgress(force=false){
+ if(!st.show.pendingResult||!['walk','judge'].includes(showPhase))return;
+ if(!force&&showTime-showCheckpointAt<.45)return;
+ st.show.pendingResult.elapsed=Math.round(showTime*100)/100;
+ st.show.pendingResult.poseResults=poseResults.slice();
+ showCheckpointAt=showTime;save();
+}
+function showTheme(){return showThemes[(Math.max(1,st.show.round)-1)%showThemes.length]}
+function showOutfit(){return st.show.order.map(i=>catalog[st.show.queue[i]])}
+// Both competitors are judged with the same five deterministic score rules.
+const rivalCategoryIds={};
+for(const item of catalog)(rivalCategoryIds[item.cat]??=[]).push(item.id);
+let rivalCache={round:0,items:null,score:null};
+function getRivalLook(){
+ const round=Math.max(1,st.show.round);
+ if(rivalCache.round===round&&rivalCache.items)return rivalCache;
+ const themeOffset={classic:5,street:-12,avant:0,color:-2,chaos:-1,glam:5}[showTheme()[1]]||0;
+ const target=clamp(328+Math.min(10,(round-1)*.55)+themeOffset+Math.min(8,st.show.streak*1.5)-Math.min(30,st.show.lossStreak*6),286,352);
+ const natural=['hat','acc','top','bottom','shoes'];
+ let best=null,dist=Infinity;
+ for(let candidate=0;candidate<160;candidate++){
+  const items=[];
+  const repeatCat=['bottom','top','dress','outer','fish','hair','acc'][candidate%7];
+  for(let slot=0;slot<5;slot++){
+   // Candidate clothes are chosen by deterministic round and candidate indices.
+   const cat=candidate%11===0?repeatCat:candidate%3===0?natural[slot]:candidate%5===0?'fish':null;
+   const ids=cat?rivalCategoryIds[cat]:null;
+   const seed=(round*1091+candidate*173+slot*43+candidate*slot*23)>>>0;
+   items.push(catalog[ids?ids[seed%ids.length]:seed%catalog.length]);
+  }
+  const score=showScore(items,true);
+  const gap=Math.abs(score.total-target);
+  if(gap<dist){dist=gap;best={items,score}}
+ }
+ rivalCache={round,items:best.items,score:best.score};return rivalCache
+}
+function itemJudgePoints(item,slot,theme,isOdd=false){
+ const fits=!isOdd,fish=item.cat==='fish';
+ const seaOdd=fish?([4,7,11,12,13,14,15,17,48].includes(item.style)?7:4):0;
+ const oddTheme=theme==='avant'||theme==='chaos',formal=theme==='classic'||theme==='glam';
+ const colorIndex=item.color%26,pattern=item.pattern%10,style=item.style%12;
+ const signature=(style*11+pattern*7+colorIndex*3)%13;
+ const novelty=fish?8+Math.min(12,item.rarity*4)+seaOdd: item.cat==='hair'?8:item.cat==='bodyCostume'?9:5+Math.min(3,style%4);
+ const craft=fish?3:fits?11:oddTheme?7:4;
+ const daring=novelty+(fits?2:oddTheme?8:5);
+ const themeMatch=fish?(oddTheme?13:theme==='color'?10:formal?2:7)
+  :fits?(formal?13:theme==='street'?9:11):oddTheme?13:formal?3:8;
+ const match=fish?5:fits?11:6;
+ const stage=fish?10+Math.floor(seaOdd/2):item.cat==='bodyCostume'?12:item.cat==='hair'?9:8;
+ // Every piece has stable explicit contributions; rarity is capped at 2.
+ return [craft+Math.min(2,item.rarity),daring+signature%4,themeMatch+pattern%3,match+Math.min(2,style%3),stage+Math.min(2,item.rarity)]
+}
+function showScore(items,skipRival=false){
+ if(!Array.isArray(items)||items.length!==5||items.some(it=>!it))throw new Error('Five complete items required for show');
+ const theme=showTheme()[1],cats=items.map(o=>o.cat),unique=new Set(cats).size,repeats=5-unique;
+ const duplicates=5-new Set(items.map(o=>o.id)).size;
+ const styleVariety=new Set(items.map(o=>o.cat+':'+o.style)).size,patternVariety=new Set(items.map(o=>o.pattern)).size;
+ const plan=showPlan(items,!skipRival);const fits=plan.filter(p=>p.natural).length,odd=5-fits;
+ const components=items.map((it,i)=>itemJudgePoints(it,i,theme,!plan[i].natural));
+ const colors=items.map(it=>parseInt(colorOf(it).slice(1),16));
+ const dist=(a,b)=>Math.hypot(((a>>16)&255)-((b>>16)&255),((a>>8)&255)-((b>>8)&255),(a&255)-(b&255));
+ const gap=[];for(let i=1;i<5;i++)gap.push(dist(colors[i-1],colors[i]));
+ const harmony=1-Math.min(1,gap.reduce((a,b)=>a+b,0)/(gap.length*290));
+ const flow=harmony,anchor=1-Math.min(1,gap[3]/290),contrast=Math.min(1,gap[0]/290);
+ const targetVariety={classic:2,street:3,avant:4,color:5,chaos:5,glam:2}[theme];
+ const patternFit=clamp(1-Math.abs(patternVariety-targetVariety)/4,0,1);
+ const fishCount=cats.filter(c=>c==='fish').length;
+ const oddTheme=theme==='avant'||theme==='chaos';
+ const uniqueFish=new Set(items.filter(it=>it.cat==='fish').map(it=>it.id)).size;
+ // Different items of the same category are an intentional stunt; repeated IDs never qualify.
+ const costumeStunt=oddTheme&&duplicates===0&&unique===1&&fishCount===0&&patternVariety>=3&&styleVariety>=3;
+ const marineStunt=oddTheme&&duplicates===0&&fishCount>=3&&uniqueFish>=3&&!costumeStunt;
+ const stuntName=costumeStunt?'同種5点の超前衛コーデ':marineStunt?'深海ファッション革命':'';
+ const stuntBonus=costumeStunt?[0,11,16,8,10]:marineStunt?[0,4,11,5,8]:[0,0,0,0,0];
+ const raw=Array.from({length:5},(_,i)=>components.reduce((sum,row)=>sum+row[i],0));
+ const penalties=duplicates*10+Math.max(0,repeats-1)*3;
+ // Scores have no random component; each judge is strict and rewards something different.
+ const judges=[
+  clamp(Math.round(6+raw[0]+harmony*9-fishCount*2-penalties+stuntBonus[0]),0,100),
+  clamp(Math.round(4+raw[1]+unique*2+Math.min(5,odd)*2+fishCount*3-duplicates*14+stuntBonus[1]),0,100),
+  clamp(Math.round(6+raw[2]+patternFit*9+harmony*5-duplicates*9+stuntBonus[2]),0,100),
+  clamp(Math.round(5+raw[3]+unique*3+harmony*8-Math.max(0,repeats-1)*6-duplicates*12+stuntBonus[3]),0,100),
+  clamp(Math.round(6+raw[4]+styleVariety*2+contrast*5-duplicates*9+stuntBonus[4]),0,100)
+ ];
+ const total=judges.reduce((a,b)=>a+b,0);
+ const opponent=skipRival?null:getRivalLook();
+ const rivalPosePoints=opponent?clamp(Math.round(9+Math.min(12,(st.show.round-1)*.65)+opponent.score.fits*1.3),9,27):0;
+ const rivalJudges=opponent?poseBonusJudges(opponent.score.judges,rivalPosePoints):null;
+ const rival=rivalJudges?rivalJudges.reduce((sum,v)=>sum+v,0):0;
+ return {judges,total,rival,rivalJudges,rivalPosePoints,rivalIds:opponent?opponent.items.map(o=>o.id):null,
+  win:total>=rival,fits,odd,repeats,patternVariety,styleVariety,duplicates,patternFit,flow,anchor,contrast,
+  fishCount,components,raw,penalties,stuntName,stuntBonus,version:10}
+}
+const SHOW_REGIONS={head:[0,-194,130,0],face:[0,-137,108,0],neck:[0,-101,145,0],torso:[0,-30,153,0],hips:[0,50,132,0],legs:[0,95,149,0],feet:[0,154,84,0],hands:[63,0,92,.12],back:[53,-39,155,-.25]};
+function naturalShowRegion(item){
+ switch(item.cat){
+ case 'hair':case 'hat':return 'head';
+ case 'top':case 'outer':case 'dress':return 'torso';
+ case 'bottom':return 'legs';
+ case 'under':return 'hips';
+ case 'shoes':return 'feet';
+ case 'acc':return ['face','back','neck','neck','head','head','hands'][item.style%7];
+ case 'fish':return [4,16,17,48].includes(item.style)?'head':[10,22,23,24,31].includes(item.style)?'neck':[12,13,14,15,49].includes(item.style)?'back':[6,34,36,43].includes(item.style)?'hips':'torso';
+ default:return 'torso';
+ }
+}
+const SPECIAL_REGION={head:'hands',face:'back',neck:'head',torso:'head',hips:'back',legs:'head',feet:'hands',hands:'head',back:'head'};
+const SECONDARY_REGION={head:'back',face:'hands',neck:'back',torso:'back',hips:'hands',legs:'back',feet:'head',hands:'back',back:'neck'};
+function showPlan(items,player=true){
+ const counts={};return items.map((item,index)=>{
+ const base=naturalShowRegion(item),origin=st.show.order?.[index]??index;
+ const mode=player?(st.show.special?.[origin]??0):0,special=mode>0,region=mode===2?SECONDARY_REGION[base]:mode===1?SPECIAL_REGION[base]:base;
+ // Layer distinct garment types flush to the same anatomy; offset only repeated types.
+ const stackKey=region+'|'+(special?'special':item.cat),stack=counts[stackKey]||0;
+ counts[stackKey]=stack+1;const [px,py,ps,pr]=SHOW_REGIONS[region];
+ const label=({head:'頭',face:'顔',neck:'首',torso:'上半身',hips:'腰',legs:'下半身',feet:'足',hands:'手',back:'背中'})[region];
+ return {item,index,region,natural:!special,stack,label:(special?'特殊：':'')+label+(stack?'・重ね着'+(stack+1)+'枚目':''),x:px+(stack?((stack%2)?1:-1)*Math.ceil(stack/2)*18:0),y:py+stack*13,size:ps*(stack?Math.max(.82,1-stack*.045):1),rotation:pr+Math.ceil(stack/2)*(stack%2?-.12:.12)};
+ })}
+function runwayPolygon(points){
+ const p=new Path2D();p.moveTo(points[0][0],points[0][1]);
+ for(let i=1;i<points.length;i++)p.lineTo(points[i][0],points[i][1]);
+ p.closePath();return p
+}
+function runwayFabric(ctx,item,points,bounds){
+ const shape=runwayPolygon(points);patternFill(ctx,item,bounds,shape);
+ ctx.strokeStyle=tint(colorOf(item),-.34);ctx.lineWidth=2.6;ctx.lineJoin='round';ctx.stroke(shape)
+}
+function drawFittedRunwayGarment(ctx,p){
+ const {item,stack}=p,cat=item.cat;
+ if(!p.natural||!['top','outer','dress','bottom','under','shoes'].includes(cat))return false;
+ const shift=stack===0?0:(stack%2?1:-1)*Math.ceil(stack/2)*4;
+ ctx.save();ctx.translate(shift,stack*2);ctx.scale(Math.max(.78,1-stack*.052),Math.max(.87,1-stack*.028));ctx.shadowColor='#14223955';ctx.shadowBlur=stack?5:2;ctx.shadowOffsetY=stack?2:1;
+ if(cat==='top'){
+  const sleeve=item.style===4?0:item.style===1?9:18;
+  runwayFabric(ctx,item,[[-28,-67],[-15,-69],[-10,-62],[0,-57],[10,-62],[15,-69],[28,-67],[40+sleeve,-51],[36+sleeve,-31],[29,-27],[32,40],[-32,40],[-29,-27],[-36-sleeve,-31],[-40-sleeve,-51]],{x:-65,y:-72,w:130,h:115});
+  ctx.strokeStyle=tint(colorOf(item),-.47);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-64);ctx.quadraticCurveTo(0,-52,12,-64);ctx.stroke()
+ }else if(cat==='outer'){
+  runwayFabric(ctx,item,[[-14,-69],[-32,-67],[-49,-49],[-62,-1],[-45,9],[-36,-23],[-38,86],[-3,86],[-5,-48]],{x:-64,y:-70,w:65,h:160});
+  runwayFabric(ctx,item,[[14,-69],[32,-67],[49,-49],[62,-1],[45,9],[36,-23],[38,86],[3,86],[5,-48]],{x:0,y:-70,w:64,h:160});
+  ellipse(ctx,-7,5,2.5,2.5,'#fff5d5');ellipse(ctx,7,5,2.5,2.5,'#fff5d5')
+ }else if(cat==='dress'){
+  runwayFabric(ctx,item,[[-28,-68],[-15,-70],[-9,-60],[0,-56],[9,-60],[15,-70],[28,-68],[45,-50],[39,-33],[31,-30],[50,111],[-50,111],[-31,-30],[-39,-33],[-45,-50]],{x:-53,y:-72,w:106,h:186});
+  ctx.strokeStyle=tint(colorOf(item),-.38);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-32,42);ctx.quadraticCurveTo(0,49,32,42);ctx.stroke()
+ }else if(cat==='bottom'){
+  if([1,5,6].includes(item.style)){
+   const flare=item.style===5?49:41;
+   runwayFabric(ctx,item,[[-31,42],[31,42],[flare,128],[-flare,128]],{x:-50,y:40,w:100,h:90})
+  }else{
+   const hem=item.style===2?99:163;
+   runwayFabric(ctx,item,[[-31,42],[31,42],[30,hem],[7,hem],[0,83],[-7,hem],[-30,hem]],{x:-34,y:40,w:68,h:126})
+  }
+  ctx.strokeStyle=tint(colorOf(item),-.45);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-30,51);ctx.lineTo(30,51);ctx.stroke()
+ }else if(cat==='under'){
+  runwayFabric(ctx,item,[[-29,43],[29,43],[27,85],[6,85],[0,65],[-6,85],[-27,85]],{x:-31,y:42,w:62,h:45})
+ }else if(cat==='shoes'){
+  for(const side of [-1,1]){
+   const x=side*23;
+   runwayFabric(ctx,item,[[x-side*12,155],[x+side*12,155],[x+side*12,167],[x+side*31,171],[x+side*32,180],[x-side*14,180],[x-side*14,170]],{x:side<0?-58:7,y:154,w:51,h:28})
+  }
+ }
+ ctx.restore();return true
+}
+function drawFittedRunwayAccessory(ctx,p){
+ const {item,stack}=p;if(item.cat!=='acc'||!p.natural)return false;
+ const c=colorOf(item),edge=tint(c,-.40),light=tint(c,.43),style=item.style%7;
+ ctx.save();ctx.translate((stack%2?1:-1)*Math.ceil(stack/2)*4,stack*3);ctx.scale(Math.max(.83,1-stack*.04),Math.max(.86,1-stack*.035));ctx.lineCap='round';ctx.lineJoin='round';
+ if(style===0){
+  round(ctx,-29,-146,25,19,7,edge,'#ffe8c7');round(ctx,4,-146,25,19,7,edge,'#ffe8c7');
+  round(ctx,-25,-143,17,11,4,'#283b55');round(ctx,8,-143,17,11,4,'#283b55');
+  ctx.strokeStyle=light;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-4,-138);ctx.quadraticCurveTo(0,-144,4,-138);ctx.moveTo(-29,-138);ctx.lineTo(-35,-141);ctx.moveTo(29,-138);ctx.lineTo(35,-141);ctx.stroke();
+ }else if(style===1){
+  ctx.strokeStyle=edge;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(19,-62);ctx.quadraticCurveTo(62,-31,48,15);ctx.stroke();
+  round(ctx,28,-9,42,52,8,c,edge);round(ctx,31,-7,36,13,5,light,edge);round(ctx,44,13,10,8,3,edge);
+ }else if(style===2){
+  ctx.fillStyle=c;path(ctx,[[-23,-105],[0,-96],[23,-105],[19,-88],[8,-79],[-7,-80],[-20,-90]]);ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.stroke();
+  path(ctx,[[6,-86],[19,-86],[16,-39],[6,-43]]);ctx.fillStyle=light;ctx.fill();ctx.stroke();
+ }else if(style===3){
+  ctx.strokeStyle=c;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-19,-103);ctx.quadraticCurveTo(0,-61,19,-103);ctx.stroke();
+  ellipse(ctx,0,-76,8,11,light);ellipse(ctx,0,-77,3,6,edge);
+ }else if(style===4){
+  ctx.strokeStyle=edge;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-35,-141);ctx.bezierCurveTo(-46,-215,46,-215,35,-141);ctx.stroke();
+  ctx.strokeStyle=light;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-35,-154);ctx.bezierCurveTo(-39,-205,39,-205,35,-154);ctx.stroke();
+  round(ctx,-43,-158,16,34,6,c,edge);round(ctx,27,-158,16,34,6,c,edge);
+ }else if(style===5){
+  ctx.fillStyle=c;path(ctx,[[-5,-189],[-33,-203],[-31,-177],[-5,-184]]);ctx.fill();
+  path(ctx,[[5,-189],[33,-203],[31,-177],[5,-184]]);ctx.fill();round(ctx,-7,-193,14,15,4,light,edge);
+ }else{
+  for(const side of [-1,1]){ctx.save();ctx.translate(side*47,16);ctx.rotate(side*.16);
+   round(ctx,-8,-16,16,31,5,edge);round(ctx,-11,-8,22,17,5,c,light);ellipse(ctx,0,0,4,4,'#f9f2df');ctx.restore()}
+ }
+ ctx.restore();return true
+}
+function drawFittedRunwayHat(ctx,p){
+ if(!p.natural||p.item.cat!=='hat')return false;
+ // Match the runway head (center y=-137, radius 35) using the fitted hat silhouette.
+ const stack=p.stack||0,side=stack%2?1:-1;
+ ctx.save();
+ ctx.translate(side*Math.ceil(stack/2)*5,-137-stack*8);
+ const scale=Math.max(.46,.55-stack*.022);
+ ctx.scale(scale,scale);
+ ctx.translate(-220,-135);
+ drawFittedFreeHat(ctx,p.item);
+ ctx.restore();
+ return true;
+}
+function renderRunwayItem(ctx,p,gait,t){
+ const {item,region,stack,x,y,size,rotation}=p;
+ if(drawFittedRunwayGarment(ctx,p)||drawFittedRunwayAccessory(ctx,p)||drawFittedRunwayHat(ctx,p))return;
+ if(item.cat==='hair'&&p.natural){avatarHair(ctx,x,-137,.88,item.id-HAIR_ID_START,'front',t);return}
+ if(item.cat==='fish'&&p.natural&&['torso','hips','back','neck'].includes(region)){
+  ctx.save();ctx.strokeStyle=tint(colorOf(item),-.50);ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();
+  if(region==='hips'){ctx.moveTo(-33,45);ctx.quadraticCurveTo(0,56,33,45);ctx.moveTo(-33,52);ctx.quadraticCurveTo(0,63,33,52)}
+  else if(region==='neck'){ctx.moveTo(-22,-115);ctx.quadraticCurveTo(0,-77,22,-115)}
+  else if(region==='back'){ctx.moveTo(-26,-66);ctx.quadraticCurveTo(-38,-8,-19,38);ctx.moveTo(26,-66);ctx.quadraticCurveTo(38,-8,19,38)}
+  else{ctx.moveTo(-26,-63);ctx.quadraticCurveTo(-4,-17,27,47);ctx.moveTo(25,-63);ctx.quadraticCurveTo(2,-19,-27,47)}
+  ctx.stroke();ellipse(ctx,0,region==='neck'?-89:region==='hips'?55:3,5,5,'#ffe7a7');ctx.restore()
+ }
+ const cap={head:73,face:46,neck:62,torso:93,hips:81,legs:98,feet:49,hands:54,back:87}[region]||85;
+ const fitted=Math.min(size,cap)*(item.cat==='fish'?.87:1);
+ if(region==='feet')for(const side of [-1,1])drawSeaCollectible(ctx,item,side*(23+gait*11)+x,y+stack*3,fitted,rotation+side*.12);
+ else if(region==='hands')for(const side of [-1,1])drawSeaCollectible(ctx,item,side*(55+gait*6)+x*.24,y,Math.min(fitted,54),rotation*side);
+ else{ctx.save();if(stack>0){ctx.shadowColor='#17182bab';ctx.shadowBlur=12;ctx.shadowOffsetY=5}drawSeaCollectible(ctx,item,x,y+Math.sin(t*2+p.index)*1.5,fitted,rotation);ctx.restore()}
+}
+function showPlacement(item,slot,items=showOutfit(),player=true){return showPlan(items,player)[slot]?.label||naturalShowRegion(item)}
+function showStyleHint(){
+ if(showPhase!=='prep')return;
+ const normal=showPlan(showOutfit()).filter(p=>p.natural).length;
+ $('showHelp').textContent='テーマ「'+showTheme()[0]+'」／自然な着方 '+normal+'/5点。順番は2点タップ、特殊な着方は下のボタン。';
+}
+function showSlots(focusSlot=-1){
+ const root=$('showSlots');root.replaceChildren();const plan=showPlan(showOutfit());
+ showOutfit().forEach((it,i)=>{
+  const wrap=document.createElement('div');wrap.className='show-slot-wrap';
+  const b=document.createElement('button');b.className='show-slot'+(showSelected===i?' selected':'');b.disabled=showPhase!=='prep';b.setAttribute('aria-pressed',String(showSelected===i));b.setAttribute('aria-label',showRoles[i]+'：'+it.name+'。装着先'+plan[i].label+'。2点タップで表示順を交換');
+  const lab=document.createElement('strong');lab.textContent=showRoles[i];const c=document.createElement('canvas');c.width=c.height=94;drawGarmentCard(c,it);
+  const name=document.createElement('small');name.textContent=it.name;const note=document.createElement('em');note.textContent=plan[i].label;name.append(note);b.append(lab,c,name);
+  b.addEventListener('click',()=>{if(showPhase!=='prep')return;if(showSelected<0)showSelected=i;else if(showSelected===i)showSelected=-1;else{const a=st.show.order;[a[showSelected],a[i]]=[a[i],a[showSelected]];showSelected=-1;save();tone(610,.1)}showSlots(i)});
+  const button=document.createElement('button');button.className='show-special-btn';button.disabled=showPhase!=='prep';const origin=st.show.order[i],mode=st.show.special[origin];button.textContent=mode?'変則着用'+mode+'（'+plan[i].label+'）':'通常着用';button.setAttribute('aria-pressed',String(mode>0));button.setAttribute('aria-label',it.name+'の着方を変更。現在'+plan[i].label+'。タップして次の装着位置へ');
+  button.addEventListener('click',()=>{if(showPhase!=='prep')return;st.show.special[origin]=(st.show.special[origin]+1)%3;save();showSlots(i)});
+  wrap.append(b,button);root.append(wrap);
+ });showStyleHint();if(focusSlot>=0)root.children[focusSlot]?.querySelector('.show-special-btn')?.focus({preventScroll:true})
+}
+function openShow(){
+ if(st.show.queue.length!==5||showPhase!=='closed')return;
+ showPhase='prep';showSelected=-1;showScores=null;showSaved=false;showTime=0;poseResults=[null,null,null];poseFeedback='';poseFlashAt=-10;
+ $('toast').classList.add('hidden');$('showOverlay').classList.remove('hidden');
+ $('showTheme').textContent='ROUND '+st.show.round+' ／ '+showTheme()[0];
+ $('showHelp').textContent='5点すべて着用。2点タップで順番を交換。着方はボタンで変更。テーマ：'+showTheme()[0];
+ $('showJudges').hidden=true;$('showResult').hidden=true;$('showAnalysis').hidden=true;$('showShuffle').hidden=false;$('showPhoto').hidden=true;$('showPose').hidden=true;$('showPoseHud').hidden=true;$('showOverlay').classList.remove('pose-active');
+ $('showMain').textContent='ファッションショー開始';$('showDetails').hidden=true;$('showDetails').open=false;showSlots();$('showMain').focus({preventScroll:true});if(st.show.completed&&st.show.lastResult){showScores=st.show.lastResult;showSaved=true;showPhase='walk';endShow()}
+ else if(st.show.pendingResult){
+  showScores={...st.show.pendingResult};
+  poseResults=Array.isArray(showScores.poseResults)?showScores.poseResults.slice(0,3).map(v=>v===null||v===0||v===3||v===6||v===10?v:null):[null,null,null];
+  showTime=Number.isFinite(showScores.elapsed)?clamp(showScores.elapsed,0,8.1):0;
+  showCheckpointAt=showTime;showPhase=showTime>=4.7?'judge':'walk';
+  $('showShuffle').hidden=true;$('showPose').hidden=showPhase!=='walk';$('showPoseHud').hidden=showPhase!=='walk';
+  $('showOverlay').classList.toggle('pose-active',showPhase==='walk');
+  $('showMain').textContent=showPhase==='walk'?'残りのポーズを飛ばして採点':'採点結果を見る';showSlots();
+  $('showHelp').textContent='中断したショーを'+showTime.toFixed(1)+'秒地点から再開。記録済みポーズを保持。';
+  if(showPhase==='walk'){updatePoseHud();$('showPose').focus({preventScroll:true})}
+  if(showTime>=8.1)endShow();
+ }
+}
+function beginShow(){
+ if(showPhase!=='prep')return;
+ showScores=showScore(showOutfit());st.show.pendingResult={...showScores,poseResults:[null,null,null],elapsed:0};save();showPhase='walk';showTime=0;showCheckpointAt=0;poseResults=[null,null,null];poseFeedback='';$('showPose').hidden=false;$('showPoseHud').hidden=false;$('showOverlay').classList.add('pose-active');updatePoseHud();$('showMain').textContent='残りのポーズを飛ばして採点';
+ $('showShuffle').hidden=true;$('showOverlay').querySelector('.show-shell').scrollTop=0;$('showHelp').textContent='モデルがランウェイを歩いています…';showSlots();$('showPose').focus({preventScroll:true});tone(720,.18,'sine',.07);
+}
+
+function renderShowAnalysis(){
+ const root=$('showAnalysis');root.replaceChildren();if(!showScores){root.hidden=true;$('showDetails').hidden=true;return}
+ const entries=[['あなたの5着',showOutfit()],['CPUの5着',(showScores.rivalIds||[]).map(id=>catalog[id]).filter(Boolean)]];
+ for(const [heading,items] of entries){
+  const block=document.createElement('div'),h=document.createElement('strong');block.className='show-analysis-team';h.textContent=heading;block.append(h);
+  if(items.length){const list=document.createElement('ol');items.forEach((it,i)=>{const li=document.createElement('li');li.textContent=showRoles[i]+'：'+it.name+'（'+showPlacement(it,i,items,heading==='あなたの5着')+'）';list.append(li)});block.append(list)}
+  else{const p=document.createElement('p');p.textContent='この記録には衣装の内訳がありません。';block.append(p)}root.append(block)
+ }
+ const detail=document.createElement('p');detail.className='show-analysis-detail';
+ const margin=showScores.total-showScores.rival;
+ detail.textContent='固定配点・'+(showScores.historical&&showScores.judges?.length===3?'旧3人×100点（300点満点）':'5人×100点（500点満点）')+'。得点差 '+(margin>=0?'+':'')+margin+'点。自然な配置 '+showScores.fits+'/5、強引な着こなし '+showScores.odd+'/5、魚 '+(showScores.fishCount??0)+'匹、同じアイテム重複 '+showScores.duplicates+'、柄 '+(showScores.patternVariety??'—')+'種。重複・同系統の偏りに減点。';
+ root.append(detail);
+ if(showScores.stuntName){const stunt=document.createElement('p');stunt.className='show-analysis-detail';stunt.textContent='特別審査：'+showScores.stuntName+' ／ 追加点（着こなし・独創性・テーマ・組合せ・存在感） '+showScores.stuntBonus.join(' / ')+'。同一アイテム重複は対象外。';root.append(stunt)}
+ if(Array.isArray(showScores.components)){const breakdown=document.createElement('div');breakdown.className='show-analysis-team';const heading=document.createElement('strong');heading.textContent='衣装別の基礎配点（着こなし / 独創性 / テーマ / 組合せ / 存在感）';breakdown.append(heading);
+ const list=document.createElement('ol');showOutfit().forEach((it,i)=>{const li=document.createElement('li');li.textContent=showRoles[i]+' '+it.name+'：'+showScores.components[i].join(' / ');list.append(li)});breakdown.append(list);
+ const bases=showScores.components.map(row=>row.reduce((a,b)=>a+b,0));
+ const min=Math.min(...bases),weak=bases.indexOf(min);
+ const tip=document.createElement('p');tip.textContent='基礎配点が最も低いのは「'+showRoles[weak]+'：'+showOutfit()[weak].name+'」（'+min+'点）。特殊着用は意図して選び、重ね順を調整できます。';
+ breakdown.append(tip);root.append(breakdown)}
+ root.hidden=false;$('showDetails').hidden=false
+}
+function endShow(){
+ if(!['walk','judge'].includes(showPhase)||!showScores)return;
+ const wasAlreadyRewarded=showSaved;
+ if(!showSaved){finalizePoseScore();if(showScores&&!showScores.poseApplied)throw new Error('Pose scoring incomplete')}showPhase='result';showTime=0;$('showPose').hidden=true;$('showPoseHud').hidden=true;$('showOverlay').classList.remove('pose-active');
+ if(!showSaved){
+  st.show.shows++;st.show.best=Math.max(st.show.best,showScores.total);
+  if(showScores.win){st.show.wins++;st.show.streak++;st.show.lossStreak=0;showScores.prize=150+Math.min(200,st.show.streak*25)}
+  else{st.show.streak=0;st.show.lossStreak=Math.min(6,st.show.lossStreak+1);showScores.prize=30}
+  st.coins+=showScores.prize;st.show.completed=true;st.show.lastResult={...showScores};st.show.pendingResult=null;showSaved=true;redrawUI();
+ }
+ const root=$('showJudges');root.replaceChildren();root.hidden=false;
+ const legacyShow=showSaved&&Array.isArray(showScores.judges)&&showScores.judges.length===3;
+ const notes=[showScores.fits>=3?'配置が基本。雑な位置は減点。':'サイズ・配置に難あり。',showScores.fishCount?'魚の意外性を加点。ただし重複は厳禁。':'発想と固有性を厳格評価。',showTheme()[0]+'との一致を判定。','色・種類・連続性を採点。','舞台のインパクトを厳格評価。'];
+  showScores.judges.forEach((score,i)=>{
+    const names=['着こなし','独創性','テーマ','組み合わせ','存在感'];
+    const ownScore=clamp(Number(score)||0,0,100);
+    const cpuRaw=showScores.rivalJudges?.[i],cpuKnown=Number.isFinite(cpuRaw);
+    const cpuScore=cpuKnown?clamp(cpuRaw,0,100):0;
+    const c=document.createElement('div');c.className='show-judge';
+    c.setAttribute('aria-label',names[i]+' あなた'+ownScore+'点'+(cpuKnown?' CPU'+cpuScore+'点':''));
+    const title=document.createElement('b');title.textContent=names[i];
+    const row=document.createElement('div');row.className='judge-score-row';
+    const yours=document.createElement('strong');yours.textContent='あなた '+ownScore+' / 100';
+    const theirs=document.createElement('span');theirs.textContent='CPU '+(cpuKnown?cpuScore:'—')+' / 100';
+    row.append(yours,theirs);
+    const bars=document.createElement('div');bars.className='judge-bars';
+    for(const [label,value,isCpu] of [['あなた',ownScore,false],['CPU',cpuScore,true]]){
+      const track=document.createElement('div');track.className='judge-bar'+(isCpu?' cpu':'');
+      track.setAttribute('role','img');track.setAttribute('aria-label',label+' '+(isCpu&&!cpuKnown?'記録なし':value+'点'));
+      const fill=document.createElement('i');fill.style.width=(isCpu&&!cpuKnown?0:value)+'%';track.append(fill);bars.append(track);
+    }
+    const difference=document.createElement('small');difference.className='judge-diff';
+    difference.textContent=cpuKnown?'点差 '+(ownScore-cpuScore>0?'+':'')+(ownScore-cpuScore):'CPUの記録なし';
+    c.append(title,row,bars,difference);root.append(c);
+  });
+ $('showResult').hidden=false;
+ $('showResult').replaceChildren();const resultTitle=document.createElement('h3');resultTitle.textContent=showScores.win?'勝利！':'惜しくも敗北';const scoreLine=document.createElement('div');scoreLine.className='result-scoreline';const my=document.createElement('div');const myLabel=document.createElement('small');myLabel.textContent='あなた';const myScore=document.createElement('strong');myScore.textContent=showScores.total+' / '+(legacyShow?300:500);my.append(myLabel,myScore);const versus=document.createElement('span');versus.textContent='VS';const foe=document.createElement('div');const foeLabel=document.createElement('small');foeLabel.textContent='CPU';const foeScore=document.createElement('strong');foeScore.textContent=showScores.rival+' / '+(legacyShow?300:500);foe.append(foeLabel,foeScore);scoreLine.append(my,versus,foe);const reward=document.createElement('p');reward.textContent='得点差 '+(showScores.total-showScores.rival>=0?'+':'')+(showScores.total-showScores.rival)+'点 ／ 獲得コイン ＋'+(showScores.prize??0)+(legacyShow?'　旧3人審査の記録':'');$('showResult').append(resultTitle,scoreLine,reward);
+ renderShowAnalysis();$('showPhoto').hidden=false;$('showMain').textContent='次の5着へ';$('showHelp').textContent=legacyShow?'以前の3人審査の記録です。報酬は受取済みです。':'5人の審査結果。各100点満点。未実施のポーズは0点。詳しい配点は下の「内訳」から確認できます。';
+ const resultPanel=$('showResult');resultPanel.tabIndex=-1;resultPanel.focus({preventScroll:true});resultPanel.scrollIntoView({block:'nearest',behavior:reducedMotion?'auto':'smooth'});
+  if(showScores.win&&!wasAlreadyRewarded)[523,659,784,1047].forEach((f,i)=>tone(f,.21,'sine',.07,i*.13));
+}
+function nextShow(){
+ if(showPhase!=='result')return;
+ st.show.queue=[];st.show.order=[0,1,2,3,4];st.show.special=[0,0,0,0,0];st.show.completed=false;st.show.lastResult=null;st.show.pendingResult=null;st.show.round++;
+ showPhase='closed';showScores=null;$('showPhoto').hidden=true;$('showOverlay').classList.add('hidden');$('showOverlay').classList.remove('pose-active');redrawUI();
+}
+function progressShow(dt){
+ if(showPhase!=='walk'&&showPhase!=='judge')return;
+ showTime+=dt/1000;
+ let missed=false;
+ if(showPhase==='walk'){
+  for(let i=0;i<3;i++)if(poseResults[i]===null&&showTime>poseBeats[i]+poseTolerance){poseResults[i]=0;missed=true;poseFeedback='失敗。次の合図で挽回！'}
+  updatePoseHud();
+ }
+ if(showTime>=4.7&&showPhase==='walk'){showPhase='judge';$('showPose').hidden=true;$('showPoseHud').hidden=true;$('showOverlay').classList.remove('pose-active');$('showHelp').textContent='5人の審査員が採点中…';$('showMain').textContent='採点結果を見る';$('showMain').focus({preventScroll:true})}
+ persistShowProgress(missed||showTime>=8.1);
+ if(showTime>=8.1)endShow();
+}
+function dressRunway(ctx,x,y,z,t,items=showOutfit(),isRival=false){
+ if(items.length!==5)return;
+ const walking=showPhase==='walk'&&!reducedMotion,gait=walking?Math.sin(showTime*11+(isRival?1.25:0)):0;
+ const flourish=walking?(isRival?poseBeats.reduce((v,beat)=>Math.max(v,Math.max(0,1-Math.abs(showTime-beat)/.36)),0)*.75:Math.max(0,1-Math.abs(showTime-poseFlashAt)/.6)):0;
+ ctx.save();ctx.translate(x+gait*3,y+(walking?Math.abs(gait)*3:0));ctx.rotate(flourish*.08+gait*.018);ctx.scale(z,z);
+ ellipse(ctx,0,186,71,13,'#180b2d9c');
+ const skinC=isRival?'#ac785e':'#e8b18a', hairId=isRival?(st.show.round*37+80)%300:st.hair,bodyId=st.bodyCostume;ctx.strokeStyle=skinC;ctx.lineCap='round';ctx.lineWidth=22;
+ for(let side of [-1,1]){const ankleX=side*(23+gait*11),ankleY=165-Math.max(0,side*gait)*15;ctx.beginPath();ctx.moveTo(side*21,36);ctx.lineTo(side*(23+gait*6),106);ctx.lineTo(ankleX,ankleY);ctx.stroke()}
+ ctx.fillStyle=skinC;path(ctx,[[-31,-70],[31,-70],[37,53],[-37,53]]);ctx.fill();avatarBody(ctx,0,-7,.85,bodyId,'base',skinC);
+ ctx.strokeStyle=skinC;ctx.lineWidth=17;
+ for(let side of [-1,1]){ctx.beginPath();ctx.moveTo(side*31,-53);ctx.lineTo(side*(43-gait*6+flourish*8),-7-flourish*26);ctx.lineTo(side*(46-gait*9+flourish*20),21-flourish*(side===-1?100:84));ctx.stroke()}
+ if(flourish>.05){ctx.save();ctx.globalAlpha=flourish*.9;for(let i=0;i<4;i++){const angle=i*Math.PI/2+showTime*.6;star(ctx,Math.cos(angle)*90,-120+Math.sin(angle)*77,9,4,5);ctx.fillStyle=i%2?'#ffe8a4':'#ff9dc4';ctx.fill()}ctx.restore()}
+ round(ctx,-28,40,56,35,8,'#508bb2','#e3ceba');
+ avatarHair(ctx,0,-137,.9,hairId,'back',t);round(ctx,-11,-100,22,34,8,skinC);ellipse(ctx,0,-137,35,43,skinC);
+ ellipse(ctx,-12,-137,3,4,'#253449');ellipse(ctx,12,-137,3,4,'#253449');
+ ctx.strokeStyle='#955466';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-116,8,.1,Math.PI-.1);ctx.stroke();
+ avatarHair(ctx,0,-137,.9,hairId,'front',t);
+ avatarBody(ctx,0,-7,.85,bodyId,'edge',skinC);
+ // Place all five earned items on their appropriate anatomy, stacking
+ // duplicate categories without forcibly transforming them into unrelated parts.
+ const plan=showPlan(items,!isRival);
+ const order={back:0,legs:1,hips:2,feet:3,torso:4,hands:5,neck:6,face:7,head:8};
+ const clothingLayer={under:0,bottom:1,shoes:2,top:3,dress:4,outer:5,hair:17,hat:19};
+ const layer=p=>p.natural?(clothingLayer[p.item.cat]??(10+order[p.region])):10+order[p.region];
+ for(const p of [...plan].sort((a,b)=>layer(a)-layer(b)||a.stack-b.stack))renderRunwayItem(ctx,p,gait,t);
+
+ ctx.restore()
+}
+function drawShowStage(){
+ if(showPhase==='closed')return;
+ let ctx=sx,t=performance.now()/1000;ctx.clearRect(0,0,900,510);
+ let grad=ctx.createLinearGradient(0,0,0,510);grad.addColorStop(0,'#221539');grad.addColorStop(.7,'#4b2549');grad.addColorStop(1,'#11132a');ctx.fillStyle=grad;ctx.fillRect(0,0,900,510);
+ // Rotating Broadway spotlights, deliberately subtle on reduced-motion devices.
+ for(let i=0;i<3;i++){
+  const x=140+i*300,beam=(!reducedMotion?Math.sin(t*.65+i*2)*100:0);
+  const g=ctx.createLinearGradient(x,12,x+beam,420);g.addColorStop(0,'#fff1bf45');g.addColorStop(1,'#fff1bf00');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-15,0);ctx.lineTo(x+15,0);ctx.lineTo(x+beam+145,420);ctx.lineTo(x+beam-145,420);ctx.closePath();ctx.fill();
+ }
+ for(let k=0;k<9;k++){let x=50+k*100;ellipse(ctx,x,17,6,6,'#ffe6aa');let light=ctx.createRadialGradient(x,20,1,x,20,96);light.addColorStop(0,'#fff0d151');light.addColorStop(1,'#fff0d100');ctx.fillStyle=light;ctx.fillRect(x-96,0,192,190)}
+ round(ctx,248,30,400,62,12,'#180d2a','#ffcd90');ctx.fillStyle='#fff0b9';ctx.font='900 31px Impact,sans-serif';ctx.textAlign='center';ctx.fillText('ファッションショー',449,70);
+ ctx.fillStyle='#c56883';ctx.beginPath();ctx.moveTo(385,220);ctx.lineTo(522,220);ctx.lineTo(750,510);ctx.lineTo(140,510);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#ffdfa9';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(385,220);ctx.lineTo(140,510);ctx.moveTo(522,220);ctx.lineTo(750,510);ctx.stroke();
+  // Perspective runway lights: each pair chases toward the audience during the walk.
+  for(let i=0;i<8;i++){
+   const depth=(i+.6)/8,y=220+290*depth*depth;
+   const left=385+(140-385)*depth,right=522+(750-522)*depth;
+   const pulse=showPhase==='walk'&&!reducedMotion?.45+.55*Math.max(0,Math.sin(showTime*9-i*.95)):.65;
+   ctx.fillStyle='rgba(255,239,176,'+(pulse*.85).toFixed(3)+')';
+   ctx.beginPath();ctx.ellipse(left+7,y,3+depth*5,2+depth*3,0,0,Math.PI*2);ctx.ellipse(right-7,y,3+depth*5,2+depth*3,0,0,Math.PI*2);ctx.fill();
+  }
+ for(let side=0;side<2;side++){ctx.save();if(side){ctx.translate(900,0);ctx.scale(-1,1)}let curtain=ctx.createLinearGradient(0,0,190,0);curtain.addColorStop(0,'#210a35');curtain.addColorStop(.6,'#742b55');curtain.addColorStop(1,'#4d1749');ctx.fillStyle=curtain;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(180,0);ctx.bezierCurveTo(233,130,211,265,103,405);ctx.lineTo(0,465);ctx.closePath();ctx.fill();ctx.restore()}
+ for(let i=0;i<18;i++){let x=i*56+Math.sin(i)*10;ellipse(ctx,x,485+i%3*8,15,18,'#0b1027');ellipse(ctx,x,466+i%3*8,10,11,'#141125')}
+ for(let i=0;i<5;i++){
+   const x=110+i*61,by=398+(i%2)*7;
+   round(ctx,x-27,by,55,46,9,'#29223a','#ca94ba');
+   ellipse(ctx,x,by-10,14,15,['#dca78e','#d5a5a2','#b98e72','#efc7a7','#a78b9b'][i]);
+   ctx.fillStyle='#ffe9b7';ctx.textAlign='center';ctx.font='900 12px sans-serif';
+   ctx.fillText(showPhase==='result'?(showScores?.judges?.[i]??'?')+'/100':'—',x,by+31);ctx.fillStyle='#fff4d5';ctx.font='900 10px sans-serif';ctx.fillText(['着こなし','独創性','テーマ','組み合わせ','存在感'][i],x,by+44);
+  }
+ let p=showPhase==='walk'?Math.min(1,showTime/4.7):showPhase==='prep'?.7:1;
+ // CPU rival appears on the opposite side wearing its actual five-piece outfit.
+ const rivalIds=showScores?.rivalIds;
+ const cpuItems=Array.isArray(rivalIds)&&rivalIds.length===5?rivalIds.map(id=>catalog[id]):getRivalLook().items;
+ const rivalWalk=showPhase==='walk'?Math.min(1,showTime/4.7):1;
+ dressRunway(ctx,691+(1-rivalWalk)*100,342,.78,showPhase==='walk'?t+.45:.1,cpuItems,true);
+ round(ctx,619,165,146,28,9,'#21192f','#d9a3c0');
+ ctx.fillStyle='#ffe3c2';ctx.textAlign='center';ctx.font='900 14px sans-serif';
+ ctx.fillText('CPU '+(showPhase==='result'?(showScores?.rival??'--')+'点':'挑戦者'),692,184);
+  if(showPhase==='walk'&&poseBeats.some(beat=>Math.abs(showTime-beat)<.25)){round(ctx,636,112,116,30,11,'#fff0bc','#a85881');ctx.fillStyle='#3c2545';ctx.font='900 14px sans-serif';ctx.fillText('CPU ポーズ！',694,133)}
+ dressRunway(ctx,450-(1-p)*165,302-(1-p)*55,.86+.12*p,showPhase==='walk'?t:.1);
+ if(showPhase==='walk'){
+  const ready=poseBeats.findIndex((beat,i)=>poseResults[i]===null&&Math.abs(showTime-beat)<=poseTolerance);
+  if(ready>=0){const p=1-Math.abs(showTime-poseBeats[ready])/poseTolerance;ctx.save();ctx.strokeStyle='#fff0a9';ctx.lineWidth=4;ctx.beginPath();ctx.arc(748,187,34+(1-p)*23,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff0bb';ctx.font='900 18px sans-serif';ctx.textAlign='center';ctx.fillText('今！',748,193);ctx.restore()}
+  for(let i=0;i<3;i++){ellipse(ctx,699+i*45,254,12,12,poseResults[i]===null?'#77677c':poseResults[i]>0?'#ffdc85':'#6c4b67');ctx.fillStyle='#31233d';ctx.font='900 11px sans-serif';ctx.textAlign='center';ctx.fillText(String(i+1),699+i*45,258)}
+ }
+ if(showPhase==='walk'&&!reducedMotion){
+  const flash=Math.max(0,1-Math.abs(showTime-2.3)/.16,1-Math.abs(showTime-3.7)/.14);
+  if(flash>0){ctx.fillStyle='rgba(255,249,234,'+(flash*.47)+')';ctx.fillRect(0,0,900,510)}
+  const poseFlash=Math.max(0,1-(showTime-poseFlashAt)/.25);if(poseFlash>0){ctx.fillStyle='rgba(255,237,174,'+(poseFlash*.24)+')';ctx.fillRect(0,0,900,510)}
+ }
+ if(showPhase==='result'&&showScores?.win){
+  for(let i=0;i<35;i++){
+   const seed=hash(i*743+st.show.round*31),x=(seed%920)-10,y=((seed>>>9)%540),phase=reducedMotion?0:t*(18+(i%6)*3);
+   ctx.save();ctx.translate(x,y+phase%560-280);ctx.rotate(reducedMotion?0:t*(i%2?1:-1)*.8);
+   ctx.fillStyle=['#ffd77c','#fff3e5','#f5a7bd','#89e3d8'][i%4];ctx.fillRect(-3,-6,6,12);ctx.restore()
+  }
+ }
+ ctx.font='900 16px sans-serif';ctx.fillStyle='#ffe5ad';ctx.textAlign='center';ctx.fillText(showPhase==='result'?(showScores.win?'勝利！':'ショー終了'):showPhase==='judge'?'審査中…':showPhase==='walk'?'ランウェイ':'ショーの準備',454,125);
+ ctx.fillStyle='#fbd3df';ctx.font='900 13px sans-serif';ctx.fillText(showTheme()[0],454,145)
+}
+
+function exportShowPhoto(){
+ if(showPhase!=='result'||!showScores)return;
+ drawShowStage();
+ const out=document.createElement('canvas');out.width=900;out.height=650;
+ const ctx=out.getContext('2d');if(!ctx)return;
+ ctx.fillStyle='#171a31';ctx.fillRect(0,0,900,650);
+ ctx.drawImage(sc,0,0,900,510);
+ ctx.fillStyle='#ffdbad';ctx.font='900 25px sans-serif';ctx.textAlign='left';
+ ctx.fillText('CLOSET CATCH  /  ファッションショー',30,550);
+ ctx.fillStyle='#fff';ctx.font='900 19px sans-serif';
+ ctx.fillText('第'+st.show.round+'ラウンド  ·  '+showTheme()[0],30,582);
+ ctx.font='900 27px sans-serif';ctx.fillStyle=showScores.win?'#b8ffcb':'#ffd0bc';
+ ctx.fillText((showScores.win?'勝利！':'挑戦終了')+'  あなた '+showScores.total+'点  -  CPU '+showScores.rival+'点',30,620);
+ ctx.fillStyle='#e5c6e2';ctx.font='800 17px sans-serif';ctx.textAlign='right';
+ ctx.fillText('審査 '+showScores.judges.join(' / ')+'  ·  ポーズ あなた '+(showScores.posePoints??0)+'点 / CPU '+(showScores.rivalPosePoints??0)+'点',867,585);
+ try{
+  const link=document.createElement('a');link.href=out.toDataURL('image/png');
+  link.download='closet-catch-runway-'+st.show.round+'.png';document.body.append(link);link.click();link.remove();
+ }catch(e){$('showHelp').textContent='画像保存に失敗しました。ブラウザのダウンロード設定を確認してください。'}
+}
+$('showEntry').addEventListener('click',openShow);
+$('showPhoto').addEventListener('click',exportShowPhoto);
+// Judge timing on press, not click/release: touch click latency can cost a PERFECT grade.
+$('showPose').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();recordPose()});
+// Judge keyboard timing on keydown, not the delayed native keyup click.
+$('showPose').addEventListener('keydown',e=>{if(showPhase!=='walk'||(e.code!=='Space'&&e.code!=='Enter'))return;e.preventDefault();if(!e.repeat)recordPose()});
+// Assistive-technology activation may dispatch click without a keydown.
+$('showPose').addEventListener('click',e=>{if(e.detail===0)recordPose()});
+sc.addEventListener('pointerdown',e=>{if(showPhase==='walk'&&(e.pointerType!=='mouse'||e.button===0)&&e.isPrimary!==false){e.preventDefault();recordPose()}});
+document.addEventListener('keydown',e=>{if(showPhase==='walk'&&(e.code==='KeyP'||e.code==='Space')&&!e.repeat&&!e.target.closest('button,a,input,textarea,select,[role="button"]')){e.preventDefault();recordPose()}});
+$('showShuffle').addEventListener('click',()=>{if(showPhase!=='prep')return;for(let i=4;i>0;i--){let j=Math.floor(Math.random()*(i+1));[st.show.order[i],st.show.order[j]]=[st.show.order[j],st.show.order[i]]}showSelected=-1;showSlots();save()});
+$('showMain').addEventListener('click',()=>{if(showPhase==='prep')beginShow();else if(showPhase==='walk'){poseResults=poseResults.map(v=>v===null?0:v);persistShowProgress(true);endShow()}else if(showPhase==='judge')endShow();else if(showPhase==='result')nextShow()});
+function drawSea(){let t=animTime*.001;const wave=currentWeatherWave();const [skyTop,skyHorizon,waterTop,waterBottom,depthTop,depthBottom]=currentSeaPalette();const bg=sea.createLinearGradient(0,0,0,H);bg.addColorStop(0,skyTop);bg.addColorStop(.29,skyHorizon);bg.addColorStop(.3,waterTop);bg.addColorStop(1,waterBottom);sea.fillStyle=bg;sea.fillRect(0,0,W,H);
+ // distant islands and stylized coastal buildings
+ const skyLight=[1,.55,.25,.10,.35],sunlight=skyLight[weatherPrev]*(1-weatherFade)+skyLight[weatherIndex]*weatherFade;
+ sea.save();sea.globalAlpha=sunlight;ellipse(sea,790,76,69,70,'#ffe8a8');ellipse(sea,790,76,51,52,'#fff2c5');sea.restore();
+ sea.fillStyle='#599db0';path(sea,[[0,153],[75,123],[125,134],[175,121],[221,155],[324,156],[372,135],[460,153],[570,158],[630,139],[715,154],[1000,145],[1000,165],[0,165]]);sea.fill();
+ sea.fillStyle='#457f94';path(sea,[[0,166],[33,151],[84,152],[138,166],[252,161],[291,144],[356,163],[420,165],[1000,161],[1000,178],[0,178]]);sea.fill();
+ // tiny harbor houses
+ for(let k=0;k<7;k++){let px=380+k*85,py=148+Math.sin(k*2)*5;round(sea,px,py-14,23,22,2,k%2?'#ffdfb2':'#ebc6b4');path(sea,[[px-5,py-14],[px+12,py-25],[px+28,py-14]]);sea.fillStyle='#cd7979';sea.fill()}
+ // clouds
+ const cloudCover=[.12,.55,.8,1,.68],cover=cloudCover[weatherPrev]*(1-weatherFade)+cloudCover[weatherIndex]*weatherFade;
+ sea.save();for(let k=0;k<9;k++){if(k>=5&&cover<.2)continue;sea.globalAlpha=Math.min(.9,(k<5?.54:.12)+cover*.48);let xx=(k*167+t*(6+cover*5))%1250-120,yy=42+(k%4)*27;ellipse(sea,xx,yy,43+cover*12,12+cover*4,'#f4fff6');ellipse(sea,xx-19,yy-4,23,14,'#f4fff6');ellipse(sea,xx+15,yy-8,30,16,'#f4fff6')}sea.restore();
+ // ocean depths
+ let depth=sea.createLinearGradient(0,165,0,H);depth.addColorStop(0,depthTop+'cc');depth.addColorStop(.38,blendWeatherColor(depthTop,depthBottom,.52)+'de');depth.addColorStop(1,depthBottom+'ef');sea.fillStyle=depth;sea.fillRect(0,165,W,H-165);
+ // glinting waves
+ for(let k=0;k<80;k++){const seed=hash(k+24),x=(seed%1030+t*(k%3+1)*1.7)%1050-30,y=183+((seed>>>9)%345),length=13+((seed>>>17)%44),alpha=.11+((seed>>>22)%15)/100;sea.strokeStyle=`rgba(223,255,232,${alpha})`;sea.lineWidth=(k%3===0?2:1.1);sea.beginPath();sea.moveTo(x,y+Math.sin(t*2+k)*(2+wave*1.8));sea.quadraticCurveTo(x+length/2,y-3-wave*2,x+length,y);sea.stroke()}
+ // ocean light shafts
+ for(let k=0;k<6;k++){let xx=240+k*165;sea.fillStyle='rgba(224,255,242,.032)';path(sea,[[xx,164],[xx+26,164],[xx+150,H],[xx+54,H]]);sea.fill()}
+ // bubbles
+ for(let k=0;k<24;k++){let seed=hash(300+k),xx=seed%1000,yy=(seed>>>12)%360+196,sz=2+(seed>>>21)%4;let move=(t*(5+k%7))%400;sea.strokeStyle='#b9fae954';sea.lineWidth=1.5;sea.beginPath();sea.arc(xx,196+((yy-196-move+350)%350),sz,0,2*Math.PI);sea.stroke()}
+ // small boat + fishing character (fisher points toward the sea)
+ sea.save();sea.translate(203,142+Math.sin(t*2)*2.2);ellipse(sea,0,37,95,10,'#0d52746f');
+ path(sea,[[-79,0],[68,0],[50,35],[-57,35]]);sea.fillStyle='#173c52';sea.fill();sea.lineWidth=4;sea.strokeStyle='#f3b778';sea.beginPath();sea.moveTo(-72,2);sea.lineTo(63,2);sea.stroke();
+ round(sea,-47,-20,90,22,7,'#ecddba');round(sea,-6,-49,7,32,3,'#6b5550');path(sea,[[0,-77],[0,-31],[45,-31]]);sea.fillStyle='#fff2df';sea.fill();
+ ellipse(sea,-37,-24,15,16,'#f4ba8f');ellipse(sea,-35,-40,20,8,'#233d55');round(sea,-53,-15,29,20,5,'#f58669');sea.strokeStyle='#26465c';sea.lineWidth=5;sea.beginPath();sea.moveTo(-19,-9);sea.lineTo(8,7);sea.stroke();
+ // fishing pole
+ sea.strokeStyle='#513d43';sea.lineWidth=4;sea.beginPath();sea.moveTo(6,7);sea.lineTo(2,-46);sea.stroke();sea.restore();
+ // Pulsing bait zone communicates the wait without enclosing fish in balloons.
+ if(hook.active&&hook.stage===1&&hook.progress>=1&&!hook.chosen){
+  const left=Math.max(0,2.8-hook.biteWait),pulse=5*Math.sin(t*7);
+  sea.save();sea.translate(hook.targetX,hook.targetY);
+  sea.strokeStyle='#ffe8a9';sea.lineWidth=3;sea.setLineDash([5,7]);
+  sea.beginPath();sea.arc(0,0,45+pulse,0,Math.PI*2);sea.stroke();sea.setLineDash([]);
+  sea.fillStyle='#12394bd9';sea.beginPath();sea.roundRect(-62,-78,124,29,12);sea.fill();
+  textShadow(sea,'食いつき待ち '+left.toFixed(1)+'秒',0,-58,13,'#fff2c3','#16364a',2);
+  sea.restore()
+ }
+ // boat string and target hook
+ sea.save();sea.strokeStyle='#f8f7d0';sea.lineWidth=2;sea.setLineDash([5,3]);sea.beginPath();sea.moveTo(204,149);sea.quadraticCurveTo(290,(149+hook.y)/2,hook.x,hook.y);sea.stroke();sea.setLineDash([]);sea.translate(hook.x,hook.y);sea.strokeStyle='#17374b';sea.lineWidth=4;sea.beginPath();sea.moveTo(0,0);sea.lineTo(1,17);sea.quadraticCurveTo(16,25,18,9);sea.stroke();sea.restore();
+ // seabed vegetation
+ for(let k=0;k<26;k++){let x=(hash(k+888)%1000),y=H+15,sz=20+(hash(k+229)%40);sea.strokeStyle=k%2?'#176c75ac':'#1e837d9a';sea.lineWidth=3;sea.beginPath();sea.moveTo(x,y);sea.quadraticCurveTo(x-12,y-sz/2,x+Math.sin(t+k)*7,y-sz);sea.stroke()}
+ // underwater catchable clothing icons
+ for(const s of sceneItems){if(s===hook.chosen&&hook.stage===2)continue;const yy=s.y+Math.sin(t*2.1+s.phase)*6;let active=focus===s;let glow=rareColors[s.item.rarity];sea.save();sea.translate(s.x,yy);sea.scale(s.scale,s.scale);sea.globalAlpha=s===hook.chosen&&hook.active?1:clamp((s.ttl-(performance.now()-s.born))/2200,0,1);if(s.item.rarity>1||active){sea.shadowColor=glow;sea.shadowBlur=26+Math.sin(t*5+s.phase)*5}
+ if(s.item.cat!=='fish'){sea.fillStyle=gradient(sea,0,0,45,active?'#ffffffef':'#effff3e8','#ffffff33');sea.strokeStyle=active?'#ffffff':glow+'ca';sea.lineWidth=active?5:2;sea.beginPath();sea.arc(0,0,42,0,2*Math.PI);sea.fill();sea.stroke()}else{sea.strokeStyle='#e3fff287';sea.lineWidth=1.5;sea.beginPath();sea.moveTo(-38,16);sea.quadraticCurveTo(-54,24,-70,18);sea.stroke()}sea.shadowBlur=0;
+  const remaining=clamp((s.ttl-(performance.now()-s.born))/s.ttl,0,1);
+  if(s.item.cat!=='fish'){sea.beginPath();sea.arc(0,0,47,-Math.PI/2,-Math.PI/2+Math.PI*2*remaining);sea.lineWidth=3.5;sea.strokeStyle=remaining<.2?'#ff9a75':'#e9ffe8bb';sea.stroke()}
+  if(s.item.cat==='fish'&&hook.stage!==0&&hook.chosen!==s&&Math.hypot(s.x-hook.x,s.y-hook.y)<110){
+   sea.save();sea.globalAlpha*=.75;sea.strokeStyle='#ffe08e';sea.lineWidth=3;sea.setLineDash([4,5]);sea.beginPath();sea.arc(0,0,54+Math.sin(t*8+s.phase)*3,0,Math.PI*2);sea.stroke();sea.setLineDash([]);sea.restore();
+   textShadow(sea,'!',0,-48,21,'#ffe9a0','#593e3c',3);
+  }
+  if(s.item.cat==='fish'){sea.rotate(Math.atan2(s.vy,s.vx)*.18);if(s.vx<0)sea.scale(-1,1);drawSeaCollectible(sea,s.item,0,0,clamp(58+s.item.style%5*5,58,78),0)}else drawSeaCollectible(sea,s.item,0,0,58,Math.sin(t*1.6+s.phase)*.09);if(s.item.rarity>=2){sea.fillStyle=glow;star(sea,33,-34,8,3,5);sea.fill()}sea.restore()}
+ for(const r of ripples){sea.beginPath();sea.arc(r.x,r.y,r.r,0,Math.PI*2);sea.lineWidth=2;sea.strokeStyle=`rgba(230,255,240,${r.a})`;sea.stroke()}
+ for(const p of particles){sea.globalAlpha=clamp(p.life/p.max,0,1);sea.fillStyle=p.color;ellipse(sea,p.x,p.y,p.r,p.r*.8,p.color)}sea.globalAlpha=1;
+ if(hook.active&&hook.stage===2&&hook.chosen){drawSeaCollectible(sea,hook.chosen.item,hook.x,hook.y+24,42,Math.sin(t*12)*.2)}
+ drawWeather(sea,t);
+}
+
+/* 300 = 15 silhouettes x 10 colors x 2 bangs. 50 = 10 bodies x 5 costumes.
+   Separate from garment catalog: TOTAL and existing IDs are unchanged. */
+function avatarHair(ctx,x,y,size,id,part='front',time=0){
+ const v=AVATAR_HAIR[Number.isInteger(id)&&id>=0&&id<300?id:0],t=v.type;
+ const color=AVATAR_HAIR_COLORS[v.color][1],shade=tint(color,-.28),light=tint(color,.25);
+ ctx.save();ctx.translate(x,y);ctx.scale(size,size);ctx.lineJoin='round';ctx.lineCap='round';
+ const circle=(a,b,rx,ry,c)=>ellipse(ctx,a,b,rx,ry,c);
+ if(part==='back'){
+  circle(0,-18,t===0?32:43,44,color);
+  const length={2:39,4:62,5:70,6:105,7:113,8:51,9:90,11:95}[t]||0;
+  if(length)for(let side of [-1,1]){
+   ctx.beginPath();ctx.moveTo(side*29,-41);
+   ctx.bezierCurveTo(side*(t===7?61:49),-20,side*(48+Math.sin(time+side)*4),length*.5,side*(43+(t===7?6:0)),length);
+   ctx.quadraticCurveTo(side*15,length+5,side*17,length-11);
+   ctx.lineTo(side*20,-30);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+   if(t===7){ctx.strokeStyle=light;ctx.lineWidth=3;for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(side*(31+j*4),0);ctx.bezierCurveTo(side*68,23,side*23,58,side*(42+j*3),length-7);ctx.stroke()}}
+  }
+  if(t===8){circle(44,-28,15,14,shade);ctx.beginPath();ctx.moveTo(41,-35);ctx.bezierCurveTo(94,-38,77,59,53,83);ctx.quadraticCurveTo(38,85,40,57);ctx.fillStyle=color;ctx.fill()}
+  if(t===9)for(let side of [-1,1]){ctx.beginPath();ctx.moveTo(side*34,-34);ctx.bezierCurveTo(side*95,-65,side*85,71,side*47,91);ctx.quadraticCurveTo(side*35,89,side*39,53);ctx.lineTo(side*32,-23);ctx.fillStyle=color;ctx.fill();circle(side*41,-34,10,8,shade)}
+  if(t===10)for(let side of [-1,1]){circle(side*43,-47,23,24,shade);for(let i=0;i<6;i++){let a=i*Math.PI/3;circle(side*43+Math.cos(a)*13,-47+Math.sin(a)*13,9,9,color)}}
+  if(t===11)for(let side of [-1,1])for(let i=0;i<7;i++)circle(side*(45+i%2*4),8+i*14,10,10,i%2?shade:color);
+  if(t===12)for(let i=0;i<20;i++){let a=i*Math.PI/10;circle(Math.cos(a)*39,Math.sin(a)*41-14,17,16,i%3===0?shade:color)}
+  ctx.restore();return;
+ }
+ if(t===12){
+  for(let i=0;i<12;i++){let a=Math.PI+i*Math.PI/11;circle(Math.cos(a)*40,Math.sin(a)*42-15,16,17,i%3===0?shade:color)}
+ }else if(t===13){
+  ctx.beginPath();ctx.moveTo(-28,-27);ctx.lineTo(-20,-45);ctx.lineTo(-15,-77);ctx.lineTo(-7,-56);ctx.lineTo(0,-87);ctx.lineTo(7,-58);ctx.lineTo(17,-73);ctx.lineTo(24,-39);ctx.lineTo(29,-27);ctx.closePath();ctx.fillStyle=color;ctx.fill()
+ }else if(t===14||t===0||t===4){
+  ctx.beginPath();ctx.moveTo(-44,-14);ctx.lineTo(-43,-39);
+  const peaks=t===14?10:t===0?7:6;
+  for(let i=0;i<peaks;i++){let xx=-41+i*82/peaks;ctx.lineTo(xx,-41);ctx.lineTo(xx+4,-(t===14?69:t===0?46:63)-(i%3)*5)}
+  ctx.lineTo(41,-29);ctx.closePath();ctx.fillStyle=color;ctx.fill()
+ }else{
+  ctx.beginPath();ctx.moveTo(-40,-17);ctx.bezierCurveTo(-54,-75,34,-79,42,-33);ctx.quadraticCurveTo(t===2?5:25,t===3?1:-8,-39,-18);ctx.closePath();ctx.fillStyle=color;ctx.fill()
+ }
+ if(t===3)for(let i=0;i<4;i++)circle(-24+i*16,-28+i%2*3,13,9,color);
+ if(v.bang===1){
+  for(let i=0;i<7;i++){let xx=-36+i*12;ctx.beginPath();ctx.moveTo(xx,-42);ctx.quadraticCurveTo(xx,-16+(i%2)*3,xx+10,-12+(i%2)*4);ctx.lineTo(xx+10,-35);ctx.fillStyle=i%2?color:shade;ctx.fill()}
+ }else{
+  ctx.beginPath();ctx.moveTo(-34,-42);ctx.quadraticCurveTo(-12,-9,32,-33);ctx.strokeStyle=shade;ctx.lineWidth=10;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-34,-43);ctx.quadraticCurveTo(-12,-14,31,-34);ctx.strokeStyle=color;ctx.lineWidth=7;ctx.stroke()
+ }
+ ctx.strokeStyle=light;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-20,-55);ctx.quadraticCurveTo(-2,-62,17,-54);ctx.stroke();ctx.restore()
+}
+function avatarBody(ctx,x,y,size,id,part='base',skinColor='#e7ad83'){
+ const v=AVATAR_BODY[Number.isInteger(id)&&id>=0&&id<10?id:0],t=v.type,c=skinColor,dark=tint(c,-.24),light=tint(c,.17);
+ const shoulder=[30,43,49,53,66,37,66,52,58,52][t],waist=[29,36,36,58,39,45,28,52,60,51][t],hips=[30,41,39,56,47,66,33,51,61,53][t];
+ ctx.save();ctx.translate(x,y);ctx.scale(size,size);ctx.lineJoin='round';
+ if(part==='base'){
+  ctx.beginPath();ctx.moveTo(-shoulder,-64);ctx.quadraticCurveTo(-shoulder-10,-29,-waist,2);ctx.quadraticCurveTo(-hips-7,54,-hips,77);ctx.quadraticCurveTo(0,91,hips,77);ctx.quadraticCurveTo(hips+7,54,waist,2);ctx.quadraticCurveTo(shoulder+10,-29,shoulder,-64);ctx.quadraticCurveTo(0,-84,-shoulder,-64);ctx.closePath();
+  let g=ctx.createLinearGradient(-70,-80,70,92);g.addColorStop(0,light);g.addColorStop(.52,c);g.addColorStop(1,dark);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=dark;ctx.lineWidth=4;ctx.stroke();
+
+ }else{
+  // The edge and shoulder detailing is visible on top of the outfit.
+  if([3,4,7,8,9].includes(t)){for(let side of [-1,1]){ctx.strokeStyle=dark;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(side*shoulder,-65);ctx.quadraticCurveTo(side*(shoulder+13),-24,side*(waist+9),13);ctx.stroke()}}
+  if(t===4)for(let side of [-1,1])ellipse(ctx,side*shoulder,-41,15,15,c);
+  if(t===8)for(let side of [-1,1])ellipse(ctx,side*55,30,14,27,c);
+  if(t===9)for(let side of [-1,1])round(ctx,side*55-14,-44,28,30,5,c,light);
+ }
+ ctx.restore()
+}
+function avatarInit(){
+ const h=$('hairStyleSelect');
+ const fill=(el,ids,catalog)=>{el.replaceChildren();for(const id of [...ids].sort((a,b)=>a-b)){const opt=document.createElement('option');opt.value=String(id);opt.textContent=catalog[id].name;el.append(opt)}};
+ function render(){
+  const hair=AVATAR_HAIR[st.hair];
+  fill(h,st.hairOwned,AVATAR_HAIR);h.value=String(st.hair);
+
+  $('hairLabel').textContent=hair.name+' ／ '+st.hairOwned.length+' / 300種類';
+  $('hairShuffle').disabled=st.hairOwned.length<2;
+  const hc=$('hairSample').getContext('2d');hc.clearRect(0,0,160,160);avatarHair(hc,80,90,.94,hair.id,'back');ellipse(hc,80,93,32,38,'#e9b18e');ellipse(hc,66,90,3,4,'#34475a');ellipse(hc,94,90,3,4,'#34475a');avatarHair(hc,80,90,.94,hair.id,'front');
+ }
+ h.addEventListener('change',()=>{const id=+h.value;if(st.hairOwned.includes(id)){st.hair=id;render();save()}});
+ $('hairShuffle').addEventListener('click',()=>{st.hair=pick(st.hairOwned);render();save()});
+ return render
+}
+const renderAvatar=avatarInit();
+
+function skin(){return '#e7ad83'}
+function drawModel(){let ctx=mc,t=animTime*.001;ctx.clearRect(0,0,440,510);
+ // fashion editorial background
+ let bg=ctx.createLinearGradient(0,0,440,510);bg.addColorStop(0,'#effaf3');bg.addColorStop(1,'#e0e8d5');ctx.fillStyle=bg;ctx.fillRect(0,0,440,510);ctx.strokeStyle='#c8e6dc';ctx.lineWidth=1;for(let x=0;x<440;x+=35){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x-80,510);ctx.stroke()}
+ ellipse(ctx,228,226,155,202,'#fdfff5dd');ellipse(ctx,225,476,125,21,'#a5b9ae8a');round(ctx,130,467,196,11,5,'#fff6e3');
+ // decorative background labels
+ ctx.save();ctx.translate(62,155);ctx.rotate(-Math.PI/2);ctx.fillStyle='#7db1a8a0';ctx.font='900 13px sans-serif';ctx.fillText('THE DAILY LOOK',0,0);ctx.restore();ctx.fillStyle='#7caea9';ctx.font='900 12px sans-serif';ctx.fillText('NO. 0001',336,35);
+ ctx.save();ctx.translate(0,Math.sin(t*2)*2);
+ // behind hair
+ avatarHair(ctx,220,135,1,st.hair,'back',t);
+ // back legs
+ ctx.fillStyle=skin();ctx.strokeStyle='#cf8e72';ctx.lineWidth=2;round(ctx,185,325,28,132,13,skin());round(ctx,229,325,28,132,13,skin());
+ // body
+ let sg=ctx.createLinearGradient(150,190,285,355);sg.addColorStop(0,'#f5c69d');sg.addColorStop(.8,skin());ctx.fillStyle=sg;path(ctx,[[182,207],[255,207],[267,284],[253,348],[183,348],[173,277]]);ctx.fill();ctx.strokeStyle='#d6a182';ctx.lineWidth=2;ctx.stroke();avatarBody(ctx,220,273,1,st.bodyCostume,'base');
+ // arms
+ ctx.lineCap='round';ctx.strokeStyle='#e9b18b';ctx.lineWidth=25;ctx.beginPath();ctx.moveTo(178,232);ctx.lineTo(157,311);ctx.lineTo(148,352);ctx.stroke();ctx.beginPath();ctx.moveTo(263,235);ctx.lineTo(287,309);ctx.lineTo(293,350);ctx.stroke();ctx.strokeStyle='#ffd1a4';ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(175,228);ctx.lineTo(156,313);ctx.stroke();ctx.beginPath();ctx.moveTo(264,229);ctx.lineTo(287,312);ctx.stroke();
+ // neck
+ round(ctx,206,182,29,39,12,'#e6ab82');
+ // default boxer shorts (always clothed)
+ let underwear=st.equip.under!==null?catalog[st.equip.under]:null;ctx.save();let upath=new Path2D();upath.moveTo(183,315);upath.lineTo(256,315);upath.lineTo(259,358);upath.lineTo(226,358);upath.lineTo(218,335);upath.lineTo(211,358);upath.lineTo(178,358);upath.closePath();ctx.fillStyle=underwear?colorOf(underwear):'#467eac';ctx.fill(upath);if(underwear)patternFill(ctx,underwear,{x:178,y:315,w:81,h:44},upath);ctx.strokeStyle='#375e78';ctx.lineWidth=2;ctx.stroke(upath);ctx.strokeStyle='#f8eee0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(182,325);ctx.lineTo(255,325);ctx.stroke();ctx.restore();
+ // bottom
+ const bottom=st.equip.bottom!==null?catalog[st.equip.bottom]:null;if(bottom){let skirt=[1,5,6].includes(bottom.style);let p=new Path2D();p.moveTo(182,301);p.lineTo(257,301);if(skirt){p.lineTo(bottom.style===5?294:279,398);p.lineTo(149,398)}else{let yb=bottom.style===2?370:bottom.style===4?445:426;p.lineTo(261,yb);p.lineTo(226,yb);p.lineTo(218,340);p.lineTo(209,yb);p.lineTo(177,yb)}p.closePath();patternFill(ctx,bottom,{x:149,y:300,w:146,h:145},p);ctx.strokeStyle=tint(colorOf(bottom),-.24);ctx.lineWidth=2;ctx.stroke(p);ctx.beginPath();ctx.moveTo(183,314);ctx.lineTo(256,314);ctx.stroke();if(skirt&&bottom.style===6){ctx.strokeStyle=tint(colorOf(bottom),-.35);for(let x=170;x<=270;x+=20){ctx.beginPath();ctx.moveTo(x,323);ctx.lineTo(x+(x-219)*.24,392);ctx.stroke()}}}
+ // top
+ const top=st.equip.top!==null?catalog[st.equip.top]:null;if(top){let p=new Path2D();p.moveTo(188,207);p.lineTo(206,202);p.quadraticCurveTo(220,224,237,202);p.lineTo(254,207);if(top.style!==4){p.lineTo(281,244+(top.style===1?11:0));p.lineTo(266,268);p.lineTo(255,251)}else p.lineTo(252,245);p.lineTo(259,329);p.lineTo(179,329);p.lineTo(183,249);if(top.style!==4){p.lineTo(169,268);p.lineTo(154,247);p.lineTo(184,208)}p.closePath();patternFill(ctx,top,{x:145,y:201,w:141,h:133},p);ctx.strokeStyle=tint(colorOf(top),-.29);ctx.lineWidth=3;ctx.stroke(p);if(top.style===1){round(ctx,194,214,52,22,10,tint(colorOf(top),-.13));ctx.strokeStyle=tint(colorOf(top),-.4);ctx.beginPath();ctx.moveTo(210,226);ctx.lineTo(209,249);ctx.moveTo(230,226);ctx.lineTo(230,248);ctx.stroke()}}
+ // dress
+ const dress=st.equip.dress!==null?catalog[st.equip.dress]:null;if(dress){let p=new Path2D();p.moveTo(191,205);p.lineTo(209,202);p.quadraticCurveTo(219,220,232,202);p.lineTo(250,205);p.lineTo(273,249);p.lineTo(259,263);p.lineTo(253,254);p.lineTo(290,414);p.lineTo(150,414);p.lineTo(186,254);p.lineTo(173,263);p.lineTo(161,249);p.closePath();patternFill(ctx,dress,{x:150,y:199,w:140,h:218},p);ctx.strokeStyle=tint(colorOf(dress),-.32);ctx.lineWidth=3;ctx.stroke(p);ctx.beginPath();ctx.moveTo(182,302);ctx.quadraticCurveTo(223,311,257,300);ctx.stroke();}
+ // coat
+ const outer=st.equip.outer!==null?catalog[st.equip.outer]:null;if(outer){let len=outer.style===1?404:outer.style===4?370:340;let left=new Path2D();left.moveTo(189,203);left.lineTo(164,210);left.lineTo(142,315);left.lineTo(160,332);left.lineTo(179,260);left.lineTo(171,len);left.lineTo(216,len);left.lineTo(215,245);left.closePath();let right=new Path2D();right.moveTo(248,203);right.lineTo(273,210);right.lineTo(299,315);right.lineTo(278,332);right.lineTo(261,260);right.lineTo(270,len);right.lineTo(224,len);right.lineTo(225,245);right.closePath();for(const p of [left,right]){patternFill(ctx,outer,{x:140,y:201,w:160,h:205},p);ctx.strokeStyle=tint(colorOf(outer),-.33);ctx.lineWidth=2;ctx.stroke(p)}ctx.fillStyle='#fcf5df';ellipse(ctx,206,272,3,3,'#fcf5df');ellipse(ctx,205,303,3,3,'#fcf5df')}
+ // shoes
+ const shoes=st.equip.shoes!==null?catalog[st.equip.shoes]:null;for(const dx of [-26,26]){ctx.save();ctx.translate(220+dx,454);const c=shoes?colorOf(shoes):'#fff6e2';round(ctx,-21,-6,40,27,11,c);round(ctx,-24,14,49,11,5,shoes?'#f7eee1':'#c1b9a9');ctx.strokeStyle=shoes?tint(c,-.3):'#899e9d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,2);ctx.lineTo(5,2);ctx.moveTo(-10,8);ctx.lineTo(7,8);ctx.stroke();ctx.restore()}
+ avatarBody(ctx,220,273,1,st.bodyCostume,'edge');
+ // head and hair
+ ellipse(ctx,220,135,49,56,skin());ellipse(ctx,174,142,8,15,'#e5aa86');ellipse(ctx,266,142,8,15,'#e5aa86');
+ avatarHair(ctx,220,135,1,st.hair,'front',t);
+ // face
+ ctx.strokeStyle='#3a4049';ctx.lineWidth=3;ctx.lineCap='round';for(const xx of [202,239]){ctx.beginPath();ctx.moveTo(xx-7,137);ctx.quadraticCurveTo(xx,132,xx+6,137);ctx.stroke();ellipse(ctx,xx,142,2.7,3.3,'#263e50')}
+ ellipse(ctx,191,159,10,5,'#ef9c8f75');ellipse(ctx,249,159,10,5,'#ef9c8f75');ctx.strokeStyle='#a76960';ctx.lineWidth=2;ctx.beginPath();ctx.arc(220,160,7,.1,Math.PI-.1);ctx.stroke();
+ // hat
+ const hat=st.equip.hat!==null?catalog[st.equip.hat]:null;if(hat){ctx.save();ctx.translate(219,83);ctx.scale(1.2,.72);garmentShape(ctx,'hat',hat.style);ctx.fillStyle=colorOf(hat);ctx.fill();ctx.save();ctx.clip();patternRect(ctx,hat,-55,-45,110,90);ctx.restore();ctx.strokeStyle=tint(colorOf(hat),-.35);ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+ // accessories
+ const acc=st.equip.acc!==null?catalog[st.equip.acc]:null;if(acc){let col=colorOf(acc);ctx.strokeStyle=tint(col,-.2);ctx.fillStyle=col;ctx.lineWidth=5;switch(acc.style){case 0:round(ctx,179,132,37,21,8,'#264c6f9c',col);round(ctx,224,132,37,21,8,'#264c6f9c',col);ctx.beginPath();ctx.moveTo(215,140);ctx.lineTo(224,140);ctx.stroke();break;case 1:round(ctx,275,282,47,58,10,col);ctx.lineWidth=8;ctx.beginPath();ctx.arc(288,280,24,Math.PI,Math.PI*1.95);ctx.stroke();break;case 2:ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(194,209);ctx.lineTo(248,218);ctx.stroke();break;case 3:ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(196,209);ctx.quadraticCurveTo(221,276,246,209);ctx.stroke();ellipse(ctx,221,251,8,10,'#ffde91');break;case 4:ctx.lineWidth=8;ctx.beginPath();ctx.arc(220,131,59,Math.PI,Math.PI*2);ctx.stroke();round(ctx,154,118,13,37,6,col);round(ctx,273,118,13,37,6,col);break;case 5:ellipse(ctx,267,107,15,8,col);ellipse(ctx,251,112,15,8,col);break;case 6:round(ctx,140,321,22,12,5,col);break}}
+ ctx.restore();
+ if(st.equip.fish!==null&&catalog[st.equip.fish])drawGarment(ctx,catalog[st.equip.fish],300,228,77,-.22);
+  // foreground frame
+ ctx.strokeStyle='#ffffffa5';ctx.lineWidth=3;round(ctx,10,10,420,490,23,null,'#ffffffa5');
+}
+function renderModel(){const dressed=Object.values(st.equip).filter(x=>x!==null).length;$('score').textContent=dressed;$('rank').textContent='着';$('fitTitle').textContent=dressed===0?'パンツ一丁':`${dressed}アイテム着用`;$('equipStatus').textContent=dressed===0?'いまはパンツ一丁。服を釣って着せよう。':st.equip.dress!==null?'ワンピースで決めてみよう！':'本当の審査点はランウェイで決まります'}
+function drawGarmentCard(canvas,item){const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle=gradient(ctx,w/2,h/2,w*.65,'#f8fcf9','#d8eae6');ctx.fillRect(0,0,w,h);let scale=Math.min(w,h)*.92;drawSeaCollectible(ctx,item,w/2,h/2,scale);if(item.rarity>=2){ctx.fillStyle=rareColors[item.rarity];star(ctx,w*.83,h*.18,8,4,5);ctx.fill()}}
+
+let freeActive=0,freeShown=24,freeAdvanced=false,freeAllItems=false;
+const FREE_MAIN_SLOTS=[0,1,2,6,7,10,12,15];
+const freeCanvas=$('freeCanvas'),fc=freeCanvas.getContext('2d');
+function fitsFreeLookSlot(index,item){
+ if(!item)return false;
+ const cat=item.cat;
+ return ((index===5||index===11)&&cat==='under')
+  ||(index===6&&(cat==='top'||cat==='dress'))
+  ||(index===7&&(cat==='outer'||cat==='dress'))
+  ||(index===10&&(cat==='bottom'||cat==='dress'))
+  ||(index===12&&cat==='shoes')
+  ||(index===15&&cat==='dress');
+}
+function drawFittedFreeHat(ctx,item){
+ const edge=tint(colorOf(item),-.35),light=tint(colorOf(item),.35);
+ ctx.save();ctx.lineJoin='round';ctx.lineWidth=2.4;
+ // Crown and brim follow the head silhouette rather than a floating collectible icon.
+ if(item.style===1){
+  ellipse(ctx,220,83,58,18,edge);
+  runwayFabric(ctx,item,[[171,82],[176,62],[192,49],[220,46],[247,51],[263,67],[269,82]],{x:171,y:46,w:98,h:40});
+ }else if(item.style===2){
+  runwayFabric(ctx,item,[[173,91],[174,60],[187,45],[252,45],[266,60],[267,91]],{x:173,y:45,w:94,h:48});
+  round(ctx,170,85,100,13,6,edge);
+ }else if(item.style===3){
+  ellipse(ctx,220,98,72,12,edge);
+  runwayFabric(ctx,item,[[177,93],[185,55],[199,46],[241,46],[255,55],[263,93]],{x:177,y:46,w:86,h:49});
+ }else if(item.style===4){
+  ellipse(ctx,220,98,79,11,edge);
+  runwayFabric(ctx,item,[[178,93],[184,56],[199,46],[241,46],[256,56],[262,93]],{x:178,y:46,w:84,h:48});
+  ctx.strokeStyle=light;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(182,85);ctx.quadraticCurveTo(220,91,258,85);ctx.stroke();
+ }else{
+  runwayFabric(ctx,item,[[173,94],[180,66],[198,51],[242,51],[261,66],[268,94]],{x:173,y:51,w:95,h:44});
+  ellipse(ctx,220,97,67,10,edge);
+  round(ctx,214,87,12,9,3,light,edge);
+ }
+ ctx.restore();
+}
+function drawFreeLook(look=st.freeLook,canvas=freeCanvas,bodyType=st.bodyCostume){
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,440,510);
+ const bg=ctx.createLinearGradient(0,0,440,510);bg.addColorStop(0,'#f4eafa');bg.addColorStop(1,'#d8f1ed');ctx.fillStyle=bg;ctx.fillRect(0,0,440,510);
+ ellipse(ctx,220,475,105,16,'#7a819b45');
+ // Back hair belongs behind the face and shoulders, not on top of clothes.
+ const backHair=look[0];
+ if(Number.isInteger(backHair)&&catalog[backHair]?.cat==='hair')
+  avatarHair(ctx,220,135,1.1,backHair-HAIR_ID_START,'back');
+ ctx.lineCap='round';ctx.strokeStyle='#dba88d';ctx.lineWidth=28;
+ for(const x of [194,246]){ctx.beginPath();ctx.moveTo(x,316);ctx.lineTo(x,451);ctx.stroke()}
+ ctx.strokeStyle='#e3b599';ctx.lineWidth=25;
+ for(const a of [-1,1]){ctx.beginPath();ctx.moveTo(220+a*49,211);ctx.lineTo(220+a*79,325);ctx.stroke()}
+ round(ctx,170,198,100,151,28,'#e9b69a','#d7a58c');avatarBody(ctx,220,270,.92,bodyType,'base','#e9b69a');
+ ellipse(ctx,220,135,51,59,'#edbd9d');
+ for(const x of [201,239])ellipse(ctx,x,136,3.5,4,'#345266');
+ ctx.strokeStyle='#965b62';ctx.lineWidth=3;ctx.beginPath();ctx.arc(220,156,10,.1,Math.PI-.1);ctx.stroke();
+ const layers=[13,15,11,12,10,9,5,6,7,8,4,3,2,0,1,14];
+ for(const index of layers){
+  const id=look[index];if(id===null)continue;
+  const item=catalog[id],part=FREE_PARTS[index];
+  ctx.save();
+  if(index===13){ctx.globalAlpha=.84}
+  if(item.cat==='hair'&&index===0){avatarHair(ctx,part[1],part[2],1.1,item.id-HAIR_ID_START,'front')}
+  else if(index===1&&item.cat==='hat'){drawFittedFreeHat(ctx,item)}
+  else if(index===12&&item.cat!=='shoes'){for(const dx of [-28,28])drawSeaCollectible(ctx,item,220+dx,455,Math.min(73,item.cat==='fish'?57:73),dx*.002)}
+  else if(index===3){for(const dx of [-1,1])drawSeaCollectible(ctx,item,220+dx*55,152,55,dx*.16)}
+  else if(index===8){for(const dx of [-1,1])drawSeaCollectible(ctx,item,220+dx*84,299,67,dx*.15)}
+  else if(fitsFreeLookSlot(index,item)){
+   ctx.translate(220,270);ctx.scale(1.12,1.10);
+   drawFittedRunwayGarment(ctx,{item,stack:0,natural:true});
+  }else{
+   const fittedSize=Math.min(part[3],item.cat==='fish'?82:item.cat==='hat'?116:item.cat==='acc'?88:90);
+   drawSeaCollectible(ctx,item,part[1],part[2],fittedSize,part[4]);
+  }
+  ctx.restore();
+ }
+ ctx.strokeStyle='#ffffffbb';ctx.lineWidth=4;round(ctx,8,8,424,494,18,null,'#ffffffbb');
+}
+
+const DUEL_PART_CATS=['hair','hat','acc','acc','acc','under','top','outer','acc','acc','bottom','under','shoes','acc','fish','dress'];
+function freeLookScore(look,theme){
+ const scored=look.map((id,i)=>Number.isInteger(id)&&id>=0&&id<catalog.length?{item:catalog[id],slot:i}:null).filter(Boolean);
+ if(!scored.length)return {judges:[0,0,0,0,0],total:0,filled:0};
+ const n=scored.length,fish=scored.filter(v=>v.item.cat==='fish'),uniq=new Set(scored.map(v=>v.item.id)).size;
+ const good=scored.filter(v=>v.item.cat===DUEL_PART_CATS[v.slot]||(v.item.cat==='fish'&&[1,4,7,9,13,14].includes(v.slot))||(v.item.cat==='dress'&&[6,7,10,15].includes(v.slot))).length;
+ const varieties=new Set(scored.map(v=>v.item.cat)).size;
+ const colorNumbers=scored.map(v=>parseInt(colorOf(v.item).slice(1),16));
+ let distance=0,counter=0;for(let i=1;i<colorNumbers.length;i++){const a=colorNumbers[i-1],b=colorNumbers[i];distance+=Math.hypot((a>>16&255)-(b>>16&255),(a>>8&255)-(b>>8&255),(a&255)-(b&255));counter++}
+ const cohesion=counter?Math.max(0,1-distance/(counter*420)):1;
+ const weird=['avant','chaos'].includes(showThemes[theme]?.[1]);
+ const fishRarity=fish.reduce((sum,v)=>sum+v.item.rarity+([4,10,11,12,13,14,15,48].includes(v.item.style)?2:0),0);
+ const filled=Math.min(8,n),valid=uniq/n;
+ const val=[
+ Math.round(good/n*45+Math.min(n,8)*3+cohesion*15),
+ Math.round(9+varieties*4+fishRarity*3+Math.min(5,filled)*3+(weird?8:0)-(n-uniq)*12),
+ Math.round(12+cohesion*23+good/n*(weird?12:30)+Math.min(6,varieties)*3+Math.min(12,fishRarity)),
+ Math.round(8+cohesion*33+Math.min(7,varieties)*5+Math.min(8,good)*3-(n-uniq)*11),
+ Math.round(9+Math.min(8,filled)*4+Math.min(10,fish.length)*4+scored.reduce((v,r)=>v+Math.min(2,r.item.rarity),0))
+ ];
+ const judges=val.map(v=>Math.max(0,Math.min(100,v))),total=judges.reduce((a,b)=>a+b,0);
+ return {judges,total,filled,valid}
+}
+function readDuelChallenge(){
+ try{
+  const token=new URLSearchParams(window.location.search).get('duel');if(!token||token.length>2048)return null;
+  const raw=atob(token.replace(/-/g,'+').replace(/_/g,'/')),data=JSON.parse(raw);
+  if(data?.v!==1||!Number.isInteger(data.t)||data.t<0||data.t>5||!Array.isArray(data.ids))return null;
+  // Current invitations have 16 parts; older ones can have the 8 visible parts.
+  const incoming=data.ids.length===16?data.ids:
+   data.ids.length===FREE_MAIN_SLOTS.length?Array.from({length:16},(_,i)=>{const oldIndex=FREE_MAIN_SLOTS.indexOf(i);return oldIndex<0?null:data.ids[oldIndex]}):null;
+  if(!incoming)return null;
+  const ids=incoming.map(id=>Number.isInteger(id)&&id>=0&&id<catalog.length?id:null);const body=Number.isInteger(data.body)&&data.body>=0&&data.body<10?data.body:0;
+  const selected=ids.filter(id=>id!==null);if(new Set(selected).size!==selected.length)return null;
+  return {ids,theme:data.t,body}
+ }catch(e){return null}
+}
+const sharedDuel=readDuelChallenge();
+function renderDuelPreview(){
+ const theme=sharedDuel?sharedDuel.theme:(st.show.round-1)%6;
+ const own=freeLookScore(st.freeLook,theme);
+ let result='あなた '+own.total+'/500点（'+own.filled+'部位）';
+ if(sharedDuel){
+  const foe=freeLookScore(sharedDuel.ids,theme);
+  drawFreeLook(sharedDuel.ids,$('duelCanvas'),sharedDuel.body);$('duelOpponent').hidden=false;
+  const diff=own.total-foe.total;
+  result+=' vs 招待コーデ '+foe.total+'/500点　'+(diff>0?'あなたがリード +'+diff:diff<0?'相手がリード '+(-diff):'同点')+'　テーマ：'+showThemes[theme][0];
+  $('duelOpponentName').textContent='受信したコーデ：'+foe.judges.join(' / ')+'点（着こなし・独創性・テーマ・組み合わせ・存在感）';
+ }else $('duelOpponent').hidden=true;
+ $('duelScores').textContent=result;
+}
+$('duelShare').addEventListener('click',async()=>{
+ try{
+  const ids=st.freeLook.map(id=>Number.isInteger(id)&&id>=0&&id<catalog.length?id:null);
+  const token=btoa(JSON.stringify({v:1,t:(st.show.round-1)%6,ids,body:st.bodyCostume})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const url=new URL(window.location.href);url.searchParams.set('duel',token);url.hash='';
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.toString());showEvent('招待リンクをコピーしました！',1500)}
+  else window.prompt('招待リンクをコピーしてください',url.toString());
+ }catch(e){showEvent('招待リンクを作成できませんでした',1700)}
+});
+
+function renderFreeSlots(){
+ const root=$('freeSlots');root.replaceChildren();
+ FREE_PARTS.forEach((part,i)=>{
+  if(!freeAdvanced&&!FREE_MAIN_SLOTS.includes(i))return;
+  const b=document.createElement('button');b.type='button';b.className=i===freeActive?'active':'';
+  const title=document.createElement('b');title.textContent=String(i+1).padStart(2,'0')+' '+part[0];
+  const sub=document.createElement('small');sub.textContent=st.freeLook[i]===null?'未設定':catalog[st.freeLook[i]].name;
+  b.append(title,sub);b.setAttribute('aria-pressed',String(i===freeActive));
+  b.addEventListener('click',()=>{freeActive=i;freeShown=24;freeAllItems=false;$('freeCategory').value='all';renderFreeSlots();renderFreePicker()});root.append(b)
+ });
+ const extra=st.freeLook.filter((id,i)=>id!==null&&!FREE_MAIN_SLOTS.includes(i)).length,mainCount=FREE_MAIN_SLOTS.filter(i=>st.freeLook[i]!==null).length;
+ const more=document.createElement('button');more.type='button';more.className='free-extra-toggle';more.textContent=freeAdvanced?'追加パーツを閉じる':'＋追加パーツ（8部位）'+(extra?' · 着用'+extra:'');more.setAttribute('aria-expanded',String(freeAdvanced));more.addEventListener('click',()=>{freeAdvanced=!freeAdvanced;if(!freeAdvanced&&!FREE_MAIN_SLOTS.includes(freeActive)){freeActive=FREE_MAIN_SLOTS[0];freeAllItems=false;$('freeCategory').value='all';renderFreePicker()}renderFreeSlots()});root.append(more);
+ $('freeStatus').textContent=mainCount+' / 8部位'+(extra?' ＋追加'+extra+'点':'')+' · 保存済み';
+ drawFreeLook();renderDuelPreview();
+}
+function setFreeLookItem(slot,id){
+ const next=st.freeLook.slice();
+ // A dress occupies upper and lower clothing; keep manual looks coherent.
+ if(id!==null&&catalog[id]?.cat==='dress'&&[6,7,10,15].includes(slot)){
+  // A one-piece outfit replaces upper/lower layers even when chosen from outerwear.
+  for(const i of [6,10,15])next[i]=null;
+  if(next[7]!==null&&catalog[next[7]]?.cat==='dress')next[7]=null;
+  next[15]=id;slot=15;
+ }else{
+  // Choosing a separate top or bottom takes off any existing one-piece.
+  if(id!==null&&[6,10].includes(slot)){
+   next[15]=null;
+   if(next[7]!==null&&catalog[next[7]]?.cat==='dress')next[7]=null;
+  }
+  next[slot]=id;
+ }
+ if(id!==null)for(let i=0;i<next.length;i++)if(i!==slot&&next[i]===id)next[i]=null;
+ st.freeLook=next;
+ return slot;
+}
+function renderFreePicker(){
+ $('freePickerTitle').textContent=FREE_PARTS[freeActive][0]+'に着けるアイテム';
+ const query=$('freeSearch').value.trim().toLocaleLowerCase(),cat=$('freeCategory').value;
+ const ids=freeOwnedIds().filter(id=>{const it=catalog[id],preferred=DUEL_PART_CATS[freeActive],natural=it.cat===preferred||([6,10].includes(freeActive)&&it.cat==='dress');return (cat==='all'?(freeAllItems||natural):it.cat===cat)&&(!query||it.name.toLocaleLowerCase().includes(query)||String(id+1).includes(query))});
+ $('freeAllItems').textContent=freeAllItems?'部位に合う種類だけ':'ほかの種類も見る';$('freeAllItems').setAttribute('aria-pressed',String(freeAllItems));
+ const root=$('freeChoices');root.replaceChildren();
+ const clear=document.createElement('button');clear.type='button';clear.textContent='外す（この部位を空にする）';
+ clear.addEventListener('click',()=>{st.freeLook[freeActive]=null;save();renderFreeSlots();renderFreePicker()});root.append(clear);
+ for(const id of ids.slice(0,freeShown)){
+  const item=catalog[id],b=document.createElement('button');b.type='button';b.className=st.freeLook[freeActive]===id?'chosen':'';
+  b.setAttribute('aria-pressed',String(st.freeLook[freeActive]===id));
+  b.setAttribute('aria-label',item.name+' '+rareSymbols[item.rarity]+(st.freeLook[freeActive]===id?' 着用中':''));
+  const thumb=document.createElement('canvas');thumb.width=thumb.height=72;thumb.className='free-choice-thumb';
+  const label=document.createElement('span');label.className='free-choice-label';
+  const name=document.createElement('b');name.textContent=item.name;
+  const sub=document.createElement('small');sub.textContent=(st.freeLook[freeActive]===id?'着用中 · ':'')+rareSymbols[item.rarity]+' · #'+(id+1);
+  label.append(name,sub);b.append(thumb,label);drawGarmentCard(thumb,item);
+  b.addEventListener('click',()=>{
+   freeActive=setFreeLookItem(freeActive,id);
+   save();renderFreeSlots();renderFreePicker()
+  });root.append(b)
+ }
+ $('freeMore').hidden=ids.length<=freeShown;
+ if(!ids.length){const p=document.createElement('p');p.textContent='該当する所持アイテムはありません。';root.append(p)}
+}
+$('freeSearch').addEventListener('input',()=>{freeShown=24;renderFreePicker()});
+$('freeCategory').addEventListener('change',()=>{freeShown=24;renderFreePicker()});
+$('freeMore').addEventListener('click',()=>{freeShown+=24;renderFreePicker()});
+$('freeAllItems').addEventListener('click',()=>{freeAllItems=!freeAllItems;freeShown=24;$('freeCategory').value='all';renderFreePicker()});
+$('freeClear').addEventListener('click',()=>{st.freeLook=Array(16).fill(null);save();renderFreeSlots();renderFreePicker()});
+$('freeAuto').addEventListener('click',()=>{
+ const ids=freeOwnedIds();const used=new Set();
+ const hasCategory=cat=>ids.some(id=>catalog[id].cat===cat);
+ const useDress=hasCategory('dress')&&(!hasCategory('top')||!hasCategory('bottom'));
+ st.freeLook=FREE_PARTS.map((part,i)=>{
+  if(!FREE_MAIN_SLOTS.includes(i))return null;
+  if(useDress&&(i===6||i===10))return null;
+  if(!useDress&&i===15)return null;
+  const preferred={0:'hair',1:'hat',2:'acc',3:'acc',4:'acc',5:'under',6:'top',7:'outer',8:'acc',9:'acc',10:'bottom',11:'under',12:'shoes',13:'acc',14:'fish',15:'dress'}[i];
+  const pool=ids.filter(id=>!used.has(id)),chosen=pool.find(id=>catalog[id].cat===preferred)??null;
+  if(chosen!==null)used.add(chosen);return chosen
+ });save();renderFreeSlots();renderFreePicker()
+});
+$('freePhoto').addEventListener('click',()=>{
+ drawFreeLook();const a=document.createElement('a');a.href=freeCanvas.toDataURL('image/png');a.download='closet-catch-free-look.png';a.click()
+});
+renderFreeSlots();renderFreePicker();
+function renderInventory(){const sort=$('sort').value;let ids=st.owned.filter(id=>tab==='all'||catalog[id].cat===tab);if(sort==='rare')ids.sort((a,b)=>catalog[b].rarity-catalog[a].rarity);if(sort==='type')ids.sort((a,b)=>catalog[a].cat.localeCompare(catalog[b].cat));$('filterInfo').textContent=`${ids.length} 着が見つかりました。タップで着る・もう一度タップで脱ぐ。`;let root=$('inventory');root.replaceChildren();if(ids.length===0){let div=document.createElement('div');div.className='empty';div.style.gridColumn='1/-1';div.innerHTML='<span class="empty-icon">♧</span>まだ服がありません。海から釣ってみよう！';root.appendChild(div)}for(const id of ids.slice(0,shown)){let item=catalog[id],el=document.createElement('button');el.className='garment-card'+(st.equip[item.cat]===id?' equipped':'');el.title=item.name;let c=document.createElement('canvas');c.width=116;c.height=116;el.appendChild(c);let b=document.createElement('b');b.textContent=item.name;el.appendChild(b);let info=document.createElement('small');info.className='rarity-'+rareSymbols[item.rarity];info.textContent=rareSymbols[item.rarity]+' · #'+String(item.id+1).padStart(5,'0');el.appendChild(info);if(st.equip[item.cat]===id){let tag=document.createElement('span');tag.className='tag-equip';tag.textContent='着用中';el.appendChild(tag)}el.addEventListener('click',()=>equipItem(item));root.appendChild(el);drawGarmentCard(c,item)}$('moreBtn').hidden=ids.length<=shown}
+const questDefs=[{label:'釣りデビュー',target:3,amount:50,progress:()=>st.catches},{label:'おしゃれ収集家',target:5,amount:80,progress:()=>st.owned.length},{label:'コーデ研究家',target:5,amount:150,progress:()=>Object.values(st.equip).filter(id=>id!==null).length}];
+function renderQuests(){const q=$('quests');q.replaceChildren();if(!Array.isArray(st.claimed))st.claimed=[];questDefs.forEach((def,i)=>{let value=def.progress(),done=st.claimed.includes(i),ready=value>=def.target,el=document.createElement('div');el.className='quest';let top=document.createElement('div');top.className='quest-head';let b=document.createElement('b');b.textContent=def.label;let small=document.createElement('small');small.textContent=`${Math.min(value,def.target)}/${def.target}`;top.append(b,small);let prize=document.createElement('small');prize.textContent=done?'達成済み':`報酬 ◈${def.amount}`;let btn=document.createElement('button');btn.textContent=done?'受け取り済み':ready?'報酬を受け取る':'挑戦中';btn.disabled=done||!ready;btn.className=ready&&!done?'claimable':'';btn.addEventListener('click',()=>{if(!ready||st.claimed.includes(i))return;st.claimed.push(i);st.coins+=def.amount;showEvent(`クエスト達成！ +${def.amount}コイン`);sfxCatch(2);redrawUI()});el.append(top,prize,btn);q.append(el)})}
+function asSeaCoords(e){const r=ocean.getBoundingClientRect();return {x:clamp((e.clientX-r.left)/r.width*W,60,W-55),y:clamp((e.clientY-r.top)/r.height*H,185,H-35)}}
+let heldPointers=new Set(),spaceHeld=false;
+function reelDown(){if(hook.stage===2){hook.pull=true;updateFishingHud()}}
+function reelUp(award=true){
+ if(!hook.pull)return;
+ hook.pull=false;
+ if(award&&hook.stage===2&&hook.tension>=30&&hook.tension<=68&&hook.skillCooldown<=0&&hook.skillReleases<4){
+  hook.reel=clamp(hook.reel+2.5,0,100);
+  hook.tension=clamp(hook.tension-6,0,105);
+  hook.skillCooldown=1.05;hook.skillReleases++;
+  showEvent('タイミング成功！ 引き寄せ＋2.5%／張り−6%',900);
+  tone(650,.08,'sine',.025)
+ }
+ updateFishingHud()
+}
+function releasePointer(e){const wasHeld=heldPointers.delete(e.pointerId);if(wasHeld&&!heldPointers.size&&!spaceHeld)reelUp(e.type==='pointerup')}
+function captureHold(e,el){e.preventDefault();heldPointers.add(e.pointerId);try{el.setPointerCapture(e.pointerId)}catch(_){}}
+// Safety net for interrupted captures: releasing outside the canvas must stop reeling.
+for(const name of ['pointerup','pointercancel'])window.addEventListener(name,releasePointer);
+ocean.addEventListener('pointerdown',e=>{
+ if(showPhase!=='closed'||hook.stage===3||(e.pointerType==='mouse'&&e.button!==0))return;
+ captureHold(e,ocean);
+ if(hook.stage===2)reelDown();
+ else if(!hook.active){const p=asSeaCoords(e);castAt(p.x,p.y)}
+});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])ocean.addEventListener(name,releasePointer);
+$('castBtn').addEventListener('pointerdown',e=>{
+ if(showPhase!=='closed'||hook.stage===3||(e.pointerType==='mouse'&&e.button!==0))return;
+ captureHold(e,$('castBtn'));
+ if(hook.stage===2)reelDown();
+ else if(!hook.active){const it=pick(sceneItems);if(it)castAt(it.x,it.y)}
+});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])$('castBtn').addEventListener(name,releasePointer);
+document.addEventListener('keydown',e=>{
+ if(showPhase!=='closed'||e.code!=='Space'||document.activeElement?.closest('button,a,input,textarea,select,[contenteditable="true"]'))return;
+ e.preventDefault();if(e.repeat)return;spaceHeld=true;
+ if(hook.stage===2)reelDown();
+ else if(!hook.active){const it=pick(sceneItems);if(it)castAt(it.x,it.y)}
+});
+document.addEventListener('keyup',e=>{if(e.code==='Space'){spaceHeld=false;if(!heldPointers.size)reelUp()}});
+// Keyboard and assistive-technology activation of the fishing button.
+const castControl=$('castBtn');
+castControl.addEventListener('keydown',e=>{
+ if(showPhase!=='closed'||(e.code!=='Space'&&e.code!=='Enter'))return;
+ e.preventDefault();if(e.repeat)return;spaceHeld=true;
+ if(hook.stage===2)reelDown();
+ else if(!hook.active){const it=pick(sceneItems);if(it)castAt(it.x,it.y)}
+});
+castControl.addEventListener('keyup',e=>{
+ if(e.code!=='Space'&&e.code!=='Enter')return;
+ e.preventDefault();spaceHeld=false;if(!heldPointers.size)reelUp();
+});
+castControl.addEventListener('blur',()=>{if(spaceHeld){spaceHeld=false;if(!heldPointers.size)reelUp(false)}});
+castControl.addEventListener('click',e=>{
+ if(e.detail!==0||showPhase!=='closed'||hook.active)return;
+ const it=pick(sceneItems);if(it)castAt(it.x,it.y);
+});
+function releaseAllReelInputs(){heldPointers.clear();spaceHeld=false;reelUp(false)}
+window.addEventListener('blur',()=>{releaseAllReelInputs();persistShowProgress(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAllReelInputs();persistShowProgress(true)}});
+$('soundBtn').addEventListener('click',()=>{st.sound=!st.sound;$('soundBtn').classList.toggle('active',st.sound);$('soundBtn').textContent=st.sound?'♪ ON':'♪ OFF';tone(750,.15);save()});$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(!b)return;tab=b.dataset.cat;shown=24;document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el===b));renderInventory()});$('sort').addEventListener('change',renderInventory);$('moreBtn').addEventListener('click',()=>{shown+=24;renderInventory()});$('equipBtn').addEventListener('click',()=>{if(pendingItem){if(pendingItem.cat==='hair'&&st.hairOwned.includes(pendingItem.id-HAIR_ID_START)){st.hair=pendingItem.id-HAIR_ID_START;renderAvatar();save()}else equipItem(pendingItem)}$('toast').classList.add('hidden')});$('toastClose').addEventListener('click',()=>$('toast').classList.add('hidden'));
+$('undressBtn').addEventListener('click',()=>{undress();showEvent('パンツ一丁！',900)});$('randomBtn').addEventListener('click',()=>{for(const cfg of conf){let ids=st.owned.filter(i=>catalog[i].cat===cfg.cat);st.equip[cfg.cat]=ids.length?pick(ids):null}if(st.equip.dress!==null){st.equip.top=null;st.equip.bottom=null}redrawUI();showEvent('おまかせコーデ完成！');tone(640,.15);tone(880,.25,'sine',.05,.13)});
+$('photoBtn').addEventListener('click',()=>{let out=document.createElement('canvas');out.width=880;out.height=1050;let c=out.getContext('2d');c.fillStyle='#eaf6ef';c.fillRect(0,0,880,1050);c.drawImage(model,0,0,880,1020);round(c,20,925,840,105,15,'#10364ae8');c.fillStyle='#ffffff';c.font='900 37px sans-serif';c.textAlign='center';c.fillText('CLOSET CATCH   |   '+Object.values(st.equip).filter(id=>id!==null).length+' ITEMS',440,987);let a=document.createElement('a');a.href=out.toDataURL('image/png');a.download='closet-catch-coordinate.png';a.click();showEvent('コーデ写真を保存したよ！')});
+for(const btn of document.querySelectorAll('[data-slot]'))btn.addEventListener('click',()=>{const n=+btn.dataset.slot;if(st.slots[n]){if(confirm(`コーデ ${n+1} を呼び出しますか？\nキャンセルすると今のコーデを保存します。`)){for(let k of Object.keys(st.equip)){let id=st.slots[n][k];st.equip[k]=Number.isInteger(id)&&ownSet.has(id)&&catalog[id]?.cat===k?id:null}if(st.equip.dress!==null){st.equip.top=null;st.equip.bottom=null}if(Number.isInteger(st.slots[n].__hair)&&st.hairOwned.includes(st.slots[n].__hair))st.hair=st.slots[n].__hair;renderAvatar();redrawUI();showEvent('保存コーデを呼び出したよ！')}else{st.slots[n]={...st.equip,__hair:st.hair,__bodyCostume:st.bodyCostume};save();showEvent('コーデを上書き保存！')}}else{st.slots[n]={...st.equip,__hair:st.hair,__bodyCostume:st.bodyCostume};save();showEvent(`コーデ ${n+1} を保存！`)}updateSlotButtons()});
+function updateSlotButtons(){document.querySelectorAll('[data-slot]').forEach(b=>{let n=+b.dataset.slot;b.textContent=`${n+1} ${st.slots[n]?'保存済み / 呼出':'コーデを保存'}`})}
+$('upgradeBtn').addEventListener('click',()=>{let cost=st.rod*100;if(st.coins<cost||st.rod>=8)return;st.coins-=cost;st.rod++;redrawUI();showEvent('釣りざおパワーアップ！');sfxCatch(2)});
+let reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(now){let dt=clamp(now-lastTime,0,42);lastTime=now;animTime+=reducedMotion?dt*.4:dt;updateWeather(dt);updateGame(dt);progressShow(dt);drawSea();drawModel();drawShowStage();requestAnimationFrame(loop)}
+updateSlotButtons();redrawUI();if(st.show.queue.length===5)openShow();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

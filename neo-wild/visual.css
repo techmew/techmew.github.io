@@ -1,0 +1,1856 @@
+/* Game view controls and the original Tokyo title illustration */
+#zoom-controls{position:absolute;right:12px;top:230px;z-index:4;display:flex;align-items:center;gap:3px;padding:3px;background:#0c2526d9;border:1px solid #77948e88;border-radius:16px;pointer-events:auto}
+#zoom-controls button{width:30px;height:30px;background:#314b47;border:0;border-radius:12px;color:#e9efdb;font-size:19px;font-weight:800;touch-action:manipulation}
+#zoom-level{min-width:33px;font:700 10px sans-serif;text-align:center}
+@media(pointer:coarse),(max-width:850px){#zoom-controls{top:auto;bottom:210px;right:7px;opacity:.80}#zoom-controls button{width:29px;height:28px}}
+@media(max-height:520px) and (orientation:landscape){#zoom-controls{top:40px;bottom:auto;right:3px;transform:scale(.82);transform-origin:top right}}
+#mission-nav{font-size:10px;color:#bcd4c1}
+/* The exact user-provided photographs are selected by screen orientation. */
+#menu{
+ background-image:linear-gradient(90deg,rgba(5,13,14,.76),rgba(4,10,12,.24)),url("./title-landscape.jpg");
+ background-position:center center;
+ background-size:cover;
+ background-repeat:no-repeat;
+}
+@media (orientation:portrait){
+ #menu{
+  background-image:linear-gradient(180deg,rgba(5,13,14,.25),rgba(4,10,12,.60)),url("./title-portrait.jpg");
+  background-position:center center;
+ }
+}
+#menu .menu-bg{opacity:.18;pointer-events:none}
+#menu .menu-shell{position:relative;z-index:2;text-shadow:0 3px 11px #061012}
+#menu .hero-title{filter:drop-shadow(0 7px 15px #000e)}
+
+/* Visible session actions, positioned in the upper HUD without obscuring the game. */
+.hud-right .session-actions{display:flex;gap:5px;justify-content:flex-end;align-items:center;pointer-events:auto}
+#hud .session-actions button{width:auto;min-width:63px;height:32px;padding:0 10px;border-radius:8px;background:#162b2cdd;border:1px solid #729288;color:#ecf3e7;font:700 12px "Noto Sans JP",sans-serif;white-space:nowrap;touch-action:manipulation}
+#hud .top-actions{justify-content:flex-end}
+@media(pointer:coarse),(max-width:850px){
+ .hud-right .session-actions{gap:4px}
+ #hud .session-actions button{min-width:47px;height:29px;padding:0 6px;font-size:10px}
+ .hud-right{gap:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #hud .session-actions button{height:25px}
+ .hud-right .session-actions{gap:3px}
+}
+
+/* 2026-10-31 landscape touch overlap hotfix: zoom is not a top-right button. */
+@media(max-height:520px) and (orientation:landscape){
+ #zoom-controls{top:auto;right:auto;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);transform-origin:center;opacity:1;gap:4px;padding:3px 5px}
+ #zoom-controls button{width:44px;height:40px;min-width:44px}
+ #zoom-level{min-width:40px;font-size:11px}
+}
+#rotate-btn{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 10px;border:1px solid #93b9b1;border-radius:8px;background:#234440;color:#e7fff1;font:800 13px "Noto Sans JP",sans-serif;touch-action:manipulation}
+#rotate-help{min-height:1.2em;margin:7px 0 0!important;font-size:10px;color:#d9e6d3;line-height:1.3}
+/* Allow the title options to scroll on short landscape displays;
+   touch-action:none on the game surface must not trap this menu. */
+#menu,#menu .menu-shell{touch-action:pan-y}
+#menu .menu-shell{-webkit-overflow-scrolling:touch}
+#menu button,#menu summary,#menu select{touch-action:manipulation}
+/* Explicit title-screen choice. Usable on compact portrait and landscape phones. */
+#menu .landscape-menu-choice{margin:10px 0 8px;display:grid;gap:5px;max-width:420px}
+#menu #menu-landscape-btn{display:block;width:100%;min-height:45px;padding:10px 14px;border:1px solid #a2d8cd;border-radius:9px;background:#1b4643e8;color:#effff5;font:800 14px "Noto Sans JP",sans-serif;touch-action:manipulation}
+#menu #menu-landscape-btn:active{background:#2c6861}
+#menu #menu-landscape-note{min-height:1.3em;margin:0;color:#d2e3d6;font:600 11px/1.45 "Noto Sans JP",sans-serif}
+@media(max-height:520px) and (orientation:landscape){
+ #menu .landscape-menu-choice{margin:3px 0;gap:2px;max-width:390px}
+ #menu #menu-landscape-btn{min-height:36px;padding:5px 10px;font-size:12px}
+ #menu #menu-landscape-note{font-size:9px}
+}
+#pause .modal{max-height:calc(100dvh - 18px);overflow-y:auto}
+@media(max-height:520px) and (orientation:landscape){
+ #pause .modal{padding:10px 18px}
+ #pause .modal h2{font-size:36px;margin:2px 0}
+ #pause .modal p{margin:4px 0 8px;font-size:11px}
+ #pause .modal .flat-btn{margin-top:7px}
+}
+
+/* User-requested minimalist objective: closed by default, never blocking the animal. */
+#hud #objective-toggle{
+ display:inline-flex;align-items:center;justify-content:center;margin-top:6px;
+ width:auto;min-width:91px;height:25px;padding:2px 9px;
+ border-radius:6px;border:1px solid #7b9d86;background:#102522de;
+ color:#e2f5d8;font:700 11px "Noto Sans JP",sans-serif;touch-action:manipulation;
+}
+#mission{z-index:7;pointer-events:auto;width:min(250px,76vw);max-height:42vh;overflow-y:auto;top:clamp(195px,28vh,285px);}
+#mission .mission-top{gap:5px}
+#mission #mission-close{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin-left:6px;width:29px;height:29px;min-width:29px;min-height:29px;
+ background:#2d4541;border:1px solid #7a9b8a;border-radius:7px;color:#fff;
+ font-size:21px;pointer-events:auto;touch-action:manipulation;
+}
+#mission .mission-top span:last-of-type{margin-left:auto}
+#mission .mission-top small{font-size:9px}
+#mission-title{font-size:13px}
+@media(pointer:coarse),(max-width:850px){
+ #mission{left:10px;top:clamp(185px,27vh,265px);width:min(236px,68vw);padding:9px 11px;}
+ #hud #objective-toggle{height:26px;margin-top:5px;font-size:10px}
+}
+@media(max-width:520px) and (orientation:portrait){
+ #mission{top:clamp(200px,30vh,280px);width:min(210px,68vw)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #mission{top:clamp(90px,35vh,170px);left:8px;width:205px;max-height:54vh}
+ #hud #objective-toggle{margin-top:3px;height:24px}
+}
+/* Saved session controls share the existing responsive title menu and pause dialog. */
+#save-menu-actions{display:flex;flex-direction:column;gap:5px;margin:8px 0;}
+.save-choice,.checkpoint-choice{
+ width:100%;min-height:37px;display:flex;align-items:center;justify-content:space-between;
+ gap:8px;padding:8px 12px;border-radius:7px;
+ border:1px solid #7eab96;background:#173a34e8;color:#e9f6e5;
+ font:700 12px "Noto Sans JP",sans-serif;text-align:left;touch-action:manipulation;
+}
+.save-choice small{font-size:10px;color:#b4d7c1;font-weight:500}
+.checkpoint-choice{min-height:34px;background:#132824e8;border-color:#567c71;font-size:11px;}
+#checkpoint-list{display:grid;gap:4px;margin:4px 0 8px;}
+#checkpoint-save-btn{margin:6px auto 0;}
+#pause .checkpoint-status{min-height:1.2em;margin:4px 0;font-size:10px;color:#9be7b7;}
+#menu .menu-shell{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:3px;}
+@media(max-height:520px) and (orientation:landscape){
+ #menu .menu-shell{max-height:calc(100dvh - 12px)}
+ #save-menu-actions{margin:3px 0;gap:3px}
+ .save-choice,.checkpoint-choice{min-height:28px;padding:4px 10px;font-size:11px}
+ #checkpoint-list{gap:2px}
+}
+
+/* build 20261031 sound and region picker */
+#spawn-picker{display:grid;gap:5px;margin:8px 0 4px;color:#e1ddca;
+ font:700 11px "Noto Sans JP",sans-serif;letter-spacing:.035em;}
+#start-region{display:block;width:100%;min-height:42px;max-width:100%;padding:9px 12px;
+ font:700 13px "Noto Sans JP",sans-serif;border-radius:8px;
+ border:1px solid #739c8e;background:#0e2e2b;color:#ebf8e9;
+ touch-action:manipulation;appearance:auto;}
+#start-region option{background:#152f2c;color:#fff;}
+#soundtrack-caption{margin:4px 0 8px;color:#adc4b8;text-align:center;
+ font:500 10px "Noto Sans JP",sans-serif;line-height:1.55;}
+@media(max-height:540px) and (orientation:landscape){
+ #spawn-picker{margin:3px 0;font-size:10px}
+ #start-region{min-height:32px;padding:4px 9px;font-size:11px}
+ #soundtrack-caption{font-size:9px;margin:2px 0 3px}
+}
+
+/* 2026-10-31 open-world build V3: earned exploration abilities. */
+#map-perks{margin:5px 0 8px;padding:7px 9px;border-left:3px solid #92cda8;
+ color:#d0e8d6;background:#1b352b;font:600 11px "Noto Sans JP",sans-serif;
+ line-height:1.55;overflow-wrap:anywhere;}
+@media(max-width:520px){#map-perks{font-size:10px;padding:5px 7px;}}
+
+
+/* Short cinematic objective announcement; never captures touch input. */
+#objective-banner{
+ position:absolute;left:50%;top:43%;width:min(780px,90vw);max-width:90vw;z-index:9;
+ display:flex;flex-direction:column;align-items:center;gap:9px;
+ padding:25px clamp(16px,4vw,48px) 23px;
+ background:linear-gradient(90deg,rgba(3,12,16,.18),rgba(4,13,17,.92) 13%,rgba(4,13,17,.94) 87%,rgba(3,12,16,.18));
+ border-top:1px solid rgba(247,191,100,.65);border-bottom:1px solid rgba(247,191,100,.4);
+ box-shadow:0 15px 46px rgba(0,0,0,.3);color:#fff;text-align:center;
+ pointer-events:none;visibility:hidden;opacity:0;
+ transform:translate(-50%,-46%) scale(.97);
+ transition:opacity .32s ease,transform .32s ease,visibility .32s;
+}
+/* Guaranteed real-time expiry, even if Android's 3D frame loop is slow or stops. */
+#objective-banner.visible{
+ visibility:visible;pointer-events:none;
+ animation:wild-mission-announce 2.6s ease-out 1 both;
+}
+@keyframes wild-mission-announce{
+ 0%{visibility:visible;opacity:0;transform:translate(-50%,-46%) scale(.97)}
+ 10%,75%{visibility:visible;opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 100%{visibility:hidden;opacity:0;transform:translate(-50%,-52%) scale(1)}
+}
+.objective-banner-kicker{font:900 clamp(11px,1.3vw,14px) "Noto Sans JP",sans-serif;letter-spacing:.16em;color:#f7bf64}
+#objective-banner-title{display:block;font:900 clamp(23px,4vw,43px) "Noto Sans JP",sans-serif;line-height:1.35;letter-spacing:.07em;text-shadow:0 3px 16px #000}
+.objective-banner-next{font:700 clamp(10px,1.4vw,14px) "Noto Sans JP",sans-serif;color:#cfe8d4}
+#mission-next{padding-top:8px;margin:8px 0 0;border-top:1px solid #d8bb7d42;font-size:11px;line-height:1.55;color:#efd8a1}
+@media(max-width:520px){
+ #objective-banner{top:42%;width:95vw;max-width:95vw;padding:17px 13px 16px;gap:7px}
+ #objective-banner-title{font-size:clamp(19px,6vw,26px);letter-spacing:0}
+ .objective-banner-next{font-size:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #objective-banner{top:52%;width:min(630px,68vw);padding:10px 17px;gap:4px}
+ #objective-banner-title{font-size:clamp(18px,3.2vw,26px)}
+ .objective-banner-kicker,.objective-banner-next{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ #objective-banner{transition:none;transform:translate(-50%,-50%)}
+}
+
+#mission .mission-top{align-items:center}
+#mission-progress{margin-left:auto;color:#f7bf64;font:800 10px/1.3 "Noto Sans JP",sans-serif;text-align:right;white-space:nowrap}
+
+/* Original unseen-hunt feedback. It expires by CSS time, independent of FPS. */
+#hunt-cinematic{
+ position:absolute;left:50%;top:38%;z-index:10;pointer-events:none;
+ width:min(770px,94vw);text-align:center;
+ visibility:hidden;opacity:0;transform:translate(-50%,-50%);
+ isolation:isolate;
+}
+#hunt-cinematic.show{
+ animation:wild-shadow-hunt 1.25s ease-out 1 both;
+}
+.hunt-cinematic-core{
+ position:relative;display:flex;align-items:center;flex-direction:column;gap:3px;
+ padding:20px 12px 17px;
+ background:linear-gradient(90deg,transparent,rgba(7,23,24,.87) 15%,rgba(6,23,25,.90) 85%,transparent);
+ border-block:1px solid #e9e6b17d;
+ box-shadow:0 8px 35px #0005;
+}
+.hunt-cinematic-core::before,.hunt-cinematic-core::after{
+ content:"";display:block;position:absolute;top:50%;width:19%;height:2px;
+ background:linear-gradient(90deg,transparent,#f5e3a8);filter:drop-shadow(0 0 8px #f7e7bd);
+}
+.hunt-cinematic-core::before{left:2%}
+.hunt-cinematic-core::after{right:2%;transform:rotate(180deg)}
+#hunt-cinematic-title{
+ font:900 clamp(29px,7.2vw,72px)/1.06 "Barlow Condensed",sans-serif;
+ letter-spacing:.095em;color:#f9eac0;
+ text-shadow:0 3px 6px #000,0 0 20px #cbb16a99;
+ transform:skew(-7deg);
+}
+#hunt-cinematic-sub{
+ font:800 clamp(10px,1.8vw,14px) "Barlow Condensed",sans-serif;
+ letter-spacing:.25em;color:#d2ecdf;
+}
+@keyframes wild-shadow-hunt{
+ 0%{visibility:visible;opacity:0;transform:translate(-50%,-49%) scale(1.24);filter:blur(4px)}
+ 15%{visibility:visible;opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}
+ 64%{visibility:visible;opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}
+ 100%{visibility:hidden;opacity:0;transform:translate(-50%,-51%) scale(1.04);filter:blur(0)}
+}
+@media(max-width:520px){
+ #hunt-cinematic{top:39%;width:96vw}
+ .hunt-cinematic-core{padding:14px 8px 13px}
+ .hunt-cinematic-core::before,.hunt-cinematic-core::after{width:11%}
+ #hunt-cinematic-title{font-size:clamp(30px,9vw,46px);letter-spacing:.04em}
+ #hunt-cinematic-sub{font-size:10px;letter-spacing:.16em}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #hunt-cinematic{top:43%;width:min(580px,67vw)}
+ .hunt-cinematic-core{padding:9px 10px}
+ #hunt-cinematic-title{font-size:clamp(27px,5vw,43px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #hunt-cinematic.show{animation:wild-shadow-hunt 1.25s linear 1 both}
+}
+
+
+/* 2026-11-01 NAV3: resume is the primary title action; new game stays secondary when a save exists. */
+#menu #save-menu-actions{margin:12px 0 12px;gap:7px}
+#menu:not(.has-saved-game) #save-menu-actions{display:none}
+#menu .resume-primary{
+ display:flex;flex-direction:column;align-items:stretch;gap:7px;
+ min-height:88px;padding:15px 18px;
+ border:2px solid #f4df9e;border-radius:12px;
+ background:linear-gradient(112deg,#f3ce81 0%,#f4e3af 58%,#c6e8b7 100%);
+ box-shadow:0 0 0 3px #f5dd9540,0 9px 28px #0008,0 0 25px #f0e4b044;
+ color:#152621;text-shadow:none;text-align:left;
+}
+#menu .resume-cta-title{font:900 clamp(19px,3vw,25px) "Noto Sans JP",sans-serif;line-height:1.25;letter-spacing:.02em}
+#menu .resume-cta-title small{display:block;font:700 11px "Noto Sans JP",sans-serif;color:#395044;margin:5px 0 0}
+#menu #continue-detail.resume-detail{color:#2f4638;font:800 12px "Noto Sans JP",sans-serif;white-space:normal}
+#menu .has-saved-game .lead{display:none}
+#menu.has-saved-game .lead{display:none}
+#menu.has-saved-game .hero-title{margin-top:13px}
+#menu #new-game-options{margin-top:10px}
+#menu #new-game-summary{
+ list-style:none;cursor:pointer;display:block;
+ border:1px solid #647e74;border-radius:8px;
+ padding:10px 13px;color:#d1ded6;background:#142725db;
+ font:800 12px "Noto Sans JP",sans-serif;
+ touch-action:manipulation;
+}
+#menu #new-game-summary::-webkit-details-marker{display:none}
+#menu #new-game-summary::before{content:"+ ";color:#bfe7cf;font-weight:900}
+#menu #new-game-options[open] #new-game-summary::before{content:"− "}
+#menu:not(.has-saved-game) #new-game-summary{display:none}
+#menu.has-saved-game #new-game-options .new-game-config{padding-top:8px}
+#menu.has-saved-game #start-btn{
+ background:#1b3630;color:#d9e7dc;border:1px solid #647f74;
+ box-shadow:none;font-size:12px;padding:11px 13px;
+}
+#menu.has-saved-game:not(.has-auto-save) #checkpoint-menu-btn{
+ min-height:63px;padding:14px 17px;
+ border:2px solid #f1d692;background:linear-gradient(105deg,#e6c87c,#dbe2ac);
+ box-shadow:0 0 18px #f1d69245;color:#1e342a;font-size:17px;font-weight:900;
+}
+#menu .checkpoint-choice{background:#17352eea}
+#nav-hud{
+ position:absolute;left:50%;top:clamp(112px,18vh,165px);
+ transform:translateX(-50%);z-index:5;pointer-events:none;
+ display:flex;gap:9px;align-items:center;justify-content:center;
+ padding:5px 12px 5px 5px;
+ min-width:143px;max-width:min(260px,88vw);
+ border:1px solid rgba(224,250,168,.72);border-radius:40px;
+ background:linear-gradient(115deg,rgba(6,28,23,.91),rgba(15,43,39,.90));
+ box-shadow:0 3px 12px #0009,0 0 5px #c0f6a21c;
+ color:#f1ffde;text-shadow:0 1px 4px #000;
+}
+#nav-hud-chevron{
+ display:flex;align-items:center;justify-content:center;
+ width:44px;height:44px;min-width:44px;border-radius:50%;
+ border:1px solid #e8ffb3;background:#385a43;
+ font:900 37px/1 "Noto Sans JP",sans-serif;color:#f1ffbe;
+ text-shadow:0 0 2px #e6ffb055;box-shadow:0 0 3px #c2fc9040;
+ transform-origin:center;will-change:transform;
+}
+#nav-hud .nav-hud-copy{font:800 12px "Noto Sans JP",sans-serif;white-space:nowrap}
+#nav-hud-distance{font:900 15px "Noto Sans JP",sans-serif;color:#fff2a3}
+@media(max-width:520px) and (orientation:portrait){
+ #menu .resume-primary{min-height:78px;padding:11px 13px}
+ #menu #continue-detail.resume-detail{font-size:11px}
+ #nav-hud{top:clamp(130px,20vh,180px);padding:4px 9px 4px 4px;min-width:134px}
+ #nav-hud-chevron{width:39px;height:39px;min-width:39px;font-size:33px}
+ #nav-hud .nav-hud-copy{font-size:11px}
+ #nav-hud-distance{font-size:14px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #menu .resume-primary{min-height:58px;padding:8px 12px;gap:3px}
+ #menu .resume-cta-title{font-size:18px}
+ #menu .resume-cta-title small{font-size:9px;margin-top:2px}
+ #menu #continue-detail.resume-detail{font-size:9px}
+ #menu #save-menu-actions{margin:6px 0}
+ #menu #new-game-summary{padding:7px 10px}
+ #nav-hud{top:65px;min-width:122px;padding:3px 7px 3px 3px;gap:6px}
+ #nav-hud-chevron{height:33px;width:33px;min-width:33px;font-size:29px}
+ #nav-hud .nav-hud-copy{font-size:10px}
+ #nav-hud-distance{font-size:12px}
+}
+
+/* One real walk-in shelter: context-only prompt, no additional touch controls. */
+#shelter-hint{
+ position:absolute;left:50%;bottom:clamp(115px,25vh,210px);transform:translateX(-50%);
+ z-index:6;pointer-events:none;max-width:min(90vw,430px);width:max-content;
+ padding:9px 15px;border:1px solid #f0d78e;border-radius:9px;
+ background:rgba(10,31,28,.91);box-shadow:0 3px 16px #0008,0 0 15px #d6d78b3d;
+ color:#fff4bb;text-shadow:0 1px 3px #000;
+ font:800 12px/1.5 "Noto Sans JP",sans-serif;text-align:center;
+}
+@media(max-width:520px){
+ #shelter-hint{bottom:165px;max-width:86vw;padding:6px 9px;font-size:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #shelter-hint{bottom:74px;left:50%;max-width:53vw;padding:5px 8px;font-size:10px}
+}
+
+/* Carry food into the den: concise guided survival task, no additional control. */
+#stockpile-guide{
+ position:absolute;left:50%;bottom:clamp(238px,34vh,320px);
+ transform:translateX(-50%);z-index:6;pointer-events:none;
+ width:max-content;max-width:min(86vw,370px);padding:8px 13px;
+ border:1px solid #bbdda0;border-radius:12px;
+ background:rgba(10,34,27,.92);color:#ebffcb;
+ box-shadow:0 4px 13px #000b,0 0 15px #b3e88835;
+ text-align:center;font:800 12px/1.55 "Noto Sans JP",sans-serif;
+ text-shadow:0 1px 3px #000;
+}
+@media(max-width:520px) and (orientation:portrait){
+ #stockpile-guide{bottom:clamp(235px,35vh,310px);max-width:84vw;font-size:11px;padding:7px 10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #stockpile-guide{bottom:90px;left:51%;max-width:43vw;font-size:10px;padding:6px 8px}
+}
+
+/* Stockpile bar: tutorial goal, not total den capacity. */
+#den-stash-panel{margin-top:3px;width:min(235px,100%);pointer-events:none}
+#den-stash-count{font:800 10px/1.4 'Noto Sans JP',sans-serif;color:#c8eabe}
+.den-stash-track{height:9px;margin-top:3px;overflow:hidden;border:1px solid #8ba88c;border-radius:8px;background:rgba(7,23,16,.85)}
+#den-stash-bar{display:block;width:0;height:100%;background:linear-gradient(90deg,#79a96f,#b1e28c);transition:width .18s ease}
+@media(max-height:520px) and (orientation:landscape){#den-stash-panel{width:170px}#den-stash-count{font-size:9px}.den-stash-track{height:6px}}
+
+/* Food pantry: explicit per-type consumption, no automatic reserve drain. */
+#hud #den-inventory-btn{position:static!important;display:inline-flex;align-items:center;justify-content:center;min-width:0!important;width:auto!important;height:26px!important;padding:0 9px!important;margin:5px 0 0!important;border-radius:8px!important;background:#254e3c!important;border-color:#87b79a!important;font:800 10px "Noto Sans JP",sans-serif!important;white-space:nowrap}
+.survival-dialog{position:absolute;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;pointer-events:auto;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:rgba(3,12,16,.9);backdrop-filter:blur(7px)}
+.survival-card{width:min(680px,100%);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;padding:clamp(15px,3vw,26px);border:1px solid #8cae9e;border-radius:16px;background:linear-gradient(145deg,#19302b,#0b191d);box-shadow:0 18px 50px #000a;color:#eaf5eb;font-family:"Noto Sans JP",sans-serif;touch-action:pan-y}
+.survival-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.survival-head small{color:#b6d6b0;font-size:11px;letter-spacing:.09em;font-weight:800}
+.survival-head h2{margin:4px 0 0;font-size:clamp(21px,4vw,30px);line-height:1.3}
+.survival-head button,.den-food-row button{min-height:43px;border:1px solid #8caf9f;border-radius:10px;background:#2a5148;color:#f2f9f0;padding:8px 13px;font-size:13px;font-weight:800;touch-action:manipulation}
+.survival-head button{flex:none;background:#20333b}
+.survival-card button:disabled{opacity:.42;cursor:default}
+#den-inventory-help,.den-pantry-note{font-size:13px;line-height:1.65;color:#d3e5d7}
+#den-inventory-total{display:block;margin:10px 0 14px;color:#e1eeb9;font-size:17px}
+.den-food-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #547167}
+.den-food-row span{display:flex;flex-direction:column;gap:3px}
+.den-food-row b{font-size:17px}.den-food-row small{font-size:11px;color:#b9d2c2}
+.den-food-row strong{font-size:15px;white-space:nowrap;color:#e7eebd}
+/* New shared food inventory: readable meat source list and clear take action. */
+#den-meat-lots{grid-column:1/-1;display:block;min-width:0;overflow-wrap:anywhere;line-height:1.65;color:#e6bca9}
+#den-take-meat{grid-column:1/-1;width:100%;max-width:100%;background:#544034;border-color:#cb9882}
+.den-pantry-note{margin:15px 0 0}
+/* Earned boss materials become persistent abilities only inside an upgraded den. */
+.strong-inheritance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid #688577}
+.strong-inheritance h3{grid-column:1/-1;margin:0;color:#f0e5bc;font-size:16px}
+#strong-inheritance-summary{grid-column:1/-1;margin:0 0 3px;color:#c5d7c8;font-size:12px;line-height:1.55}
+.strong-inheritance button{min-height:44px;border:1px solid #a0b19b;border-radius:9px;background:#365147;color:#f4f3df;padding:8px;font:700 12px/1.4 "Noto Sans JP",sans-serif;text-align:left;touch-action:manipulation}
+.strong-inheritance button:not(:disabled):focus-visible{outline:2px solid #d9eaa4;outline-offset:2px}
+@media(max-width:520px){.strong-inheritance{grid-template-columns:1fr}.strong-inheritance button{font-size:12px}}
+@media(max-height:520px) and (orientation:landscape){.strong-inheritance{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.strong-inheritance button{min-height:40px;padding:6px;font-size:11px}}
+
+@media(max-width:520px){
+ .survival-dialog{padding:calc(9px + env(safe-area-inset-top)) calc(9px + env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) calc(9px + env(safe-area-inset-left))}
+ .survival-card{padding:14px;max-height:91dvh}
+ .survival-head h2{font-size:21px}
+ .den-food-row{grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ .den-food-row button{grid-column:1/-1;width:100%}
+}
+@media(max-height:520px) and (orientation:landscape){.survival-card{max-height:calc(100dvh - 14px);padding:12px 17px}}
+
+/* Read-only manual tutorial; the game is paused until Close. */
+#hud #objective-toggle{position:static!important;display:inline-flex;align-items:center;justify-content:center;min-width:0!important;width:auto!important;height:26px!important;padding:0 9px!important;margin:5px 0 0 6px!important;border-radius:8px!important;background:#203944!important;border-color:#7ba2b6!important;font:800 10px "Noto Sans JP",sans-serif!important;white-space:nowrap}
+.tutorial-card{width:min(740px,100%)}
+.tutorial-status{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #496a62;border-bottom:1px solid #496a62;padding:10px 0;color:#d6e8ad;font-size:13px;font-weight:800}
+.tutorial-explainer{display:grid;grid-template-columns:1fr;gap:4px;margin-top:10px}
+.tutorial-explainer h3{font-size:15px;color:#d9f0b2;margin:9px 0 0}
+.tutorial-explainer p{font-size:14px;line-height:1.7;margin:0;color:#f1f6ec}
+.tutorial-note{border-top:1px solid #496a62;margin:15px 0 8px;padding-top:10px;font-size:12px;line-height:1.6;color:#d3e5d7}
+.tutorial-controls{display:flex;gap:12px;justify-content:space-between;margin-top:12px}
+.tutorial-controls button{min-height:43px;min-width:110px;border:1px solid #8caf9f;border-radius:10px;background:#2a5148;color:#f2f9f0;padding:8px 13px;font-size:13px;font-weight:800;touch-action:manipulation}
+@media(max-width:520px){.tutorial-explainer h3{font-size:14px}.tutorial-explainer p{font-size:13px}}
+@media(max-height:520px) and (orientation:landscape){
+ .tutorial-explainer{grid-template-columns:1fr 1fr;column-gap:18px}
+ .tutorial-explainer h3{margin:5px 0 0}.tutorial-explainer p{font-size:12px}
+ .survival-head{margin-bottom:6px}.tutorial-note{margin:8px 0 3px}
+}
+
+/* Tutorial as an in-world popup: retain the actual frozen game image in view. */
+#tutorial-dialog{
+ background:rgba(4,12,16,.38);
+ backdrop-filter:none;
+ -webkit-backdrop-filter:none;
+}
+#tutorial-dialog .tutorial-card{
+ box-sizing:border-box;
+ display:flex;
+ flex-direction:column;
+ width:min(570px,calc(100vw - 36px));
+ max-height:min(68dvh,560px);
+ overflow:hidden;
+ padding:clamp(13px,2.4vw,22px);
+ border:1px solid rgba(190,219,193,.88);
+ box-shadow:0 10px 36px rgba(0,0,0,.65);
+ background:linear-gradient(150deg,rgba(21,45,39,.97),rgba(11,27,32,.97));
+}
+#tutorial-dialog .survival-head,
+#tutorial-dialog .tutorial-status,
+#tutorial-dialog .tutorial-note,
+#tutorial-dialog .tutorial-controls{flex:none}
+#tutorial-dialog .tutorial-explainer{
+ min-height:0;
+ flex:1 1 auto;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ touch-action:pan-y;
+ padding:2px 4px 8px 0;
+}
+#tutorial-dialog .tutorial-note{margin:9px 0 4px;padding-top:8px}
+#tutorial-dialog .tutorial-controls{margin-top:7px}
+#app.tutorial-paused *{animation-play-state:paused!important}
+@media(max-width:520px) and (orientation:portrait){
+ #tutorial-dialog{padding:10px 12px}
+ #tutorial-dialog .tutorial-card{max-height:65dvh;width:calc(100vw - 28px);padding:13px}
+ #tutorial-dialog .tutorial-explainer{padding:0 4px 5px 0}
+ #tutorial-dialog .tutorial-controls button{min-width:92px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #tutorial-dialog{padding:8px 14px}
+ #tutorial-dialog .tutorial-card{width:min(660px,calc(100vw - 36px));max-height:82dvh;padding:10px 15px}
+ #tutorial-dialog .tutorial-explainer{grid-template-columns:minmax(92px,130px) minmax(0,1fr);column-gap:12px;row-gap:7px}
+ #tutorial-dialog .tutorial-explainer h3{margin:0;font-size:12px}
+ #tutorial-dialog .tutorial-explainer p{margin:0;font-size:12px;line-height:1.45}
+ #tutorial-dialog .tutorial-status{padding:5px 0}
+ #tutorial-dialog .tutorial-note{margin:4px 0 1px;padding-top:5px;font-size:11px}
+ #tutorial-dialog .tutorial-controls{margin-top:4px}
+ #tutorial-dialog .tutorial-controls button{min-height:34px;padding:5px 13px}
+}
+
+/* Compact tutorial: a single current goal with an optional second page of controls. */
+#tutorial-dialog{background:rgba(4,12,16,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+#tutorial-dialog .tutorial-card{
+ width:min(390px,calc(100vw - 36px));
+ max-height:min(43dvh,310px);
+ padding:13px 16px;
+ gap:0;
+}
+#tutorial-dialog .survival-head{margin-bottom:5px;align-items:center}
+#tutorial-dialog .survival-head small{font-size:10px}
+#tutorial-dialog .survival-head h2{font-size:clamp(17px,3.5vw,21px);margin:2px 0 0}
+#tutorial-dialog .survival-head button{min-height:34px;padding:5px 9px;font-size:11px}
+#tutorial-dialog .tutorial-status{padding:5px 0;font-size:11px}
+#tutorial-dialog .tutorial-explainer{
+ display:flex;flex-direction:column;gap:8px;
+ overflow-y:auto;padding:9px 2px 4px;min-height:0;
+}
+#tutorial-dialog .tutorial-explainer p{font-size:13px;line-height:1.55;margin:0}
+#tutorial-dialog #tutorial-what{font-weight:800;color:#f6ffe9}
+#tutorial-dialog #tutorial-how{font-weight:500;color:#c5e0ce}
+#tutorial-dialog .tutorial-note{margin:3px 0 0;padding:2px 0 0;border-top:none;font-size:10px}
+#tutorial-dialog .tutorial-controls{gap:8px;margin-top:6px}
+#tutorial-dialog .tutorial-controls button{
+ min-width:88px;min-height:36px;padding:5px 11px;font-size:12px;
+}
+@media(max-width:520px) and (orientation:portrait){
+ #tutorial-dialog .tutorial-card{
+  width:min(365px,calc(100vw - 28px));
+  max-height:min(39dvh,290px);padding:11px 13px;
+ }
+ #tutorial-dialog .tutorial-explainer p{font-size:12px;line-height:1.5}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #tutorial-dialog .tutorial-card{
+  width:min(430px,calc(100vw - 46px));
+  max-height:65dvh;
+  padding:8px 14px;
+ }
+ #tutorial-dialog .tutorial-explainer{display:flex;gap:5px;padding:5px 2px 3px}
+ #tutorial-dialog .tutorial-explainer p{font-size:12px;line-height:1.4}
+ #tutorial-dialog .survival-head{margin-bottom:2px}
+ #tutorial-dialog .survival-head h2{font-size:17px}
+ #tutorial-dialog .tutorial-status{padding:3px 0}
+ #tutorial-dialog .tutorial-controls{margin-top:4px}
+ #tutorial-dialog .tutorial-controls button{min-height:31px;padding:3px 10px}
+ #tutorial-dialog .tutorial-note{font-size:9px;margin:1px 0 0}
+}
+
+/* Achievement appears BEFORE the next guide. No 2.6-second mission banner reuse. */
+#mission-milestone{position:absolute;inset:0;z-index:20;pointer-events:none;display:flex;justify-content:center;align-items:center;background:rgba(6,17,20,.10);opacity:0}
+#mission-milestone.show{animation:wild-milestone-first var(--milestone-duration,780ms) ease-out both}
+.mission-milestone-inner{display:flex;flex-direction:column;align-items:center;gap:3px;max-width:96vw;text-align:center;padding:12px 20px;color:#f8f6db;text-shadow:0 3px 14px rgba(0,0,0,.9);background:linear-gradient(90deg,transparent,rgba(5,24,24,.62) 22%,rgba(5,24,24,.62) 78%,transparent)}
+#mission-milestone-kicker{font:900 clamp(13px,2.5vw,21px) "Noto Sans JP",sans-serif;letter-spacing:.18em;color:#d9eeb6}
+#mission-milestone-title{font:900 clamp(33px,7vw,66px) "Barlow Condensed","Noto Sans JP",sans-serif;letter-spacing:.065em}
+@keyframes wild-milestone-first{0%{opacity:0}13%,78%{opacity:1}100%{opacity:0}}
+@media(max-width:520px){.mission-milestone-inner{padding:8px 12px}#mission-milestone-kicker{font-size:14px}#mission-milestone-title{font-size:clamp(31px,10vw,48px)}}
+
+/* Gamepad status and controller keyboard-like focus. */
+#gamepad-status{position:fixed;top:8px;right:8px;z-index:1200;max-width:min(75vw,390px);padding:5px 9px;border:1px solid #b3d4aa88;border-radius:8px;background:#102820d9;color:#dff7dd;font:600 11px/1.5 "Noto Sans JP",sans-serif;pointer-events:none;text-align:right}
+#gamepad-status[hidden]{display:none!important}
+#menu button:focus,#menu summary:focus,#pause button:focus,#upgrade button:focus,#result button:focus,#tutorial-dialog button:focus,#den-inventory button:focus,#world-map button:focus{outline:2px solid #e6ff9b;outline-offset:3px}
+
+/* Lunar status sits under the clock, outside the gameplay canvas. */
+#moon-label{font:700 10px/1.3 "Noto Sans JP",sans-serif;color:#bdcfe3;letter-spacing:.02em;margin-top:3px;white-space:normal}
+@media(max-width:520px),(max-height:520px){#moon-label{font-size:9px;margin-top:2px}}
+
+/* Final objective remains readable without opening a large mission panel. */
+#survival-goal{display:inline-block;margin-top:4px;padding:3px 9px;border-radius:14px;background:rgba(15,37,31,.84);border:1px solid rgba(154,221,163,.58);color:#e2f6d9;font:800 clamp(11px,1.5vw,14px)/1.3 "Noto Sans JP",sans-serif;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 3px #071a11}
+
+
+/* WILD-LANDSCAPE-COMPACT-01: full HUD, controls and title reflow; keep portrait and desktop unchanged. */
+@media (orientation:landscape) and (max-height:760px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:520px) and (max-width:1024px) {
+  :root { --wr-pad:clamp(44px,12dvh,50px); --wr-edge:max(8px,env(safe-area-inset-left)); }
+  /* Three separate columns prevent the area, health and session buttons overlapping. */
+  #hud {display:grid;grid-template-columns:minmax(170px,27%) minmax(0,1fr) minmax(130px,18%);
+    align-items:start;gap:clamp(5px,1vw,13px);padding:calc(5px + env(safe-area-inset-top))
+    max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));}
+  #hud .hud-left {width:100%;max-width:none;min-width:0;}
+  #hud .brand-small {font-size:clamp(10px,1.4dvh,12px);gap:5px;letter-spacing:.6px;}
+  #hud .brand-mark {font-size:clamp(16px,2.4dvh,21px);padding-right:5px;}
+  #hud .brand-small small {font-size:8px;letter-spacing:.4px;margin-top:1px;}
+  #hud .vitals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:5px;}
+  #hud .vital {min-width:0;margin:0;}
+  #hud .vital label {display:flex;flex-wrap:wrap;gap:0 3px;align-items:baseline;
+    font-size:clamp(8px,1.35dvh,10px);line-height:1.15;letter-spacing:0;}
+  #hud .vital b {font-size:clamp(9px,1.5dvh,11px);letter-spacing:0;}
+  #hud .track {height:4px;margin-top:3px;}
+  #hud .level {margin-top:5px;gap:6px;}
+  #hud .level b {font-size:12px;}
+  #hud #den-status {margin-top:3px;font-size:9px;line-height:1.25;}
+  #hud #den-stash-panel {margin-top:2px;width:min(205px,100%);}
+  #hud #den-stash-count {font-size:9px;line-height:1.2;}
+  #hud .den-stash-track {height:5px;margin-top:2px;}
+  #hud #den-inventory-btn,#hud #objective-toggle {height:29px!important;margin:4px 3px 0 0!important;
+    padding:0 7px!important;font-size:9px!important;min-width:0!important;}
+  #hud .hud-center {width:100%;max-width:none;min-width:0;flex:none;margin:0;text-align:center;}
+  #hud .eyebrow {font-size:9px;letter-spacing:1.6px;}
+  #hud #district {display:block;font-size:clamp(12px,1.9dvh,17px);letter-spacing:.4px;line-height:1.25;}
+  #hud .subinfo {font-size:clamp(9px,1.35dvh,11px);letter-spacing:0;line-height:1.25;margin-top:2px;}
+  #hud #moon-label {font-size:9px;margin-top:2px;line-height:1.25;}
+  #hud #survival-goal {margin-top:3px;padding:2px 7px;font-size:10px;}
+  #hud .hud-right {width:100%;min-width:0;max-width:none;gap:3px;align-items:flex-end;}
+  #hud .session-actions {position:static;display:flex;justify-content:flex-end;}
+  #hud .session-actions button {min-width:48px;height:40px;padding:0 7px;font-size:10px;}
+  #hud .top-actions {display:flex;position:static;justify-content:flex-end;gap:3px;}
+  #hud .top-actions button,#hud #map-btn {position:static!important;top:auto!important;right:auto!important;
+    width:40px!important;min-width:40px!important;height:40px!important;flex:0 0 40px;
+    font-size:11px!important;padding:0 2px;touch-action:manipulation;}
+  #hud .map-frame {display:none;}
+  #status {top:calc(96px + env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
+    font-size:10px;line-height:1.15;gap:2px;}
+  #nav-hud {top:clamp(105px,29dvh,155px);min-width:0;max-width:min(190px,30vw);
+    padding:3px 8px 3px 3px;gap:5px;}
+  #nav-hud-chevron {width:32px;height:32px;min-width:32px;font-size:27px;}
+  #nav-hud .nav-hud-copy {font-size:10px;}
+  #nav-hud-distance {font-size:12px;}
+  #mission {top:clamp(124px,34dvh,170px);left:max(8px,env(safe-area-inset-left));
+    width:min(185px,29vw);max-height:min(35dvh,145px);padding:6px 8px;}
+  #mission-title {font-size:11px;margin-top:4px;}
+  #mission-sub,#mission-next {font-size:9px;margin-top:3px;padding-top:3px;}
+  #mission .mission-top small {font-size:8px;}
+  #mission #mission-close {width:28px;height:28px;min-width:28px;min-height:28px;}
+  /* Shrink actual hitboxes; avoid transform:scale and mismatched touch coordinates. */
+  #touch-layer {bottom:calc(6px + env(safe-area-inset-bottom));
+    padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));}
+  #joystick {width:clamp(94px,26dvh,118px);height:clamp(98px,28dvh,120px);}
+  #joystick .joy-disc {width:clamp(76px,20dvh,94px);height:clamp(76px,20dvh,94px);}
+  #joystick .joy-disc:before {inset:15px;}
+  #joy-knob {width:clamp(28px,8dvh,34px);height:clamp(28px,8dvh,34px);
+    margin-left:clamp(-17px,-4dvh,-14px);margin-top:clamp(-17px,-4dvh,-14px);}
+  #joystick>span {font-size:9px;margin-top:2px;letter-spacing:1.5px;}
+  #touch-layer .touch-actions {width:calc(var(--wr-pad)*3);height:calc(var(--wr-pad)*3);
+    grid-template-columns:repeat(3,var(--wr-pad));grid-template-rows:repeat(3,var(--wr-pad));transform:none;}
+  #touch-layer .touch-actions .touch-btn {width:var(--wr-pad);height:var(--wr-pad);
+    min-width:var(--wr-pad);min-height:var(--wr-pad);padding:0;transform:none;}
+  #touch-layer .touch-actions .touch-btn span,#touch-layer .touch-actions #attack-touch span {font-size:clamp(20px,3.2dvh,24px);}
+  #touch-layer .touch-actions .touch-btn small {font-size:8px;margin-top:1px;line-height:1.1;}
+  /* Zoom moves from the large bottom-center panel to the lower-left beside the stick. */
+  #zoom-controls {top:auto;right:auto;left:calc(max(8px,env(safe-area-inset-left)) + clamp(108px,30dvh,138px));
+    bottom:calc(9px + env(safe-area-inset-bottom));transform:none;transform-origin:center;
+    opacity:.95;gap:3px;padding:3px 4px;border-radius:12px;}
+  #zoom-controls button {width:40px;height:40px;min-width:40px;min-height:40px;border-radius:9px;font-size:18px;}
+  #zoom-level {min-width:30px;font-size:10px;}
+  #gamepad-status {top:clamp(139px,30dvh,190px);right:max(8px,env(safe-area-inset-right));
+    max-width:155px;font-size:9px;padding:3px 6px;}
+  #shelter-hint {bottom:clamp(65px,18dvh,105px);max-width:40vw;font-size:9px;padding:4px 7px;}
+  #stockpile-guide {bottom:clamp(77px,20dvh,115px);max-width:40vw;font-size:9px;padding:4px 7px;}
+  /* Two-column title screen: compact branding at left, three usable choices at right. */
+  #menu {padding:calc(7px + env(safe-area-inset-top)) max(9px,env(safe-area-inset-right))
+    calc(7px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));}
+  #menu .menu-shell {display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);
+    grid-template-rows:auto auto auto auto auto;gap:5px clamp(12px,2vw,24px);
+    width:min(940px,100%);max-width:100%;max-height:calc(100dvh - 14px);
+    padding:5px 3px;align-content:center;overflow-y:auto;touch-action:pan-y;}
+  #menu .micro {grid-column:1/-1;grid-row:1;font-size:9px;line-height:1.3;letter-spacing:1px;}
+  #menu .micro i {width:16px;margin:0 4px 2px;}
+  #menu .hero-title {grid-column:1;grid-row:2/4;align-self:center;
+    font-size:clamp(46px,8.4vw,92px);line-height:.82;letter-spacing:-1px;
+    margin:0;max-width:100%;overflow-wrap:normal;}
+  #menu .slash {letter-spacing:-4px;}
+  #menu .subtitle {grid-column:1;grid-row:4;align-self:start;
+    margin:0;font-size:clamp(11px,1.5vw,16px);line-height:1.3;letter-spacing:1px;}
+  #menu .subtitle span {display:block;margin-top:3px;font-size:9px;letter-spacing:1px;}
+  #menu #save-menu-actions {grid-column:2;grid-row:2;min-width:0;margin:0;gap:4px;}
+  #menu .resume-primary {min-height:58px;padding:7px 10px;gap:3px;border-radius:9px;}
+  #menu .resume-cta-title {font-size:clamp(15px,2.3vw,20px);line-height:1.2;}
+  #menu .resume-cta-title small {font-size:9px;margin-top:1px;}
+  #menu #continue-detail.resume-detail {font-size:10px;line-height:1.2;}
+  #menu .landscape-menu-choice {grid-column:2;grid-row:3;max-width:none;margin:0;gap:2px;}
+  #menu #menu-landscape-btn {min-height:40px;padding:5px 9px;font-size:12px;}
+  #menu #menu-landscape-note {font-size:9px;line-height:1.3;min-height:0;}
+  #menu #new-game-options {grid-column:2;grid-row:4;margin:0;min-width:0;}
+  #menu #new-game-summary {min-height:40px;padding:9px 11px;font-size:11px;margin:0;}
+  #menu .lead,#menu .menu-foot {display:none;}
+  #menu .checkpoint-choice {min-height:34px;}
+  #menu .new-game-config {padding-top:4px;}
+  #menu .animals {gap:5px;margin:5px 0;}
+  #menu .animal-card {min-height:50px;padding:5px;}
+  /* All secondary dialogs scroll within the short landscape viewport. */
+  #pause .modal,#upgrade .modal,#result .modal {max-height:calc(100dvh - 16px);
+    overflow-y:auto;padding:clamp(9px,2dvh,17px);}
+  #world-map .world-map-panel {max-height:calc(100dvh - 16px);padding:9px;}
+  #world-map-canvas {max-height:39dvh;}
+  .map-key,.map-help {font-size:9px;line-height:1.4;}
+  .survival-card {max-height:calc(100dvh - 16px);padding:10px 14px;}
+  #tutorial-dialog .tutorial-card {max-height:75dvh;}
+}
+@media (orientation:landscape) and (max-height:390px) and (max-width:1024px) {
+  #hud .brand-small small {display:none;}
+  #hud .brand-small {font-size:10px;}
+  #hud .vitals {margin-top:3px;}
+  #hud .level {margin-top:3px;}
+  #hud #den-status {margin-top:2px;}
+  #hud #den-inventory-btn,#hud #objective-toggle {height:27px!important;margin-top:2px!important;}
+  #menu .menu-shell {gap:3px 12px;}
+  #menu .hero-title {font-size:clamp(43px,7.7vw,68px);}
+  #menu .micro {font-size:8px;}
+  #menu .subtitle {font-size:11px;}
+}
+
+/* Always-on minimap reuses the existing canvas; landscape zoom stays at lower left. */
+#hud .hud-right .map-frame{
+ display:block!important;position:absolute;top:calc(166px + env(safe-area-inset-top));
+ right:max(12px,env(safe-area-inset-right));width:112px;height:112px;
+ margin:0;padding:3px;border-radius:8px;overflow:hidden;
+ background:rgba(5,20,22,.88);border:1px solid rgba(139,190,174,.7);
+ box-shadow:0 2px 12px rgba(0,0,0,.36);pointer-events:none;
+}
+#hud .hud-right .map-frame canvas{display:block;width:100%;height:100%;}
+#hud .hud-right .map-frame span{display:none;}
+@media (orientation:landscape) and (max-height:760px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ #hud .hud-right .map-frame{
+  top:calc(118px + env(safe-area-inset-top));
+  right:calc(max(8px,env(safe-area-inset-right)) + 162px);
+  width:clamp(80px,23dvh,112px);height:clamp(80px,23dvh,112px);
+ }
+}
+@media (orientation:landscape) and (max-height:390px) and (max-width:1024px){
+ #hud .hud-right .map-frame{top:calc(115px + env(safe-area-inset-top));}
+}
+@media (orientation:portrait) and (max-width:600px){
+ #hud .hud-right .map-frame{
+  top:calc(clamp(220px,28dvh,260px) + env(safe-area-inset-top));
+  right:max(8px,env(safe-area-inset-right));width:94px;height:94px;
+ }
+}
+
+/* MINIMAP-COMPACT-MARKERS-01: tap to cycle ranges; hold for existing detailed map. */
+#hud #mini-map-control{pointer-events:auto;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;}
+#hud #mini-map-control:focus-visible{outline:2px solid #9ee8ff;outline-offset:2px;}
+#hud #mini-map-control #mini-map-scale{display:block!important;position:absolute;bottom:4px;left:5px;padding:2px 5px;
+ background:rgba(5,20,22,.86);color:#e9fff5;border-radius:5px;font:700 10px/1.25 "Noto Sans JP",sans-serif;letter-spacing:0;pointer-events:none;}
+/* The old detached camera zoom panel is removed on touch devices; pinch and gamepad shoulders remain. */
+@media (pointer:coarse),(max-width:850px){#zoom-controls{display:none!important;}}
+@media (orientation:portrait) and (max-width:600px){
+ #hud .hud-right #mini-map-control{top:calc(120px + env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));width:96px;height:96px;}
+ #status{top:calc(230px + env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));font-size:10px;}
+ #gamepad-status{top:calc(275px + env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));}
+}
+@media (orientation:landscape) and (max-height:760px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ #hud .hud-right #mini-map-control{top:calc(93px + env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:clamp(80px,23dvh,105px);height:clamp(80px,23dvh,105px);}
+ #status{top:calc(210px + env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));font-size:9px;}
+ #gamepad-status{top:calc(112px + env(safe-area-inset-top));right:calc(116px + env(safe-area-inset-right));max-width:105px;}
+}
+@media (orientation:landscape) and (max-height:390px) and (max-width:1024px){
+ #hud .hud-right #mini-map-control{top:calc(90px + env(safe-area-inset-top));width:80px;height:80px;}
+ #status{top:calc(180px + env(safe-area-inset-top));}
+}
+
+
+/* UI-RIGHT-STACK-NONAV-01: hide the floating navigation pill; objective remains on the map. */
+#nav-hud{display:none!important;}
+@media (orientation:portrait) and (max-width:600px){
+  #hud .hud-right{gap:4px;align-items:flex-end;min-width:105px;}
+  #hud .hud-right .session-actions{display:flex;justify-content:flex-end;}
+  #hud .hud-right .session-actions button{min-width:60px;height:40px;min-height:40px;font-size:12px;padding:0 8px;}
+  #hud .hud-right .top-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;}
+  #hud .hud-right .top-actions button{
+    position:static!important;top:auto!important;right:auto!important;
+    width:44px!important;min-width:44px!important;height:40px!important;min-height:40px!important;
+    flex:0 0 44px;padding:0 3px;font-size:16px!important;touch-action:manipulation;
+  }
+  /* Normal flex flow keeps the minimap immediately below the audio / fullscreen row. */
+  #hud .hud-right #mini-map-control{
+    position:relative!important;top:auto!important;right:auto!important;left:auto!important;
+    align-self:flex-end;margin:2px 0 0!important;width:96px;height:96px;
+  }
+  #status{top:calc(207px + env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));}
+  #gamepad-status{top:calc(248px + env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));}
+}
+@media (orientation:landscape) and (max-height:760px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #hud .hud-right{gap:3px;align-items:flex-end;}
+  #hud .hud-right #mini-map-control{
+    position:relative!important;top:auto!important;right:auto!important;left:auto!important;
+    align-self:flex-end;margin:2px 0 0!important;
+    width:clamp(80px,23dvh,105px);height:clamp(80px,23dvh,105px);
+  }
+}
+@media (orientation:landscape) and (max-height:390px) and (max-width:1024px){
+  #hud .hud-right #mini-map-control{width:80px;height:80px;}
+}
+
+/* UI-RIGHT-TRIPLE-ROW-20261102: 音楽・最大化・ポーズを同じ段、その下に常設ミニマップ。 */
+#hud .hud-right{align-items:flex-end;gap:4px;}
+#hud .hud-right .top-actions.session-actions{
+  display:flex;position:relative;flex-direction:row;align-items:center;
+  justify-content:flex-end;gap:3px;margin:0;padding:0;width:max-content;max-width:100%;
+}
+#hud .hud-right .top-actions.session-actions button{
+  position:static!important;top:auto!important;right:auto!important;
+  box-sizing:border-box;flex:0 0 40px;width:40px!important;min-width:40px!important;
+  height:40px!important;min-height:40px!important;padding:0 2px!important;
+  margin:0!important;border-radius:8px;line-height:1.1;touch-action:manipulation;
+  font-size:17px!important;
+}
+#hud .hud-right .top-actions.session-actions #pause-btn{
+  font:700 11px/1.1 "Noto Sans JP",sans-serif!important;letter-spacing:0;
+}
+#hud .hud-right #mini-map-control{
+  display:block!important;position:relative!important;
+  top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;
+  margin:1px 0 0!important;align-self:flex-end;
+}
+@media (orientation:portrait) and (max-width:600px){
+  #hud .hud-right{min-width:126px;gap:3px;}
+  #hud .hud-right #mini-map-control{width:96px;height:96px;}
+}
+@media (orientation:landscape) and (max-height:760px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #hud .hud-right{min-width:126px;gap:3px;}
+  #hud .hud-right #mini-map-control{width:clamp(80px,23dvh,105px);height:clamp(80px,23dvh,105px);}
+}
+
+/* UI-MAP-SCORE-STACK-20261102: attach SCORE/HUNT/conditional COMBO to the minimap in normal HUD flow. */
+#hud .hud-right #status{
+  position:static!important;
+  top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  display:grid;align-self:flex-end;justify-items:end;gap:2px;
+  width:max-content;max-width:100%;min-width:0;
+  margin:2px 0 0!important;padding:0;
+  text-align:right;line-height:1.25;white-space:nowrap;
+  font-variant-numeric:tabular-nums;pointer-events:none;
+}
+@media (orientation:portrait) and (max-width:600px){
+  #hud .hud-right #status{font-size:10px;}
+}
+@media (orientation:landscape) and (max-height:760px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #hud .hud-right #status{font-size:9px;}
+}
+
+/* UI-LEFT-NOBRAND-MAPSTATS-V2-20261102: one compact left status column; score/hunt physically attached to the minimap. */
+#hud .hud-left > .vitals{margin-top:0!important;}
+#hud .hud-right .mini-map-stack{
+  display:flex!important;flex-direction:column;align-items:flex-end;justify-content:flex-start;
+  align-self:flex-end;flex:0 0 auto;gap:3px;margin:0;padding:0;
+  width:max-content;max-width:100%;min-width:0;pointer-events:none;
+}
+#hud .hud-right .mini-map-stack #mini-map-control{
+  display:block!important;position:relative!important;
+  top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;
+  margin:0!important;flex:0 0 auto;align-self:flex-end;pointer-events:auto;
+}
+#hud .hud-right .mini-map-stack #status{
+  display:grid!important;position:static!important;
+  top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;
+  margin:0!important;padding:0!important;align-self:flex-end;justify-items:end;
+  width:max-content;max-width:100%;gap:2px;
+  line-height:1.2;text-align:right;white-space:nowrap;pointer-events:none;
+}
+#hud .hud-right .mini-map-stack #combo-line:empty{display:none!important;}
+@media (orientation:portrait) and (max-width:600px){
+  #hud .hud-left > .vitals{margin-top:0!important;}
+  #hud .hud-right .mini-map-stack #mini-map-control{width:96px;height:96px;}
+  #hud .hud-right .mini-map-stack #status{font-size:10px;}
+}
+@media (orientation:landscape) and (max-height:760px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #hud .hud-left > .vitals{margin-top:0!important;}
+  #hud .hud-right .mini-map-stack #mini-map-control{width:clamp(80px,23dvh,105px);height:clamp(80px,23dvh,105px);}
+  #hud .hud-right .mini-map-stack #status{font-size:9px;}
+}
+@media (orientation:landscape) and (max-height:390px) and (max-width:1024px){
+  #hud .hud-right .mini-map-stack #mini-map-control{width:80px;height:80px;}
+}
+
+/* TITLE-ORIENTATION-CHOICE-V1 */
+#menu .orientation-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;}
+#menu .orientation-choice{display:flex;align-items:center;justify-content:center;gap:5px;flex-direction:column;min-height:92px;padding:10px 6px;border:2px solid rgba(228,225,199,.55);border-radius:12px;background:rgba(4,31,32,.84);color:#fff;cursor:pointer;}
+#menu .orientation-choice.selected{border-color:#ffc568;background:rgba(34,69,56,.94);box-shadow:inset 0 0 0 1px #ffc568;}
+#menu .orientation-choice strong{font-size:clamp(13px,3.5vw,18px);line-height:1.2;}
+#menu .orientation-choice small{font-size:clamp(9px,2.5vw,12px);line-height:1.2;}
+/* A clearly horizontal phone (roughly 2:1) with an obvious landscape arrow. */
+#menu .orientation-device{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;position:relative;width:29px;height:45px;border:3px solid #f8f5e9;border-radius:6px;background:rgba(7,16,18,.7);box-shadow:0 2px 5px #0007;}
+#menu .orientation-device::before{content:"";position:absolute;inset:5px 4px 8px;border:1px solid #9fd4d2;border-radius:2px;background:linear-gradient(135deg,#407b82,#102f3a);}
+#menu .orientation-device::after{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:5px;height:2px;background:#f8f5e9;border-radius:2px;}
+#menu .landscape-device{width:69px;height:36px;border-width:3px;border-radius:7px;}
+#menu .landscape-device::before{inset:4px 9px 4px 5px;border-radius:2px;}
+#menu .landscape-device::after{bottom:50%;left:auto;right:3px;transform:translateY(50%);width:2px;height:5px;}
+#menu .landscape-device .device-display{position:relative;z-index:1;color:#fff;font:900 25px/1 Arial,sans-serif;letter-spacing:0;text-shadow:0 1px 4px #000;pointer-events:none;}
+@media (orientation:landscape) and (max-height:520px){
+ #menu .orientation-choice{min-height:68px;padding:4px 6px;gap:2px;}
+ #menu .orientation-device{width:21px;height:32px;border-width:2px;border-radius:5px;}
+ #menu .orientation-device::before{inset:4px 3px 6px;}
+ #menu .landscape-device{width:50px;height:27px;border-width:2px;}
+ #menu .landscape-device::before{inset:3px 7px 3px 4px;}
+ #menu .landscape-device .device-display{font-size:18px;}
+ #menu .orientation-choice strong{font-size:12px;}
+ #menu .orientation-choice small{display:none;}
+ #menu .orientation-choices{gap:6px;}
+}
+
+/* MENU-FLOW-V5 */
+#menu .menu-shell{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:min(650px,100%)!important;max-width:100%!important;max-height:calc(100dvh - 18px)!important;gap:8px!important;margin:auto!important;padding:4px 4px 16px!important;overflow-y:auto!important;}
+#menu .subtitle,#menu .micro{display:none!important;}
+#menu .hero-title{grid-column:auto!important;grid-row:auto!important;align-self:flex-start!important;font-size:clamp(56px,12vw,106px)!important;line-height:.82!important;margin:4px 0!important;}
+#menu .lead,#menu.has-saved-game .lead{display:block!important;grid-column:auto!important;grid-row:auto!important;margin:4px 0 7px!important;font-size:clamp(12px,2.8vw,16px)!important;line-height:1.6!important;font-weight:800!important;text-shadow:0 3px 8px #000,0 2px 13px #000!important;color:#fff!important;}
+#menu #save-menu-actions,#menu:not(.has-saved-game) #save-menu-actions{display:flex!important;grid-column:auto!important;grid-row:auto!important;flex-direction:column!important;gap:5px!important;margin:1px 0 8px!important;}
+#menu .resume-primary{display:flex!important;min-height:72px!important;padding:10px 14px!important;justify-content:center!important;align-items:flex-start!important;gap:4px!important;background:linear-gradient(105deg,#f3cf81,#f4e3af 70%,#cee5b7)!important;color:#152621!important;border:2px solid #f2d69b!important;text-shadow:none!important;}
+#menu .resume-cta-title{font-size:clamp(19px,4vw,25px)!important;}
+#menu .resume-cta-title small{color:#395044!important;font-size:11px!important;margin-top:3px!important;}
+#menu #continue-detail{font-size:11px!important;}
+#menu #new-game-options{display:block!important;grid-column:auto!important;grid-row:auto!important;width:100%;min-width:0;margin:0!important;padding:0!important;}
+#menu #new-game-options .new-game-config{display:flex!important;flex-direction:column!important;gap:7px!important;padding:0!important;}
+#menu .pick-head{margin:0!important;padding:6px 0 4px!important;line-height:1.3!important;}
+#menu .animals{margin:0 0 4px!important;gap:7px!important;}
+#menu .animal-card{min-width:0;min-height:83px!important;}
+#menu .landscape-menu-choice{display:flex!important;flex-direction:column!important;grid-column:auto!important;grid-row:auto!important;max-width:none!important;gap:5px!important;margin:0!important;}
+#menu .orientation-choices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:9px!important;}
+#menu .orientation-choices .orientation-choice{display:flex!important;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;width:100%!important;min-height:84px!important;padding:7px 5px!important;gap:3px!important;}
+#menu .orientation-choices .orientation-choice.selected{border-color:#ffc568!important;background:rgba(34,69,56,.94)!important;box-shadow:inset 0 0 0 1px #ffc568!important;}
+#menu #menu-landscape-note{min-height:0!important;font-size:10px!important;line-height:1.3!important;}
+#menu #spawn-picker{display:flex!important;flex-direction:column;gap:5px;margin:0!important;}
+#menu #start-region{min-height:42px;}
+#menu #start-btn{display:flex!important;min-height:46px;padding:11px 14px!important;background:#203c33!important;color:#e5f3e8!important;border:1px solid #89a69b!important;box-shadow:none!important;}
+#menu:not(.has-saved-game) #start-btn{display:flex!important;}
+#menu #soundtrack-caption{font-size:10px!important;margin:0!important;text-align:left;}
+#menu .menu-foot{display:flex!important;margin:3px 0 0!important;font-size:10px!important;gap:8px;flex-wrap:wrap;}
+@media (orientation:portrait) and (max-width:600px){#menu .menu-shell{gap:7px!important;}#menu .hero-title{font-size:clamp(60px,15vw,90px)!important;}#menu .animal-card{min-height:82px!important;padding:7px 5px!important;}#menu .orientation-choices .orientation-choice{min-height:88px!important;}}
+@media (orientation:landscape) and (max-height:520px){#menu .menu-shell{gap:4px!important;max-height:calc(100dvh - 12px)!important;}#menu .hero-title{font-size:clamp(44px,7vw,72px)!important;margin:0!important;}#menu .lead{font-size:11px!important;line-height:1.35!important;margin:0!important;}#menu .resume-primary{min-height:52px!important;padding:7px 11px!important;}#menu .resume-cta-title{font-size:16px!important;}#menu .animal-card{min-height:48px!important;padding:4px!important;}#menu .orientation-choices .orientation-choice{min-height:58px!important;padding:4px!important;}#menu #start-region{min-height:35px;}}
+
+/* COMPACT-LESSON-POPUP-V2: same centered pause popup for every onboarding stage. */
+#tutorial-dialog{background:rgba(4,12,16,.29)!important;padding:10px!important;}
+#tutorial-dialog .tutorial-card{width:min(390px,calc(100vw - 30px))!important;max-height:min(60dvh,300px)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:9px!important;padding:14px 17px!important;overflow-y:auto!important;border-radius:13px!important;border:1px solid rgba(185,221,180,.86)!important;background:linear-gradient(155deg,rgba(21,45,39,.97),rgba(10,28,32,.97))!important;}
+#tutorial-dialog .survival-head{display:block!important;margin:0!important;padding:0!important;}
+#tutorial-dialog .survival-head>div{display:block!important;}
+#tutorial-dialog .survival-head small{display:block!important;font-size:11px!important;color:#cae1b8!important;}
+#tutorial-dialog .survival-head h2{font-size:clamp(17px,4.5vw,21px)!important;line-height:1.3!important;margin:4px 0 2px!important;}
+#tutorial-dialog .tutorial-status,#tutorial-dialog .tutorial-note,#tutorial-dialog .tutorial-controls{display:none!important;}
+#tutorial-dialog .tutorial-explainer{display:flex!important;flex-direction:column!important;gap:4px!important;margin:0!important;padding:0!important;overflow:visible!important;flex:none!important;}
+#tutorial-dialog .tutorial-explainer p{font-size:clamp(12px,3.5vw,14px)!important;line-height:1.5!important;margin:0!important;}
+#tutorial-dialog #tutorial-close{display:block!important;position:static!important;flex:none!important;width:100%!important;min-height:44px!important;margin:4px 0 0!important;border-radius:9px!important;border:1px solid #c0d9a7!important;background:#315f51!important;color:#fff!important;font:800 14px "Noto Sans JP",sans-serif!important;text-align:center!important;touch-action:manipulation!important;}
+#mission-milestone .mission-milestone-inner{padding:8px 13px!important;border-radius:9px!important;}
+#mission-milestone #mission-milestone-kicker{display:none!important;}
+#mission-milestone #mission-milestone-title{font-size:clamp(19px,5.2vw,30px)!important;letter-spacing:0!important;}
+@media(max-height:460px) and (orientation:landscape){
+ #tutorial-dialog .tutorial-card{width:min(400px,calc(100vw - 44px))!important;max-height:calc(100dvh - 24px)!important;padding:9px 14px!important;gap:5px!important;}
+ #tutorial-dialog .survival-head h2{font-size:16px!important;}
+ #tutorial-dialog .tutorial-explainer p{font-size:12px!important;line-height:1.3!important;}
+ #tutorial-dialog #tutorial-close{min-height:38px!important;padding:6px!important;}
+}
+
+/* MOBILE-START-RECOVERY-V7: orientation selected state is explicit. */
+#menu .orientation-choices .orientation-choice{
+ position:relative!important;isolation:isolate;padding-top:25px!important;
+ border:2px solid #758882!important;background:rgba(6,26,29,.87)!important;
+ color:#a8c4bb!important;box-shadow:none!important;opacity:.76!important;
+}
+#menu .orientation-choices .orientation-choice.selected,
+#menu .orientation-choices .orientation-choice[aria-pressed="true"]{
+ border:3px solid #ffe189!important;background:linear-gradient(155deg,#235f4b,#307758)!important;
+ color:#fff!important;box-shadow:0 0 0 2px rgba(255,224,140,.35),0 5px 17px #0008!important;opacity:1!important;
+}
+#menu .orientation-choice-indicator{display:none!important;position:absolute!important;top:3px;right:4px;
+ padding:2px 6px;border-radius:6px;background:#ffe189;color:#16382e;font-size:11px;font-weight:900;line-height:1.1;}
+#menu .orientation-choice.selected .orientation-choice-indicator,
+#menu .orientation-choice[aria-pressed="true"] .orientation-choice-indicator{display:block!important;}
+#menu #menu-orientation-status{display:block!important;margin:2px 0!important;font-size:12px!important;
+ font-weight:900!important;line-height:1.4!important;color:#ffdf80!important;text-align:center!important;
+ text-shadow:0 2px 5px #000e!important;}
+#menu #menu-landscape-note[data-error="true"]{display:block!important;background:#872e29!important;
+ color:white!important;border:1px solid #ffa68a!important;border-radius:7px!important;
+ padding:8px!important;font-size:12px!important;font-weight:800!important;min-height:35px!important;}
+@media(orientation:landscape) and (max-height:520px){
+ #menu .orientation-choices .orientation-choice{padding-top:17px!important;min-height:65px!important;}
+ #menu .orientation-choice-indicator{font-size:9px!important;padding:1px 4px!important;}
+ #menu #menu-orientation-status{font-size:10px!important;}
+}
+
+
+/* TITLE-PAD-NAV-V2: only visible when a physical standard gamepad is connected. */
+#menu #gamepad-menu-guide[hidden]{display:none!important}
+#menu #gamepad-menu-guide{
+ position:sticky;top:0;z-index:7;display:flex!important;flex-direction:column;
+ width:100%;padding:8px 11px;margin:2px 0!important;gap:3px;
+ border:2px solid #71dff1;border-radius:10px;
+ background:rgba(9,34,40,.96);color:#f3faf9;text-align:left;text-shadow:none;
+ box-shadow:0 5px 17px rgba(0,0,0,.38);
+}
+#menu #gamepad-menu-guide strong{font-size:13px!important;line-height:1.2;color:#c2fcff}
+#menu #gamepad-menu-guide span{font-size:11px!important;line-height:1.4;font-weight:700;color:#ecf6f2}
+#menu #gamepad-menu-guide small{font-size:11px!important;line-height:1.35;font-weight:900;color:#fef4a8}
+#menu .gamepad-focused,
+#pause .gamepad-focused,#upgrade .gamepad-focused,
+#result .gamepad-focused,#tutorial-dialog .gamepad-focused,
+#den-inventory .gamepad-focused,#world-map .gamepad-focused{
+ outline:4px solid #71e6ff!important;outline-offset:2px!important;
+ box-shadow:0 0 0 5px rgba(3,20,25,.85),0 0 18px rgba(62,215,247,.65)!important;
+ position:relative;z-index:2;
+}
+#menu select.gamepad-focused{outline-offset:3px!important}
+@media (orientation:landscape) and (max-height:520px){
+ #menu #gamepad-menu-guide{padding:5px 8px!important;margin:0!important;gap:1px}
+ #menu #gamepad-menu-guide strong{font-size:11px!important}
+ #menu #gamepad-menu-guide span,#menu #gamepad-menu-guide small{font-size:10px!important;line-height:1.25!important}
+}
+
+
+/* SURVIVAL-TOP5-V1: compact, legible and scroll-safe game-over records. */
+#result .result-box{box-sizing:border-box;max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(12px,3.5dvh,28px) clamp(13px,4vw,26px);}
+#result .result-highscore{margin:6px auto!important;padding:7px 12px!important;max-width:270px;border:2px solid #f5cb65;border-radius:9px;background:#453620;color:#fff1b5;font:900 clamp(17px,5vw,23px)/1.2 "Noto Sans JP",sans-serif;letter-spacing:.06em;text-align:center;box-shadow:0 0 15px #ffdb7c55;}
+#result .result-highscore.hidden{display:none!important}
+#result .result-score{padding:9px 5px!important;margin-bottom:10px!important}
+#result .result-score strong{font-size:clamp(36px,9vw,52px)!important;line-height:1.05}
+#result .result-stats{margin:5px 0 10px!important}
+#result .result-top5{margin:7px 0 11px;padding:9px 10px;border:1px solid #6f9186;border-radius:10px;background:rgba(8,26,26,.8);text-align:left}
+#result .result-top5 h3{margin:0 0 7px;color:#f5e8bc;font:900 13px/1.25 "Noto Sans JP",sans-serif;letter-spacing:.03em}
+#result .result-top5 h3 small{font-size:10px;color:#b8c9c0;font-weight:600}
+#result #result-top5-list{display:grid;gap:4px;padding:0;margin:0;list-style:none}
+#result #result-top5-list li{display:flex;align-items:center;gap:7px;min-width:0;min-height:29px;padding:4px 6px;border-radius:6px;background:#1e3735;color:#f2f5ef}
+#result #result-top5-list li.current{border:1px solid #ffc864;background:#3b432b}
+#result .score-rank{flex:0 0 24px;color:#f1d796;font:800 12px/1.1 "Noto Sans JP",sans-serif}
+#result .score-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+#result .score-info b{font:800 11px/1.2 "Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+#result .score-info small{color:#c3d5ca;font:600 9px/1.2 "Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+#result .score-points{flex:0 0 auto;font:900 15px/1.2 "Barlow Condensed","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
+#result #result-top5-status{margin:7px 0 0!important;color:#c5dacf;font-size:10px!important;line-height:1.4!important}
+@media(max-height:520px){#result .result-top5{padding:6px 8px}#result #result-top5-list{gap:2px}#result #result-top5-list li{min-height:25px;padding:3px 5px}#result .result-highscore{padding:4px 10px!important}}
+
+/* VENOM-PACK-V1: immediately visible, readable poisoned status in both orientations. */
+#poison-status{margin:3px 0 7px;padding:5px 7px;width:max-content;max-width:100%;border-radius:6px;border:1px solid #b1e06e;background:#25331ae8;color:#d5f68d;font:800 11px/1.35 "Noto Sans JP",sans-serif;text-shadow:0 1px 2px #000}
+@media(max-height:520px) and (orientation:landscape){#poison-status{margin:2px 0 3px;padding:2px 5px;font-size:9px}}
+
+
+/* STRONG-40-V1: subtle fear atmosphere, readable on small portrait/landscape. */
+#boss-presence{position:absolute;left:50%;top:clamp(137px,24vh,224px);transform:translate(-50%,-10px);
+ z-index:6;pointer-events:none;opacity:0;max-width:min(330px,74vw);min-width:205px;
+ padding:8px 17px 10px;border-top:2px solid #e58570;border-bottom:1px solid #ad655c9c;
+ background:linear-gradient(110deg,#241012ed,#441e20de,#210f11e3);color:#ffe7d7;
+ text-align:center;box-shadow:0 9px 28px #18030688,0 0 28px #8d29214a;
+ border-radius:5px;transition:opacity .22s ease,transform .22s ease;}
+#boss-presence.active{opacity:1;transform:translate(-50%,0)}
+.boss-presence-kicker{display:block;font:900 10px/1.5 "Noto Sans JP",sans-serif;color:#ffb49a;letter-spacing:.30em}
+#boss-presence-name{display:block;font:900 clamp(16px,3.4vw,25px)/1.26 "Noto Sans JP",sans-serif;letter-spacing:.04em}
+#boss-presence-sub{display:block;margin-top:3px;font:700 10px/1.45 "Noto Sans JP",sans-serif;color:#f1c8b8}
+#vignette.boss-close{background:radial-gradient(ellipse at center,transparent 34%,rgba(71,9,13,.19) 76%,rgba(64,9,16,.35) 100%)}
+@media(max-width:480px) and (orientation:portrait){
+ #boss-presence{top:clamp(152px,25vh,240px);max-width:74vw;min-width:175px;padding:7px 8px 9px}
+ #boss-presence-name{font-size:16px}
+ .boss-presence-kicker{font-size:9px}
+ #boss-presence-sub{font-size:9px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #boss-presence{top:55px;left:50%;max-width:32vw;min-width:145px;padding:4px 8px 5px}
+ #boss-presence-name{font-size:13px;white-space:normal}
+ #boss-presence-sub{display:none}
+ .boss-presence-kicker{font-size:8px}
+}
+
+/* 2026-11-03 POSITIONAL-INPUT & RESULT-TYPOGRAPHY-V1 */
+/* Exactly one face button in each PS/Xbox compass direction. Keep all hit
+   targets in the same grid positions on desktop, portrait and landscape. */
+#touch-layer .touch-actions #attack-touch{grid-column:2!important;grid-row:1!important;}
+#touch-layer .touch-actions #dash-touch{grid-column:1!important;grid-row:2!important;}
+#touch-layer .touch-actions #action-touch{grid-column:3!important;grid-row:2!important;}
+#touch-layer .touch-actions #jump-touch{position:static!important;grid-column:2!important;grid-row:3!important;right:auto!important;bottom:auto!important;z-index:1!important;}
+#touch-layer .touch-actions #attack-touch{background:radial-gradient(circle at 40% 20%,#f7af66,#9d422a)!important;border-color:#ffd5a4!important;box-shadow:0 0 18px #f07c4860!important;}
+#touch-layer .touch-actions #jump-touch{background:#345a51!important;box-shadow:0 5px 16px #0007!important;}
+#touch-layer .touch-actions .touch-btn small{font-size:clamp(8px,1.1dvh,10px)!important;letter-spacing:-.025em!important;line-height:1.12!important;max-width:100%;text-align:center;}
+#touch-layer .touch-actions #dash-touch small{font-size:clamp(7px,1dvh,9px)!important;letter-spacing:-.035em!important;}
+/* Game-over: never orphan the last Japanese character; responsive widths and
+   compact ranking preserve the retry action on a short landscape viewport. */
+#result .result-box{width:min(480px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;padding:clamp(13px,2.7dvh,24px) clamp(12px,3vw,25px)!important;overflow-x:hidden!important;}
+#result #result-title{font:900 clamp(25px,3.9vw,42px)/1.12 "Noto Sans JP",sans-serif!important;letter-spacing:-.045em!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;margin:11px auto 8px!important;width:100%;text-align:center;}
+#result #result-reason{font-size:clamp(12px,1.65vw,14px)!important;line-height:1.5!important;margin:6px 0 12px!important;}
+#result .result-highscore{font-size:clamp(16px,2.4vw,20px)!important;line-height:1.25!important;padding:5px 10px!important;max-width:235px!important;margin:6px auto!important;}
+#result .result-score{padding:7px 5px!important;margin-bottom:7px!important;}
+#result .result-score label{font-size:11px;letter-spacing:2px;}
+#result .result-score strong{font-size:clamp(35px,6.5vw,49px)!important;line-height:1.04!important;}
+#result .result-stats{margin:5px 0 8px!important;}
+#result .result-top5{margin:7px 0 10px!important;}
+#result .result-top5 h3{font-size:14px!important;}
+#result .score-info b{font-size:12px!important;}
+#result .score-info small{font-size:10px!important;}
+#result #result-top5-status{font-size:11px!important;}
+@media(max-height:520px) and (orientation:landscape){
+ #result .result-box{padding:8px 14px!important;}
+ #result #result-title{font-size:clamp(23px,3.3vw,33px)!important;margin:6px auto!important;}
+ #result #result-reason{margin:3px 0 6px!important;}
+ #result .result-highscore{padding:3px 8px!important;margin:3px auto!important;}
+ #result .result-score{padding:4px 5px!important;margin-bottom:5px!important;}
+ #result .result-top5{margin:4px 0 6px!important;padding:6px 9px!important;}
+}
+
+/* Trophy gallery tiers v1: title-only, scrollable, high-contrast on narrow phones. */
+#menu .trophies-menu-btn{display:block;width:100%;min-height:42px;margin:7px 0 10px;padding:9px 12px;border:1px solid #bd9d62;border-radius:10px;background:#25372e;color:#f8e9bf;font:800 13px/1.35 "Noto Sans JP",sans-serif;cursor:pointer;touch-action:manipulation}
+#menu .trophies-menu-btn:focus-visible,#trophies-close:focus-visible{outline:3px solid #9ce2de;outline-offset:3px}
+#trophy-view.hidden{display:none!important}
+#trophy-view.trophy-overlay{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;background:rgba(5,14,18,.88);padding:12px;box-sizing:border-box;touch-action:pan-y}
+#trophy-view .trophy-shell{box-sizing:border-box;width:min(560px,100%);max-height:calc(100dvh - 24px);overflow:hidden;display:flex;flex-direction:column;background:#132c29;border:1px solid #7d9e8c;border-radius:14px;box-shadow:0 14px 48px #0009;color:#f5f7eb}
+#trophy-view .trophy-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 8px}
+#trophy-view h2{font:900 clamp(21px,4vw,28px) "Noto Sans JP",sans-serif;margin:0}
+#trophy-view #trophy-count{font:700 12px "Noto Sans JP",sans-serif;color:#b9cfbf;margin:3px 0}
+#trophy-view #trophies-close{flex:none;min-width:70px;min-height:40px;border:1px solid #b5d2bd;border-radius:9px;background:#295c54;color:#fff;font-weight:800}
+#trophy-view .trophy-legend{display:flex;gap:8px;flex-wrap:wrap;margin:0;padding:2px 16px 10px;font-size:12px;font-weight:800}
+#trophy-view .legend-bronze{color:#daaa7d}#trophy-view .legend-silver{color:#d9e3ef}#trophy-view .legend-gold{color:#f3d17b}
+#trophy-view .trophy-list{list-style:none;padding:0 12px 12px;margin:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0}
+#trophy-view .trophy-entry{display:flex;align-items:center;gap:10px;padding:10px 8px;margin:0 0 6px;border-radius:9px;border:1px solid #516861;background:#1c3733}
+#trophy-view .trophy-medal{flex:none;width:33px;height:33px;display:grid;place-items:center;border-radius:50%;font-size:22px;font-weight:900;border:2px solid currentColor;background:rgba(0,0,0,.18)}
+#trophy-view .trophy-bronze .trophy-medal,#trophy-view .trophy-bronze .trophy-tier{color:#d59b66}
+#trophy-view .trophy-silver .trophy-medal,#trophy-view .trophy-silver .trophy-tier{color:#dce5ef}
+#trophy-view .trophy-gold .trophy-medal,#trophy-view .trophy-gold .trophy-tier{color:#f6cd64}
+#trophy-view .trophy-secret .trophy-medal,#trophy-view .trophy-secret .trophy-tier{color:#91a19f}
+#trophy-view .trophy-locked{opacity:.72}#trophy-view .trophy-earned{background:#264238}
+#trophy-view .trophy-entry-details{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+#trophy-view .trophy-entry-details strong{font:800 13px/1.3 "Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+#trophy-view .trophy-entry-details small{font:500 11px/1.4 "Noto Sans JP",sans-serif;color:#b7cbbf;overflow-wrap:anywhere}
+#trophy-view .trophy-entry-side{flex:none;display:flex;flex-direction:column;align-items:end;gap:4px}
+#trophy-view .trophy-tier{font:900 11px "Noto Sans JP",sans-serif}
+#trophy-view .trophy-state{font:700 10px "Noto Sans JP",sans-serif;color:#cdd8d0}
+#result #death-title-btn{display:block;width:100%;min-height:42px;margin-top:7px;padding:8px 12px;white-space:normal}
+@media (max-height:450px){#trophy-view .trophy-head{padding:6px 12px 4px}#trophy-view .trophy-entry{padding:6px;margin-bottom:4px}#trophy-view .trophy-medal{height:27px;width:27px}}
+
+/* Controller-help left of gameplay settings: visual overlap fix 2026-11-03 */
+#gamepad-status{
+ position:fixed!important;
+ top:calc(8px + env(safe-area-inset-top))!important;
+ left:calc(clamp(205px,18vw,300px) + env(safe-area-inset-left))!important;
+ right:auto!important;
+ width:max-content;
+ max-width:min(410px,34vw)!important;
+ box-sizing:border-box;
+ text-align:left!important;
+ font-size:10px;
+ line-height:1.35;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ z-index:12;
+}
+@media (max-width:1100px){
+ #gamepad-status{
+  left:calc(clamp(176px,22vw,225px) + env(safe-area-inset-left))!important;
+  right:auto!important;
+  max-width:190px!important;
+  font-size:9px;
+ }
+}
+@media (orientation:portrait) and (max-width:600px){
+ #gamepad-status{
+  left:calc(8px + env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:calc(235px + env(safe-area-inset-top))!important;
+  max-width:min(180px,46vw)!important;
+  font-size:9px;
+ }
+}
+@media (orientation:landscape) and (max-height:430px) and (max-width:1100px){
+ #gamepad-status{
+  left:calc(clamp(165px,24vw,210px) + env(safe-area-inset-left))!important;
+  right:auto!important;
+  top:calc(6px + env(safe-area-inset-top))!important;
+  max-width:min(190px,26vw)!important;
+  font-size:8.5px;
+  line-height:1.26;
+ }
+}
+
+/* Mobile-safe new-game confirmation, separate from the saved-game resume route. */
+#new-game-animal-label{margin:2px 0 8px;color:#f7dfaa;font-weight:800;font-size:12px;line-height:1.4}
+#new-game-confirm{display:flex;flex-direction:column;gap:9px;margin-top:10px;padding:12px;border:1px solid #e9b865;background:#132927ee;box-shadow:0 6px 20px #0007}
+#new-game-confirm.hidden{display:none!important}
+#new-game-confirm p{margin:0;color:#f2f1df;font-size:13px;line-height:1.6}
+#new-game-confirm strong{color:#ffcf80}
+#new-game-confirm #confirm-new-game-btn{min-height:48px;justify-content:center;text-align:center}
+#new-game-confirm #cancel-new-game-btn{width:100%;min-height:44px;background:#29443f;border:1px solid #77978a;color:#eef6e8;text-align:center;font-size:13px;font-weight:800}
+
+/* 2026-11-03: nine-species menu and native touch access to special hunting. */
+#menu .animal-card{min-width:0}
+#menu .animal-card>span:not(.animal-icon){min-width:0;overflow-wrap:anywhere}
+#menu .animal-card[data-animal="manul"],
+#menu .animal-card[data-animal="tibetanFox"],
+#menu .animal-card[data-animal="shoebill"]{background:linear-gradient(145deg,#28423d,#142522);border-color:#9cad94}
+#menu .animal-card.selected{background:#3e5848!important;border-color:#eac78a!important}
+#species-skill-status{color:#dceac4;font-size:clamp(9px,1.45dvh,11px);font-weight:800;line-height:1.4;margin:2px 0 5px;text-shadow:0 1px 3px #000c}
+#species-skill-status.hidden{display:none!important}
+#touch-layer .touch-actions #species-skill-touch{
+ position:static!important;grid-column:3!important;grid-row:1!important;
+ display:flex!important;align-items:center;justify-content:center;flex-direction:column;
+ background:radial-gradient(circle at 38% 20%,#648a88,#294d54)!important;
+ border:1.5px solid #b2e7d4!important;color:#ecfff4!important;
+ z-index:2!important;touch-action:none!important;user-select:none;
+}
+#touch-layer .touch-actions #species-skill-touch span{font-size:clamp(19px,3dvh,26px)!important}
+#touch-layer .touch-actions #species-skill-touch small{font-size:clamp(8px,1.12dvh,10px)!important}
+#touch-layer .touch-actions #species-skill-touch.down{filter:brightness(1.4)}
+@media (orientation:portrait) and (max-width:600px){
+ #menu .animal-card[data-animal="tibetanFox"] b{font-size:9.5px!important;line-height:1.22}
+}
+
+
+/* GACHA_FIRST_HOME_V2 - single column title, actual roster and readable gacha cards */
+#menu .menu-shell{width:min(510px,calc(100vw - 20px))!important;box-sizing:border-box!important;gap:10px!important;}
+#menu .hero-title{font-size:clamp(49px,10vw,80px)!important;line-height:.85!important;max-width:100%!important;overflow:visible!important;letter-spacing:-.025em!important;}
+#menu #legacy-animal-picker,#menu .pick-head[hidden],#menu #new-game-animal-label[hidden]{display:none!important;}
+#menu #squad-home{display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important;min-width:0!important;margin:7px 0!important;padding:0!important;box-sizing:border-box!important;grid-column:1/-1!important;}
+#menu #squad-home #squad-open{display:none!important;position:static!important;grid-row:auto!important;grid-column:auto!important;width:100%!important;max-width:none!important;min-height:62px!important;box-sizing:border-box!important;margin:0!important;padding:12px 14px!important;background:linear-gradient(105deg,#f4d28e,#e2dca9 55%,#b5d6ba)!important;color:#172c27!important;border:2px solid #ffe9ac!important;border-radius:13px!important;font:900 clamp(18px,4.6vw,24px)/1.2 "Noto Sans JP",sans-serif!important;text-shadow:none!important;box-shadow:0 5px 14px #0006!important;touch-action:manipulation!important;}
+#menu .squad-home-title{margin:3px 0 0!important;font:900 clamp(14px,3.6vw,19px)/1.3 "Noto Sans JP",sans-serif!important;color:#f8ebc7!important;text-shadow:0 2px 7px #000!important;}
+#menu #squad-roster{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;}
+#menu .squad-roster-slot{display:flex!important;flex-direction:column!important;justify-content:center;align-items:center;gap:3px;min-width:0!important;min-height:121px!important;padding:5px!important;box-sizing:border-box!important;border:1px solid #759389!important;background:linear-gradient(165deg,#173234ed,#0c2024f7)!important;border-radius:9px!important;text-align:center!important;overflow:hidden!important;}
+#menu .squad-roster-slot.is-leader{border:2px solid #e8c375!important;background:#21403bee!important;}
+#menu .squad-roster-slot strong{max-width:100%;font-size:clamp(10px,2.5vw,13px)!important;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#menu .squad-roster-slot small{font-size:clamp(8px,2vw,11px)!important;line-height:1.2;white-space:normal;color:#e5e2c8;}
+#menu .squad-roster-slot .squad-roster-empty{font-size:37px;font-weight:300;color:#d0bf92;}
+#menu .squad-home-hint{margin:0!important;font:600 11px/1.4 "Noto Sans JP",sans-serif!important;color:#e1e4d1!important;}
+#menu .squad-roster-preview{width:100%!important;max-height:68px!important;overflow:hidden!important;}
+#menu .squad-roster-preview canvas{display:block!important;width:100%!important;height:66px!important;object-fit:contain!important;}
+#menu #squad-menu-extras{width:100%!important;min-width:0!important;margin:0!important;background:rgba(10,29,28,.83)!important;border:1px solid #78968f!important;border-radius:9px!important;padding:2px 9px!important;box-sizing:border-box!important;color:#e5e4d1!important;grid-column:1/-1!important;}
+#menu #squad-menu-extras summary{cursor:pointer;padding:12px 6px!important;font-size:13px!important;font-weight:800!important;min-height:44px!important;box-sizing:border-box!important;touch-action:manipulation;}
+#menu #squad-menu-extras > button{display:block!important;max-width:none!important;width:100%!important;box-sizing:border-box!important;margin:7px 0!important;min-height:41px!important;font-size:13px!important;}
+#menu #squad-menu-extras #new-game-options{display:block!important;width:100%!important;margin:0!important;}
+/* Settings and collections are always visible; no details gate. */
+#menu #save-menu-actions{width:100%!important;margin:0!important;grid-column:1/-1!important;}
+#menu #continue-btn{width:100%!important;box-sizing:border-box!important;}
+/* Boss collection: same three-column card footprint as the ordinary roster,
+   with an earned gilded finish; no change to the existing squad layout. */
+#menu #boss-owned-slots{width:100%!important;max-width:none!important;min-width:0!important;margin:5px 0!important;padding:0!important;box-sizing:border-box!important;border:0!important;background:transparent!important;color:#fff7e4!important;}
+#menu .boss-owned-heading{margin:6px 0 8px!important;font:900 clamp(14px,3.6vw,19px)/1.3 "Noto Sans JP",sans-serif!important;color:#ffdfa0!important;text-shadow:0 2px 9px #000!important;letter-spacing:.03em;}
+#menu .boss-owned-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;width:100%!important;min-width:0!important;}
+#menu .boss-owned-card{position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-height:121px!important;min-width:0!important;padding:6px 5px!important;box-sizing:border-box!important;text-align:center!important;overflow:hidden!important;border:1px solid #b69a62!important;border-radius:9px!important;background:radial-gradient(circle at 50% 0%,#6b5139 0%,#2c2428 48%,#181d24 100%)!important;box-shadow:inset 0 1px 0 #ffedbc66,0 4px 14px #0007!important;}
+#menu .boss-owned-card:before{content:"";position:absolute;inset:3px;border:1px solid #f2c87d46;border-radius:6px;pointer-events:none;}
+#menu .boss-owned-card.is-active{border:2px solid #ffdf91!important;background:radial-gradient(circle at 50% 0%,#88693c 0%,#3b302b 45%,#1c282a 100%)!important;box-shadow:0 0 0 1px #ffda8077,inset 0 1px 0 #fff0bd99,0 5px 18px #0009!important;}
+#menu .boss-owned-card.is-empty{background:linear-gradient(155deg,#22242a,#141b21)!important;border-color:#645c50!important;box-shadow:none!important;}
+#menu .boss-owned-crest{display:block!important;font-size:clamp(18px,4.5vw,25px)!important;line-height:1!important;color:#ffe2a5!important;text-shadow:0 1px 9px #ffe39d99!important;}
+#menu .boss-owned-card.is-empty .boss-owned-crest{color:#857767!important;text-shadow:none!important;}
+#menu .boss-owned-name{display:block!important;max-width:100%!important;font:900 clamp(10px,2.5vw,13px)/1.2 "Noto Sans JP",sans-serif!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#fff1d3!important;}
+#menu .boss-owned-meta{font-size:clamp(8px,2vw,11px)!important;line-height:1.2!important;color:#e4cba4!important;white-space:nowrap!important;}
+#menu .boss-owned-hp{display:block!important;width:80%!important;height:4px!important;background:#452e32!important;border:1px solid #b8a27a5c!important;border-radius:4px!important;overflow:hidden!important;}
+#menu .boss-owned-hp>span{display:block!important;height:100%!important;background:linear-gradient(90deg,#e8ae60,#ffe3a0)!important;}
+#menu .boss-owned-action{width:100%!important;min-height:28px!important;margin-top:2px!important;padding:4px 2px!important;border-radius:5px!important;border:1px solid #d9bf83!important;background:linear-gradient(125deg,#8b632b,#5b482f)!important;color:#fff1cb!important;font-size:clamp(9px,2.15vw,11px)!important;font-weight:800!important;touch-action:manipulation!important;}
+#menu .boss-owned-action:disabled{color:#ffebac!important;opacity:1!important;background:#2e5b4b!important;}
+#menu .boss-owned-deploy{width:100%!important;min-height:44px!important;margin:9px 0 0!important;padding:9px!important;border:2px solid #ffe09a!important;border-radius:9px!important;background:linear-gradient(105deg,#e5c17b,#f2dfa5 55%,#b7b4a0)!important;color:#261e23!important;font-weight:900!important;font-size:14px!important;touch-action:manipulation!important;}
+#menu .boss-owned-reset{display:block!important;min-height:35px!important;margin:3px auto!important;padding:4px 14px!important;border:1px solid #887b65!important;background:#203e3a!important;border-radius:7px!important;color:#d8e3db!important;font-size:12px!important;}
+@media (orientation:portrait) and (max-width:600px){#menu .boss-owned-card{min-height:92px!important;}#menu .boss-owned-action{min-height:27px!important;padding:3px 2px!important;}}
+
+#squad-gacha{position:fixed!important;inset:0!important;z-index:11000!important;display:block!important;overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important;scrollbar-gutter:stable;background:linear-gradient(160deg,#08161cf9,#142b2dfa)!important;color:#f5f6ed!important;touch-action:pan-y!important;padding:max(10px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))!important;font:15px/1.45 "Noto Sans JP",system-ui,sans-serif!important;}
+#squad-gacha[hidden]{display:none!important;}
+#squad-gacha .squad-gacha-wrap{max-width:760px;width:100%;margin:0 auto;box-sizing:border-box;}
+#squad-gacha .squad-gacha-head{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:7px;background:#0c2326ef;border-bottom:1px solid #67847d;padding:9px 3px 8px;min-height:56px;}
+#squad-gacha .squad-gacha-head h2{margin:0!important;font:900 clamp(20px,5vw,27px)/1.2 "Noto Sans JP",sans-serif!important;color:#f6deb1;}
+#squad-gacha button{cursor:pointer;touch-action:manipulation!important;border:1px solid #91ada4;border-radius:9px;padding:10px 12px;background:#1d4143;color:#fff;font:800 13px/1.35 "Noto Sans JP",sans-serif;min-height:45px;box-sizing:border-box;}
+#squad-gacha button:disabled{opacity:.45;cursor:not-allowed;}
+#squad-gacha button:focus-visible,#menu #squad-open:focus-visible{outline:3px solid #ffc977;outline-offset:2px;}
+#squad-gacha .squad-close{background:#273b3e;border-color:#718f8b;min-width:94px;}
+#squad-gacha .squad-gacha-info{font-size:clamp(13px,3.4vw,16px);font-weight:800;color:#d4e7da;line-height:1.5;margin:14px 2px!important;}
+#squad-gacha .squad-count-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+#squad-gacha .squad-count-button{background:#315a4a;font-size:clamp(13px,3.5vw,17px);padding:16px 7px;min-height:82px;}
+#squad-gacha .squad-small-note{font-size:12px;color:#c6d2c6;line-height:1.5;}
+#squad-gacha .squad-featured{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:14px;background:linear-gradient(150deg,#1a363c,#0f222a);border:2px solid #d7b96e;border-radius:13px;padding:11px;box-sizing:border-box;min-width:0;}
+#squad-gacha .squad-featured-image{min-width:0;display:flex;align-items:center;justify-content:center;}
+#squad-gacha .squad-featured-image canvas{display:block;width:100%;height:auto;max-height:275px;aspect-ratio:320/210;object-fit:contain;border-radius:10px;background:#12282e;}
+#squad-gacha .squad-animal-detail{display:flex;flex-direction:column;gap:7px;min-width:0;}
+#squad-gacha .squad-animal-detail h3{font-size:clamp(18px,4vw,25px);line-height:1.25;margin:0!important;color:#ffe9ba;font-weight:900;}
+#squad-gacha .squad-animal-detail p{margin:0!important;line-height:1.45;}
+#squad-gacha .squad-animal-tags{color:#d7e7da;font-size:13px;}
+#squad-gacha .squad-animal-growth{color:#e1d2a4;font-size:12px;font-weight:750;}
+#squad-gacha .squad-stats{display:grid;grid-template-columns:1fr;gap:5px;}
+#squad-gacha .squad-stat{display:grid;grid-template-columns:52px 65px minmax(0,1fr);align-items:center;gap:5px;min-height:23px;font-size:12px;}
+#squad-gacha .squad-stat strong{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap;}
+#squad-gacha .squad-stat-track{height:9px;background:#344b4c;border-radius:7px;overflow:hidden;}
+#squad-gacha .squad-stat-fill{display:block;height:100%;background:linear-gradient(90deg,#7ba8a7,#f4cf7b);border-radius:7px;}
+#squad-gacha .squad-animal-ability{font-size:12px;color:#d8e2ce;}
+#squad-gacha .squad-animal-warning{color:#ffbf9a!important;font-size:12px!important;font-weight:800!important;}
+#squad-gacha .squad-option-title{margin:14px 1px 7px;font-size:15px;color:#f8e2ad;}
+#squad-gacha .squad-options{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 1px 9px;}
+#squad-gacha .squad-candidate{flex:0 0 clamp(126px,31vw,165px);display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;scroll-snap-align:start;background:#153039;border-color:#72938d;padding:6px 5px;min-height:148px;box-sizing:border-box;min-width:0;}
+#squad-gacha .squad-candidate.selected{border:2px solid #f7d47e;background:#355047;}
+#squad-gacha .squad-candidate-image{width:100%;height:87px;overflow:hidden;border-radius:6px;}
+#squad-gacha .squad-candidate-image canvas{display:block;width:100%;height:100%;object-fit:contain;}
+#squad-gacha .squad-candidate strong{font-size:12px;}
+#squad-gacha .squad-candidate span{font-size:11px;color:#efddb1;}
+#squad-gacha .squad-candidate small{font-size:10px;line-height:1.35;color:#d6e1d7;font-variant-numeric:tabular-nums;}
+#squad-gacha .squad-gacha-actions{display:flex;gap:10px;margin:13px 0 16px;flex-wrap:wrap;}
+#squad-gacha .squad-gacha-actions button{flex:1 1 160px;min-width:0;}
+#squad-gacha .squad-adopt{background:linear-gradient(110deg,#e8c17d,#d3b37c);color:#182d2d;border-color:#ffe5a3;font-weight:900;}
+#squad-gacha .squad-reroll{background:#244249;}
+#squad-gacha .squad-final-member{display:grid;grid-template-columns:minmax(95px,.34fr) minmax(0,1fr);gap:9px;border:1px solid #748e8b;background:#17313a;border-radius:12px;padding:9px;margin:8px 0;}
+#squad-gacha .squad-final-member.selected{border:2px solid #eec779;}
+#squad-gacha .squad-final-image{width:100%;overflow:hidden;}
+#squad-gacha .squad-final-image canvas{width:100%;height:116px;object-fit:contain;}
+#squad-gacha .squad-final-field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+#squad-gacha .squad-final-field strong{font-size:14px;color:#ffe7b3;}
+#squad-gacha .squad-final-field p{font-size:11px;line-height:1.35;margin:0!important;}
+#squad-gacha .squad-final-field label{font-size:12px;}
+#squad-gacha .squad-final-field input{box-sizing:border-box;max-width:100%;width:190px;min-height:37px;border:1px solid #8ba9a7;border-radius:6px;color:#1f3034;background:#fff;font-size:16px;padding:5px;}
+#squad-gacha .squad-leader-button{width:fit-content;min-height:38px;font-size:12px;}
+@media(max-width:600px){
+ #menu .menu-shell{width:calc(100vw - 18px)!important;max-width:calc(100vw - 18px)!important;padding:2px 3px 18px!important;}
+ #menu .hero-title{font-size:clamp(50px,12vw,70px)!important;}
+ #menu .lead{font-size:clamp(12px,3vw,14px)!important;line-height:1.45!important;}
+ #menu #save-menu-actions{order:4;}
+ #menu #squad-menu-extras{order:5;}
+ #menu #soundtrack-caption{font-size:9px!important;}
+ #squad-gacha .squad-featured{grid-template-columns:1fr!important;gap:8px;padding:8px;}
+ #squad-gacha .squad-featured-image canvas{max-height:186px;}
+ #squad-gacha .squad-animal-detail{gap:5px;}
+ #squad-gacha .squad-animal-detail h3{font-size:20px;}
+ #squad-gacha .squad-stat{grid-template-columns:44px 70px minmax(0,1fr);gap:4px;}
+ #squad-gacha .squad-candidate{flex-basis:140px;}
+ #squad-gacha .squad-final-member{grid-template-columns:100px minmax(0,1fr);}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #squad-gacha .squad-featured{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;}
+ #squad-gacha .squad-featured-image canvas{max-height:190px!important;}
+ #menu .squad-roster-slot{min-height:92px!important;}
+}
+
+/* GACHA_FIRST_ORDER_V2: primary action and three slots always precede secondary menus. */
+#menu .menu-shell>.hero-title,#menu .menu-shell>.lead,#menu .menu-shell>#gamepad-menu-guide{order:0!important;}
+#menu .menu-shell>#squad-home{order:2!important;}
+#menu .menu-shell>#save-menu-actions{order:1!important;}
+#menu .menu-shell>#squad-menu-extras{order:3!important;}
+#menu .menu-shell>.menu-foot{order:4!important;}
+
+
+/* ACTIVE SQUAD: leader never blends in with AI followers. */
+#squad-party-hud{position:absolute;z-index:5;top:clamp(105px,14vh,150px);left:50%;transform:translateX(-50%);
+ width:clamp(245px,37vw,365px);max-width:calc(100vw - 20px);padding:7px 9px;border-radius:11px;
+ background:rgba(7,20,22,.88);border:1px solid rgba(121,199,180,.75);box-shadow:0 4px 20px #0008;
+ pointer-events:auto;display:grid;gap:5px;color:#f1f9f5;text-align:left;text-shadow:none}
+#squad-party-hud.hidden{display:none!important}
+#squad-party-hud .squad-party-caption{font-weight:900;font-size:11px;color:#e9faf4;display:flex;gap:7px;justify-content:space-between;align-items:center}
+#squad-party-hud .squad-party-caption small{color:#b5ddd2;font-size:8px;font-weight:600}
+#squad-party-hud .squad-party-members{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#squad-party-hud .squad-member{display:block!important;width:100%!important;height:36px!important;min-width:0!important;
+ padding:3px 4px!important;white-space:normal;overflow-wrap:anywhere;line-height:1.12;text-align:left;
+ background:#143b3b!important;border:1px solid #538784!important;border-radius:6px!important;
+ color:#ccf9f0!important;font:800 10px "Noto Sans JP",sans-serif!important}
+#squad-party-hud .squad-member.is-leader{color:#ffe997!important;border:2px solid #ffe18b!important;
+ background:#53461e!important;box-shadow:0 0 9px #ecd36a55}
+#squad-party-hud .squad-member:disabled{opacity:1;cursor:default}
+#squad-party-hud .squad-party-commands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#squad-party-hud .squad-party-commands button{width:100%!important;min-width:0!important;height:28px!important;
+ padding:0 2px!important;font:800 11px "Noto Sans JP",sans-serif!important;border-radius:6px!important;
+ background:#243f43!important;border:1px solid #799b99!important;color:#e4f2ed!important}
+#squad-party-hud .squad-party-commands button[aria-pressed="true"]{background:#1f6b59!important;
+ color:#ffffff!important;border-color:#b8f2d0!important}
+#squad-death-choice{display:grid;gap:7px;padding:12px;margin:10px 0;border:1px solid #8ecfbb;border-radius:9px;
+ background:#142826;color:#f3f7ef}
+#squad-death-choice.hidden{display:none!important}
+#squad-death-choice strong{font-size:14px}
+#squad-death-choice button{font:800 13px "Noto Sans JP",sans-serif;min-height:42px;border:1px solid #a7e5c1;
+ border-radius:7px;background:#225a4d;color:#fff;touch-action:manipulation}
+@media (max-height:460px) and (orientation:landscape){
+ #squad-party-hud{top:clamp(76px,18vh,100px);width:clamp(240px,37vw,360px);padding:4px 6px;gap:3px}
+ #squad-party-hud .squad-party-caption{font-size:9px}
+ #squad-party-hud .squad-party-caption small{font-size:7px}
+ #squad-party-hud .squad-member{height:29px!important;font-size:8px!important}
+ #squad-party-hud .squad-party-commands button{height:24px!important;font-size:9px!important}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #squad-party-hud{top:clamp(190px,27vh,230px);width:min(342px,90vw);padding:6px 8px}
+ #squad-party-hud .squad-member{height:39px!important}
+}
+
+/* Gacha rarity is distinct from individual S–D evaluation; no external imagery. */
+#squad-gacha .squad-rarity-reveal{margin:8px 0;padding:7px 11px;border-radius:9px;border:1px solid #89a9a0;background:#193b3b;font-weight:900;letter-spacing:.035em}
+#squad-gacha .squad-rarity-rare{border-color:#70bce7!important;box-shadow:inset 0 0 20px #4c9fce24,0 0 10px #4c9fce25}
+#squad-gacha .squad-rarity-legendary{border-color:#f3c76a!important;box-shadow:inset 0 0 25px #e8b24a3b,0 0 18px #e8b24a50}
+#squad-gacha .squad-rarity-reveal.squad-rarity-legendary{color:#ffe4a3;background:linear-gradient(110deg,#4e381b,#624a21,#4e381b);animation:squadRarityPulse 1.4s ease-in-out 2}
+#squad-gacha .squad-rarity-reveal.squad-rarity-rare{color:#c2eaff;background:#18394e}
+@keyframes squadRarityPulse{50%{filter:brightness(1.55);transform:scale(1.015)}}
+@media(prefers-reduced-motion:reduce){#squad-gacha .squad-rarity-reveal{animation:none!important}}
+
+/* TITLE_SCROLLBAR_HIDDEN_20261104 */
+/* The white line on the right of the title panel was a native scrollbar.
+   Keep wheel/touch/keyboard scrolling, but draw no visible divider. */
+#menu .menu-shell{
+ scrollbar-width:none!important;
+ -ms-overflow-style:none!important;
+ scrollbar-gutter:auto!important;
+}
+#menu .menu-shell::-webkit-scrollbar{
+ display:none!important;
+ width:0!important;
+ height:0!important;
+ background:transparent!important;
+}
+#menu .menu-shell::-webkit-scrollbar-track,
+#menu .menu-shell::-webkit-scrollbar-thumb{
+ display:none!important;
+ background:transparent!important;
+ border:0!important;
+}
+
+/* TITLE_SQUAD_TILES_20261104 */
+#menu #squad-open{display:none!important}
+#menu .squad-menu-extras{display:block!important;margin-top:16px}
+#menu .squad-menu-extras>summary{display:none!important}
+#menu .squad-collection-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+#menu .squad-collection-tiles>button{aspect-ratio:1/1;min-width:0;width:100%;padding:8px 3px!important;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(12px,3.4vw,17px)!important;font-weight:800;border-radius:13px;white-space:normal}
+#menu .squad-roster-slot{position:relative}
+#menu .squad-roster-empty.squad-slot-add{display:flex;align-items:center;justify-content:center;width:100%;min-height:92px;background:transparent;border:0;color:#f8d68d;font-size:55px;cursor:pointer}
+#menu .squad-release{display:block;margin:7px auto 0;padding:5px 8px;font-size:11px;border:1px solid #9f8170;border-radius:7px;background:#342c29;color:#f7e1cf}
+#menu #spawn-picker,#menu .menu-foot,#menu #checkpoint-menu-btn,#menu #checkpoint-list{display:none!important}
+#menu #new-game-options{display:block!important}
+#menu #start-btn{font-size:clamp(13px,3.3vw,17px);white-space:normal}
+
+/* TITLE_MENU_FINAL_20261104: override old menu rules that kept the previous layout visible. */
+#menu .menu-shell>#save-menu-actions{order:1!important}
+#menu .menu-shell>#squad-home{order:2!important}
+#menu .menu-shell>#squad-menu-extras{order:3!important}
+#menu #squad-home #squad-open{display:none!important}
+#menu #squad-menu-extras .squad-collection-tiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:10px 0 16px!important}
+#menu #squad-menu-extras .squad-collection-tiles>button{display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:7px 3px!important;aspect-ratio:1/1!important;min-height:0!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;font:800 clamp(12px,3.7vw,18px)/1.25 system-ui,sans-serif!important;text-align:center!important;white-space:normal!important;border-radius:12px!important}
+#menu #squad-menu-extras #new-game-options{display:block!important}
+#menu #squad-menu-extras{display:block!important}
+#menu #squad-menu-extras>summary{display:none!important}
+#menu #spawn-picker,#menu #checkpoint-menu-btn,#menu #checkpoint-list,#menu .menu-foot{display:none!important}
+#menu #start-btn,#menu:not(.has-saved-game) #start-btn{display:flex!important}
+#menu #save-menu-actions{margin-top:9px!important}
+#menu #continue-btn{background:linear-gradient(105deg,#f4d28e,#e2dca9 55%,#b5d6ba)!important;color:#172c27!important;border:2px solid #ffe9ac!important;border-radius:13px!important;font-weight:900!important}
+#menu #squad-roster .squad-slot-add{min-height:72px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;width:100%!important;background:transparent!important;border:0!important;color:#f6df9e!important;font-size:48px!important;cursor:pointer!important}
+#menu #squad-roster .squad-release{display:block!important;font-size:10px!important;padding:5px 6px!important;min-height:28px!important;background:#49352e!important;border:1px solid #a38171!important;color:#ffe3ce!important}
+
+/* FIX_HIDDEN_NATIVE_CONTROLS_20261104 */
+#menu #start-region[hidden]{display:none!important;visibility:hidden!important;height:0!important;padding:0!important;margin:0!important;border:0!important}
+#menu #menu-landscape-note:not([data-error="true"]){display:none!important}
+#menu #squad-home .squad-home-hint{font-size:11px!important;line-height:1.6!important}
+#menu #start-btn{cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important}
+
+/* SINGLE_CHARACTER_COLLECTION_20261104 */
+#menu #squad-roster{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+#menu .squad-roster-slot{min-width:0!important;min-height:145px!important;padding:5px 3px!important}
+#menu .squad-active-badge,#menu .squad-stock-badge{display:block;width:100%;padding:4px 2px;border-radius:5px;font-size:clamp(10px,2.6vw,14px);font-weight:900;text-align:center;box-sizing:border-box}
+#menu .squad-active-badge{color:#142820;background:#ffe08a;box-shadow:0 0 0 2px #f8c65c}
+#menu .squad-stock-badge{color:#d7e7e2;background:#315052}
+#menu .squad-select-character,#squad-gacha .squad-select-character{display:block!important;width:100%;min-height:35px;margin-top:5px;padding:5px 3px!important;background:#d9ae5e!important;color:#142524!important;border-radius:6px;font-size:clamp(10px,2.4vw,13px)!important;font-weight:900}
+@media(max-width:430px){#menu #squad-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(orientation:landscape) and (max-height:520px){#menu #squad-roster{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+
+/* SOLO5_RETURN_BUTTON_FIX_20261104: text contrast and explicit button styling. */
+#menu #squad-roster .squad-roster-slot button.squad-release-character{
+  -webkit-appearance:none!important;appearance:none!important;
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;min-height:36px!important;
+  margin:8px 0 0!important;padding:7px 3px!important;
+  background:#583b32!important;background-image:none!important;
+  color:#fff3dc!important;-webkit-text-fill-color:#fff3dc!important;
+  border:2px solid #d0a779!important;border-radius:7px!important;
+  box-shadow:none!important;filter:none!important;opacity:1!important;
+  font-size:clamp(10px,2.55vw,14px)!important;line-height:1.25!important;
+  font-weight:900!important;letter-spacing:0!important;
+  text-shadow:none!important;white-space:normal!important;cursor:pointer!important;
+  touch-action:manipulation!important;
+}
+#menu #squad-roster .squad-roster-slot button.squad-release-character:focus-visible{
+  outline:3px solid #ffe28c!important;outline-offset:2px!important;
+}
+#menu #squad-roster .squad-roster-slot .squad-active-badge{
+  display:block!important;width:100%!important;padding:7px 2px!important;
+  background:#ffe08a!important;color:#142820!important;
+  font-size:clamp(12px,3.2vw,17px)!important;font-weight:900!important;
+  border-radius:6px!important;box-shadow:0 0 0 2px #f8c65c!important;
+}
+
+/* SOLO5-ROSTER-DETAIL-20261104: distinguish animal identity and progression. */
+#menu #squad-roster .squad-roster-slot{position:relative;min-width:0;padding:7px 5px!important;gap:3px!important;touch-action:manipulation}
+#menu #squad-roster .squad-roster-slot[aria-current="true"]{outline:3px solid #f4d477!important;outline-offset:-3px;box-shadow:0 0 0 2px #173d35,0 0 14px #f1cb6855!important}
+#menu #squad-roster .squad-species-label{font-weight:800!important;color:#cce7d7!important;font-size:11px!important}
+#menu #squad-roster .squad-individual-name{font-size:clamp(12px,2.8vw,16px)!important;font-weight:900!important;line-height:1.18!important;overflow-wrap:anywhere;white-space:normal!important}
+#menu #squad-roster .squad-individual-rank{font-weight:800!important;color:#ffe4a4!important;font-size:10px!important}
+#menu #squad-roster .squad-individual-growth{font-size:9px!important;color:#dce6dc!important}
+#menu #squad-roster .squad-individual-iv{font-size:9px!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere}
+#menu #squad-roster .squad-active-badge{font-size:clamp(14px,3.3vw,19px)!important;font-weight:1000!important;line-height:1.2!important;color:#201e0e!important;background:#ffe28a!important;border:2px solid #fff1c2!important;border-radius:6px;padding:4px 7px!important;display:block!important;width:100%;box-sizing:border-box;text-align:center}
+#menu #squad-roster .squad-release-character{background:#55352b!important;color:#fff5e8!important;border:2px solid #d8aa8d!important;border-radius:6px!important;font-weight:800!important;min-height:35px!important;width:100%!important;opacity:1!important}
+#menu #squad-roster .squad-roster-slot:focus-visible{outline:3px solid #f8dc86!important;outline-offset:2px}
+@media(max-width:390px){#menu #squad-roster{gap:4px!important}#menu #squad-roster .squad-roster-slot{padding:5px 3px!important}#menu #squad-roster .squad-individual-growth{font-size:8px!important}}
+
+
+/* SOLO5 2026-11-04: all five owned animals visible; one clearly controlled. */
+#menu #squad-roster{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+#menu .squad-roster-slot{min-height:156px!important;padding:5px 3px!important;position:relative!important;justify-content:flex-start!important}
+#menu .squad-roster-slot.is-leader{border:3px solid #ffe39a!important;background:linear-gradient(165deg,#315449,#142e32)!important;box-shadow:inset 0 0 0 1px #ffecb7,0 0 12px #ffe39a66!important}
+#menu .squad-roster-slot .squad-active-badge{display:block!important;width:100%!important;padding:5px 2px!important;background:#ffda79!important;color:#17221e!important;font:900 clamp(12px,3.1vw,17px)/1.1 "Noto Sans JP",sans-serif!important;border-radius:4px!important;box-sizing:border-box!important}
+#menu .squad-roster-slot .squad-individual-name{font-size:clamp(10px,2.8vw,14px)!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#menu .squad-roster-slot .squad-individual-rank{font-size:clamp(9px,2.2vw,11px)!important}
+#menu .squad-roster-slot .squad-individual-growth,#menu .squad-roster-slot .squad-individual-iv{font-size:clamp(8px,1.9vw,10px)!important;overflow-wrap:anywhere!important}
+#menu .squad-roster-slot:focus-visible{outline:3px solid #ffeb9e!important;outline-offset:2px!important}
+@media(max-width:390px){#menu #squad-roster{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important}#menu .squad-roster-slot{min-height:148px!important;padding:4px 2px!important}}
+
+/* 2026-11-04: soundtrack choice in pause; compact in landscape and readable on touch. */
+#pause .pause-bgm-settings{
+ display:flex;flex-direction:column;gap:5px;
+ margin:9px 0 12px;padding:10px 12px;
+ border:1px solid #668673;border-radius:9px;
+ background:#122821;color:#f2ebd6;text-align:left;
+}
+#pause .pause-bgm-settings label{
+ display:block;font-size:12px;font-weight:900;letter-spacing:.03em;color:#ffe0a4;
+}
+#pause #pause-bgm-select{
+ display:block;width:100%;max-width:100%;min-height:44px;
+ padding:8px 10px;border-radius:7px;
+ border:2px solid #9cb69b;background:#22382f;color:#fff8e6;
+ font:700 clamp(12px,2.5vw,15px) "Noto Sans JP",sans-serif;
+ -webkit-appearance:menulist;appearance:auto;touch-action:manipulation;
+}
+#pause #pause-bgm-select option{background:#22382f;color:#fff8e6}
+#pause #pause-bgm-select:focus-visible{
+ outline:3px solid #ffd985;outline-offset:2px;
+}
+#pause #pause-bgm-status{
+ display:block;min-height:1.1em;color:#b5d8c4;
+ font-size:clamp(10px,2vw,12px);line-height:1.35;
+}
+@media (max-height:520px) and (orientation:landscape){
+ #pause .pause-bgm-settings{margin:4px 0 6px;padding:5px 9px;gap:2px}
+ #pause #pause-bgm-select{min-height:32px;padding:3px 8px;font-size:11px}
+ #pause #pause-bgm-status{font-size:10px}
+}
+
+/* 2026-11-04: BGM gain control, separately from weather and sound effects. */
+#pause .pause-bgm-volume{display:flex;flex-direction:column;gap:5px;margin:4px 0 2px;}
+#pause .pause-bgm-volume label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e7eacf;font-size:12px;font-weight:700}
+#pause #pause-bgm-volume{width:100%;height:25px;min-height:25px;margin:0;accent-color:#e6c777;cursor:pointer;touch-action:pan-x}
+#pause #pause-bgm-volume-value{min-width:35px;text-align:right;color:#ffdf95;font-size:13px;font-weight:900}
+@media(max-height:520px) and (orientation:landscape){
+ #pause .pause-bgm-volume{gap:1px;margin:0}
+ #pause #pause-bgm-volume{height:17px;min-height:17px}
+ #pause .pause-bgm-volume label{font-size:10px}
+}
+
+
+/* SOLO5_ROSTER_EXPLICIT_SELECTION_20261104: 5 slots, clear active badge and safe touch targets. */
+#menu #squad-roster{grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;}
+#menu .squad-roster-slot{position:relative;gap:5px!important;padding:8px 6px!important;min-height:158px;box-sizing:border-box;overflow:hidden;}
+#menu .squad-roster-slot.is-leader{border:3px solid #ffdb79!important;background:#234d42!important;box-shadow:0 0 0 2px #0b241e,0 0 17px #e6c45a66!important;}
+#menu .squad-roster-slot .squad-active-badge{display:block!important;position:relative!important;top:auto!important;left:auto!important;width:100%;box-sizing:border-box;padding:5px 3px!important;background:#ffe08a!important;color:#14251e!important;border-radius:6px;font:900 clamp(13px,2.8vw,18px)/1.25 sans-serif!important;text-align:center!important;letter-spacing:.03em;}
+#menu .squad-roster-slot .squad-roster-select{display:block!important;width:100%!important;min-height:44px!important;padding:8px 4px!important;border:1px solid #a8d3bd!important;border-radius:7px!important;background:#285b51!important;color:#fff!important;font:800 clamp(11px,2.4vw,14px)/1.25 sans-serif!important;white-space:normal!important;cursor:pointer;}
+#menu .squad-roster-slot .squad-roster-select:disabled{opacity:1!important;background:#f1d17c!important;color:#182b22!important;border-color:#f7e6a4!important;cursor:default;}
+#menu .squad-roster-slot .squad-roster-select:focus-visible{outline:3px solid #ffe08a!important;outline-offset:2px;}
+@media(max-width:700px){
+ #menu #squad-roster{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;}
+ #menu .squad-roster-slot{min-height:150px!important;padding:9px 7px!important;}
+ #menu .squad-roster-slot .squad-active-badge{font-size:17px!important;}
+ #menu .squad-roster-slot .squad-roster-select{font-size:13px!important;}
+}
+@media(min-width:701px) and (max-width:950px){
+ #menu #squad-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+}
+
+/* 2026-11-05: single controlled animal and three reserve animals; preserve legacy fifth visibly. */
+#menu #squad-roster{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+@media(max-width:700px){
+ #menu #squad-roster{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+@media(min-width:701px) and (max-width:950px){
+ #menu #squad-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+}
+/* Warn before the first survival action; this rule remains visible on Android. */
+#tutorial-dialog #tutorial-permadeath{
+ display:block;padding:8px 10px;margin:6px 0 0;
+ font:800 clamp(12px,3.1vw,14px)/1.55 "Noto Sans JP",sans-serif;
+ color:#ffe5b5;background:#48261f;border:1px solid #f5b97b;border-radius:8px;
+}
+#tutorial-dialog #tutorial-permadeath.hidden{display:none!important;}
+@media(max-height:520px){
+ #tutorial-dialog #tutorial-permadeath{font-size:11px;padding:5px 7px;margin:2px 0 0;line-height:1.35;}
+}
+
+/* SOLO3_TOTAL_20261105: one directly controlled + two stored animals.
+   Additional grandfathered fourth/fifth cards remain visible, never deleted. */
+#menu #squad-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;}
+@media(max-width:700px){
+ #menu #squad-roster{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #menu #squad-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+}
+
+/* SOLO3_RELEASE_ROSTER_20261105: always show three animals side by side.
+   No dark tile backdrop; previews can be enlarged without clipping controls. */
+#menu #squad-roster{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:clamp(4px,1vw,12px)!important;align-items:stretch!important;
+}
+#menu #squad-roster .squad-roster-slot,
+#menu #squad-roster .squad-roster-slot.is-leader,
+#menu #squad-roster .squad-roster-slot[aria-current="true"]{
+ background:#214b3b!important;background-image:none!important;
+ box-shadow:none!important;text-shadow:none!important;
+ overflow:visible!important;justify-content:flex-start!important;
+ min-height:265px!important;padding:6px 3px!important;gap:3px!important;
+ border:2px solid #9cb9a1!important;border-radius:10px!important;
+}
+#menu #squad-roster .squad-roster-slot.is-leader{
+ border-color:#ffe08a!important;
+}
+#menu #squad-roster .squad-roster-preview{
+ width:100%!important;height:128px!important;max-height:none!important;
+ overflow:hidden!important;background:transparent!important;box-shadow:none!important;
+}
+#menu #squad-roster .squad-roster-preview canvas{
+ display:block!important;width:145%!important;max-width:none!important;
+ height:128px!important;margin-left:-22.5%!important;
+ object-fit:contain!important;background:transparent!important;
+}
+#menu #squad-roster .squad-roster-slot .squad-individual-name{
+ font-size:clamp(11px,2.5vw,16px)!important;line-height:1.2!important;
+ overflow-wrap:anywhere!important;white-space:normal!important;
+}
+#menu #squad-roster .squad-roster-slot .squad-active-badge{
+ width:100%!important;font-size:clamp(12px,3vw,17px)!important;
+ background:#ffe08a!important;box-shadow:none!important;
+}
+#menu #squad-roster .squad-roster-slot button.squad-release-character,
+#menu #squad-roster .squad-roster-slot button.squad-roster-select{
+ flex-shrink:0!important;display:block!important;min-height:44px!important;
+ margin:3px 0 0!important;white-space:normal!important;
+ font-size:clamp(10px,2.5vw,13px)!important;
+}
+@media(max-width:700px){
+ #menu #squad-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;}
+ #menu #squad-roster .squad-roster-slot{min-height:274px!important;padding:5px 2px!important;}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #menu #squad-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+}
+
+/* LEGACY_ROSTER_COMPAT_20261105: preserve four/five living old-save animals.
+   New rosters remain a fixed, large, transparent three-column layout. */
+#menu #squad-roster:has(> .squad-roster-slot:nth-child(4)){
+ display:flex!important;flex-flow:row nowrap!important;gap:6px!important;
+ overflow-x:auto!important;overscroll-behavior-x:contain!important;
+ scroll-snap-type:x proximity!important;scroll-padding:6px!important;
+ padding:4px 2px 12px!important;-webkit-overflow-scrolling:touch!important;
+}
+#menu #squad-roster:has(> .squad-roster-slot:nth-child(4)) > .squad-roster-slot{
+ flex:0 0 clamp(126px,32%,192px)!important;min-width:126px!important;
+ scroll-snap-align:start!important;
+}
+#menu #squad-roster .squad-roster-slot:focus-within{
+ outline:3px solid #ffe08a!important;outline-offset:1px!important;
+}
+#menu #squad-roster .squad-roster-slot button{
+ touch-action:manipulation!important;
+}
+
+/* SELECT_GREEN_ONLY_20261105: restore deep green selection surfaces; remove only black.
+   Keep larger animal portraits, transparent WebGL/Canvas portrait backgrounds and 3-across layout. */
+#menu #squad-roster .squad-roster-slot,
+#menu #squad-roster .squad-roster-slot.is-leader,
+#menu #squad-roster .squad-roster-slot[aria-current="true"]{
+ background:#214b3b!important;background-image:none!important;
+}
+#menu #squad-roster .squad-roster-slot.is-leader{
+ background:#2a5945!important;border-color:#ffe08a!important;
+}
+#squad-gacha{
+ background:linear-gradient(155deg,#173b30,#24523e 55%,#173b30)!important;
+}
+#squad-gacha .squad-gacha-head{
+ background:#1c4435!important;
+}
+#squad-gacha .squad-featured,
+#squad-gacha .squad-candidate,
+#squad-gacha .squad-final-member{
+ background:#214b3b!important;background-image:none!important;
+}
+#squad-gacha .squad-featured-image canvas,
+#squad-gacha .squad-animal-preview,
+#menu #squad-roster .squad-roster-preview,
+#menu #squad-roster .squad-roster-preview canvas{
+ background:transparent!important;background-image:none!important;
+}
+
+/* SOLO3_TRANSPARENT_CARDS_20261105: three large portraits in one row on phones.
+   The title screen retains its deep-green base; animal cards have no black fill. */
+#menu #squad-roster .squad-roster-slot,
+#menu #squad-roster .squad-roster-slot.is-leader,
+#menu #squad-roster .squad-roster-slot[aria-current="true"]{
+ background:transparent!important;background-image:none!important;
+}
+#menu #squad-roster .squad-roster-preview,
+#menu #squad-roster .squad-roster-preview canvas{
+ background:transparent!important;background-image:none!important;
+}
+#menu #squad-roster .squad-roster-slot button.squad-resume-character{
+ display:block!important;min-height:44px!important;width:100%!important;
+ padding:7px 2px!important;margin:3px 0!important;
+ border:2px solid #e4c77e!important;border-radius:7px!important;
+ background:#e4c77e!important;color:#16362c!important;
+ font:900 clamp(10px,2.6vw,14px)/1.25 "Noto Sans JP",sans-serif!important;
+ white-space:normal!important;touch-action:manipulation!important;
+}
+@media (max-width:700px){
+ #menu #squad-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;}
+ #menu #squad-roster .squad-roster-slot{padding:5px 2px!important;min-height:330px!important;}
+ #menu #squad-roster .squad-roster-preview{height:142px!important;}
+ #menu #squad-roster .squad-roster-preview canvas{height:142px!important;}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #menu #squad-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+}
+
+/* SOLO3_LIVING_GRID_20261105: the modal roster matches the title's three-across layout. */
+#squad-gacha .squad-living-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(4px,1vw,12px)!important;align-items:stretch!important;}
+#squad-gacha .squad-living-grid>.squad-final-member{display:flex!important;flex-direction:column!important;min-width:0!important;margin:0!important;padding:6px 4px!important;gap:5px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;}
+#squad-gacha .squad-living-grid>.squad-final-member.selected{border-color:#ffe08a!important;}
+#squad-gacha .squad-living-grid .squad-final-image{width:100%!important;height:clamp(125px,20vw,210px)!important;background:transparent!important;overflow:hidden!important;}
+#squad-gacha .squad-living-grid .squad-final-image canvas{display:block!important;width:145%!important;max-width:none!important;height:100%!important;margin-left:-22.5%!important;background:transparent!important;}
+#squad-gacha .squad-living-grid .squad-final-field{min-width:0!important;overflow-wrap:anywhere!important;}
+#squad-gacha .squad-living-grid .squad-final-field strong{font-size:clamp(12px,2.6vw,18px)!important;line-height:1.3!important;}
+#squad-gacha .squad-living-grid .squad-final-member>button{display:block!important;width:100%!important;min-height:44px!important;margin-top:auto!important;white-space:normal!important;font-size:clamp(11px,2.3vw,14px)!important;touch-action:manipulation!important;}
+#squad-gacha .squad-living-grid .squad-final-member>button.squad-release-character{margin-top:4px!important;}
+#squad-gacha .squad-living-grid:has(>.squad-final-member:nth-child(4)){display:flex!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;scroll-snap-type:x proximity!important;padding-bottom:12px!important;}
+#squad-gacha .squad-living-grid:has(>.squad-final-member:nth-child(4))>.squad-final-member{flex:0 0 clamp(126px,31%,220px)!important;scroll-snap-align:start!important;}
+@media(max-width:700px){#squad-gacha .squad-living-grid{gap:4px!important;}#squad-gacha .squad-living-grid>.squad-final-member{padding:4px 2px!important;}#squad-gacha .squad-living-grid .squad-final-image{height:138px!important;}#squad-gacha .squad-living-grid .squad-final-field p{font-size:10px!important;}}
+
+
+/* SOLO3_COMPACT_GREEN_20261105: compact selectable roster; one primary resume. */
+#menu #squad-roster{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;align-items:stretch!important}
+#menu #squad-roster .squad-roster-slot,
+#menu #squad-roster .squad-roster-slot.is-leader,
+#menu #squad-roster .squad-roster-slot[aria-current="true"]{
+ background:#103d30!important;background-image:none!important;
+ min-height:0!important;height:auto!important;padding:6px 4px 8px!important;
+ gap:3px!important;justify-content:flex-start!important;
+ border-radius:11px!important;cursor:pointer!important;
+}
+#menu #squad-roster .squad-roster-slot.is-leader{border:3px solid #f4d778!important}
+#menu #squad-roster .squad-roster-preview{height:94px!important;max-height:94px!important;background:transparent!important}
+#menu #squad-roster .squad-roster-preview canvas{height:94px!important;background:transparent!important}
+#menu #squad-roster .squad-individual-growth,
+#menu #squad-roster .squad-individual-iv{display:none!important}
+#menu #squad-roster .squad-active-badge{font-size:clamp(10px,2.5vw,14px)!important;padding:3px 2px!important}
+#menu #squad-roster .squad-tap-hint{display:block;text-align:center;color:#f9df9c;font-size:clamp(9px,2.3vw,12px);font-weight:900}
+#menu #squad-roster .squad-roster-slot button.squad-release-character{min-height:38px!important;margin-top:auto!important;font-size:clamp(10px,2.5vw,13px)!important;padding:5px 2px!important}
+#menu #squad-roster .squad-roster-slot button.squad-resume-character,
+#menu #squad-roster .squad-roster-slot button.squad-roster-select{display:none!important}
+#menu #save-menu-actions #continue-btn{display:flex!important;width:100%!important;min-height:72px!important;font-size:clamp(20px,5vw,30px)!important}
+@media(max-width:700px){#menu #squad-roster .squad-roster-slot{min-height:0!important;padding:5px 3px!important}#menu #squad-roster .squad-roster-preview,#menu #squad-roster .squad-roster-preview canvas{height:83px!important}}
+@media(orientation:landscape) and (max-height:520px){#menu #squad-roster .squad-roster-preview,#menu #squad-roster .squad-roster-preview canvas{height:62px!important}}
+
+
+/* 2026-11-07 explicit title request: roster first, continue immediately below it.
+   Keep the established card geometry and collection grid unchanged. */
+#menu .squad-home-title,#menu .squad-home-hint{display:none!important}
+#menu #squad-home #save-menu-actions{order:20!important;width:100%!important;margin:7px 0 2px!important}
+#menu #squad-home #continue-btn{width:100%!important;min-height:70px!important;touch-action:manipulation}
+#menu .menu-shell>#save-backup-tools{
+ order:4!important;display:block!important;width:100%;padding:13px 12px 12px;
+ margin:14px 0 10px;border:1px solid rgba(154,192,173,.55);
+ border-radius:12px;background:rgba(9,24,23,.89);box-sizing:border-box;
+}
+#menu .save-backup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#menu .save-backup-actions button{
+ width:100%;min-height:50px;padding:9px 7px;white-space:normal;
+ font:800 clamp(11px,2.7vw,14px)/1.4 "Noto Sans JP",sans-serif;color:#f4f5e7;
+ border-radius:9px;border:1px solid #a0c5ae;background:#2d574e;
+ touch-action:manipulation;box-sizing:border-box;
+}
+#menu #save-backup-import{background:#3a463e;border-color:#c4b993}
+#menu #save-backup-warning{color:#dce6d8;font:500 clamp(10px,2.6vw,12px)/1.7 "Noto Sans JP",sans-serif;margin:10px 1px 0}
+#menu #save-backup-status{font:700 11px/1.6 "Noto Sans JP",sans-serif;color:#bbf4d6;margin:6px 1px 0}
+#menu #save-backup-status:empty{display:none}
+#menu #save-backup-status[data-error="true"]{color:#ffcfb8}
+@media(max-width:370px){#menu .save-backup-actions{grid-template-columns:1fr}#menu .save-backup-actions button{min-height:46px}}
+
+
+/* Mobile pantry modal containment: keep game UI behind the dialog and controls reachable. */
+#den-inventory.hidden{display:none!important}
+#den-inventory.survival-dialog:not(.hidden){
+  position:fixed!important;inset:0!important;z-index:22000!important;
+  display:flex!important;align-items:center;justify-content:center;
+  box-sizing:border-box;overflow:hidden;
+  padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+  background:rgba(3,12,16,.96);
+}
+#den-inventory .survival-card{
+  box-sizing:border-box;width:min(100%,560px);max-width:100%;min-width:0;
+  max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+}
+#den-inventory .survival-head{align-items:center}
+#den-inventory .survival-head button{white-space:nowrap;min-height:40px;padding:7px 10px}
+@media(max-width:520px){
+ #den-inventory .survival-card{padding:12px;max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #den-inventory .survival-head h2{font-size:20px}
+ #den-inventory #den-inventory-help{margin:6px 0;font-size:12px}
+ #den-inventory #den-inventory-total{margin:7px 0 9px;font-size:15px}
+ #den-inventory .den-food-row{padding:8px 0;gap:5px}
+ #den-inventory .den-food-row button{min-height:38px;padding:6px 9px}
+ #den-inventory .den-pantry-note{margin:8px 0;font-size:12px}
+ #den-inventory .strong-inheritance{margin-top:9px;padding-top:9px}
+}
+
+
+/* All-den weapon vault; contained INSIDE the existing scrollable pantry modal. */
+#weapon-equipped-hud{margin:3px 0 0;color:#f0dca9;font:700 10px/1.35 "Noto Sans JP",sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.weapon-vault{margin-top:17px;padding-top:14px;border-top:2px solid #6b857b;display:grid;gap:9px;min-width:0}
+.weapon-vault h3{margin:0;color:#f2dfa8;font:800 17px/1.4 "Noto Sans JP",sans-serif}
+.weapon-vault p{margin:0;color:#d2e0d2;font:500 12px/1.55 "Noto Sans JP",sans-serif}
+#weapon-vault-status{font-weight:700;color:#d7e8cb}
+.weapon-vault-list{display:grid;gap:7px;max-height:240px;min-height:46px;overflow:auto;overscroll-behavior:contain;padding:3px;touch-action:pan-y}
+.weapon-vault-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px;border:1px solid #52695f;border-radius:9px;background:#22382f}
+.weapon-vault-row span{font:600 11px/1.55 "Noto Sans JP",sans-serif;overflow-wrap:anywhere;color:#e4e9d4}
+.weapon-vault-row button,#weapon-unequip{min-height:40px;min-width:72px;padding:7px 10px;border:1px solid #9bb49f;border-radius:8px;background:#355d4f;color:#fff2d2;font:700 11px "Noto Sans JP",sans-serif;touch-action:manipulation}
+.weapon-vault-row button:disabled,#weapon-unequip:disabled{opacity:.46}
+@media(max-width:520px){.weapon-vault-list{max-height:200px}.weapon-vault-row{gap:6px;padding:7px}.weapon-vault-row span{font-size:10px}.weapon-vault-row button{min-width:69px;font-size:10px}}
+@media(max-height:520px) and (orientation:landscape){.weapon-vault-list{max-height:140px}}
+
+
+/* Optional live controls practice: does not consume touch joystick/attack areas.
+   One small anchored HUD; the button alone receives pointer events. */
+#first-steps{
+ position:absolute;left:50%;bottom:calc(174px + env(safe-area-inset-bottom));
+ transform:translateX(-50%);z-index:10;display:grid;gap:5px;
+ width:min(344px,76vw);max-height:30dvh;padding:10px 12px;
+ text-shadow:0 1px 2px #09180e,1px 0 2px #09180e,-1px 0 2px #09180e;color:#f4f4dd;
+ font-family:"Noto Sans JP",sans-serif;pointer-events:none;
+}
+#first-steps .first-steps-heading,#first-steps .first-steps-footer{
+ display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+#first-steps .first-steps-heading{
+ color:#c7e2ca;font-size:11px;font-weight:800;
+}
+#first-steps-title{font-size:13px;font-weight:900;line-height:1.35}
+#first-steps-detail{margin:0;font-size:11px;line-height:1.5;color:#e5ecd9}
+#first-steps-progress{flex:1;min-width:0;height:7px;accent-color:#9ecf9f}
+#first-steps-skip{
+ pointer-events:auto;touch-action:manipulation;
+ min-height:31px;border-radius:7px;border:1px solid #8cac9f;
+ background:#304e44;color:#eaf2e4;padding:4px 10px;
+ font:700 11px "Noto Sans JP",sans-serif;
+}
+@media(max-width:520px) and (orientation:portrait){
+ #first-steps{width:min(306px,74vw);bottom:calc(180px + env(safe-area-inset-bottom));padding:9px 11px}
+ #first-steps-title{font-size:13px}
+ #first-steps-detail{font-size:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #first-steps{top:calc(12px + env(safe-area-inset-top));bottom:auto;left:52%;width:min(320px,42vw);padding:7px 10px;gap:3px}
+ #first-steps-title{font-size:13px}
+ #first-steps-detail{font-size:10px}
+}
+
+#app .practice-control{outline:3px solid #ffdf80;outline-offset:2px}
+
+/* Routine field hints sit directly on the landscape. */
+#shelter-hint,#stockpile-guide,#survival-goal {
+ background:transparent;border:0;border-radius:0;box-shadow:none;padding:1px 4px;
+ color:#f3f6e9;font-size:clamp(11px,1.5vw,13px);line-height:1.4;
+ text-shadow:0 1px 2px #101911,1px 0 2px #101911,-1px 0 2px #101911;
+}
+
+#hud-details{display:none}
+@media (orientation:portrait) and (max-width:700px){
+ #hud{display:grid;grid-template-columns:minmax(0,1fr) 126px;grid-template-rows:auto auto;
+   align-items:start;align-content:start;gap:3px 9px}
+ #hud .hud-center{grid-area:1/1;position:static;transform:none;margin:0;text-align:left;min-width:0;max-width:100%;width:100%}
+ #hud .hud-right{grid-area:1/2/3/3;min-width:0;width:100%}
+ #hud .hud-left{grid-area:2/1;min-width:0;max-width:100%;width:100%;position:relative}
+ #hud #district{font-size:12px;letter-spacing:0}
+ #hud #day-label{display:inline;font-size:10px;letter-spacing:0;margin-left:4px}
+ #hud #survival-goal{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;font-size:10px}
+ #hud #survival-goal.hidden{display:none}
+ #hud .vital{margin-bottom:3px}
+ #hud .vital label{letter-spacing:0;font-size:10px}
+ #hud .vital b{font-size:11px;letter-spacing:0}
+ #hud #hud-details{display:inline-block;width:auto;height:28px;min-width:44px;float:right;
+   background:transparent;border:0;text-decoration:underline;backdrop-filter:none;font-size:11px}
+ #hud:not(.hud-expanded) :is(#hud-age,#den-status,#weapon-equipped-hud,#species-skill-status,#den-stash-panel,#den-inventory-btn,#objective-toggle,#moon-label,#district-tag){display:none!important}
+ #hud.hud-expanded #survival-goal{white-space:normal;overflow-wrap:anywhere}
+ #hud .hud-right button{backdrop-filter:none}
+}
+@media (orientation:portrait) and (max-width:700px){
+ #hud:not(.hud-expanded) #season-indicator{display:none!important}
+ #hud #district{display:inline}
+ #hud #district,#hud #day-label{overflow-wrap:anywhere}
+}
+
+#pause .modal{max-height:94dvh;overflow-y:auto;overscroll-behavior:contain}
+#pause .audio-mixer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px}
+#pause .audio-mixer label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 2px;letter-spacing:0;color:#e7eacf}
+#pause .audio-mixer label:first-child{grid-column:1/-1}
+#pause .audio-mixer output{font-variant-numeric:tabular-nums;color:#ffdf95}
+#pause .audio-mixer input{grid-column:1/-1;width:100%;margin:0;height:24px;accent-color:#e6c777}
+#pause .music-credit{font-size:11px;color:#c9dcca}
+#pause .music-credit a{color:#ffdf95}
+#menu #squad-menu-extras .squad-collection-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:calc(66.6667% - 2.6667px);}

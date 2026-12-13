@@ -1,0 +1,2701 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#101125" />
+<title>ASTRAL BREAK ∞ V6.84｜ルル靴底・上ルート視野・レリック報酬</title>
+<meta name="game-build" content="ASTRAL_BREAK_V686_BOOT_CORE_PATROL_SAFETY_CRYSTAL_FALLBACK_20261026" />
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#fff;background:#090c1b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;margin:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#11162d}
+#shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.25) 100%)}
+#hud{position:fixed;top:max(9px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:start;justify-content:space-between;gap:10px;pointer-events:none;text-shadow:0 2px 4px #000}
+#hudLeft{min-width:0}#stage{font-size:clamp(14px,2.4vw,22px);font-weight:1000;letter-spacing:.04em}#substats{font-size:11px;opacity:.83;margin-top:3px;line-height:1.4}#hudRight{text-align:right;font-size:11px;line-height:1.65}#progressTrack{height:5px;background:rgba(255,255,255,.18);border-radius:30px;margin-top:7px;overflow:hidden;width:min(42vw,250px)}#progressFill{height:100%;width:0;background:linear-gradient(90deg,#4efee6,#faff7b);box-shadow:0 0 9px #8cf7d9;transition:width .15s}
+#menuTiny{position:fixed;right:12px;top:76px;background:rgba(10,13,27,.68);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:12px;padding:6px 11px;border-radius:18px;z-index:3;cursor:pointer;touch-action:manipulation}
+#controls{position:fixed;inset:0;pointer-events:none;z-index:2}
+#joystick{position:absolute;left:max(0px,calc(env(safe-area-inset-left) - 4px));bottom:max(11px,env(safe-area-inset-bottom));width:143px;height:143px;pointer-events:auto;touch-action:none;display:grid;place-items:center}
+#joyBase{width:112px;height:112px;position:relative;border-radius:50%;border:2px solid rgba(201,237,255,.4);background:radial-gradient(circle,rgba(104,174,219,.21),rgba(20,35,67,.18));box-shadow:inset 0 0 18px #0004,0 0 25px #080d1b3d}
+#joyBase:before,#joyBase:after{content:"";position:absolute;top:50%;left:50%;background:#ffffff20;transform:translate(-50%,-50%)}#joyBase:before{width:72%;height:1px}#joyBase:after{width:1px;height:72%}
+#joyKnob{width:54px;height:54px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #ffffffa0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a9ecffdb,#467cb4c9 70%);box-shadow:0 5px 18px #0007;will-change:transform}
+#actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(19px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:8px;pointer-events:auto}
+.action{color:#fff;border:2px solid #ffffff78;border-radius:50%;font-size:12px;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 5px #0009;box-shadow:inset 0 -6px 0 #0003,0 4px 18px #0007;touch-action:none;cursor:pointer;display:grid;place-items:center;transition:transform .07s,filter .07s}.action.pressed{transform:scale(.92);filter:brightness(1.3)}
+#punch{width:83px;height:83px;background:linear-gradient(145deg,#ff787a,#b62961);margin-bottom:4px}#jump{width:92px;height:92px;background:linear-gradient(145deg,#52eec3,#128b9d);margin-bottom:34px}
+#overlay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:rgba(5,8,21,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#overlay.hidden{display:none}
+.panel{width:min(530px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(18px,4vw,32px);background:linear-gradient(150deg,#222947f2,#101426f7);border:1px solid #a0d6ff50;border-radius:22px;box-shadow:0 20px 90px #000b;text-align:center}
+.eyebrow{font-size:11px;letter-spacing:.25em;color:#8aeaff;font-weight:800}.panel h1{font-size:clamp(31px,7.5vw,53px);line-height:1.03;letter-spacing:-.06em;margin:8px 0 2px;font-weight:1000;text-shadow:0 3px 0 #101c42,0 0 38px #4dfaff42}.panel h1 span{color:#8dfce7}.panel p{color:#cfdae9;font-size:13px;line-height:1.7;margin:12px 0}.pillRow{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:13px 0}.pill{font-size:11px;padding:5px 9px;color:#daf5ff;border:1px solid #8bd3ff55;background:#81cfff15;border-radius:50px}.seedrow{display:flex;align-items:center;gap:9px;margin:16px 0}.seedrow label{white-space:nowrap;font-size:12px;color:#accadd}.seedrow input{flex:1;min-width:0;padding:13px;background:#060c20;color:white;border:1px solid #86a5d55e;border-radius:10px;outline:none;font-size:16px;font-variant-numeric:tabular-nums}.primary,.secondary{border:0;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;padding:14px 18px;touch-action:manipulation}.primary{background:linear-gradient(110deg,#a0ffab,#41e6ed);color:#072435;box-shadow:0 6px 0 #1c7179}.secondary{background:#354260;color:white;border:1px solid #7490b36b}.panelBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.panelBtns button{flex:1;min-width:120px}.help{font-size:12px;color:#b5c4da;margin-top:18px;line-height:1.8}.help strong{color:#fff}.messageTitle{font-size:clamp(27px,7vw,43px);font-weight:1000}.blue{color:#8bffe5}.red{color:#ff728c}
+#toast{position:fixed;left:50%;top:25%;transform:translateX(-50%);font-weight:900;font-size:clamp(16px,4vw,28px);pointer-events:none;text-shadow:0 3px 0 #000,0 0 20px #000;white-space:nowrap;opacity:0;transition:opacity .14s;z-index:2}
+#portraitTip{position:fixed;top:104px;left:50%;transform:translateX(-50%);font-size:11px;color:#e3e9f2ad;white-space:nowrap;pointer-events:none;display:none}
+@media(orientation:portrait){#portraitTip{display:block}#joystick{width:132px;height:132px;left:max(0px,calc(env(safe-area-inset-left) - 4px));bottom:9px}#joyBase{width:105px;height:105px}#actions{right:8px;bottom:15px;gap:7px}#punch{width:73px;height:73px;margin-bottom:3px}#jump{width:74px;height:74px;margin-bottom:33px}.action{font-size:11px}#menuTiny{top:70px}}
+@media(max-height:420px){#joystick{bottom:4px}#actions{bottom:5px}#menuTiny{top:48px}.panel{padding:14px}.panel h1{font-size:32px}.panel p{margin:5px}.pillRow{margin:7px}.help{margin-top:8px}.action{font-size:10px}#punch{width:69px;height:69px}#jump{width:70px;height:70px;margin-bottom:15px}}
+
+/* V2: weapon UI / accessibility / mobile feedback */
+#weaponStrip{font-weight:850;color:#ffe8a3;margin-top:3px;pointer-events:none}
+#weaponStrip small{color:#b4defc;font-size:10px}
+#comboState{font-weight:800;color:#ffd36c;min-height:13px}
+#menuTiny{top:102px}
+#swapTiny,#soundTiny{position:fixed;top:73px;background:#111c34dd;color:#eef9ff;border:1px solid #7aa9e177;border-radius:16px;padding:7px 11px;font-weight:800;font-size:11px;z-index:3;cursor:pointer;touch-action:manipulation}
+#swapTiny{right:112px}#soundTiny{right:13px}
+#moveZone{position:absolute;left:0;top:35%;bottom:0;width:42%;pointer-events:auto;touch-action:none}
+#joystick{pointer-events:none;transition:opacity .13s;opacity:.82}
+#joyBase{width:122px;height:122px;background:radial-gradient(circle,#81e8ff27,#1c2f5750)}
+#joyKnob{transition:transform .045s linear;will-change:transform}
+#joyBase:before{height:2px}
+#joyBase:after{width:2px}
+#joyLabel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:10px;letter-spacing:.13em;color:#ffffff71;pointer-events:none}
+#damageFlash{position:fixed;inset:0;background:#ff2b61;opacity:0;pointer-events:none;z-index:1}
+#bossBar{position:fixed;top:max(105px,calc(env(safe-area-inset-top) + 94px));left:50%;transform:translateX(-50%);width:min(46vw,450px);height:11px;border:1px solid #fff5;border-radius:20px;background:#240e26b0;overflow:hidden;pointer-events:none;z-index:1;display:none}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff5d9e,#ffa158);transition:width .1s}
+#relicState{font-size:10px;color:#c5b9ff}
+@media(orientation:portrait){#menuTiny{top:118px}#swapTiny,#soundTiny{top:88px}#swapTiny{right:102px}#soundTiny{right:9px}#joystick{left:max(0px,calc(env(safe-area-inset-left) - 4px));bottom:8px}#bossBar{top:154px;width:54vw}#substats,#hudRight{font-size:10px}#stage{font-size:14px}}
+@media(max-height:430px){#menuTiny{top:56px;right:10px}#swapTiny,#soundTiny{top:53px}#swapTiny{right:100px}#soundTiny{right:10px}#bossBar{top:85px}#weaponStrip{font-size:10px}}
+
+
+#fullscreenTiny{position:fixed;top:102px;right:12px;z-index:4;background:#173456e8;color:white;border:1px solid #b8edff8a;border-radius:16px;padding:9px 12px;font-size:13px;font-weight:850;touch-action:manipulation;cursor:pointer}
+@media(orientation:portrait){#fullscreenTiny{top:148px;right:130px}}
+
+
+/* RHINF MOBILE HUD V4 - canonical compact smartphone layout */
+#playerHealth{width:min(250px,70vw);margin:4px 0 2px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000}
+#playerHealthTrack{height:11px;background:#391b2c;border:1px solid #ffe2e2a8;border-radius:10px;overflow:hidden}
+#playerHealthFill{height:100%;width:100%;background:linear-gradient(90deg,#f33d60,#ff91a5);transition:width .15s}
+#playerXp{width:min(250px,70vw);color:#e7f3ff;font-size:12px;font-weight:800;margin:3px 0}
+#xpTrack{height:7px;background:#1a254a;border:1px solid #9ed5ff88;border-radius:8px;overflow:hidden}
+#xpFill{height:100%;width:0;background:linear-gradient(90deg,#62d5ff,#bcb0ff);transition:width .15s}
+#levelNotice{position:fixed;z-index:30;top:36%;left:50%;transform:translate(-50%,-50%) scale(.75);width:min(92vw,520px);text-align:center;padding:18px 12px;border:2px solid #ffe889;border-radius:18px;background:#111a39ee;color:#fff3a8;font-weight:1000;font-size:clamp(19px,5vw,30px);text-shadow:0 2px 7px #000;box-shadow:0 0 35px #ffdc6b88;pointer-events:none;opacity:0;transition:opacity .18s,transform .18s}
+#levelNotice.visible{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media(orientation:portrait) and (max-width:600px){
+ #hud{display:block;top:max(6px,env(safe-area-inset-top));left:9px;right:9px;max-height:125px;overflow:hidden;z-index:3;gap:0}
+ #hudLeft{width:100%;min-width:0}
+ #stage{font-size:clamp(14px,4vw,18px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #substats{font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:15px;margin-top:2px}
+ #playerHealth{width:min(240px,69vw);font-size:12px;margin:3px 0 2px}
+ #playerHealthTrack{height:10px}
+ #playerXp{width:min(240px,69vw);font-size:11px;margin:2px 0}
+ #xpTrack{height:6px}
+ #weaponStrip{font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 18px)}
+ #weaponStrip small{font-size:10px}
+ #hudRight,#relicState,#comboState{display:none}
+ #progressTrack{height:4px;width:min(240px,69vw);margin-top:4px}
+ #portraitTip{display:none}
+ #menuTiny,#soundTiny,#fullscreenTiny{position:fixed;top:126px!important;left:auto!important;display:grid!important;place-items:center!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;margin:0!important;border-radius:10px!important;font-size:17px!important;line-height:1!important;z-index:4!important}
+ #menuTiny{right:84px!important}
+ #soundTiny{right:47px!important}
+ #fullscreenTiny{right:10px!important}
+ #bossBar{top:166px;width:70vw;height:10px}
+ #joystick{width:116px;height:116px;bottom:max(10px,env(safe-area-inset-bottom));left:max(4px,env(safe-area-inset-left))}
+ #joyBase{width:94px;height:94px}
+ #joyKnob{width:44px;height:44px}
+ #actions{position:absolute;display:flex;flex-direction:row;align-items:center;gap:9px;right:max(10px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+ #punch,#jump{position:relative;display:grid;place-items:center;width:62px;height:62px;margin:0;padding:0 2px;border-radius:50%;font-size:12px;line-height:1.1;white-space:nowrap;word-break:keep-all;overflow:hidden;text-align:center}
+}
+@media(orientation:portrait) and (max-width:360px){
+ #joystick{width:104px;height:104px}
+ #joyBase{width:86px;height:86px}
+ #actions{gap:6px;right:7px}
+ #punch,#jump{width:57px;height:57px;font-size:11px}
+ #menuTiny,#soundTiny,#fullscreenTiny{top:120px!important}
+}
+
+
+/* RHINF V4.1 - prominent health and level panel, independent of sprite scaling */
+#playerHealth{background:rgba(12,16,38,.89);border:1px solid #ffaab9b0;border-radius:11px;padding:5px 8px 7px;box-shadow:0 2px 14px #0009;width:min(278px,72vw);font-size:15px;letter-spacing:.025em}
+#playerHealthTrack{height:13px;margin-top:3px}
+#playerHealth.danger{border-color:#ff4c67;box-shadow:0 0 15px #ff416c99}
+#playerHealth.danger #playerHealthFill{background:linear-gradient(90deg,#bd173c,#ff5656)}
+#playerXp{width:min(278px,72vw);font-size:12px;margin-top:4px}
+#xpTrack{height:8px}
+@media(orientation:portrait) and (max-width:600px){
+ #hud{max-height:160px}
+ #playerHealth{font-size:14px;width:min(245px,70vw);padding:4px 7px 6px;margin:4px 0 2px}
+ #playerHealthTrack{height:12px}
+ #playerXp{width:min(245px,70vw);font-size:11px}
+ #xpText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #weaponStrip{margin-top:3px}
+ #menuTiny,#soundTiny,#fullscreenTiny{top:151px!important}
+ #bossBar{top:190px}
+}
+@media(orientation:portrait) and (max-width:360px){
+ #menuTiny,#soundTiny,#fullscreenTiny{top:146px!important}
+}
+
+/* AST V655: upper-right sector scanner with real progress and independent BGM level */
+#astralStatus{position:fixed;right:8px;top:34px;width:min(33vw,154px);z-index:4;
+background:linear-gradient(135deg,#102945ed,#261a42ec);color:#daefff;
+border:1px solid #92dbff99;border-radius:12px;padding:7px 8px 8px;
+box-shadow:0 3px 18px #0009,inset 0 0 14px #8ccaff22;text-shadow:0 1px 3px #000}
+#astralStatus strong{display:block;font-size:clamp(10px,2.5vw,13px);line-height:1.2;color:white}
+.astralMeta{font-size:10px;margin-top:4px;color:#c9ecff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#astralTrack{height:5px;margin-top:5px;background:#142038;border-radius:9px;overflow:hidden}
+#astralMeter{height:100%;width:0;background:linear-gradient(90deg,#5beaff,#fff2a3)}
+#astralVolume{display:flex;align-items:center;gap:4px;font-size:10px;margin-top:6px}
+#bgmRange{width:100%;min-width:0;accent-color:#79d7f9;touch-action:manipulation}
+@media(orientation:portrait) and (max-width:600px){#astralStatus{top:40px;right:8px;width:31vw;min-width:105px;padding:6px}.astralMeta{font-size:9px}#astralStatus strong{font-size:10px}}
+
+/* V6.57: HUD owns upper-right on desktop; no overlapping duplicate old status.
+   On narrow 320px screens the health panel and radar must not overlap. */
+#hudRight{display:none}
+#astralStatus.threat{border-color:#ffad75;box-shadow:0 0 14px #ff965855,inset 0 0 13px #ffb16b22}
+#astralStatus.threat #astralThreat{color:#ffe0a6;font-weight:800}
+@media(orientation:portrait) and (max-width:360px){
+ #hudLeft{max-width:59vw}
+ #stage{max-width:57vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #playerHealth,#playerXp{width:min(178px,56vw)}
+ #weaponStrip{max-width:57vw;overflow:hidden;text-overflow:ellipsis}
+ #astralStatus{width:106px;min-width:0;top:36px;right:7px;padding:5px}
+ #astralStatus strong{font-size:9px}
+ .astralMeta{font-size:9px;margin-top:3px}
+ #astralVolume{margin-top:4px}
+}
+
+
+/* V6.68 portrait HUD avoids covering the player health with the radar. */
+@media (orientation:portrait) and (max-width:600px){
+ #hud{top:max(6px,env(safe-area-inset-top));max-height:139px;overflow:hidden}
+ #hudLeft{width:100%;max-width:calc(100vw - 18px)}
+ #stage{max-width:calc(100vw - 18px);font-size:clamp(13px,3.9vw,17px)}
+ #playerHealth,#playerXp{width:min(252px,72vw)}
+ #astralStatus{top:180px;right:7px;width:min(35vw,140px);min-width:105px;padding:6px}
+ #menuTiny,#soundTiny,#fullscreenTiny{top:140px!important}
+ #bossBar{top:153px;left:28%;width:42vw}
+}
+@media (orientation:portrait) and (max-width:360px){
+ #playerHealth,#playerXp{width:min(190px,58vw)}
+ #weaponStrip{max-width:calc(100vw - 18px)}
+ #astralStatus{width:105px}
+}
+/* V6.69: unified centered portrait game shell, including all fixed-position UI. */
+#portraitViewport{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,440px);height:100dvh;overflow:hidden;isolation:isolate;background:#10172b;box-shadow:0 0 0 1px #a7e9ff38,0 0 75px #000b}
+@media(max-width:600px){#portraitViewport{width:100vw;box-shadow:none}}
+@media(min-width:601px){
+ #hud{left:9px;right:9px;top:10px;max-height:145px;overflow:hidden}
+ #hudLeft{width:100%;min-width:0}
+ #stage{font-size:16px;max-width:400px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #playerHealth,#playerXp{width:235px}
+ #astralStatus{top:177px;right:8px;width:137px}
+ #menuTiny,#soundTiny,#fullscreenTiny{top:139px!important}
+ #menuTiny{right:84px!important}
+ #soundTiny{right:47px!important}
+ #fullscreenTiny{right:10px!important}
+ #bossBar{top:165px;left:44%;width:180px}
+ #joystick{bottom:max(12px,env(safe-area-inset-bottom));left:7px}
+ #actions{bottom:max(16px,env(safe-area-inset-bottom));right:11px}
+ #punch,#jump{width:72px;height:72px;margin:0}
+}
+
+/* V6.71: compact landscape controls without covering the radar or HP. */
+
+
+/* V6.73: portrait-only game frame, mobile landscape prompt. */
+#portraitViewport{left:50%;transform:translateX(-50%);width:min(100vw,440px);max-width:440px}
+#turnDevice{display:none;position:absolute;inset:0;z-index:60;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:24px;background:#0b1330f5;color:#f4f9ff;font-size:clamp(16px,4vw,23px);font-weight:900;line-height:1.6}
+#turnDevice .rotateIcon{font-size:42px;line-height:1}
+@media(orientation:landscape) and (pointer:coarse){#turnDevice{display:flex}}
+@media(min-width:601px){
+ #portraitViewport{width:min(100vw,440px)}
+ #hud{top:10px;left:9px;right:9px;max-height:145px}
+ #hudLeft{width:100%}#stage{font-size:16px;max-width:400px}
+ #playerHealth,#playerXp{width:235px}
+ #astralStatus{top:177px;right:8px;width:137px}
+ #menuTiny,#soundTiny,#fullscreenTiny{top:139px!important}
+ #menuTiny{right:84px!important}#soundTiny{right:47px!important}#fullscreenTiny{right:10px!important}
+ #bossBar{top:165px;left:44%;width:180px}
+ #joystick{left:7px;bottom:max(12px,env(safe-area-inset-bottom))}
+ #actions{right:11px;bottom:max(16px,env(safe-area-inset-bottom))}
+ #punch,#jump{width:72px;height:72px;margin:0}
+}
+
+/* V6.75: The sector scanner and its menu controls share a top-right dock.
+   Reserve a left HUD column so the radar cannot cover HP, XP, or weapon info. */
+#portraitViewport{--astral-dock-w:clamp(105px,33vw,146px)}
+#astralDock{position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;width:var(--astral-dock-w);z-index:4;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+#astralDock #astralStatus{position:relative;inset:auto;top:auto;right:auto;width:100%;min-width:0;padding:6px;margin:0;pointer-events:auto}
+#astralDockButtons{display:flex;justify-content:flex-end;gap:4px;align-items:center;pointer-events:auto}
+#astralDockButtons #menuTiny,#astralDockButtons #soundTiny,#astralDockButtons #fullscreenTiny{position:static!important;top:auto!important;right:auto!important;left:auto!important;display:grid!important;place-items:center!important;flex:0 0 32px;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;margin:0!important;border-radius:10px!important;font-size:17px!important;line-height:1!important;z-index:4!important;touch-action:manipulation}
+#hud{right:auto;width:calc(100% - var(--astral-dock-w) - 25px);min-width:0;max-height:185px;overflow:visible}
+#hudLeft{width:100%;max-width:100%;min-width:0}
+#hud #stage{max-width:100%;font-size:clamp(12px,3.5vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud #substats{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud #playerHealth,#hud #playerXp{width:100%;max-width:100%;min-width:0}
+#hud #weaponStrip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#hud #progressTrack{width:100%;max-width:100%}
+@media(orientation:portrait) and (max-width:600px){#hud{max-height:185px;overflow:visible}}
+/* V6.76: Keep boss HP clear of the top-right scanner and its three controls. */
+#portraitViewport #bossBar{top:max(198px,calc(env(safe-area-inset-top) + 190px));left:9px;right:9px;width:calc(100% - 18px);transform:none;z-index:3}
+</style>
+</head>
+<body>
+<main id="portraitViewport">
+<canvas id="game" aria-label="ランダム生成アクションゲーム"></canvas><div id="shade"></div>
+<div id="hud"><div id="hudLeft"><div id="stage">WORLD 1-1</div><div id="substats">死亡 0｜SEED 000000000</div><div id="playerHealth" role="progressbar" aria-label="主人公HP"><div id="playerHealthText">❤ HP 5 / 5</div><div id="playerHealthTrack"><div id="playerHealthFill"></div></div></div><div id="playerXp"><div id="xpText">LV 1 · XP 0/10</div><div id="xpTrack"><div id="xpFill"></div></div></div><div id="weaponStrip">👊 はだかの拳 <small>装備1</small></div><div id="relicState"></div><div id="comboState"></div><div id="progressTrack"><div id="progressFill"></div></div></div><div id="hudRight"><div id="env">横風：なし</div><div id="skills">移動：倒すほど速い ｜ 攻撃 ◉</div><div id="bossState"></div></div></div>
+<div id="bossBar"><div id="bossFill"></div></div><div id="damageFlash"></div>
+<div id="astralDock"><div id="astralStatus" aria-label="星界レーダー"><strong>✦ ASTRAL BREAK ∞</strong><div class="astralMeta" id="astralSector">星雨の序章</div><div class="astralMeta" id="astralEnemies">裂け目探索</div><div class="astralMeta" id="astralWeather">微風 · 通常</div><div class="astralMeta" id="astralThreat">✧ 周辺弾幕：安全</div><div id="astralTrack"><div id="astralMeter"></div></div><label id="astralVolume">BGM <input type="range" id="bgmRange" min="0" max="100" value="30" aria-label="BGM音量"></label></div><div id="astralDockButtons"><button id="menuTiny" type="button" aria-label="メニュー" title="メニュー">☰</button><button id="soundTiny" type="button" aria-label="BGMと効果音のオンオフ" title="BGM・効果音切替">🔊</button><button id="fullscreenTiny" type="button" aria-label="全画面表示" title="全画面">⛶</button></div></div><div id="controls"><div id="moveZone"></div><div id="joystick"><div id="joyBase"><div id="joyLabel">◀　▶</div><div id="joyKnob"></div></div></div><div id="actions"><button class="action" id="punch" type="button">攻撃</button><button class="action" id="jump" type="button">ジャンプ</button></div></div>
+<div id="portraitTip" aria-hidden="true"></div><div id="turnDevice" role="status" aria-live="polite"><span class="rotateIcon" aria-hidden="true">↻</span>スマホを縦向きにしてください</div><div id="toast"></div>
+<div id="overlay"><div class="panel" id="panelBody"></div></div>
+</main>
+<script src="/assets/indie-game-metrics.js?v=1" data-game="astral"></script>
+<script src="./sprites-v35.js"></script>
+<!-- Legacy hero rendering disabled. -->
+<script src="./sprites-v35-slime.js"></script>
+<script src="./sprites-v35-rabbit.js"></script>
+<script src="./sprites-v35-beetle.js"></script>
+<script src="./sprites-v35-turret.js"></script>
+<script src="./sprites-v35-sniper.js"></script>
+<script src="./sprites-v35-boss.js"></script>
+<script src="./concept-mini-v634.js"></script>
+<script src="./rhinf-user-art-v644.js"></script>
+<script src="./audio-v647.js?v=655"></script>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+const $=id=>document.getElementById(id),overlay=$('overlay'),panel=$('panelBody');
+const themes=[
+ {sky:['#151b44','#244d86'],far:'#35588a',near:'#273b67',floor:'#4f9cc5',edge:'#92eaff',accent:'#7bfff0'},
+ {sky:['#191d45','#55538c'],far:'#4e6a9f',near:'#333d78',floor:'#6178b5',edge:'#c2e6ff',accent:'#f9db8d'},
+ {sky:['#142f31','#38745c'],far:'#448d80',near:'#236658',floor:'#78b76d',edge:'#c7ff8b',accent:'#e6ff92'},
+ {sky:['#190f32','#373071'],far:'#5a449f',near:'#322468',floor:'#8b69d2',edge:'#d3b5ff',accent:'#f8baff'},
+ {sky:['#132d4c','#3f94a4'],far:'#4ab0ba',near:'#227b96',floor:'#6ab8c3',edge:'#b2ffff',accent:'#f9ffa0'},
+ {sky:['#3a2319','#a55b32'],far:'#b16e4c',near:'#6f382b',floor:'#bd6550',edge:'#ffae6c',accent:'#fff17c'},
+ {sky:['#171e31','#404b67'],far:'#586883',near:'#293f56',floor:'#8396a6',edge:'#e8fdff',accent:'#fef4b5'},
+ {sky:['#4b284b','#e58c9a'],far:'#b66b91',near:'#7b4c83',floor:'#d18aa0',edge:'#ffe5bb',accent:'#fff1a1'}
+];
+const STORY=[
+ {name:'星雨の序章',start:'空から「昨日」が降ってきた。町の人は、昨日のことを少しずつ忘れている。小さな旅人ルルは、失われた日々を取り戻すため、8つの星界の門を探す。',end:'消えた一日を拾った。「大丈夫」と書かれた、だれかの手紙だった。'},
+ {name:'鏡面星域',start:'鏡の中には、ルルより先に旅をした誰かがいた。その子も、同じ手紙を持っていた。',end:'鏡の向こうの子は言った。「先に行って。私はここで道を照らす」'},
+ {name:'翠星の森',start:'森の動物たちは、誰かを待っていた。毎朝、空席のままの食卓に花を飾っていた。',end:'花を置いたのは、かつてルルが助けた子だった。記憶は消えても、優しさは残る。'},
+ {name:'時の静止星',start:'時計は止まっていた。止まった時計の下で、人々は同じ一日を何度も過ごしている。',end:'時計が動きだす。「今日は、昨日の続きなんだね」と誰かが笑った。'},
+ {name:'蒼海天球',start:'空に海が浮かんでいた。波間から、何年も前に消えた「ありがとう」が聞こえた。',end:'青い水の中に、懐かしい声が残っていた。その声は、ルルの名前を呼んでいた。'},
+ {name:'灰銀星宮',start:'王国では、泣くことも笑うことも禁じられていた。王は、悲しみを消せば皆を守れると思っていた。',end:'人々は久しぶりに泣いた。悲しみを知ることは、誰かを大切に思うことだった。'},
+ {name:'記憶の星図',start:'手紙の送り主が分かった。世界を救うため、ルルの記憶から消えた小さな友達だった。',end:'「思い出してくれなくてもいい。元気でいてくれたら」——手紙の最後には、そう書いてあった。'},
+ {name:'暁の星界',start:'最後の星喰いは、忘れられるのが怖くて時間を閉じ込めた。ルルは、倒すだけでは終わらないと気づく。',end:'夜明けが来た。星喰いは名前を取り戻し、閉じ込めた日々を解き放った。'}
+];
+const namesA=['流星の','欠けた','星喰いの','薄明の','忘却の','蒼い','光を失った','反転した','暁の','境界の','崩壊する','最後の'];
+const namesB=['浮遊回廊','星屑迷宮','天球断崖','観測塔','崩れる星道','虚空の谷','流星軌道','沈黙の星都','月影都市','星界の門','記憶の惑星','終焉軌道'];
+const WORLD_COUNT=8,STAGES=3,PW=26,PH=35,TAU=Math.PI*2;
+// V6.59: Stable, distinct story-world palettes; retain one legacy RNG draw
+// so existing seed-based terrain, enemy, trap and item generation never shifts.
+const RH_WORLD_PALETTES=Object.freeze([0,3,2,5,4,6,1,7]);
+function rhWorldPaletteIndex(world,rng){
+ rng(); // preserve the old palette random draw for seed compatibility
+ return RH_WORLD_PALETTES[clamp(Math.floor(world),0,WORLD_COUNT-1)];
+}
+let W=960,H=540,dpr=1,baseY=370;
+// Zoom gameplay objects only, not touch buttons / HUD. On phones, use 70% of the old 1.3x world zoom.
+function isPhoneGameplayViewport(){
+ return Math.min(W,H)<=600 && Math.max(W,H)<=1000 &&
+   (window.matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0);
+}
+function gameZoom(){return isPhoneGameplayViewport()?.94:1.3}
+function visibleWorldWidth(){return W/gameZoom()}
+
+ // V6.52: Keep 24 stages and all projectiles intact; only improve camera framing and render budget.
+ function rhCameraTarget(p,worldWidth,totalX){
+   const speed=Number.isFinite(p?.vx)?p.vx:0;
+   const lead=clamp(speed*.14,-Math.min(88,worldWidth*.12),Math.min(88,worldWidth*.12));
+   return clamp(p.x-worldWidth*.32+lead,0,Math.max(0,totalX-worldWidth));
+ }
+ // Camera Y targets a readable portrait-screen feet position.
+ function rhCameraYTarget(p){
+ const zoom=gameZoom(),feet=(p?.y??baseY-PH)+(p?.h??PH),focusY=H*(H<=500?.67:.60);
+ const vy=Number.isFinite(p?.vy)?p.vy:0,verticalLead=clamp(vy*.115,-85,25);
+ // V6.84: keep high ledges visible during takeoff and while airborne.
+ const entry=(level?.upperRoutes||[]).find(r=>p&&p.x>=r.fromX-210&&p.x<=r.fromX+185&&feet>=r.fromY-140);
+ const skyPeek=entry?Math.max(0,1-Math.abs(p.x-(entry.fromX+5))/230)*Math.min(92,H*.15):0;
+ const boss=level?.boss,bossNear=boss?.alive&&boss.active&&p&&Math.abs(p.x+p.w*.5-boss.x-boss.w*.5)<visibleWorldWidth()*.76;
+ const bossPeek=bossNear?Math.min(42,H*.065):0;
+ return clamp(feet-(focusY-baseY*(1-zoom))/zoom+verticalLead-skyPeek-bossPeek,-Math.max(520,baseY+480),Math.max(210,H*.30));
+}
+ // Pick nearby visible projectiles rather than blindly drawing the newest 40.
+ // Physical projectiles remain unchanged, including hits, homing and lifetime.
+ function rhPriorityFriendlyShots(shots,left,right,p,maxCount=40){
+   const selected=[];
+   const px=p?.x??(left+right)*.5,py=p?.y??0;
+   for(const q of shots){
+     const r=Math.min(5.3,q.r||4);
+     if(q.x+r<left-20||q.x-r>right+20)continue;
+     const dx=q.x-px,dy=q.y-py;
+     const score=dx*dx+dy*dy;
+     if(selected.length<maxCount){selected.push({q,score});continue}
+     let worst=0;
+     for(let i=1;i<selected.length;i++)if(selected[i].score>selected[worst].score)worst=i;
+     if(score<selected[worst].score)selected[worst]={q,score};
+   }
+   return selected.map(entry=>entry.q);
+ }
+
+let seed=0,levelIndex=0,deaths=0,mode='menu',level=null,player=null,camera=0,cameraY=0,clock=0,score=0;
+let particles=[],projectiles=[],shake=0,deathTimer=0,toastTimer=0,toastText='',winDelay=0;
+let combatFX=[],xpFloats=[],damageFlashTimer=0;
+let rhGuardActive=0,rhGuardPerfect=0,rhGuardCooldown=0,rhGuardFlash=0,rhGuardInputPrev=false,joyGuardHeld=false;
+let keys=new Set(),joyX=0,jumpHeld=false,jumpBuffer=0,dashQueue=false,punchQueue=false,dashCooldown=0,punchCooldown=0,punchTime=0,dashTime=0,dashDir=1,attackId=0;
+// Independent, non-persistent attack pose clock. Unlike punchTime it survives the multi-weapon
+// auto-fire cooldown restoration, so every actual shot visibly animates Lulu.
+let rhPoseRemaining=0,rhPoseLength=.25,rhPoseFacing=1,rhPoseRanged=false,rhPoseSerial=0;
+function rhTriggerPose(type,face,slot){
+ if(slot!==0&&rhPoseRemaining>.075)return;
+ rhPoseRanged=!rhMeleeKinds.has(type);
+ rhPoseLength=rhPoseRanged?.24:.29;
+ rhPoseRemaining=rhPoseLength;
+ rhPoseFacing=face===-1?-1:1;
+ rhPoseSerial=(rhPoseSerial+1)%1000000;
+}
+let best=0,save=null;
+let muted=false,activeSlot=0,loadout=[],relics=[],kills=0,combo=0,comboTimer=0,maxCombo=0,stageTime=0,runScore=0,stamina=1,airDash=1,bulletsFriendly=[],slashes=[],hazardTelegraphs=[],pendingDamage=0,hudTick=0,slowMotion=0;
+let runStats={kills:0,shots:0,attacks:0,airJumps:0,bosses:0};
+let checkpointIndex=0,checkpointX=0,checkpointStage=-1,springCooldown=0,vampCharge=0,rhCheckpointFlash=0,rhCheckpointResumeGlow=0;
+// V6.26: timed stomp chain is transient gameplay state; save format is unchanged.
+let stompChain=0,stompChainTimer=0;
+const LORE=[
+ 'ルルは壊れた時計を拾った。針は、友達が消えた日のまま止まっている。',
+ '道ばたの小さな手紙には「怖くなったら、空を見て」と書かれていた。',
+ '門の向こうから声がした。「迎えに来てくれたんだね」。でも、姿は見えない。',
+ '二つ目の世界では、昨日の思い出が雪のように降っていた。',
+ 'ルルは手紙の続きに気づく。「わたしのことを、忘れないで」。',
+ '星喰いは言った。「思い出を抱えたままでは、前に進めないぞ」。',
+ '三つ目の世界には、友達が好きだった花が咲いていた。',
+ '花の根元に、小さな靴跡が残っている。ルルはその先を追った。',
+ '遠くで笑い声がした。思い出ではなく、確かに今の声だった。',
+ '四つ目の世界は、道が何度も同じ場所へ戻る迷路だった。',
+ '「何度失敗しても、あなたなら来ると思った」。声は少し近づいた。',
+ 'ルルは迷路の壁に、友達と描いた落書きを見つけた。出口はその裏だった。',
+ '五つ目の世界では、風が言葉を運んでくる。「もう帰ってもいいよ」。',
+ 'ルルは首を振った。「帰るなら、一緒がいい」。',
+ '風はやみ、暗い空に一つだけ星が戻った。',
+ '六つ目の世界の時計は、すべて逆向きに動いていた。',
+ 'ルルは失敗した日々を思い出した。でも、後悔だけではなかった。',
+ '「失敗しても、楽しかったね」。返事は、すぐそばから聞こえた。',
+ '七つ目の世界で、友達の影が初めて見えた。',
+ '「もう少し。最後の門だけは、わたしには開けられない」。',
+ 'ルルは鍵を握り直した。怖さは消えない。それでも足は前へ進んだ。',
+ '八つ目の世界に、空はなかった。思い出のかけらだけが浮かんでいた。',
+ '最後の門の前で、友達の声が震えた。「本当に来てくれたんだ」。',
+ 'ルルは答えた。「待たせたね」。そして、二人で扉に手をかけた。'
+];
+try{best=+(localStorage.getItem('randomHellBest')||0);save=JSON.parse(localStorage.getItem('randomHellSave')||'null')}catch(e){}
+try{muted=localStorage.getItem('randomHellMuted')==='1'}catch(e){}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function dist(x,y,X,Y){return Math.hypot(x-X,y-Y)}
+function hash(x){x|=0;x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);return (x^(x>>>16))>>>0}
+function rngGen(s){let t=s>>>0;return ()=>{t=(t+0x6D2B79F5)|0;let a=Math.imul(t^(t>>>15),1|t);a^=a+Math.imul(a^(a>>>7),61|a);return ((a^(a>>>14))>>>0)/4294967296}}
+function randSeed(){try{const b=new Uint32Array(1);crypto.getRandomValues(b);return b[0]%1000000000}catch(e){return Math.floor(Math.random()*1e9)}}
+function randomInt(r,a,b){return Math.floor(a+r()*(b-a+1))}
+function chance(r,p){return r()<p}
+
+const WEAPONS=[
+ {id:'fist',name:'はだかの拳',icon:'👊',color:'#ffe19b',type:'melee',range:52,cd:.26,dmg:1,desc:'素早い近距離連撃'},
+ {id:'sword',name:'月光の剣',icon:'⚔',color:'#8bdbff',type:'arc',range:91,cd:.29,dmg:1,desc:'広範囲の薙ぎ払い'},
+ {id:'dagger',name:'双影の短剣',icon:'🗡',color:'#f5a9ed',type:'dagger',range:59,cd:.12,dmg:1,desc:'超高速連打・コンボ向き'},
+ {id:'spear',name:'雷光の槍',icon:'🔱',color:'#ffd989',type:'thrust',range:151,cd:.43,dmg:2,desc:'狭い直線の超長射程'},
+ {id:'hammer',name:'崩星ハンマー',icon:'🔨',color:'#ff957b',type:'smash',range:97,cd:.64,dmg:3,desc:'着地衝撃波・重い一撃'},
+ {id:'bow',name:'風切りの弓',icon:'🏹',color:'#bbff91',type:'arrow',range:0,cd:.34,dmg:1,desc:'遠距離の弾道射撃'},
+ {id:'blaster',name:'超電磁ブラスター',icon:'🔫',color:'#79f9ff',type:'laser',range:0,cd:.20,dmg:1,desc:'高速直線弾・連射'},
+ {id:'boomerang',name:'輪廻の刃',icon:'✴',color:'#d5a6ff',type:'boomer',range:0,cd:.49,dmg:1,desc:'往復して二度攻撃'},
+ {id:'whip',name:'深淵のムチ',icon:'〰',color:'#ff99c6',type:'whip',range:178,cd:.37,dmg:1,desc:'細長い広範囲多段'},
+ {id:'staff',name:'魔導の杖',icon:'🪄',color:'#bea2ff',type:'spread',range:0,cd:.65,dmg:1,desc:'3方向の魔法弾'},
+ {id:'katana',name:'虚空の刀',icon:'🌙',color:'#ffeeb5',type:'katana',range:118,cd:.48,dmg:2,desc:'踏み込み斬り・貫通'},
+ {id:'axe',name:'業火の斧',icon:'🪓',color:'#ffb572',type:'axe',range:109,cd:.56,dmg:2,desc:'重い広範囲攻撃'},
+ {id:'cannon',name:'破滅の大砲',icon:'💥',color:'#ff829e',type:'cannon',range:0,cd:.85,dmg:3,desc:'遅い爆裂弾・範囲ダメージ'},
+ {id:'homing',name:'星追いの誘導砲',icon:'🚀',color:'#6cf8e7',type:'homing',range:0,cd:.52,dmg:1,desc:'近くの敵・魔王を追尾する誘導弾'},
+ {id:'thunder',name:'雷鎖の魔導書',icon:'⚡',color:'#fff09b',type:'chain',range:210,cd:1.05,dmg:2,desc:'最大4体へ連鎖する雷撃'},
+ {id:'nova',name:'星環のオーブ',icon:'🌟',color:'#ffa9ff',type:'pulse',range:145,cd:1.18,dmg:2,desc:'主人公の周囲に星の衝撃波'},
+ {id:'frostbow',name:'氷晶連弩',icon:'❄',color:'#89edff',type:'frostburst',range:0,cd:.75,dmg:1,desc:'凍結する5連弾'},
+ {id:'ember',name:'紅蓮花',icon:'🔥',color:'#ff8755',type:'flamefan',range:0,cd:.72,dmg:1,desc:'炎の7連扇状射撃'},
+ {id:'needler',name:'千本針',icon:'✦',color:'#baffae',type:'needles',range:0,cd:.14,dmg:1,desc:'高速貫通連射'},
+ {id:'meteor',name:'隕石砲',icon:'☄',color:'#ffb06b',type:'meteor',range:0,cd:1.25,dmg:4,desc:'放物線爆裂弾'},
+ {id:'cyclone',name:'風神輪',icon:'🌀',color:'#9dfbe7',type:'cyclone',range:126,cd:1.05,dmg:2,desc:'広範囲回転斬撃'},
+ {id:'prism',name:'虹色プリズム',icon:'💎',color:'#bda8ff',type:'prism',range:0,cd:.9,dmg:2,desc:'3本の貫通光線'},
+ {id:'scarlet',name:'紅月双鎌',icon:'🌙',color:'#ff82bd',type:'twinslash',range:135,cd:.58,dmg:2,desc:'前後同時の斬撃'},
+ {id:'voidbell',name:'虚空の鈴',icon:'🔔',color:'#e5acff',type:'voidpulse',range:215,cd:1.6,dmg:3,desc:'広範囲に減速衝撃波'},
+ {id:'orbitdisks',name:'三日月チャクラム',icon:'✴',color:'#b0edff',type:'orbitdisks',range:0,cd:.9,dmg:2,desc:'三枚の回転刃が敵を切り裂く'},
+ {id:'cometpair',name:'双星追跡砲',icon:'🚀',color:'#a0ffdd',type:'cometpair',range:0,cd:1.15,dmg:2,desc:'二発の追尾彗星を同時射出'},
+ {id:'lancesweep',name:'蒼天の長槍',icon:'🔱',color:'#a5d5ff',type:'lancesweep',range:235,cd:.65,dmg:3,desc:'遠くまで貫く超長距離槍'},
+ {id:'stormring',name:'雷鳴の星輪',icon:'⚡',color:'#fff38c',type:'stormring',range:0,cd:1.28,dmg:2,desc:'全方向へ雷弾を拡散'},
+ {id:'earthquake',name:'地脈の鉄槌',icon:'🔨',color:'#edbe89',type:'earthquake',range:185,cd:1.17,dmg:4,desc:'前方地面へ衝撃波'},
+ {id:'sunlance',name:'光芒ライフル',icon:'🔆',color:'#ffeb9b',type:'sunlance',range:0,cd:.52,dmg:2,desc:'多重貫通する高速レーザー'},
+ {id:'hailstorm',name:'霜天の散弾',icon:'❄',color:'#8fe7ff',type:'hailstorm',range:0,cd:1.03,dmg:2,desc:'上空へ氷晶散弾を撃ち上げる'},
+ {id:'nightbell',name:'夜明けの鐘',icon:'🔔',color:'#fcadff',type:'nightbell',range:176,cd:1.4,dmg:3,desc:'近くの敵に広域共鳴ダメージ'}
+];
+const RELICS=[
+ {id:'boots',name:'疾風の靴',icon:'👟',desc:'移動速度+15%'},
+ {id:'wing',name:'天使の羽根',icon:'🪽',desc:'空中ジャンプが3回に'},
+ {id:'core',name:'暴走核',icon:'⚡',desc:'攻撃速度+20%'},
+ {id:'fang',name:'魔獣の牙',icon:'🦷',desc:'攻撃力+1'},
+ {id:'shield',name:'守護の結晶',icon:'💠',desc:'開始時バリア1枚'},
+ {id:'feather',name:'風読みの羽',icon:'🍃',desc:'風の影響-80%'},
+ {id:'spring',name:'跳躍装置',icon:'🌀',desc:'ジャンプ力+12%'},
+ {id:'battery',name:'永久電池',icon:'🔋',desc:'ダッシュ再使用短縮'},
+ {id:'magnet',name:'星の磁石',icon:'🧲',desc:'アイテム吸引範囲UP'},
+ {id:'crown',name:'死神の王冠',icon:'👑',desc:'スコア倍率+50%'}
+];
+const ENEMY_TYPES=[
+ {name:'徘徊鬼',color:'#ff727f',shape:'runner',hp:1},
+ {name:'跳躍鬼',color:'#ff8acb',shape:'hopper',hp:2},
+ {name:'砲台鬼',color:'#ffce7f',shape:'turret',hp:2},
+ {name:'飛行魔',color:'#a38eff',shape:'flyer',hp:1},
+ {name:'突進獣',color:'#e66e59',shape:'charger',hp:3},
+ {name:'盾騎士',color:'#90b9d9',shape:'guard',hp:3},
+ {name:'狙撃鬼',color:'#ff8c84',shape:'sniper',hp:2},
+ {name:'爆弾鬼',color:'#f7d05e',shape:'bomber',hp:2},
+ {name:'分裂体',color:'#a9ff86',shape:'splitter',hp:2},
+ {name:'瞬間移動魔',color:'#ec85f4',shape:'blink',hp:2},
+ {name:'雷霊',color:'#7be2fa',shape:'orbit',hp:1},
+ {name:'監視砲台',color:'#c7c5ff',shape:'turret2',hp:3},
+ {name:'三連ルーン砲',color:'#afb5ff',shape:'runeturret',hp:3},
+ {name:'疾風うさぎ',color:'#ffe287',shape:'swiftrabbit',hp:2},
+ {name:'晶石ハンター',color:'#78f1ff',shape:'crystalhunter',hp:5},
+ {name:'星霧の追手',color:'#dabaff',shape:'starchaser',hp:2},
+ {name:'蒼雷の狙撃手',color:'#80c5ff',shape:'boltsniper',hp:3},
+ {name:'影幻ランサー',color:'#f9a2f3',shape:'shadowlancer',hp:4},
+ {name:'分裂の芽',color:'#9fff91',shape:'splitseed',hp:3},
+ {name:'魔王の近衛',color:'#ffc48b',shape:'royalguard',hp:6},
+ {name:'鋼羽ドローン',color:'#9cc8ff',shape:'flydrone',hp:3},
+ {name:'地割れイノシシ',color:'#ffa079',shape:'charger2',hp:5},
+ {name:'跳躍甲虫',color:'#8cfad4',shape:'jumper2',hp:4},
+ {name:'深淵狙撃鬼',color:'#d5a0ff',shape:'sniper2',hp:3},
+ {name:'幻影影兵',color:'#ff9cdd',shape:'teleport2',hp:4},
+ {name:'双砲タレット',color:'#b0c1ff',shape:'turret3',hp:5},
+ {name:'稲妻カラス',color:'#f4ec84',shape:'thunderbird',hp:2},
+ {name:'王宮執行官',color:'#ffd6a6',shape:'executioner',hp:8}
+];
+const BOSSES=[
+ {name:'第一魔王・弾幕の王',color:'#fa726d',attack:'fan',desc:'扇形の弾幕と突進'},
+ {name:'第二魔王・幻影の王',color:'#d3a0ff',attack:'teleport',desc:'瞬間移動・背後からの襲撃'},
+ {name:'第三魔王・軍勢の王',color:'#a7fe8d',attack:'summon',desc:'配下の召喚と弾幕'},
+ {name:'第四魔王・断罪の王',color:'#b7a4ff',attack:'laser',desc:'予告つきの縦レーザー'},
+ {name:'第五魔王・雷雨の王',color:'#9bf6ff',attack:'rain',desc:'天井からの多重落雷'},
+ {name:'第六魔王・鋼鉄の王',color:'#ffa580',attack:'charge',desc:'猛突進と地面衝撃波'},
+ {name:'第七魔王・重力の王',color:'#d2e1ff',attack:'orb',desc:'追尾弾と無数の衛星'},
+ {name:'最終魔王・混沌の核',color:'#ff73ae',attack:'chaos',desc:'これまでの全攻撃を混合'}
+];
+// Long-run mastery: consistent upgrades across the full 24-stage adventure.
+// Keep the existing 1..99 save format, while removing the early Lv.19 fire-rate ceiling.
+const WEAPON_MASTERY_MAX=99;
+function masteryLevel(tier){return clamp(Math.floor(Number(tier)||1),1,WEAPON_MASTERY_MAX)}
+function weaponDamageBonus(tier){return Math.floor((masteryLevel(tier)-1)/8)}
+function weaponCadenceMultiplier(tier){return 1+(masteryLevel(tier)-1)*.01}
+function survivorXPGoal(lvl){return 12+6*lvl+Math.floor(lvl*lvl*.35)}
+function upgradeWeaponMastery(entry,amount=1){
+ entry.tier=Math.min(WEAPON_MASTERY_MAX,masteryLevel(entry.tier)+amount);
+ return entry.tier;
+}
+function hasRelic(id){return relics.includes(id)}
+function weapon(){return WEAPONS.find(w=>w.id===loadout[activeSlot]?.id)||WEAPONS[0]}
+function item(r,diff=0){const pool=WEAPONS.slice(1);return {id:pool[randomInt(r,0,pool.length-1)].id,tier:randomInt(r,0,99)<9+diff*18?3:randomInt(r,0,99)<29+diff*18?2:1,affix:['none','fire','frost','shock','vamp','echo'][randomInt(r,0,5)]}}
+function rarity(tier){return tier>=3?'#ffc466':tier===2?'#68f2fa':'#dce8ff'}
+function itemName(it){
+ const w=WEAPONS.find(w=>w.id===it.id)||WEAPONS[0],lv=masteryLevel(it.tier);
+ const stars='★'.repeat(Math.floor(lv/33));
+ return `${w.icon}${w.name} Lv.${lv}/${WEAPON_MASTERY_MAX}${lv===WEAPON_MASTERY_MAX?' MAX':stars?' '+stars:''}${it.affix==='fire'?' [炎]':it.affix==='frost'?' [氷]':it.affix==='shock'?' [雷]':it.affix==='echo'?' [残響]':it.affix==='vamp'?' [吸魂]':''}`;
+}
+
+function pickupVisualY(c){return c.y+Math.sin(clock*4+c.x)*7}
+// Swept pickup detection also catches items crossed between physics frames.
+function pickupInReach(c,p,oldX,oldY){
+ const cy=pickupVisualY(c),radius=c.type==='weapon'?14:11,reach=radius+(hasRelic('magnet')?80:7);
+ const left=Math.min(oldX,p.x),right=Math.max(oldX+p.w,p.x+p.w);
+ const top=Math.min(oldY,p.y),bottom=Math.max(oldY+p.h,p.y+p.h);
+ const dx=c.x-clamp(c.x,left,right),dy=cy-clamp(cy,top,bottom);
+ return dx*dx+dy*dy<=reach*reach;
+}
+function absorbPickup(c){c.taken=true;const p=player;if(c.type==='weapon'){
+ const it=c.item,existing=loadout.find(w=>w.id===it.id);
+ if(existing){
+   if(c.upperTreasure){existing.tier=Math.max(masteryLevel(existing.tier),masteryLevel(it.tier));existing.affix=it.affix;}else upgradeWeaponMastery(existing,1);
+   if(!c.upperTreasure&&Math.random()<.32)existing.affix=['fire','frost','shock','vamp','echo'][randomInt(Math.random,0,4)];
+   toast((c.upperTreasure?'上空の秘宝！ ':'武器熟練度UP！ ')+itemName(existing),1.5);
+ }else if(loadout.length<WEAPONS.length){
+   const gained={...it,tier:masteryLevel(it.tier)};
+   loadout.push(gained);activeSlot=loadout.length-1;
+   toast((c.upperTreasure?'上空の秘宝！ ':'NEW 自動武器 ')+itemName(gained),1.5);
+ }else{const lucky=loadout[randomInt(Math.random,0,loadout.length-1)];
+   upgradeWeaponMastery(lucky,1);toast('全武器獲得！ '+itemName(lucky)+' 強化',1.5)}
+ part(c.x,pickupVisualY(c),rarity(it.tier),30);soundCue('weaponpickup')
+ }else if(c.type==='relic'){
+ if(!hasRelic(c.relic)){if(relics.length>=3)relics.shift();relics.push(c.relic);toast('レリック '+(RELICS.find(t=>t.id===c.relic)?.name||''),1.5)}else{score+=250;toast('重複レリック +250')}
+ if(c.relic==='shield')p.shield=1;
+ part(c.x,c.y,'#dac3ff',26);soundCue('relic')
+ }else if(c.type==='shield'){p.shield=1;toast('シールド1枚');soundCue('shield')}
+ else if(c.type==='starxp'){
+  survivorGainXP(c.xp||10,c.x,c.y);score+=100;toast('上空の星光 '+(c.xp||10)+' EXP +100 SCORE',1.5);soundCue('coin');
+ }else if(c.type==='score'){score+=50+combo*10;soundCue('coin')}
+
+ saveState();updateHud(true);
+}
+
+// Survivor-style upgrade draft. Kept separate from stage and checkpoint progression.
+let survivorXP=0,survivorLevel=1,survivorPending=0;
+let autoWeaponCooldowns=[];
+// V6.46: Non-persistent chain counter, independent of kill combo and save schema.
+let rhAttackChain=0,rhAttackChainTimer=0;
+const rhMeleeKinds=new Set(['melee','arc','dagger','thrust','smash','whip','katana','axe','cyclone','twinslash','lancesweep','earthquake']);
+function rhAttackCadence(w,it){const ranged=!rhMeleeKinds.has(w.type);return Math.max(.10,Math.min(1.25,w.cd*(ranged?1.55:.64))/(weaponCadenceMultiplier(it.tier)*(hasRelic('core')?1.2:1)*(it.affix==='echo'?1.12:1)))}
+// V6.30: transient per-weapon aim lock prevents target flicker between nearby enemies.
+let autoAimTargets=[];
+const survivorWeapons=WEAPONS.filter(w=>w.id!=='fist').map(w=>w.id);
+const survivorPanel=document.createElement('div');
+survivorPanel.id='survivorDraft';
+survivorPanel.style.cssText='position:fixed;inset:0;z-index:1000;display:none;align-items:flex-end;justify-content:center;background:transparent;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto;color:white;font-family:system-ui,sans-serif';
+document.body.appendChild(survivorPanel);
+function survivorOffer(){
+ const options=survivorWeapons.map(id=>({id,entry:loadout.find(w=>w.id===id)})).filter(o=>!o.entry||masteryLevel(o.entry.tier)<WEAPON_MASTERY_MAX);
+ for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}
+ return options.filter(o=>o.entry||loadout.length<WEAPONS.length).slice(0,3);
+}
+function survivorDraft(){
+ if(mode!=='playing'||survivorPending<=0)return;
+ const gained=survivorPending;survivorPending=0;
+ for(let n=0;n<gained;n++){
+  const options=survivorOffer();
+  if(options.length){const offer=options[Math.floor(Math.random()*options.length)];const existing=loadout.find(w=>w.id===offer.id);
+   if(existing)upgradeWeaponMastery(existing,1);else if(Math.random()<1/3)loadout.push({id:offer.id,tier:1,affix:['fire','frost','shock','none'][randomInt(Math.random,0,3)]});else if(loadout.length)upgradeWeaponMastery(loadout[randomInt(Math.random,0,loadout.length-1)],1);
+  }
+  if(player){player.maxhp=(player.maxhp||7)+1;player.hp=Math.min(player.maxhp,(player.hp||1)+2)}
+ }
+ survivorPanel.style.display='none';
+ part(player.x+player.w/2,player.y+player.h/2,'#a5f8ff',25,1.2);
+ showLevelUpNotice(gained);toast('LEVEL '+survivorLevel+'！ HP回復・武器強化',2.2);soundCue('levelup');saveState();updateHud(true);
+}
+const levelNotice=document.createElement('div');levelNotice.id='levelNotice';levelNotice.setAttribute('aria-live','polite');document.body.appendChild(levelNotice);
+let levelNoticeTimer=0;
+function showLevelUpNotice(gained){levelNotice.textContent='LEVEL UP!  Lv.'+survivorLevel+' ✦ HP +'+gained+' ✦ 武器強化';levelNotice.classList.add('visible');clearTimeout(levelNoticeTimer);levelNoticeTimer=setTimeout(()=>levelNotice.classList.remove('visible'),2300)}
+function survivorGainXP(amount,x=null,y=null){
+ amount=Math.max(0,Math.floor(amount));
+ if(x!==null&&y!==null){xpFloats.push({x,y,text:'+'+amount+' EXP',life:1.05,max:1.05});if(xpFloats.length>32)xpFloats.shift()}
+ survivorXP+=amount;
+ while(survivorXP>=survivorXPGoal(survivorLevel)){survivorXP-=survivorXPGoal(survivorLevel);survivorLevel++;survivorPending++}
+ // Defer the level-up overlay until the current physics/enemy iteration finishes.
+}
+function enemyDeath(e){e.alive=false;kills++;survivorGainXP(e.elite?5:e.small?1:2,e.x+e.w/2,e.y-10);runStats.kills++;combo++;maxCombo=Math.max(combo,maxCombo);comboTimer=3.3;score+=(100+e.kind*20)*(1+Math.floor(combo/5))*(hasRelic('crown')?1.5:1);part(e.x+e.w/2,e.y+e.h/2,ENEMY_TYPES[e.kind]?.color||'#ffe19b',18+e.kind,1);soundCue('enemydeath');
+ // Enemies sometimes drop a weapon crate. Elites have a higher drop chance.
+ if(level.pickups.length<260&&Math.random()<((e.elite?.62:.13)+level.difficulty*.05)/3){
+   level.pickups.push({x:e.x+e.w/2,y:e.y+e.h*.45,taken:false,type:'weapon',item:item(Math.random,level.difficulty)});
+ }
+ if(e.kind===8&&!e.small&&level.enemies.length<110){for(let d of [-1,1])level.enemies.push({...e,alive:true,small:true,hp:1,maxhp:1,w:15,h:18,x:e.x+d*18,y:e.y+9,baseY:e.y+9,kind:0,dir:d,hit:-1})}}
+// V6.38: shield durability and break window for guards and elites.
+// Stored on the enemy instance; never changes the save format or sprite assets.
+function rhGuardState(e){
+ if(!e||e.boss||!(e.kind===5||e.elite))return null;
+ if(!Number.isFinite(e.shieldMaxDurability)||e.shieldMaxDurability<=0){
+  e.shieldMaxDurability=e.elite?5:3;
+  e.shieldDurability=e.shieldMaxDurability;
+  e.shieldBreakTimer=0;
+ }
+ return e;
+}
+function rhGuardIsUp(e){
+ return !!rhGuardState(e)&&e.shieldBreakTimer<=0&&e.shieldDurability>0;
+}
+function rhGuardImpact(e,damage,sourceX){
+ if(!rhGuardIsUp(e)||!Number.isFinite(sourceX)||e.dir*(sourceX-(e.x+e.w/2))<=0)return damage;
+ const original=damage;
+ e.shieldDurability=Math.max(0,e.shieldDurability-Math.max(1,Math.ceil(original/2)));
+ e.shieldFlash=.25;
+ const sx=e.x+e.w*.5+(e.dir||1)*(e.w*.48+4),sy=e.y+e.h*.5;
+ part(sx,sy,'#c7f7ff',7,.35);
+ if(e.shieldDurability<=0){
+  e.shieldBreakTimer=e.elite?3.3:2.6;
+  e.shieldFlash=.55;
+  part(sx,sy,'#ffe5b0',22,.6);
+  soundCue('shieldbreak');
+ }
+ return Math.max(1,Math.ceil(original*.5));
+}
+function applyHit(e,damage,id,sourceX,affix='none'){
+ if(e?.airTrap){
+  if(!e.alive||e.hit===id||e.hitGrace>0)return false;
+  e.hit=id;e.hp-=Math.max(1,Math.ceil(damage));e.hitGrace=.11;soundCue('hit');
+  part(e.x,e.y,'#a4edff',7,.35);
+  if(e.hp<=0){e.alive=false;score+=50;part(e.x,e.y,'#aafaff',18,.85);soundCue('enemydeath')}
+  return true;
+ }
+ if(!e?.alive||(e.boss&&e.active===false)||e.hit===id||e.hitGrace>0)return false;
+ damage=rhGuardImpact(e,damage,sourceX);
+ e.hit=id;e.hp-=damage;e.flash=.10;if(e.hp>0)soundCue(e.boss?'bosshit':damage>2?'heavyhit':'hit');
+ if(affix==='fire'){e.burn=Math.max(e.burn||0,e.boss?1.2:1.8);e.burnTick=.42;part(e.x+e.w/2,e.y+e.h/2,'#ff944b',4,.35)}
+ if(affix==='frost'){e.frost=Math.max(e.frost||0,e.boss?.7:1.7);part(e.x+e.w/2,e.y+e.h/2,'#98eaff',5,.32)}
+ if(affix==='shock'){
+   const target=level.enemies.find(o=>o.alive&&o!==e&&dist(o.x,o.y,e.x,e.y)<145);
+   if(target){applyHit(target,1,++attackId,e.x,'none');part(target.x,target.y,'#fff67d',10,.38)}
+ }
+ if(affix==='vamp'&&e.hp<=0&&!e.boss){vampCharge++;if(vampCharge>=4){vampCharge=0;if(!player.shield){player.shield=1;toast('吸魂：シールド回復',.9);soundCue('heal')}else score+=150}}
+
+ if(e.boss){e.hitGrace=.16;shake=Math.max(shake,4);part(e.x+e.w/2,e.y+e.h/2,'#ffe2a5',10,1);soundCue('bosshit');if(e.hp<=0){e.alive=false;runStats.bosses++;survivorGainXP(15+level.world*4,e.x+e.w/2,e.y);slowMotion=.35;shake=15;part(e.x+e.w/2,e.y+e.h/2,BOSSES[e.kind].color,75,1.8);toast('BOSS BREAK！ '+BOSSES[e.kind].name,2);soundCue('bossdefeat')}}
+ else{part(e.x+e.w/2,e.y+e.h/2,'#fffac2',5,.6);if(e.hp<=0)enemyDeath(e)}return true}
+// V6.7: Lead aerial enemies and oscillating traps; preserve homing missile steering.
+function rhAutoLeadPoint(e,flight,shot={}){
+ const x=e.x+(e.w||0)*.5,y=e.y+(e.h||0)*.5;
+ // Homing rounds steer every frame; their target lead is calculated separately.
+ const t=clamp(flight,0,.45);
+ if(e.airTrap)return {x,y:e.homeY+Math.sin((clock+t)*e.speed+e.phase)*e.amp};
+ if([3,10,15,20,26].includes(e.kind)){
+  const rate=e.kind===10?4.2:e.kind===15?5.3:e.kind===26?6.5:e.kind===20?4.7:2.5;
+  const next=e.phase+rate*t,frozen=e.frost>0?.5:1;
+  const pursuit=player&&Math.abs(e.x-player.x)<640?Math.sign(player.x-e.x)*Math.min(55,Math.abs(player.x-e.x)*.5):0;
+  const drift=43*(Math.cos(e.phase)-Math.cos(next))/rate;
+  return {x:clamp(e.x+(drift+pursuit*t)*frozen,e.min,e.max)+e.w*.5,y:e.baseY-58+Math.sin(next*1.6)*34+e.h*.5};
+ }
+ let targetY=y;
+ if([1,13,22].includes(e.kind)){
+  const rate=e.kind===13?8:e.kind===22?6.5:5,amp=e.kind===13?91:e.kind===22?85:61;
+  targetY=e.baseY-Math.max(0,Math.sin(e.phase+rate*t))*amp+e.h*.5;
+ }
+ if(![0,1,4,5,7,8,13,14,18,19,21,22,27].includes(e.kind)||!Number.isFinite(e.vx))return {x,y:targetY};
+ const velocity=clamp(e.vx*(e.dir||1)*(e.charge>0?3.6:1)*(e.frost>0?.42:1),-330,330);
+ const advance=clamp(velocity*t*.85,-95,95);
+ const lo=Number.isFinite(e.min)?e.min+e.w*.5:x,hi=Number.isFinite(e.max)?e.max+e.w*.5:x;
+ return {x:clamp(x+advance,Math.min(lo,hi),Math.max(lo,hi)),y:targetY};
+}
+// V6.8: Brief predictive homing guidance for moving enemies and airborne traps.
+function rhHomingLeadPoint(q,target){
+ const x=target.x+(target.w||0)*.5,y=target.y+(target.h||0)*.5;
+ if(target.boss)return {x,y};
+ const travel=Math.hypot(x-q.x,y-q.y)/Math.max(100,q.homingSpeed||385);
+ const lead=rhAutoLeadPoint(target,Math.min(.28,travel*.5),{});
+ return Number.isFinite(lead.x)&&Number.isFinite(lead.y)?lead:{x,y};
+}
+function useAttack(aimTarget=null,autoSilent=false){const p=player,w=weapon(),it=loadout[activeSlot]||{tier:1,affix:'none'};punchCooldown=w.cd*(hasRelic('core')?.80:1)*(it.affix==='echo'?.89:1);punchTime=Math.max(.13,Math.min(.28,w.cd*.56));rhTriggerPose(w.type,p.face,activeSlot);attackId++;runStats.attacks++;
+ const power=w.dmg+weaponDamageBonus(it.tier)+Math.floor((survivorLevel-1)/10)+(hasRelic('fang')?1:0),x=p.x+p.w/2,y=p.y+16,dir=p.face,col=w.color;
+ function addShot(vx,vy,damage=power,r=6,t=1.6,more={}){
+  // Aim automatic projectiles at airborne enemies. Compensate vertical velocity for gravity.
+  // Manual attacks use the original velocity and directional pattern.
+  if(aimTarget&&aimTarget.alive&&!more.fixedArc){
+    const baseX=aimTarget.x+aimTarget.w*.5,baseY=aimTarget.y+aimTarget.h*.5;
+    const flightHint=Math.min(.45,Math.hypot(baseX-(x+dir*18),baseY-y)/Math.max(200,Math.hypot(vx,vy)));
+    const predicted=rhAutoLeadPoint(aimTarget,flightHint,more);
+    const dx=predicted.x-(x+dir*18),dy=predicted.y-y;
+    const speed=Math.max(200,Math.hypot(vx,vy));
+    const flight=Math.max(.07,Math.hypot(dx,dy)/speed);
+    const gravity=more.gravity||0;
+    const angleOffset=w.type==='spread'?Math.atan2(vy,Math.abs(vx)):0;
+    const aimedX=dx/flight,aimedY=dy/flight-gravity*flight*.5;
+    if(w.type==='spread'){
+      const angle=Math.atan2(aimedY,aimedX)+angleOffset;
+      const v=Math.hypot(aimedX,aimedY);vx=Math.cos(angle)*v;vy=Math.sin(angle)*v;
+    }else{vx=aimedX;vy=aimedY}
+  }
+  bulletsFriendly.push({x:x+dir*18,y,vx,vy,damage,r,t,color:col,id:++attackId,hits:new Set(),affix:it.affix,...more});runStats.shots++;
+}
+ function slash(range,top,height,damage=power,kind='arc'){combatFX.push({type:'ring',x:x+dir*range*.56,y:y,color:col,r:Math.max(22,range*.27),life:.19,max:.19});const sx=dir===1?p.x+p.w-4:p.x-range+4;const y0=p.y+top;slashes.push({x:sx,y:y0,w:range,h:height,d:damage,id:attackId,life:.16,max:.16,color:col,kind,dir,affix:it.affix});for(const e of level.enemies)if(e.alive&&hitRect(sx,y0,range,height,e.x,e.y,e.w,e.h))applyHit(e,damage,attackId,x,it.affix);
+ for(const h of level.skyTraps)if(h.alive&&circleBox(h.x,h.y,h.r+4,sx,y0,range,height))applyHit(h,damage,attackId,x,it.affix);if(level.boss?.alive&&hitRect(sx,y0,range,height,level.boss.x,level.boss.y,level.boss.w,level.boss.h))applyHit(level.boss,damage,attackId,x,it.affix);
+ for(const b of projectiles){if(hitRect(sx,y0,range,height,b.x-b.r,b.y-b.r,b.r*2,b.r*2)){b.t=0;part(b.x,b.y,'#c5fffe',4,.5)}}}
+ switch(w.type){
+ case 'melee':slash(56,-8,50);break;
+ case 'arc':slash(94,-27,83,power,'arc');break;
+ case 'dagger':slash(60,-6,47,power,'dagger');break;
+ case 'thrust':slash(155,5,21,power,'thrust');break;
+ case 'smash':slash(102,-5,64,power,'smash');for(const e of level.enemies)if(e.alive&&dist(x,y,e.x+e.w/2,e.y+e.h/2)<100)applyHit(e,power,attackId,x,it.affix);if(level.boss?.alive&&dist(x,y,level.boss.x+26,level.boss.y+30)<100)applyHit(level.boss,power,attackId,x,it.affix);shake=3;break;
+ case 'arrow':addShot(dir*660,-185,power,5,2,{gravity:310,pierce:0});break;
+ case 'laser':addShot(dir*900,0,power,5,1.5,{pierce:it.tier>=2?1:0});break;
+ case 'boomer':addShot(dir*620,-80,power,12,1.25,{boomer:true,returnX:x,age:0,pierce:99});break;
+ case 'whip':slash(177,-38,96,power,'whip');break;
+ case 'spread':for(const a of [-.28,0,.28])addShot(dir*530*Math.cos(a),530*Math.sin(a),power,8,1.8,{pierce:0});break;
+ case 'katana':p.vx+=dir*100;slash(123,-29,89,power,'katana');break;
+ case 'axe':slash(115,-30,95,power,'axe');break;
+ case 'cannon':addShot(dir*450,-70,power,13,2,{splash:85,gravity:150});shake=2;break;
+ case 'homing':addShot(dir*350,-36,power,8,3.1,{homing:true,homingSpeed:385,homingTurn:6.8});break;
+ case 'chain':{
+   const used=new Set();let startX=x,startY=y;
+   for(let n=0;n<4;n++){
+     let best=null,bestD=(n===0?250:185)**2;
+     const candidates=level.boss?.alive&&level.boss.active!==false?[...level.enemies,...level.skyTraps,level.boss]:[...level.enemies,...level.skyTraps];
+     for(const e of candidates){if(!e.alive||used.has(e))continue;
+       const dx=e.x+e.w/2-startX,dy=e.y+e.h/2-startY,d=dx*dx+dy*dy;
+       if(d<bestD){bestD=d;best=e}
+     }
+     if(!best)break;used.add(best);
+     const endX=best.x+best.w/2,endY=best.y+best.h/2;
+     combatFX.push({type:'bolt',x:startX,y:startY,x2:endX,y2:endY,color:col,life:.26,max:.26});
+     applyHit(best,Math.max(1,power-Math.floor(n/2)),++attackId,x,it.affix);
+     part(endX,endY,'#fff8ae',6,.45);
+     startX=endX;startY=endY;
+   }
+   break;
+ }
+ case 'frostburst':for(const a of [-.42,-.2,0,.2,.42])addShot(dir*530*Math.cos(a),530*Math.sin(a),power,6,1.5,{affix:'frost'});break;
+ case 'flamefan':for(const a of [-.54,-.36,-.18,0,.18,.36,.54])addShot(dir*440*Math.cos(a),440*Math.sin(a),power,7,.8,{affix:'fire'});break;
+ case 'needles':addShot(dir*1060,-16,power,3,1.1,{pierce:2});break;
+ case 'meteor':addShot(dir*435,-340,power,16,2.3,{gravity:550,splash:118});shake=2;break;
+ case 'cyclone':combatFX.push({type:'ring',x,y,color:col,r:126,life:.35,max:.35});doSplash(x,y,126,power,++attackId,it.affix);break;
+ case 'prism':for(const a of [-.13,0,.13])addShot(dir*940*Math.cos(a),940*Math.sin(a),power,4,1.25,{pierce:2});break;
+ case 'twinslash':{
+   slash(135,-33,102,power,'arc');
+   const sx=p.x-135,sy=p.y-33,reverseId=++attackId;
+   slashes.push({x:sx,y:sy,w:135,h:102,d:power,id:reverseId,life:.16,max:.16,color:col,kind:'arc',dir:-dir,affix:it.affix});
+   for(const e of level.enemies)if(e.alive&&hitRect(sx,sy,135,102,e.x,e.y,e.w,e.h))applyHit(e,power,reverseId,x,it.affix);
+   if(level.boss?.alive&&hitRect(sx,sy,135,102,level.boss.x,level.boss.y,level.boss.w,level.boss.h))applyHit(level.boss,power,reverseId,x,it.affix);
+   break;
+ }
+ case 'voidpulse':{
+   const radius=215;combatFX.push({type:'ring',x,y,color:col,r:radius,life:.55,max:.55});
+   for(const e of level.enemies)if(e.alive&&dist(x,y,e.x+e.w/2,e.y+e.h/2)<radius){applyHit(e,power,++attackId,x,'frost');e.frost=Math.max(e.frost||0,1.5)}
+   if(level.boss?.alive&&dist(x,y,level.boss.x+level.boss.w/2,level.boss.y+level.boss.h/2)<radius)applyHit(level.boss,power,++attackId,x,'frost');
+   break;
+ }
+ case 'orbitdisks':for(const vy of [-115,0,115])addShot(dir*610,vy,power,11,1.55,{boomer:true,returnX:x,age:0,pierce:5,fixedArc:true});break;
+ case 'cometpair':for(const off of [-90,90])addShot(dir*375,off,power,9,3,{homing:true,homingSpeed:420,homingTurn:7.2});break;
+ case 'lancesweep':slash(235,-19,64,power,'thrust');part(x+dir*170,y,col,11,.45);break;
+ case 'stormring':for(let k=0;k<8;k++){const a=TAU*k/8;addShot(Math.cos(a)*490,Math.sin(a)*490,power,7,1.25,{affix:'shock',fixedArc:true})}break;
+ case 'earthquake':slash(185,-6,90,power,'smash');combatFX.push({type:'ring',x:x+dir*92,y:y+16,color:col,r:85,life:.28,max:.28});shake=4;break;
+ case 'sunlance':addShot(dir*1120,-9,power,6,1.3,{pierce:6});break;
+ case 'hailstorm':for(const vy of [-270,-195,-120])addShot(dir*445,vy,power,9,2.1,{gravity:420,affix:'frost',fixedArc:true});break;
+ case 'nightbell':{
+  const rad=176;combatFX.push({type:'ring',x,y,color:col,r:rad,life:.44,max:.44});
+  for(const e of level.enemies)if(e.alive&&dist(x,y,e.x+e.w/2,e.y+e.h/2)<rad)applyHit(e,power,++attackId,x,it.affix);
+  if(level.boss?.alive&&dist(x,y,level.boss.x+level.boss.w/2,level.boss.y+level.boss.h/2)<rad)applyHit(level.boss,power,++attackId,x,it.affix);
+  part(x,y,'#efd8ff',12,.55);break;
+ }
+ case 'pulse':{
+   const radius=145+Math.min(25,(it.tier||1)*2);
+   combatFX.push({type:'ring',x,y,color:col,r:radius,life:.42,max:.42});
+   for(const e of level.enemies)if(e.alive&&dist(x,y,e.x+e.w/2,e.y+e.h/2)<radius)applyHit(e,power,++attackId,x,it.affix);
+   if(level.boss?.alive&&dist(x,y,level.boss.x+level.boss.w/2,level.boss.y+level.boss.h/2)<radius)applyHit(level.boss,power,++attackId,x,it.affix);
+   part(x,y,'#ffc3ff',14,.66);break;
+ }
+ }
+ if(it.affix==='echo'&&w.type!=='dagger'&&w.type!=='melee'){addShot(dir*700,0,1,4,.7,{pierce:0,color:'#d6bcff'})}
+ if(w.type!=='arrow'&&w.type!=='laser'&&w.type!=='spread'&&w.type!=='boomer'&&w.type!=='cannon')part(x+dir*35,y,col,5,.3);
+ soundCue(rhWeaponSound(w.type))
+}
+function doSplash(x,y,r,dmg,id,affix='none'){
+ for(const e of level.enemies)if(e.alive&&dist(x,y,e.x+e.w/2,e.y+e.h/2)<r)applyHit(e,dmg,id,x,affix);
+ for(const h of level.skyTraps)if(h.alive&&dist(x,y,h.x,h.y)<r+h.r)applyHit(h,dmg,id,x,affix);
+ if(level.boss?.alive&&dist(x,y,level.boss.x+26,level.boss.y+30)<r)applyHit(level.boss,dmg,id,x,affix);
+ part(x,y,'#ffbd8c',20,1.1);shake=5;
+}
+function lethal(cause){if(player.grace>0||dashTime>.025)return false;
+ if(rhGuardActive>0&&(cause.startsWith('敵')||cause.startsWith('魔王'))){const perfect=rhGuardPerfect>0;rhGuardActive=0;rhGuardPerfect=0;rhGuardFlash=perfect?.4:.20;player.grace=perfect?.36:.19;
+  if(perfect){score+=75;shake=Math.max(shake,3);toast('✦ JUST GUARD! +75',.9)}else toast('ガード成功',.55);
+  part(player.x+player.w/2,player.y+player.h/2,perfect?'#bffaff':'#82a4ff',perfect?9:5,.3);soundCue('shieldbreak');return false;}
+if(player.shield){player.shield=0;player.vy=-280;player.vx=-player.face*180;player.grace=.9;part(player.x+12,player.y+14,'#9effff',22,1);soundCue('shieldbreak');toast('シールド破損',.7);return false}player.hp=Math.max(0,(player.hp??player.maxhp??5)-1);player.grace=1.55;damageFlashTimer=.42;player.vy=Math.min(player.vy,-210);player.vx=-player.face*145;part(player.x+player.w/2,player.y+player.h/2,'#ff7777',18,.8);soundCue('hurt');updateHud(true);if(player.hp<=0){die(cause);return true}saveState();toast('ダメージ！ HP '+player.hp+'/'+player.maxhp,.85);return true}
+// V5.6: Predict a moving target with phase-scaled, bounded lead. Keep all shots dodgeable.
+function rhBossLeadTarget(b,p,speed,phase){
+ const ox=b.x+b.w/2,oy=b.y+28,px=p.x+p.w/2,py=p.y+p.h/2;
+ const travel=clamp(dist(ox,oy,px,py)/Math.max(120,speed),0,.70);
+ const lead=travel*(phase===3?.68:phase===2?.46:.22);
+ return {x:clamp(px+clamp(p.vx||0,-260,260)*lead,b.platform.x+18,b.platform.x+b.platform.w-18),
+         y:clamp(py+clamp(p.vy||0,-380,380)*lead,Math.max(15,b.platform.y-250),b.platform.y-12)};
+}
+// V6.2: Preserve safe preferred flank; otherwise search both flanks and arena edges.
+function rhBossSafeTeleportX(b,p){
+ const lo=Math.min(b.from,b.to),hi=Math.max(b.from,b.to),center=p.x+p.w/2;
+ const candidates=[p.x+(p.face===1?-145:145),p.x+(p.face===1?145:-145),lo,hi];
+ const preferred=clamp(candidates[0],lo,hi),clearance=x=>Math.abs(x+b.w/2-center);
+ if(clearance(preferred)>=110)return preferred;
+ let best=preferred,bestGap=clearance(best);
+ for(let i=1;i<candidates.length;i++){const x=clamp(candidates[i],lo,hi),gap=clearance(x);if(gap>bestGap+1e-6){best=x;bestGap=gap}}
+ return best;
+}
+// V6.4: Delay the teleport volley so the landing cue is readable.
+function rhBossBurstReady(b,dt){
+ if(!(b.teleportBurstDelay>0)||!b.alive)return false;
+ b.teleportBurstDelay=Math.max(0,b.teleportBurstDelay-dt);
+ return b.teleportBurstDelay===0;
+}
+// V6.5: Prevent overlapping boss patterns while landing volley charges.
+function rhBossCanBeginAttack(b){return !(b.teleportWindup>0||b.teleportContactGrace>0||b.teleportBurstDelay>0||b.chargeWindup>0||b.charge>0||b.projectileWindup>0)}
+// V6.63: Telegraph boss fan/orb volleys before launching their locked trajectories.
+function rhBossVolleyWindup(phase){return phase>=3?.36:phase===2?.46:.58}
+function rhBossQueueVolley(b,shots,phase,type){
+ b.projectileQueue=shots;b.projectileWindup=rhBossVolleyWindup(phase);
+ b.projectileWindupMax=b.projectileWindup;b.projectilePattern=type;
+}
+function rhBossEmitOrQueue(b,shot){
+ if(b.projectileWindup>0&&b.projectileQueue){b.projectileQueue.push(shot);return}
+ shoot(...shot);
+}
+// V6.18: Phase-three crossfire leaves a deliberate escape lane around Lulu.
+function rhBossPhase3CrossfireLanes(b,p){
+ const lo=b.platform.x+42,hi=b.platform.x+b.platform.w-42;
+ const center=clamp(p.x+p.w/2,lo,hi),step=clamp((hi-lo)*.16,90,132);
+ const candidates=center-step<lo?[center+step,center+step*2]:center+step>hi?[center-step*2,center-step]:[center-step,center+step];
+ return candidates.filter((x,i)=>x>=lo&&x<=hi&&Math.abs(x-center)>=64&&(i===0||Math.abs(x-candidates[0])>=56));
+}
+// V6.62: The warning bounds match the boss's actual 630px/s charge sweep.
+function rhBossChargeWarning(b){
+ const start=b.x,dir=b.chargeDir===-1?-1:1;
+ const duration=Math.max(0,Number(b.chargePending)||0);
+ const targetX=clamp(start+dir*630*duration,Math.min(b.from,b.to),Math.max(b.from,b.to));
+ const x=Math.min(start,targetX),right=Math.max(start,targetX)+b.w;
+ const full=Math.max(.01,Number(b.chargeWindupMax)||.6);
+ return {x,y:b.y+3,w:Math.max(1,right-x),h:Math.max(1,b.h-6),
+         targetX,progress:clamp(1-b.chargeWindup/full,0,1)};
+}
+function attackBoss(b){const p=player;const r=rngGen(hash((clock*317|0)^b.kind*31337^seed));const stage=b.kind,ratio=b.hp/b.maxhp;const phase=ratio<.33?3:ratio<.70?2:1,previousPhase=b.phase;b.phase=phase;b.attackNo++;b._spriteAttackUntil=clock+(phase===3?.62:.47);if(phase>previousPhase){toast(phase===3?'⚠ ボス狂暴化！':'⚠ ボス覚醒！',1.25);part(b.x+b.w/2,b.y+b.h/2,BOSSES[b.kind].color,30,1.2);soundCue('bossphase')}
+ const attackCombos=[
+  ['fan','charge','orb'],['teleport','fan','laser'],['summon','fan','charge'],
+  ['laser','teleport','fan'],['rain','orb','charge'],['charge','fan','laser'],
+  ['orb','rain','charge'],['fan','teleport','summon','laser','rain','charge','orb']
+ ];
+ const sequence=attackCombos[stage];
+ const type=sequence[(b.attackNo-1)%sequence.length];
+ if(type==='fan'){const speed=255+stage*20+phase*24,aim=rhBossLeadTarget(b,p,speed,phase);const a=Math.atan2(aim.y-(b.y+28),aim.x-(b.x+b.w/2)),shots=[];for(let k=-2-phase;k<=2+phase;k++){const aa=a+k*.17;shots.push([b.x+b.w/2,b.y+28,b.x+b.w/2+Math.cos(aa)*400,b.y+28+Math.sin(aa)*400,speed,7])}rhBossQueueVolley(b,shots,phase,'fan')}
+ if(type==='teleport'){b.teleportWindup=.52;b.teleportWindupMax=.52;b.teleportTargetX=rhBossSafeTeleportX(b,p);b.teleportShotSpeed=270+stage*10;part(b.x+25,b.y,'#d5a4ff',12,.5)}
+ if(type==='summon'){for(let k=0;k<phase+1;k++){const plat=b.platform;if(level.enemies.filter(e=>e.alive&&e.summoned).length>9)break;const er=rngGen(hash((clock*1000|0)+k+seed)),summonKind=stage>=4?20+(k%8):(k+3)%8;const e=makeEnemy(er,plat,clamp(b.x+(k?110:-100),plat.x+30,plat.x+plat.w-50),level.difficulty,summonKind);e.summoned=true;e.hp=Math.max(2,e.hp);level.enemies.push(e)}for(let k=-1;k<=1;k++)shoot(b.x+20,b.y+25,p.x+13,p.y+16+k*70,270,7)}
+ if(type==='laser'){for(let k=0;k<phase+1;k++)hazardTelegraphs.push({x:clamp(p.x+80*(k-1),b.platform.x+18,b.platform.x+b.platform.w-22),delay:.66+k*.13,duration:.42,type:'laser',color:'#ff77bf',w:23,top:-40,bottom:b.platform.y,life:1.3})}
+ if(type==='rain'){for(let k=0;k<3+phase;k++)hazardTelegraphs.push({x:clamp(p.x+(k-(1+phase/2))*90,b.platform.x+25,b.platform.x+b.platform.w-25),delay:.58+k*.06,duration:.5,type:'rain',color:'#89eaff',w:26,top:-30,bottom:b.platform.y,life:1.5})}
+ if(type==='charge'){b.chargePending=Math.min(1.1,.5+phase*.18);b.chargeWindup=phase===3?.58:phase===2?.68:.78;b.chargeWindupMax=b.chargeWindup;b.chargeDir=p.x>b.x?1:-1;for(let k=0;k<phase+1;k++)shoot(b.x+20,b.y+45,p.x+13,p.y+16+k*30,200,8)}
+ if(type==='orb'){const shots=[];for(let k=0;k<3+phase*2;k++){const a=k*TAU/(3+phase*2);shots.push([b.x+25,b.y+25,b.x+25+Math.cos(a)*300,b.y+25+Math.sin(a)*300,200+phase*30,8])}rhBossQueueVolley(b,shots,phase,'orb')}
+ // Second phase chains an extra spread between the named boss patterns.
+ if(phase>=2&&b.attackNo%2===0){
+   const ax=b.x+b.w/2,ay=b.y+25,aim=rhBossLeadTarget(b,p,265+stage*14,phase),tx=aim.x,ty=aim.y;
+   for(const offset of [-58,0,58])rhBossEmitOrQueue(b,[ax,ay,tx,ty+offset,265+stage*14,5]);
+   part(ax,ay,'#ffe99a',8,.45);
+ }
+ // Airspace suppression makes standing on the ground or endlessly double-jumping unsafe.
+ if(b.attackNo%3===0){
+   hazardTelegraphs.push({x:clamp(p.x+p.w/2+30,b.platform.x+30,b.platform.x+b.platform.w-30),
+     delay:.55,duration:.46,type:'airstrike',color:'#8ceaff',w:32,
+     top:b.platform.y-230,bottom:b.platform.y-58,life:1.15});
+ }
+ if(phase===3&&b.attackNo%2===1){
+   for(const offset of [-85,85])rhBossEmitOrQueue(b,[b.x+b.w/2,b.y+22,p.x+p.w/2,p.y+p.h/2+offset,375+stage*20,6]);
+ }
+ // V6.18: Third-phase staggered twin beams; always keep Lulu's current lane open.
+ if(phase===3&&b.attackNo%4===0){
+   const lanes=rhBossPhase3CrossfireLanes(b,p);
+   for(let i=0;i<lanes.length;i++)hazardTelegraphs.push({
+     x:lanes[i],delay:.78+i*.24,duration:.34,type:'crossfire',
+     color:'#e5a2ff',w:28,top:b.platform.y-245,bottom:b.platform.y,life:1.4
+   });
+   if(lanes.length)part(b.x+b.w/2,b.y+12,'#e5a2ff',8,.4);
+ }
+ b.shoot=Math.max(.40,1.26-stage*.055-(phase-1)*.23);
+}
+function paintGlow(x,y,r,c){ctx.save();const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c+'66');g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()}
+
+function resize(){const oldW=W,oldH=H;W=Math.max(1,$('portraitViewport').clientWidth||window.innerWidth);H=Math.max(1,$('portraitViewport').clientHeight||window.innerHeight);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);baseY=clamp(H*.69,205,H-113);if(level&&Math.abs(oldH-H)>100&&mode==='menu'){createLevel(true,player?.hp)}if(level&&player){camera=clamp(rhCameraTarget(player,visibleWorldWidth(),level.totalX),0,Math.max(0,level.totalX-visibleWorldWidth()));cameraY=rhCameraYTarget(player)}if(level&&mode==='survivorDraft')draw()}
+window.addEventListener('resize',resize);
+// Conservative, single-jump procedural route, independent of relics and dash.
+// V6.33: Minimum jump rise makes quick touch taps useful at platform gaps.
+// A held jump still retains the original full-height trajectory.
+function rhJumpReleaseVelocity(vy,held,remaining){return !held&&remaining<=0&&vy < -235?-235:vy}
+function rhSafeJumpGap(fromY,toY,gravity,speed,jump,wind){
+ const dy=toY-fromY,discriminant=Math.max(0,jump*jump+2*gravity*dy);
+ const landingTime=(jump+Math.sqrt(discriminant))/gravity;
+ const reliableSpeed=Math.max(0,speed*.76+Math.min(0,wind)*.08);
+ return Math.max(64,Math.floor(reliableSpeed*landingTime+PW*.55-12));
+}
+// V6.65: Keep the crumble timer and its visual countdown on the same scale.
+const RH_CRUMBLE_DURATION=.66;
+// Upper ledges must not create invisible full-height projectile walls.
+function rhTerrainProjectileBottom(s,screenH){return s.upperRoute||s.kind==='moving'?s.y+20:Math.max(s.y+22,screenH+180)}
+function rhCrumblePhase(remaining){
+ const t=Number(remaining);
+ if(!Number.isFinite(t)||t<=0)return {active:false,ratio:0,critical:false};
+ const ratio=clamp(t/RH_CRUMBLE_DURATION,0,1);
+ return {active:true,ratio,critical:ratio<=1/3};
+}
+// V6.68: optional high-skill route, deterministic and separate from the safe main route.
+/* V6.80: protect normal-route spawn and checkpoints before optional upper hazards. */
+function rhProtectNormalRoute(platforms,spikes,saws,lasers,enemies,skyTraps){
+ const shelters=platforms.filter((p,i)=>i===0||p.checkpointId>0);
+ // V6.85: protect the full collision footprint and the entire movement sweep.
+ const overlaps=(left,top,right,bottom)=>shelters.some(p=>left<=p.x+p.w+55&&right>=p.x-45&&top<=p.y+52&&bottom>=p.y-170);
+ const candidates=[
+  [spikes,q=>[q.x,q.y-22,q.x+q.w,q.y+6]],
+  [saws,q=>[q.x-(q.size||16)-2,q.y-(q.amp||0)-(q.size||16)-2,q.x+(q.size||16)+2,q.y+(q.amp||0)+(q.size||16)+2]],
+  [lasers,q=>[q.x-9,q.y-170,q.x+9,q.y+4]],
+  [enemies,q=>[Math.min(q.x,q.min??q.x)-5,q.y-16,Math.max(q.x,q.max??q.x)+q.w+5,q.y+q.h+16]],
+  [skyTraps,q=>[q.x-(q.r||18)-3,(q.homeY??q.y)-(q.amp||0)-(q.r||18)-3,q.x+(q.r||18)+3,(q.homeY??q.y)+(q.amp||0)+(q.r||18)+3]]
+ ];
+ for(const [arr,bounds] of candidates)
+  for(let i=arr.length-1;i>=0;i--)if(overlaps(...bounds(arr[i])))arr.splice(i,1);
+}
+/* V6.81: Upper-route traps may not intersect lower-route checkpoint
+   approach/respawn safety envelopes, including moving saw sweep radii. */
+function rhUpperHazardClear(main,x,top,bottom,halfWidth=18){
+ // V6.85: protect the whole upper hazard envelope near a lower checkpoint.
+ return !main.some((p,i)=>(i===0||p.checkpointId>0)&&x+halfWidth>=p.x-45&&x-halfWidth<=p.x+p.w+55&&top<=p.y+52&&bottom>=p.y-195);
+}
+function rhCreateUpperRoutes(main,platforms,pickups,saws,lasers,enemies,levSeed,world,stage,difficulty){
+ const rr=rngGen(hash(levSeed^0x5c91a47d));
+ const sections=stage===0?[[2,5]]:stage===1?[[2,5],[8,11]]:[[2,5],[7,10],[12,15]];
+ const routes=[];
+ for(const [start,end] of sections){
+  const from=main[start],to=main[end];
+  if(!from||!to)continue;
+  const begin=from.x+from.w*.53,finish=to.x-45,span=finish-begin;
+  if(span<280)continue;
+  const count=Math.max(9,Math.ceil(span/85)),pieces=[];
+  for(let j=1;j<=count;j++){
+   const t=j/(count+1),xx=begin+span*t;
+   const desiredY=from.y+(to.y-from.y)*t-(310+world*9+stage*12)*Math.sin(Math.PI*t);
+   const previousY=pieces.length?pieces[pieces.length-1].y:from.y;
+   const yy=Math.max(desiredY,previousY-(70+Math.min(10,world))); // reliable ascent
+   const treasureStep=j===Math.floor(count/2);
+   const treasureApproach=Math.abs(j-Math.floor(count/2))<=1;
+   const kind=treasureApproach?'solid':j%6===0?'moving':j%4===0?'crumble':'solid';
+   const q={x:Math.round(xx),y:Math.round(yy),w:Math.round(treasureStep?116+rr()*12:78+rr()*21),kind,active:true,collapse:0,upperRoute:true,treasurePlatform:treasureStep,routeId:routes.length+1};
+   if(kind==='moving')Object.assign(q,{anchorX:q.x,anchorY:q.y,phase:rr()*TAU,rate:.6+rr()*.35,ampX:7,ampY:7});
+   pieces.push(q);
+   if(!treasureApproach&&j%7===0&&rhUpperHazardClear(main,q.x+q.w*.48,q.y-74,q.y-20,19))
+     saws.push({x:q.x+q.w*.48,y:q.y-46,amp:11,phase:rr()*TAU,rate:2.3+rr(),size:12+Math.floor(rr()*4),upperRoute:true});
+    if(!treasureApproach&&j>=4&&j%9===4&&rhUpperHazardClear(main,q.x+q.w*.5,q.y-170,q.y+18,q.w*.5+22)){
+     const foe=makeEnemy(rr,q,q.x+q.w*.5,Math.min(1,difficulty+.20),world>=4?26:world>=2?15:3);
+     foe.upperRoute=true;foe.hp=foe.maxhp=Math.max(foe.hp,2+world);enemies.push(foe);
+    }
+   if(!treasureApproach&&j%11===0&&rhUpperHazardClear(main,q.x+q.w*.68,q.y-170,q.y+4,10))
+     lasers.push({x:q.x+q.w*.68,y:q.y,offset:rr()*2.2,period:2.2+rr()*.8,upperRoute:true});
+   if(treasureStep){
+     pickups.push({x:q.x+q.w*.39,y:q.y-45,taken:false,type:'weapon',upperTreasure:true,item:{...item(rr,Math.min(1,difficulty+.35)),tier:Math.min(99,15+world*5+stage*2)}});
+     pickups.push({x:q.x+q.w*.79,y:q.y-50,taken:false,type:'starxp',xp:10+world*3+stage*2,upperRouteBonus:true});
+      // V6.84: optional deterministic relic, first sky branch of later boss stages.
+      if(world>=2&&stage===2&&routes.length===0){
+       const relic=RELICS[Math.floor(rr()*RELICS.length)];
+       pickups.push({x:q.x+q.w*.60,y:q.y-104,taken:false,type:'relic',relic:relic.id,upperRouteBonus:true});
+      }
+    }
+   if(j===count-1)pickups.push({x:q.x+q.w*.5,y:q.y-53,taken:false,type:'score'});
+  }
+  // Insert before the exit platform so goal and boss coordinates stay stable.
+  platforms.splice(platforms.length-1,0,...pieces);
+  routes.push({fromX:from.x+from.w*.72,fromY:from.y,entryX:pieces[0].x+pieces[0].w*.45,entryY:pieces[0].y,toX:to.x,toY:to.y,platformCount:pieces.length});
+ }
+ return routes;
+}
+function createLevel(respawn=false,carryHp=null){
+ if(!respawn){checkpointIndex=0;checkpointX=0;checkpointStage=levelIndex;vampCharge=0}
+ const world=Math.floor(levelIndex/3),stage=levelIndex%3,levSeed=hash(seed^Math.imul(levelIndex+1,0x9e3779b9)),r=rngGen(levSeed),difficulty=levelIndex/23;
+ const theme=themes[rhWorldPaletteIndex(world,r)],gravity=randomInt(r,1750,2200),speed=randomInt(r,285,338),jump=randomInt(r,700,800),wind=randomInt(r,-115,115),ice=chance(r,.22+difficulty*.19);
+ const platforms=[{x:0,y:baseY,w:460,kind:'solid',active:true,collapse:0}];
+ const spikes=[],enemies=[],saws=[],lasers=[],pickups=[],springPads=[],skyTraps=[];
+ let prev=platforms[0],x=460,amount=16+world*2+(stage===2?3:0),prefix=0;
+ for(let i=1;i<=amount;i++){
+  const final=i===amount,cpId=i===Math.floor(amount/3)?1:i===Math.floor(amount*2/3)?2:0;
+  let gap=randomInt(r,92+Math.floor(difficulty*10),168+Math.floor(difficulty*33));
+  if(cpId)gap=Math.min(gap,118);
+  let step=cpId?randomInt(r,-32,35):randomInt(r,-98,90),y=clamp(prev.y+step,baseY-155,baseY+82);
+  if(y<prev.y-65)gap=Math.min(gap,112);else if(y<prev.y-38)gap=Math.min(gap,142);if(final){y=clamp(prev.y+randomInt(r,-15,18),baseY-65,baseY+35);gap=Math.min(gap,120)}
+  gap=Math.min(gap,rhSafeJumpGap(prev.y,y,gravity,speed,jump,wind));
+  const width=final?(stage===2?650:345):cpId?365:randomInt(r,195,340-Math.floor(difficulty*20));
+  x=prev.x+prev.w+gap;
+  const p={x,y,w:width,kind:!final&&!cpId&&i>2&&chance(r,.23+difficulty*.19)?'crumble':'solid',active:true,collapse:0,checkpointId:cpId};
+  if(i>2&&!cpId&&!final&&chance(r,.46)){
+    const bridgeX=prev.x+prev.w+gap*.32,bridgeY=Math.min(prev.y,p.y)-randomInt(r,16,36);
+    platforms.push({x:bridgeX,y:bridgeY,w:randomInt(r,72,92),kind:'moving',active:true,collapse:0,
+      anchorX:bridgeX,anchorY:bridgeY,phase:r()*TAU,rate:.7+r()*.8,ampX:8+r()*17,ampY:9+r()*20});
+  }
+  platforms.push(p);
+  if(i>1&&!cpId&&chance(r,.14+difficulty*.08))saws.push({x:prev.x+prev.w+gap*.5,y:Math.min(prev.y,p.y)-55,amp:randomInt(r,13,38),phase:r()*TAU,rate:randomInt(r,2,5)*.72,size:randomInt(r,12,19)});
+  // Moveable rotor and timed lightning mine in the air over gaps, avoid safe checkpoints.
+  if(i>=2&&!cpId&&!final&&(i%4===0||chance(r,.14+difficulty*.10))){
+   const rotor=i%3===0,homeY=Math.min(prev.y,p.y)-randomInt(r,82,128);
+   skyTraps.push({x:prev.x+prev.w+gap*.5,y:homeY,homeY,w:0,h:0,
+    r:rotor?15:18,type:rotor?'rotor':'pulse',phase:r()*TAU,
+    speed:1+r()*1.5,amp:rotor?22:12,period:2+r()*.9,duty:rotor?1:.92,
+    alive:true,airTrap:true,hp:2+Math.floor(world/3),maxhp:2+Math.floor(world/3),hit:-1,hitGrace:0});
+  }
+  if(!final){
+   const h=cpId?3:randomInt(r,0,5);
+   if(!cpId&&i>2&&i%3===0&&chance(r,.82))springPads.push({x:p.x+p.w*.28,y:p.y,w:40,phase:r()*TAU});
+   if(h===0){spikes.push({x:p.x+p.w*(.41+r()*.18),y:p.y,w:randomInt(r,28,51)})}
+   if(h===1||h===4||h===5){enemies.push(makeEnemy(r,p,p.x+p.w*(.45+r()*.22),difficulty));if(i>4&&chance(r,.26+difficulty*.24)){enemies.push(makeEnemy(r,p,p.x+p.w*.73,difficulty))}}
+   // Increasing swarms: flyers available from world 1, high-HP elites mixed into each stage.
+   if(i>2&&!cpId&&(h===1||h===4||h===5)){
+      const count=1+(world>=4&&chance(r,.28)?1:0);
+     for(let j=0;j<count;j++){
+       const position=p.x+30+(p.w-60)*(j+1)/(count+1);
+       const kind=(j===count-1&&(i%3===0||chance(r,.28)))?(world>=4&&chance(r,.4)?10:3):null;
+       enemies.push(makeEnemy(r,p,position,difficulty,kind));
+     }
+   }
+   if(h===2&&i>=3)lasers.push({x:p.x+p.w*(.42+r()*.15),y:p.y,offset:r()*3.3,period:1.8+r()*1.7});
+   // At most one secondary trap on an otherwise empty landing.
+   if(i>3&&!cpId&&h===3&&chance(r,.09+difficulty*.08))
+    lasers.push({x:p.x+p.w*(.43+r()*.17),y:p.y,offset:r()*4,period:2.1+r()*1.8});
+   else if(i>4&&!cpId&&h===3&&chance(r,.07+difficulty*.05))
+    spikes.push({x:p.x+p.w*(.57+r()*.10),y:p.y,w:randomInt(r,18,36)});
+   if(h===3&&chance(r,.35))pickups.push({x:p.x+p.w*.53,y:p.y-78,taken:false,type:'shield'});
+   if(!cpId&&chance(r,.34))pickups.push({x:p.x+p.w*(.29+r()*.43),y:p.y-63,taken:false,type:'score'});
+   if((i===2||i===Math.floor(amount*.48)||i===amount-2||i%4===0)&&chance(r,1/3)){pickups.push({x:p.x+p.w*.24,y:p.y-90,taken:false,type:'weapon',item:item(r,difficulty)})}
+   if((i===5&&stage===0)||(i===8&&stage===2)){pickups.push({x:p.x+p.w*.68,y:p.y-102,taken:false,type:'relic',relic:RELICS[randomInt(r,0,RELICS.length-1)].id})}
+  }
+  prev=p;
+ }
+ // Mandatory exit guardian on the first two stages of each world.
+ // The goal is locked until this enemy is defeated; boss stages retain their own lock.
+ if(stage!==2){
+   const guardKind=world<3?25:world<6?27:23;
+   const guard=makeEnemy(r,prev,prev.x+prev.w*.59,Math.min(1,difficulty+.24),guardKind);
+   guard.guardian=true;guard.elite=true;guard.hp=guard.maxhp=7+world*4+stage*2;
+   guard.min=prev.x+prev.w*.42;guard.max=prev.x+prev.w*.76;
+   guard.vx=Math.max(55,guard.vx*.55);
+   enemies.push(guard);
+ }
+ let boss=null;
+ if(stage===2){
+  // 1-3, 2-3 ... 8-3: guaranteed boss, standing inside the last platform arena.
+  const bossX=prev.x+Math.max(240,prev.w*.55);
+  boss={x:bossX,y:prev.y-76,w:62,h:76,hp:48+world*16,maxhp:48+world*16,
+   alive:true,active:false,arenaX:prev.x+20,shoot:1,hitGrace:0,from:prev.x+145,
+   to:prev.x+prev.w-108,dir:-1,platform:prev,kind:world,boss:true,hit:-1,
+   flash:0,charge:0,chargeWindup:0,chargePending:0,chargeDir:-1,phase:1,attackNo:0};
+ }
+ if(stage===2){
+  // Boss chambers require aerial movement and awareness too.
+  for(let n=0;n<2;n++){
+   const homeY=prev.y-115-n*46;
+   skyTraps.push({x:prev.x+210+n*230,y:homeY,homeY,w:0,h:0,
+    r:17,type:n?'rotor':'pulse',phase:r()*TAU,speed:1.1+n*.6,amp:14,
+    period:2.2+n*.25,duty:n?1:.95,alive:true,airTrap:true,hp:3+world,
+    maxhp:3+world,hit:-1,hitGrace:0});
+  }
+ }
+ const title=namesA[randomInt(r,0,namesA.length-1)]+namesB[randomInt(r,0,namesB.length-1)];
+ const decor=[];for(let j=0;j<135;j++)decor.push({x:j*randomInt(r,75,155)+randomInt(r,-50,50),h:randomInt(r,52,270),w:randomInt(r,16,80),layer:randomInt(r,0,1),glow:r()});
+ rhProtectNormalRoute(platforms,spikes,saws,lasers,enemies,skyTraps);
+  const upperRoutes=rhCreateUpperRoutes(platforms.filter(p=>p.w>=180),platforms,pickups,saws,lasers,enemies,levSeed,world,stage,difficulty);
+ const goalX=prev.x+prev.w-39;
+ level={seed:levSeed,groundBaseY:baseY,theme,gravity,speed,jump,wind,ice,world,stage,platforms,spikes,enemies,saws,lasers,pickups,springPads,skyTraps,boss,title,decor,upperRoutes,goalX,totalX:prev.x+prev.w,difficulty};
+ rhGetStageBackground(); // preload this and the next stage without touching RNG
+ const cp=checkpointIndex>0?platforms.find(p=>p.checkpointId===checkpointIndex):null;
+ checkpointX=cp?cp.x+44:0;
+ camera=0;cameraY=0;particles=[];projectiles=[];bulletsFriendly=[];slashes=[];hazardTelegraphs=[];clock=0;stageTime=0;resetPlayer(respawn,carryHp);updateHud(true);
+}
+function makeEnemy(r,p,x,difficulty,forcedKind=null){
+ const kind=forcedKind??randomInt(r,0,Math.min(27,13+Math.floor(difficulty*14)));
+ const info=ENEMY_TYPES[kind],elite=chance(r,.11+difficulty*.20);
+ const hp=elite?Math.ceil((info.hp+1)*(2.7+difficulty*1.5)):info.hp+((difficulty>.72&&chance(r,.25))?1:0);
+ const flying=[3,10,15,20,26].includes(kind);
+ return {x,y:p.y-(flying?80:30),w:kind===14?35:kind===19?34:kind===4?31:kind===5?29:kind===11?28:25,h:kind===14?34:kind===19?34:kind===4?31:30,
+   alive:true,kind,elite,hp,maxhp:hp,vx:(randomInt(r,72,135)+difficulty*48)*(elite?.82:1),
+   dir:chance(r,.5)?1:-1,min:p.x+18,max:p.x+p.w-41,
+   baseY:p.y-(flying?35:30),phase:r()*TAU,shoot:.7+r()*1.4,platform:p,hit:-1,
+   flash:0,alert:0,charge:0,blink:0,small:false};
+}
+
+// V6.58: HP is a run-wide resource. A new run starts full; stage transitions and saves carry the actual remaining HP.
+function resetPlayer(respawn=false,carryHp=null){const cp=checkpointIndex>0?level.platforms.find(p=>p.checkpointId===checkpointIndex):null,spawn=cp?cp.x+44:93;
+ rhCheckpointResumeGlow=respawn&&cp?2.2:0;
+ const maxhp=7+Math.max(0,survivorLevel-1);
+ const validCarry=carryHp!==null&&carryHp!==undefined&&Number.isFinite(Number(carryHp));
+ const hp=validCarry?clamp(Math.floor(Number(carryHp)),1,maxhp):maxhp;
+ player={hp,maxhp,x:spawn,y:(cp||level.platforms[0]).y-PH,w:PW,h:PH,vx:0,vy:0,grounded:false,coyote:0,face:1,shield:hasRelic('shield')?1:0,grace:respawn?2.4:.65,respawnGlow:respawn?2.4:0,jumps:hasRelic('wing')?3:2,dead:false};camera=clamp(spawn-visibleWorldWidth()*.30,0,Math.max(0,level.totalX-visibleWorldWidth()));cameraY=rhCameraYTarget(player);springCooldown=0;dashCooldown=0;punchCooldown=0;dashTime=0;dashDir=1;punchTime=0;rhPoseRemaining=0;jumpBuffer=0;autoAimTargets=[];dashQueue=false;punchQueue=false;airDash=1;combo=0;comboTimer=0;stompChain=0;stompChainTimer=0}
+// Save current HP on every nonfatal hit and stage transition; old saves without hp load at full health.
+function rhResetWeaponsOnFall(){
+ const hadWeapons=loadout.length!==1||loadout[0]?.id!=='fist'||masteryLevel(loadout[0]?.tier)!==1||loadout[0]?.affix!=='none';
+ loadout=[{id:'fist',tier:1,affix:'none'}];activeSlot=0;autoWeaponCooldowns=[];
+ punchCooldown=0;punchQueue=false;rhPoseRemaining=0;
+ return hadWeapons;
+}
+// V6.64: Preserve the cleared-stage decision across tab closes and device reloads.
+// Legacy saves without clearPending continue at their original checkpoint.
+function rhSaveSnapshot(){
+ return {seed,levelIndex,deaths,loadout:loadout.map(item=>({...item})),relics:[...relics],activeSlot,kills,score,checkpointIndex,survivorXP,survivorLevel,survivorPending,hp:player?.hp??null,
+  clearPending:mode==='clear',clearTime:mode==='clear'?stageTime:null};
+}
+function rhShouldResumeClear(snapshot,runSeed,idx){
+ return !!snapshot&&snapshot.clearPending===true&&Number(snapshot.seed)===runSeed&&Number(snapshot.levelIndex)===idx&&idx>=0&&idx<24;
+}
+// V6.66: Menu preview must not overwrite a pending clear or checkpoint save.
+function saveState(){if(mode==='gameover'||mode==='menu'||player?.hp===0)return;save=rhSaveSnapshot();try{localStorage.setItem('randomHellSave',JSON.stringify(save));localStorage.setItem('randomHellBest',String(best));localStorage.setItem('randomHellMuted',muted?'1':'0')}catch(e){}}
+// V6.11: Release stale control holds before a new or continued run.
+function begin(newSeed=randSeed(),idx=0,d=0,restore=null){resetInputs();seed=clamp(Number(newSeed)||0,0,999999999);levelIndex=clamp(idx,0,23);window.HimanekoGameCount?.track('start',0);deaths=d;loadout=restore?.loadout?.length?restore.loadout:[{id:'fist',tier:1,affix:'none'}];relics=restore?.relics||[];activeSlot=clamp(restore?.activeSlot||0,0,loadout.length-1);kills=restore?.kills||0;score=restore?.score||0;autoWeaponCooldowns=[];checkpointIndex=clamp(restore?.checkpointIndex||0,0,2);survivorXP=restore?.survivorXP||0;survivorLevel=restore?.survivorLevel||1;survivorPending=restore?.survivorPending||0;mode='playing';createLevel(!!restore,restore?.hp);
+ if(rhShouldResumeClear(restore,seed,levelIndex)){
+  stageTime=clamp(Number(restore.clearTime)||0,0,36000);
+  showClear();return;
+ }
+ overlay.classList.add('hidden');saveState();soundCue('stage');if(survivorPending)survivorDraft()}
+function showMenu(){if(mode==='playing'||mode==='clear'||mode==='survivorDraft')saveState();resetInputs();mode='menu';overlay.classList.remove('hidden');panel.innerHTML=`<div class="eyebrow">1,000,000,000 SEEDS · 8 WORLDS · 24 LEVELS</div><h1>ASTRAL<br><span>BREAK ∞</span></h1><p>${STORY[0].start}<br><br>毎回変わる星界探索ローグライト・アクション。<br>属性効果・広大な地形・中間地点・跳躍床・敵AI・罠・8体のボスが変化する。</p><div class="pillRow"><span class="pill">⚔ ${WEAPONS.length}武器種</span><span class="pill">👹 敵${ENEMY_TYPES.length}系統</span><span class="pill">💀 ボス8種類</span><span class="pill">🪽 二段ジャンプ</span><span class="pill">💠 レリック10種</span></div><div class="panelBtns"><button id="newGame" class="primary">✦ 新しい星界へ</button>${save?'<button id="continueGame" class="secondary">▶ 続きから</button>':''}</div><div class="help">スマホ：<strong>左端のスティックを大きく倒すほど高速移動</strong> ｜ 攻撃・ジャンプ<br>ジャンプをもう一度押すと<strong>二段ジャンプ</strong>。<strong>攻撃ボタン長押しで所持する全武器を一斉発射！放すと攻撃停止。<strong>左ぷにコンを下に引きながら攻撃でガード。最初の0.16秒がジャストガード！</strong></strong>出口の番人を倒して道を開く。死亡すると最初から。<br>PC：← → / A D =移動、SPACE=ジャンプ、J=攻撃、SHIFT=ガード、K=ダッシュ、M=効果音切替<br>攻撃方法と属性効果は武器によって変化。中間地点は各ステージ2か所。ボスはHP半分で第二段階に移行。<br>最高到達 ${best}/24　総死亡 ${deaths}　総撃破 ${kills}</div>`;
+ $('newGame').onclick=()=>begin(randSeed());
+ if(save)$('continueGame').onclick=()=>begin(save.seed,save.levelIndex,save.deaths,save);
+}
+function showClear(){window.HimanekoGameCount?.track('checkpoint',levelIndex+1);if(levelIndex===23)window.HimanekoGameCount?.track('clear',0);mode='clear';best=Math.max(best,levelIndex+1);saveState();overlay.classList.remove('hidden');const finished=levelIndex===23;const w=level.world+1,st=level.stage+1,medal=stageTime<28?'S':stageTime<50?'A':stageTime<85?'B':'C';
+ panel.innerHTML=`<div class="eyebrow">${finished?'ALL WORLDS CONQUERED':'STAGE CLEARED'}</div><div class="messageTitle blue">${finished?'ASTRAL RESTORED':`WORLD ${w}-${st}　${medal} RANK`}</div><p>${finished?'ルルは世界から消えた友達の名を呼んだ。「忘れてしまうことは、なくなることじゃない。もう一度、出会えばいい」。友達は振り返り、二人は新しい朝へ歩きだした。<br>崩れゆく星界の向こうに、初めての明日が生まれた。<br><br>':(level.stage===2?STORY[level.world].end+'<br><br>':'')}<strong>物語：</strong>${LORE[levelIndex]}<br><br>「${level.title}」を突破<br>タイム：${stageTime.toFixed(1)}秒　｜　総死亡：${deaths}回<br>スコア：${Math.floor(score)}　｜　連続撃破：${maxCombo}<br>装備：${itemName(loadout[activeSlot])}<br>SEED：${String(seed).padStart(9,'0')}</p><div class="panelBtns"><button id="continueNext" class="primary">${finished?'新しい星界を生成':'次のステージ →'}</button><button id="retrySeed" class="secondary">同じシードを最初から</button></div>`;
+ $('continueNext').onclick=()=>{if(finished)begin(randSeed());else{const changeWorld=level.stage===2;const carryHp=player.hp;levelIndex++;mode='playing';createLevel(false,carryHp);overlay.classList.add('hidden');saveState();soundCue('stage');if(changeWorld)toast('第'+(level.world+1)+'星界：'+STORY[level.world].start,5)}};
+ $('retrySeed').onclick=()=>begin(seed,0,0);
+}
+// V6.57: lightweight predictive projectile radar; warns only for approaching trajectories.
+// Pure geometry: does not alter collision, enemy AI, player velocity, or persistent saves.
+function rhProjectileThreat(q,p,horizon=.95){
+ if(!q||!p||p.dead||!(q.t>0)||!Number.isFinite(q.vx)||!Number.isFinite(q.vy))return null;
+ const px=p.x+p.w*.5,py=p.y+p.h*.45;
+ const dx=px-q.x,dy=py-q.y;
+ const vx=q.vx-(Number.isFinite(p.vx)?p.vx*.65:0);
+ const vy=q.vy-(Number.isFinite(p.vy)?p.vy*.3:0);
+ const v2=vx*vx+vy*vy;
+ if(v2<3600)return null;
+ const t=(dx*vx+dy*vy)/v2;
+ if(t<.055||t>Math.min(horizon,q.t))return null;
+ const miss=Math.hypot(dx-vx*t,dy-vy*t);
+ const radius=Math.max(15,Math.min(28,Math.max(p.w,p.h)*.48))+(q.r||5)+12;
+ return miss<=radius?t:null;
+}
+function rhNearestThreat(shots,p,horizon=.95){
+ if(!p||!shots?.length)return null;
+ let best=null,closest=horizon+1;
+ for(const q of shots){
+  const t=rhProjectileThreat(q,p,horizon);
+  if(t!==null&&t<closest){closest=t;best={q,t}}
+ }
+ return best;
+}
+function updateHud(force=false){if(!level)return;if(!force&&hudTick>0)return;hudTick=.085;
+ $('stage').textContent=`星界 ${level.world+1}-${level.stage+1}　${level.title}`;
+ $('astralSector').textContent=STORY[level.world].name;
+ $('astralEnemies').textContent='敵 '+level.enemies.filter(e=>e.alive).length+'体 · '+(level.boss?.alive?'星喰い警戒':'裂け目探索');
+ $('astralMeter').style.width=clamp((player?.x||0)/level.goalX*100,0,100)+'%';
+ const incoming=rhNearestThreat(projectiles,player);
+ $('astralThreat').textContent=incoming?'⚠ 弾幕接近 '+incoming.t.toFixed(1)+'秒':'✧ 周辺弾幕：安全';
+ $('astralStatus').classList.toggle('threat',!!incoming);
+ $('astralWeather').textContent=(level.wind>25?'追い風 →':level.wind< -25?'向かい風 ←':'微風')+' · '+(level.ice?'氷床':'通常');
+ $('substats').textContent=`💀${deaths} ｜ ⏱${stageTime.toFixed(1)}s ｜ SEED ${String(seed).padStart(9,'0')}`;
+ $('playerHealthText').textContent='❤ ルル HP '+(player?.hp??7)+' / '+(player?.maxhp??7);$('playerHealth').classList.toggle('danger',!!player&&player.hp<=Math.max(2,player.maxhp*.25));
+ $('playerHealthFill').style.width=(player?Math.max(0,player.hp/player.maxhp*100):100)+'%';
+ $('xpText').textContent='LV '+survivorLevel+'　EXP '+survivorXP+' / '+survivorXPGoal(survivorLevel)+'　次のレベルまで '+Math.max(0,survivorXPGoal(survivorLevel)-survivorXP);
+ $('xpFill').style.width=Math.max(0,Math.min(100,survivorXP/survivorXPGoal(survivorLevel)*100))+'%';
+ $('playerHealth').setAttribute('aria-valuenow',String(player?.hp??5));
+ $('playerHealth').setAttribute('aria-valuemax',String(player?.maxhp??5));
+ $('env').textContent=`${level.wind>25?'風 →':level.wind< -25?'風 ←':'微風'} ｜ ${level.ice?'氷床':'通常'} ｜ 空中罠${level.skyTraps.filter(h=>h.alive).length} ｜ 🏁${checkpointIndex}/2`;
+ $('skills').textContent=`移動 ${Math.round(Math.abs(joyX)*100)}% ｜ JUMP ${player?.jumps??2} ｜ 攻撃 ${attackHeld?'連射中':'押して発射'}`;
+ $('weaponStrip').innerHTML=`⚔ 装備${loadout.length}種 <small>最高Lv.${Math.max(1,...loadout.map(it=>masteryLevel(it.tier)))}/${WEAPON_MASTERY_MAX}　攻撃長押しで一斉発射</small>`;
+ $('relicState').textContent=relics.map(id=>RELICS.find(r=>r.id===id)?.icon||'✦').join(' ')+'  '+(player?.shield?'🛡':'');
+ $('comboState').textContent=[rhAttackChain>1?`連撃 ×${rhAttackChain}`:'',combo>1?`${combo} KILL COMBO ×${1+Math.floor(combo/5)}`:'',stompChain>1&&stompChainTimer>0?`STOMP ×${stompChain} · ${stompChainTimer.toFixed(1)}s`:''].filter(Boolean).join('  ｜  ');
+ $('bossState').textContent=level.boss&&level.boss.alive?(level.boss.active?`${BOSSES[level.boss.kind].name} 【${level.boss.phase===3?'狂暴':level.boss.phase===2?'覚醒':'戦闘中'}】`:`⚠ ${level.world+1}-3 ボス戦が待っている`):level.enemies.some(e=>e.guardian&&e.alive)?'🔒 番人を倒して出口を開け！':'';
+ $('bossBar').style.display=level.boss?.alive&&level.boss.active?'block':'none';if(level.boss)$('bossFill').style.width=Math.max(0,level.boss.hp/level.boss.maxhp*100)+'%';
+ $('progressFill').style.width=clamp((player?.x||0)/level.goalX*100,0,100)+'%';
+}
+function toast(t,time=1.1){toastText=t;toastTimer=time;$('toast').textContent=t;$('toast').style.opacity='1'}
+let audioCtx=null;
+// Only gameplay sound effects remain. Discard obsolete user music preferences.
+try{localStorage.removeItem('randomHellYouTubeBGM');localStorage.removeItem('randomHellMusicVolume')}catch(_){}
+function toggleSound(){muted=!muted;window.RH_AUDIO?.setMuted(muted);$('soundTiny').textContent=muted?'🔇':'🔊';try{localStorage.setItem('randomHellMuted',muted?'1':'0')}catch(e){}}
+
+function soundCue(name){window.RH_AUDIO?.cue(name)}
+function rhWeaponSound(type){if(['melee','arc','katana','twinslash','lancesweep','axe','whip','thrust'].includes(type))return 'sword';if(type==='dagger')return 'dagger';if(['smash','earthquake'].includes(type))return 'heavy';if(['cannon','meteor'].includes(type))return 'cannon';if(['laser','needles','sunlance','prism','homing','cometpair'].includes(type))return 'laser';if(['frostburst','flamefan','pulse','chain','voidpulse','nightbell','cyclone','orbitdisks','stormring','hailstorm'].includes(type))return 'magic';return 'projectile'}
+function sound(freq=400,d=.08,type='square',vol=.075){if(muted)return;try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(freq*.52,55),t+d);g.gain.setValueAtTime(Math.max(.0001,vol),t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+
+function part(x,y,color,count=12,power=1){count=Math.min(9,count);for(let i=0;i<count;i++){let a=Math.random()*TAU,v=(45+Math.random()*165)*power;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.24+Math.random()*.26,max:.55,size:1+Math.random()*2.1,color})}if(particles.length>75)particles.splice(0,particles.length-75)}
+function die(cause='DEAD'){
+ if(mode!=='playing'||player.dead)return;
+ player.dead=true;player.hp=0;mode='gameover';deaths++;
+ shake=17;part(player.x+13,player.y+15,'#ff5486',36,1.35);
+ soundCue('death');
+ // A run is over at 0 HP. Do not allow a checkpoint or XP to resume.
+ try{localStorage.removeItem('randomHellSave')}catch(_){}
+ save=null;updateHud(true);resetInputs();
+ overlay.classList.remove('hidden');
+ panel.innerHTML=`<div class="eyebrow">RUN ENDED</div><div class="messageTitle">GAME OVER</div><p>ルルのHPが0になった。<br><strong>${cause}</strong><br><br>今回の冒険は終了。武器・経験値・中間地点は失われ、次は第1世界の最初から。<br>到達：${level.world+1}-${level.stage+1}　撃破：${kills}　死亡：${deaths}</p><div class="panelBtns"><button id="restartGame" class="primary">↻ 最初から新しい冒険</button><button id="restartSeed" class="secondary">同じ世界を最初から</button></div>`;
+ $('restartGame').onclick=()=>begin(randSeed(),0,0);
+ $('restartSeed').onclick=()=>begin(seed,0,0);
+}
+function hitRect(ax,ay,aw,ah,bx,by,bw,bh){return ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by}
+function circleBox(cx,cy,r,x,y,w,h){const nx=clamp(cx,x,x+w),ny=clamp(cy,y,y+h);return (cx-nx)**2+(cy-ny)**2<r*r}
+// V6.60: Shared deterministic laser phase for both damage and rendering.
+function rhLaserCycle(laser,time,world=0){
+ const period=Math.max(1.2,Number(laser.period)||2);
+ const phase=((time+(Number(laser.offset)||0))%period+period)%period;
+ const warningDuration=Math.min(period-.9,Math.max(.48,.68-Math.max(0,world)*.025));
+ const active=phase<.88;
+ const warning=!active&&phase>=period-warningDuration;
+ const warningProgress=warning?clamp((phase-(period-warningDuration))/warningDuration,0,1):0;
+ return {phase,active,warning,warningProgress,warningDuration};
+}
+function shoot(x,y,atX,atY,speed=275,size=7,source=null){const a=Math.atan2(atY-y,atX-x);projectiles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,t:3.3,r:size,sourceUpperRoute:!!source?.upperRoute})}
+// Telegraph a fixed aim before ranged attacks; player can dodge the warning.
+// V6.25: Elite ranged enemies predict a small part of Lulu's momentum before
+// locking their visible windup. The locked shot remains dodgeable and obeys LOS.
+function rhRangedLeadAim(e,p,kind,diff){
+ const x=p.x+p.w/2,y=p.y+p.h/2;
+ if(![6,11,12,16,23,25,26].includes(kind)||diff<.24)return {x,y};
+ const lead=Math.min(.31,.10+diff*.21);
+ const dx=clamp((p.vx||0)*lead,-96,96);
+ const dy=clamp((p.vy||0)*lead*.52,-62,62);
+ return {x:x+dx,y:y+dy};
+}
+// V6.61: Every warned lane is exactly the lane fired after the locked windup.
+// Two-shot volleys are symmetric; the original center line was misleading.
+function rhRangedVolleyCount(kind){
+ return [11,12,16,25].includes(kind)?3:[15,19,20,26,27].includes(kind)?2:1;
+}
+function rhRangedVolleyTargets(e,kind){
+ const count=rhRangedVolleyCount(kind),targets=[];
+ for(let i=0;i<count;i++)targets.push({x:e.aimX,y:e.aimY+(i-(count-1)/2)*48});
+ return targets;
+}
+function updateRangedEnemyAttack(e,p,kind,dt,diff,near){
+ // Cancel a warned shot if Lulu exits the visible engagement lane.
+ // Returning requires a fresh windup instead of a hidden delayed volley.
+ if(e.windup>0&&!near){e.windup=0;e.shoot=.28;return}
+ if(e.windup>0){
+  e.windup=Math.max(0,e.windup-dt);
+  if(e.windup===0){
+   if(near&&e.alive&&rhRangedHasLineOfSight(e.x+12,e.y+12,e.aimX,e.aimY)){
+    const speed=[6,16,23,26].includes(kind)?440:[11,12,25].includes(kind)?375:[9,17,24].includes(kind)?310:270+diff*110;
+    for(const lane of rhRangedVolleyTargets(e,kind))shoot(e.x+12,e.y+12,lane.x,lane.y,speed,kind===11?5:7,e);
+    e._spriteAttackUntil=clock+.25;part(e.x+12,e.y+12,'#ffcf76',6,.35);
+   }
+   e.shoot=(kind===6?2.5:[11,12,25].includes(kind)?1.35:[16,23].includes(kind)?1.85:[15,20,26].includes(kind)?1.55:[17,24,27].includes(kind)?1.8:kind===9?2.1:1.7)+Math.random()*.4;
+  }
+  return;
+ }
+ e.shoot-=dt;
+ if(e.shoot<=0&&near){
+  if(!rhRangedHasLineOfSight(e.x+12,e.y+12,p.x+p.w/2,p.y+p.h/2)){e.shoot=.18;return}
+  e.windup=[11,12,25].includes(kind)?.56:[6,16,23,26].includes(kind)?.47:.42;e.windupMax=e.windup;const aim=rhRangedLeadAim(e,p,kind,diff);e.aimX=aim.x;e.aimY=aim.y;e.dir=e.aimX>=e.x?1:-1}
+}
+// Swept bullet collision prevents fast enemy shots crossing Lulu or solid ground.
+function segmentBoxHitT(x0,y0,x1,y1,left,top,right,bottom){
+ let enter=0,exit=1,dx=x1-x0,dy=y1-y0;
+ for(const [origin,delta,lo,hi] of [[x0,dx,left,right],[y0,dy,top,bottom]]){
+  if(Math.abs(delta)<1e-9){if(origin<lo||origin>hi)return Infinity;continue}
+  let a=(lo-origin)/delta,b=(hi-origin)/delta;
+  if(a>b)[a,b]=[b,a];
+  enter=Math.max(enter,a);exit=Math.min(exit,b);if(enter>exit)return Infinity;
+ }
+ return enter;
+}
+// V6.12: Relative swept hit test against a moving player (pad=-16 for grazing).
+// V6.13: Sweep Lulu's hitbox across the entire physics step to prevent
+// fast movement from skipping narrow spikes and active laser beams.
+function rhPlayerSweptHazardHit(fromX,fromY,p,left,top,width,height,insetX=4,insetY=4,rightTrim=8,bottomTrim=5){
+ const hitW=p.w-rightTrim,hitH=p.h-bottomTrim;
+ if(hitRect(p.x+insetX,p.y+insetY,hitW,hitH,left,top,width,height))return true;
+ return segmentBoxHitT(fromX+insetX,fromY+insetY,p.x+insetX,p.y+insetY,
+   left-hitW,top-hitH,left+width,top+height)<=1;
+}
+// V6.14: Continuous boss charge contact in Lulu's moving reference frame.
+// Teleports are intentionally excluded by the caller (only active charges sweep).
+function rhBossChargeSweptContact(fromBossX,fromBossY,b,fromPlayerX,fromPlayerY,p){
+ const bossInsetX=3,bossInsetY=3,playerInsetX=4,playerInsetY=3;
+ return segmentBoxHitT(
+  fromBossX+bossInsetX-fromPlayerX-playerInsetX,
+  fromBossY+bossInsetY-fromPlayerY-playerInsetY,
+  b.x+bossInsetX-p.x-playerInsetX,
+  b.y+bossInsetY-p.y-playerInsetY,
+  -(b.w-6),-(b.h-6),p.w-8,p.h-5
+ )<=1;
+}
+function rhMovingPlayerHitT(x0,y0,x1,y1,fromX,fromY,toX,toY,w,h,r,pad=2){
+ return segmentBoxHitT(x0-fromX,y0-fromY,x1-toX,y1-toY,pad-r,pad-r,w-pad+r,h-pad+r);
+}
+// V6.22: exact swept circle versus Lulu's moving inset AABB (rounded corners).
+// Includes hazard and player movement during the same physics step.
+function rhSweptCirclePlayerHit(x0,y0,x1,y1,r,fromX,fromY,p){
+ const ax=x0-fromX,ay=y0-fromY,bx=x1-p.x,by=y1-p.y;
+ const left=3,top=3,right=p.w-3,bottom=p.h-2;
+ if(segmentBoxHitT(ax,ay,bx,by,left-r,top,right+r,bottom)<=1||
+    segmentBoxHitT(ax,ay,bx,by,left,top-r,right,bottom+r)<=1)return true;
+ const vx=bx-ax,vy=by-ay,len2=vx*vx+vy*vy;
+ for(const [cx,cy] of [[left,top],[right,top],[left,bottom],[right,bottom]]){
+  const t=len2>1e-9?clamp(((cx-ax)*vx+(cy-ay)*vy)/len2,0,1):0;
+  if((ax+vx*t-cx)**2+(ay+vy*t-cy)**2<=r*r)return true;
+ }
+ return false;
+}
+function enemyShotTerrainHitT(x0,y0,x1,y1,r){
+ let first=Infinity;
+ for(const s of level.platforms){
+  if(!s.active)continue;
+  const bottom=rhTerrainProjectileBottom(s,H);
+  if(Math.max(x0,x1)+r<s.x||Math.min(x0,x1)-r>s.x+s.w||Math.max(y0,y1)+r<s.y||Math.min(y0,y1)-r>bottom)continue;
+  const t=segmentBoxHitT(x0,y0,x1,y1,s.x-r,s.y-r,s.x+s.w+r,bottom+r);
+  if(t<first)first=t;
+ }
+ return first;
+}
+// V6.20: Ranged enemies respect platform cover before winding up or firing.
+// Use the same swept terrain collision as live projectiles.
+function rhRangedHasLineOfSight(x0,y0,x1,y1){
+ return enemyShotTerrainHitT(x0,y0,x1,y1,3)>=1;
+}
+// V6.23: a deliberate downward stomp rewards precision; side contact stays dangerous.
+// V6.27: evaluate horizontal overlap at the instant Lulu crosses an enemy's
+// head, so a fast diagonal descent cannot tunnel through a valid stomp.
+// V6.28: swept landing detection uses the position at platform-height crossing,
+// preserving narrow moving-platform landings during high-speed diagonal descent.
+// V6.32: A swept top crossing is not a landing if Lulu has already left the ledge.
+// Keep grounded, jump stock and coyote time consistent with the final collision.
+function rhLandingContactValid(s,p){return !!s&&s.active&&p.x+p.w>s.x+2&&p.x<s.x+s.w-2}
+function rhPlatformCrossing(p,oldX,oldBottom,s){
+ if(!s.active||p.vy<0||oldBottom>s.y+8||p.y+p.h<s.y)return null;
+ const travelY=p.y+p.h-oldBottom;
+ const t=travelY>0?clamp((s.y-oldBottom)/travelY,0,1):1;
+ const crossingX=oldX+(p.x-oldX)*t;
+ if(crossingX+p.w<=s.x+2||crossingX>=s.x+s.w-2)return null;
+ return {t,crossingX};
+}
+function rhCanStompEnemy(p,e,oldBottom,oldX=p.x){
+ const newBottom=p.y+p.h,fall=newBottom-oldBottom;
+ if(!e.alive||p.vy<=120||fall<=0||oldBottom>e.y+6||newBottom<e.y+3)return false;
+ const t=Math.max(0,Math.min(1,(e.y+3-oldBottom)/fall));
+ const crossingX=oldX+(p.x-oldX)*t;
+ return crossingX+p.w>e.x+5&&crossingX<e.x+e.w-5;
+}
+// V6.29: resolve the first enemy head crossed before a platform is landed on.
+// A platform snap clears vertical velocity, so post-landing stomp tests alone miss
+// grounded enemies even when Lulu crossed their heads during this physics step.
+function rhFirstStompContact(p,enemies,oldBottom,oldX,platformT=Infinity){
+ const fall=p.y+p.h-oldBottom;
+ if(fall<=0)return null;
+ let first=null,firstT=platformT;
+ for(const e of enemies){
+   if(!rhCanStompEnemy(p,e,oldBottom,oldX))continue;
+   const t=clamp((e.y+3-oldBottom)/fall,0,1);
+   if(t<=firstT){first=e;firstT=t}
+ }
+ return first;
+}
+// V6.24: a clean stomp restores one midair jump, never beyond the wing-dependent cap.
+// A briefly damage-immune enemy still acts as a bounce surface instead of killing Lulu.
+function rhStompJumpStock(current,wing,damaged){
+ const cap=wing?3:2;
+ return Math.min(cap,Math.max(0,current)+(damaged?1:0));
+}
+// V6.26: chaining precise stomps within 2.2 seconds rewards skilled aerial play.
+// The bonus caps at five hits and never grants extra jump stock beyond the existing relic cap.
+function rhStompBounceFactor(chain){return .67+Math.min(4,Math.max(0,chain-1))*.055}
+function rhStompEnemy(p,e,oldBottom,oldX){
+ if(!rhCanStompEnemy(p,e,oldBottom,oldX))return false;
+ const damaged=applyHit(e,1,++attackId,p.x,'none');
+ if(damaged){
+   stompChain=stompChainTimer>0?Math.min(5,stompChain+1):1;
+   stompChainTimer=2.2;
+   if(stompChain>1){score+=25*(stompChain-1);toast('連続踏み ×'+stompChain,.55)}
+ }
+ p.y=Math.min(p.y,e.y-p.h+1);
+ p.vy=-level.jump*rhStompBounceFactor(damaged?stompChain:1);
+ p.grounded=false;p.coyote=0;
+ p.jumps=rhStompJumpStock(p.jumps,!!hasRelic('wing'),damaged);
+ part(e.x+e.w/2,e.y,damaged?'#a9edff':'#c9d5e8',damaged?13+stompChain*2:7,.36);
+ soundCue('stomp');
+ return true;
+}
+function enemyCollision(e){return e.alive&&hitRect(player.x+3,player.y+3,player.w-6,player.h-5,e.x+2,e.y+2,e.w-4,e.h-3)}
+function attackEnemy(e,isBoss=false){const x=player.face===1?player.x+player.w-4:player.x-54;if(hitRect(x,player.y-7,60,player.h+16,e.x,e.y,e.w,e.h))applyHit(e,1,attackId,player.x)}
+// V6.30: prefer a still-valid target unless another enemy is substantially closer.
+// This keeps successive shots on one enemy without extending weapon range or auto-firing.
+// V6.31: straight-firing weapons prefer targets with a clear projectile path.
+// Preserve V6.30 lock hysteresis, but release a lock immediately if cover blocks it.
+function rhChooseAutoTarget(candidates,p,reach,locked=null,isVisible=null){
+ let nearest=null,nearestDist=reach*reach,lockedDist=Infinity;
+ const cx=p.x+p.w*.5,cy=p.y+p.h*.5;
+ for(const e of candidates){
+   if(!e?.alive||e.active===false)continue;
+   const tx=e.x+(e.w||0)*.5,ty=e.y+(e.h||0)*.5;
+   const dx=tx-cx,dy=ty-cy,d=dx*dx+dy*dy;
+   if(d>=reach*reach||(isVisible&&!isVisible(cx,cy,tx,ty,e)))continue;
+   if(d<nearestDist){nearest=e;nearestDist=d}
+   if(e===locked)lockedDist=d;
+ }
+ return lockedDist<reach*reach&&lockedDist<=nearestDist*1.44?locked:nearest;
+}
+function autoWeaponFire(dt,fireRequested=false){
+ // No passive damage. Attack input is required; holding it fires all equipped weapons.
+ // Per-weapon cooldowns recover even while the attack button is released.
+ const p=player;if(!p||!level||mode!=='playing')return;
+ const rangedTypes=new Set(['arrow','laser','boomer','spread','cannon','homing','chain','pulse','frostburst','flamefan','needles','meteor','prism','orbitdisks','cometpair','stormring','sunlance','hailstorm']);
+ const directFireTypes=new Set(['laser','spread','frostburst','flamefan','needles','prism','sunlance']);
+ const candidates=level.boss?.alive&&level.boss.active!==false?[...level.enemies,...level.skyTraps,level.boss]:[...level.enemies,...level.skyTraps];
+ for(let i=0;i<loadout.length;i++){
+   autoWeaponCooldowns[i]=Math.max(0,(autoWeaponCooldowns[i]||0)-dt);
+   const it=loadout[i],w=WEAPONS.find(o=>o.id===it?.id);
+   if(!fireRequested||!w||autoWeaponCooldowns[i]>0)continue;
+   const reach=w.type==='chain'||w.type==='pulse'?Math.max(120,w.range+25):rangedTypes.has(w.type)?660:Math.max(80,w.range+48);
+   const visible=directFireTypes.has(w.type)?(_x,_y,tx,ty)=>rhRangedHasLineOfSight(p.x+p.w*.5,p.y+16,tx,ty):null;
+   const target=rhChooseAutoTarget(candidates,p,reach,autoAimTargets[i],visible);
+   autoAimTargets[i]=target;
+   // When there is no target, launch attacks in the facing direction instead of firing invisibly.
+   // Only a real attack press may enter this firing branch.
+   // No Lv.19 plateau: cooldown improves smoothly until weapon Lv.99.
+   autoWeaponCooldowns[i]=rhAttackCadence(w,it);
+   const oldSlot=activeSlot,oldFace=p.face,oldCooldown=punchCooldown,oldPunchTime=punchTime,oldVx=p.vx;
+   try{activeSlot=i;if(target)p.face=target.x+target.w/2>=p.x+p.w/2?1:-1;useAttack(target,true)}
+   finally{activeSlot=oldSlot;p.face=oldFace;punchCooldown=oldCooldown;punchTime=Math.max(oldPunchTime,i===0?Math.min(.18,autoWeaponCooldowns[i]*.92):0);p.vx=oldVx;if(i===0){rhAttackChain=rhAttackChainTimer>0?Math.min(99,rhAttackChain+1):1;rhAttackChainTimer=.85;if(rhAttackChain>0&&rhAttackChain%4===0)soundCue('combo')}}
+ }
+ // Bound on-screen projectile work in extreme multi-weapon builds.
+ if(bulletsFriendly.length>320)bulletsFriendly.splice(0,bulletsFriendly.length-320);
+}
+
+// V6.19: A spring-pad launch consumes the takeoff jump; it must not refresh every air jump.
+function rhLandingJumpStock(bounced,wing){return (wing?3:2)-(bounced?1:0)}
+
+// V6.10: Resolve friendly projectile hits in actual travel order, not enemy array order.
+function rhFriendlyHitCandidates(q,x0,y0,x1,y1,boss){
+ const impacts=[];
+ const add=(target,left,top,right,bottom,isBoss=false)=>{
+   if(!target?.alive||q.hits.has(target)||(isBoss&&target.active===false))return;
+   const t=segmentBoxHitT(x0,y0,x1,y1,left,top,right,bottom);
+   if(Number.isFinite(t)&&t>=0&&t<=1)impacts.push({target,t,isBoss});
+ };
+ for(const e of level.enemies)add(e,e.x-q.r,e.y-q.r,e.x+e.w+q.r,e.y+e.h+q.r);
+ for(const h of level.skyTraps)add(h,h.x-h.r-q.r,h.y-h.r-q.r,h.x+h.r+q.r,h.y+h.r+q.r);
+ if(boss)add(boss,boss.x-q.r,boss.y-q.r,boss.x+boss.w+q.r,boss.y+boss.h+q.r,true);
+ return impacts.sort((a,b)=>a.t-b.t);
+}
+
+// V6.42: Teleporting enemies must warn the player and never materialize on Lulu.
+function rhBlinkDestination(e,p,kind){
+ const distance=kind===17?80:kind===24?100:130,side=p.face>0?1:-1;
+ const candidates=[clamp(p.x+side*distance,e.min,e.max),clamp(p.x-side*distance,e.min,e.max)];
+ const minGap=Math.max(54,(e.w+p.w)*.7);
+ return candidates.find(x=>Math.abs(x+e.w*.5-(p.x+p.w*.5))>=minGap)??null;
+}
+function rhUpdateBlink(e,p,kind,dt,near){
+ if(e.blinkWindup>0){
+  e.blinkWindup=Math.max(0,e.blinkWindup-dt);
+  if(e.blinkWindup===0){
+   const destination=e.blinkDest;
+   e.blinkDest=null;
+   // Lulu can step onto the marked spot to interrupt the ambush.
+   const safe=Number.isFinite(destination)&&Math.abs(destination+e.w*.5-(p.x+p.w*.5))>=Math.max(54,(e.w+p.w)*.7);
+   if(safe&&e.alive){
+    part(e.x+e.w*.5,e.y+e.h*.5,'#d9a4ff',8,.35);
+    e.x=clamp(destination,e.min,e.max);
+    e._spriteAttackUntil=clock+.24;
+    part(e.x+e.w*.5,e.y+e.h*.5,'#e8c6ff',15,.55);
+   }
+   e.blink= safe?(kind===24?1.55:kind===17?1.8:2.8):.5;
+  }
+  return;
+ }
+ e.blink=(e.blink||0)-dt;
+ if(e.blink<=0&&near){
+  const destination=rhBlinkDestination(e,p,kind);
+  if(destination===null){e.blink=.45;return}
+  e.blinkDest=destination;e.blinkWindup=.42;
+  part(e.x+e.w*.5,e.y+e.h*.5,'#d2a0ff',4,.22);
+ }
+}
+/* V6.83: Ranged enemies must be visible on BOTH camera axes.
+   Upper-route enemies only engage Lulu when she is at their altitude. */
+function rhEnemyRangedEngagementVisible(e,p){
+ const left=camera-32,right=camera+visibleWorldWidth()+48;
+ const vertical=Math.abs((e.y+e.h*.5)-(p.y+p.h*.5));
+ const limit=e.upperRoute?Math.min(190,Math.max(135,H*.26)):Math.min(270,Math.max(180,H*.38));
+ const zoom=gameZoom(),screenY=baseY*(1-zoom)+(e.y-cameraY)*zoom;
+ return e.x+e.w>=left&&e.x<=right&&vertical<=limit&&
+  screenY+e.h*zoom>=-28&&screenY<=H+28;
+}
+// Once Lulu drops to the ordinary route, shots from upper-route enemies
+// cannot continue across the two route lanes. Boss and lower-route shots unchanged.
+function rhUpperLaneThreatAllowed(q,p){
+ if(!q.sourceUpperRoute)return true;
+ const feet=p.y+p.h,midX=p.x+p.w*.5;
+ // V6.84: a low-altitude jump near the upper entrance remains on the safe lane.
+ const lower=level.platforms.filter(s=>!s.upperRoute&&s.active&&s.w>=180&&midX>=s.x-100&&midX<=s.x+s.w+100);
+ // V6.85: select the nearest lower floor by vertical distance, not array order.
+ const nearest=lower.length?lower.reduce((a,b)=>Math.abs(feet-a.y)<=Math.abs(feet-b.y)?a:b):null;
+ const mainY=nearest?.y??level.groundBaseY;
+ if(feet>mainY-105)return false;
+ return level.platforms.some(s=>s.upperRoute&&s.active&&p.x+p.w>=s.x-120&&p.x<=s.x+s.w+120&&Math.abs(feet-s.y)<=230);
+}
+function update(dt){
+ if(!level)return;clock+=dt;stageTime+=mode==='playing'?dt:0;hudTick-=dt;shake=Math.max(0,shake-dt*39);slowMotion=Math.max(0,slowMotion-dt);toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity='0';
+ for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=650*dt;q.l-=dt}particles=particles.filter(q=>q.l>0);
+ for(const fx of combatFX)fx.life-=dt;combatFX=combatFX.filter(fx=>fx.life>0).slice(-80);
+ for(const xp of xpFloats){xp.y-=36*dt;xp.life-=dt}xpFloats=xpFloats.filter(xp=>xp.life>0);
+ if(damageFlashTimer>0){damageFlashTimer=Math.max(0,damageFlashTimer-dt);$('damageFlash').style.opacity=String(damageFlashTimer*.28)}
+ if(mode==='gameover')return;
+ if(mode!=='playing')return;
+ rhCheckpointFlash=Math.max(0,rhCheckpointFlash-dt);rhCheckpointResumeGlow=Math.max(0,rhCheckpointResumeGlow-dt);
+ const p=player;
+ for(const h of level.skyTraps){
+  if(!h.alive)continue;
+  h.prevY=h.y;
+  h.y=h.homeY+Math.sin(clock*h.speed+h.phase)*h.amp;
+  h.hitGrace=Math.max(0,h.hitGrace-dt);
+ }
+ // Move lift platforms before collision. Carry the character when standing on a lift.
+ for(const s of level.platforms)if(s.kind==='moving'){
+   const previousX=s.x,previousY=s.y;
+   const riding=p.grounded&&Math.abs(p.y+p.h-s.y)<5&&p.x+p.w>s.x+2&&p.x<s.x+s.w-2;
+   s.x=s.anchorX+Math.sin(clock*s.rate+s.phase)*s.ampX;
+   s.y=s.anchorY+Math.sin(clock*s.rate*1.2+s.phase)*s.ampY;
+   if(riding){p.x+=s.x-previousX;p.y+=s.y-previousY}
+ }
+ const oldX=p.x,oldY=p.y,oldBottom=p.y+p.h;
+ rhGuardCooldown=Math.max(0,rhGuardCooldown-dt);rhGuardFlash=Math.max(0,rhGuardFlash-dt);
+  const guardPressed=keys.has('ShiftLeft')||keys.has('ShiftRight')||(joyGuardHeld&&attackHeld);
+  if(guardPressed&&!rhGuardInputPrev&&rhGuardCooldown<=0){rhGuardActive=.48;rhGuardPerfect=.16;rhGuardCooldown=.90;attackTapBuffer=0;punchQueue=false}
+  rhGuardInputPrev=guardPressed;
+  if(!guardPressed)rhGuardActive=0;else rhGuardActive=Math.max(0,rhGuardActive-dt);
+  rhGuardPerfect=Math.max(0,rhGuardPerfect-dt);
+  p.grace=Math.max(0,p.grace-dt);p.jumpMinHold=Math.max(0,(p.jumpMinHold||0)-dt);p.respawnGlow=Math.max(0,(p.respawnGlow||0)-dt);rhAttackChainTimer=Math.max(0,rhAttackChainTimer-dt);if(rhAttackChainTimer===0)rhAttackChain=0;
+ punchCooldown=Math.max(0,punchCooldown-dt);springCooldown=Math.max(0,springCooldown-dt);punchTime=Math.max(0,punchTime-dt);rhPoseRemaining=Math.max(0,rhPoseRemaining-dt);dashCooldown=Math.max(0,dashCooldown-dt);dashTime=Math.max(0,dashTime-dt);jumpBuffer=Math.max(0,jumpBuffer-dt);
+ if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=0}
+ if(stompChainTimer>0){stompChainTimer=Math.max(0,stompChainTimer-dt);if(stompChainTimer===0)stompChain=0}
+ const keyDir=(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0),raw=Math.abs(joyX)>.035?joyX:keyDir;
+ const control=Math.abs(raw)<.06?0:Math.sign(raw)*Math.min(1,Math.abs(raw));
+ if(Math.abs(control)>.09)p.face=control>0?1:-1;
+ if(jumpBuffer>0 && (p.grounded||p.coyote>0||p.jumps>0)){
+   if(p.grounded||p.coyote>0){p.jumps=Math.max(0,p.jumps-1)}else{p.jumps--;runStats.airJumps++}
+   p.vy=-level.jump*(hasRelic('spring')?1.12:1)*(p.jumps===0?.89:1);p.jumpMinHold=.12;p.grounded=false;p.coyote=0;jumpBuffer=0;part(p.x+12,p.y+35,p.jumps===0?'#ffe3a2':'#ccffff',13,.6);soundCue(p.jumps===0?'doublejump':'jump');
+ }
+ if(dashQueue){if(dashCooldown<=0 && (p.grounded||airDash>0)){dashDir=p.face;dashTime=.17;dashCooldown=hasRelic('battery')?.53:.91;if(!p.grounded)airDash--;p.vy=Math.min(p.vy,20);p.vx=dashDir*785;part(p.x+12,p.y+18,'#94fff8',14,.8);soundCue('dash')}dashQueue=false}
+ const fireRequested=rhGuardActive>0?false:(punchQueue||attackHeld||attackTapBuffer>0);
+  if(rhGuardActive>0){punchQueue=false;attackTapBuffer=0}
+ autoWeaponFire(dt,fireRequested);punchQueue=false;
+ attackTapBuffer=Math.max(0,attackTapBuffer-dt);
+ if(dashTime>0){p.vx=dashDir*785;p.vy+=level.gravity*.12*dt;if(Math.random()<.4)part(p.x+p.w/2,p.y+p.h/2,'#77edff',2,.22)}
+ else{const speed=level.speed*(hasRelic('boots')?1.15:1);
+   // Analog acceleration: gentle tilts walk precisely; full tilt enables fast sprint without a third touch button.
+   const tilt=Math.abs(control),walk=Math.pow(tilt,1.22),sprint=clamp((tilt-.68)/.32,0,1);
+   const target=Math.sign(control)*speed*walk*(1+.52*sprint);
+   const accel=p.grounded?(level.ice?1400:7800):5400,delta=target-p.vx;p.vx+=clamp(delta,-accel*dt,accel*dt);
+   if(sprint>.9&&p.grounded&&Math.random()<dt*19)part(p.x+13,p.y+p.h-2,'#a0fff1',1,.22);
+   p.vx+=level.wind*dt*(hasRelic('feather')?.20:1);p.vy+=level.gravity*dt;
+   p.vy=rhJumpReleaseVelocity(p.vy,jumpHeld,p.jumpMinHold);
+ }
+ p.vx=clamp(p.vx,-845,845);p.x=Math.max(0,p.x+p.vx*dt);p.y+=p.vy*dt;
+ let landing=null,landingContact=null;
+ // V6.28: sample horizontal overlap at the instant Lulu's feet cross a platform.
+ // Fast diagonal motion can otherwise miss a valid landing when final X is outside its edge.
+ if(p.vy>=0)for(const s of level.platforms){
+   const contact=rhPlatformCrossing(p,oldX,oldBottom,s);
+   if(contact&&(!landingContact||contact.t<landingContact.t)){landing=s;landingContact=contact}
+ }
+ // Enemy head contact wins only when it occurs before the earliest platform top.
+ // This preserves the midair jump stock and avoids losing a valid stomp to landing snap.
+ const stompTarget=rhFirstStompContact(p,level.enemies,oldBottom,oldX,landingContact?.t??Infinity);
+ if(stompTarget&&rhStompEnemy(p,stompTarget,oldBottom,oldX)){landing=null;landingContact=null}
+ if(landing&&!rhLandingContactValid(landing,p)){landing=null;landingContact=null}
+ let bounced=false;
+ if(landing){
+   // V6.32: No edge snap and no false grounded state when crossing beyond a ledge.
+   p.y=landing.y-p.h;p.vy=0;
+   if(landing.checkpointId>checkpointIndex){checkpointIndex=landing.checkpointId;checkpointX=landing.x+44;rhCheckpointFlash=1.25;saveState();toast('🏁 中間地点 '+checkpointIndex+'/2 を記録',1.6);soundCue('checkpoint');part(checkpointX,landing.y-45,'#a7ffcf',26,.7)}
+   const pad=level.springPads.find(s=>s.x<p.x+p.w&&s.x+s.w>p.x&&Math.abs(s.y-landing.y)<3);
+   if(pad&&springCooldown<=0){bounced=true;p.vy=-level.jump*1.28;p.grounded=false;p.coyote=0;springCooldown=.34;part(p.x+13,landing.y,'#ffe787',24,.8);soundCue('spring');toast('ぴょーん！',.45)}if(!p.grounded){part(p.x+12,p.y+p.h,'#dffbff',3,.27);if(!bounced)soundCue('land')}p.coyote=bounced?0:.115;p.jumps=rhLandingJumpStock(bounced,!!hasRelic('wing'));airDash=1;if(landing.kind==='crumble'&&landing.collapse===0){
+     landing.collapse=RH_CRUMBLE_DURATION;
+     toast('足場が崩れる！',.7);
+     sound(520,.11,'triangle',.045);
+     part(landing.x+landing.w*.5,landing.y,'#ffd4a0',4,.32);
+   }}
+ else{p.coyote=p.grounded?.115:Math.max(0,p.coyote-dt)}p.grounded=!!landing&&!bounced;
+ for(const s of level.platforms)if(s.collapse>0){s.collapse-=dt;if(s.collapse<=0){s.active=false;part(s.x+s.w/2,s.y,'#fcb38e',22)}}
+ for(const c of level.pickups)if(!c.taken&&pickupInReach(c,p,oldX,oldY))absorbPickup(c)
+ for(const e of level.enemies){if(!e.alive)continue;
+   e.burn=Math.max(0,(e.burn||0)-dt);e.frost=Math.max(0,(e.frost||0)-dt);
+   if(e.burn>0){e.burnTick=(e.burnTick||0)-dt;if(e.burnTick<=0){e.burnTick=.42;applyHit(e,1,++attackId,e.x,'none');if(!e.alive)continue}}
+   e.flash=Math.max(0,(e.flash||0)-dt);e.hitGrace=Math.max(0,(e.hitGrace||0)-dt);e.shieldFlash=Math.max(0,(e.shieldFlash||0)-dt);
+   if(rhGuardState(e)&&e.shieldBreakTimer>0){const was=e.shieldBreakTimer;e.shieldBreakTimer=Math.max(0,was-dt);if(was>0&&e.shieldBreakTimer===0){e.shieldDurability=e.shieldMaxDurability;e.shieldFlash=.32;part(e.x+e.w*.5+(e.dir||1)*e.w*.5,e.y+e.h*.5,'#93f3ff',12,.5)}}
+   const diff=level.difficulty,near=Math.abs(e.x-p.x)<640,kind=e.kind;
+   if([0,1,4,5,7,8,13,14,18,19,21,22,27].includes(kind)){if([4,14,21,27].includes(kind)){if(near&&Math.abs(e.x-p.x)<220){e.alert=(e.alert||0)+dt;if(e.alert>.44){e.charge=.27;e.dir=p.x>e.x?1:-1;e.alert=-.8}}else e.alert=0}
+     e.x+=e.vx*e.dir*dt*(e.charge>0?3.6:1)*(e.frost>0?.42:1);e.charge=Math.max(0,e.charge-dt);
+     if(e.x<e.min){e.x=e.min;e.dir=1}if(e.x>e.max){e.x=e.max;e.dir=-1}}
+   if([1,13,22].includes(kind)){e.phase+=dt*(kind===13?8:kind===22?6.5:5);e.y=e.baseY-Math.max(0,Math.sin(e.phase))*(kind===13?91:kind===22?85:61)}
+   if([3,10,15,20,26].includes(kind)){e.phase+=dt*(kind===10?4.2:kind===15?5.3:kind===26?6.5:kind===20?4.7:2.5);
+     const pursue=near&&(!e.upperRoute||Math.abs((e.y+e.h*.5)-(p.y+p.h*.5))<=180);
+     const pursuit=pursue?Math.sign(p.x-e.x)*Math.min(55,Math.abs(p.x-e.x)*.5):0;
+     if(pursue&&Math.abs(p.x-e.x)>28)e.dir=p.x>e.x?1:-1;
+     e.x+=((Math.sin(e.phase)*43)+pursuit)*dt*(e.frost>0?.5:1);
+     e.x=clamp(e.x,e.min,e.max);
+     e.y=e.baseY-58+Math.sin(e.phase*1.6)*34}
+   if([9,17,24].includes(kind))rhUpdateBlink(e,p,kind,dt,near);
+   if([2,6,7,9,11,12,15,16,17,19,20,23,24,25,26,27].includes(kind))updateRangedEnemyAttack(e,p,kind,dt,diff,near&&rhEnemyRangedEngagementVisible(e,p));
+   if(enemyCollision(e)||rhCanStompEnemy(p,e,oldBottom,oldX)){if(dashTime>.025&&kind!==5){enemyDeath(e)}else if(rhStompEnemy(p,e,oldBottom,oldX)){}else if(lethal('敵「'+ENEMY_TYPES[kind].name+'」に接触'))return}
+ }
+ const b=level.boss;
+ if(b?.alive&&!b.active&&p.x+p.w>=b.arenaX){
+  b.active=true;b.shoot=.72;b.dir=p.x<b.x?-1:1;
+  toast('⚠ BOSS！ '+BOSSES[b.kind].name,2.6);
+  part(b.x+b.w/2,b.y+b.h/2,BOSSES[b.kind].color,28,.9);
+  soundCue('bossenter');updateHud(true);
+ }
+ if(b?.alive&&b.active){const bossOldX=b.x,bossOldY=b.y,bossChargeWasMoving=b.charge>0;b.burn=Math.max(0,(b.burn||0)-dt);b.frost=Math.max(0,(b.frost||0)-dt);if(b.burn>0){b.burnTick=(b.burnTick||0)-dt;if(b.burnTick<=0){b.burnTick=.5;applyHit(b,1,++attackId,b.x,'none')}}b.hitGrace=Math.max(0,b.hitGrace-dt);b.flash=Math.max(0,(b.flash||0)-dt);
+   b.teleportContactGrace=Math.max(0,(b.teleportContactGrace||0)-dt);
+   if(b.teleportWindup>0){b.teleportWindup=Math.max(0,b.teleportWindup-dt);if(b.teleportWindup===0&&b.alive){b.x=clamp(b.teleportTargetX,b.from,b.to);b.teleportContactGrace=.26;b.teleportBurstDelay=.36;b.teleportBurstAimX=p.x+p.w/2;b.teleportBurstAimY=p.y+p.h/2;part(b.x+25,b.y,'#d5a4ff',22)}}
+   if(rhBossBurstReady(b,dt)){for(let k=-1;k<=1;k++)shoot(b.x+23,b.y+28,b.teleportBurstAimX,b.teleportBurstAimY+k*80,b.teleportShotSpeed||270,8);b._spriteAttackUntil=clock+.35}
+   if(b.projectileWindup>0){
+    b.projectileWindup=Math.max(0,b.projectileWindup-dt);
+    if(b.projectileWindup===0&&b.alive){
+     for(const shot of b.projectileQueue||[])shoot(...shot);
+     b.projectileQueue=null;b._spriteAttackUntil=clock+.42;soundCue('bossswing');
+    }
+   }
+   if(b.chargeWindup>0){b.chargeWindup=Math.max(0,b.chargeWindup-dt);if(b.chargeWindup===0){b.charge=b.chargePending;b.chargePending=0;soundCue('bossswing')}}else if(b.charge>0){b.x=clamp(b.x+b.chargeDir*dt*630,b.from,b.to);b.charge-=dt}
+   else if(!(b.teleportWindup>0||b.teleportContactGrace>0||b.teleportBurstDelay>0||b.projectileWindup>0)){if(Math.abs(p.x-b.x)>70&&p.x>b.from-55&&p.x<b.to+55)b.dir=p.x>b.x?1:-1;
+   b.x+=b.dir*(88+level.world*10)*(b.hp/b.maxhp<.33?1.8:b.hp/b.maxhp<.70?1.44:1.15)*dt*(b.frost>0?.65:1);
+   if(b.x<b.from){b.x=b.from;b.dir=1}if(b.x>b.to){b.x=b.to;b.dir=-1}}
+   if(rhBossCanBeginAttack(b)){b.shoot-=dt*(b.frost>0?.75:1);if(b.shoot<=0&&b.alive)attackBoss(b);}
+   if(b.teleportContactGrace<=0&&(hitRect(p.x+4,p.y+3,p.w-8,p.h-5,b.x+3,b.y+3,b.w-6,b.h-6)||(bossChargeWasMoving&&rhBossChargeSweptContact(bossOldX,bossOldY,b,oldX,oldY,p)))&&lethal('魔王に接触'))return;
+ }
+// Seek the nearest living enemy or boss. A missile keeps its current target while alive,
+// then reacquires only when that target dies / goes out of range, avoiding jitter.
+function findHomingTarget(q){
+ const available=t=>t?.alive&&(!t.boss||t.active!==false)&&!q.hits?.has(t)&&dist(q.x,q.y,t.x+t.w/2,t.y+t.h/2)<850;
+ if(available(q.target))return q.target;
+ let best=null,bestScore=Infinity;
+ const consider=t=>{if(!available(t))return;const dx=t.x+t.w/2-q.x,dy=t.y+t.h/2-q.y;
+   const d=Math.hypot(dx,dy);const score=d+(dx*q.vx+dy*q.vy<0?130:0);
+   if(score<bestScore){best=t;bestScore=score}};
+ for(const e of level.enemies)consider(e);
+ for(const h of level.skyTraps)consider(h);
+ consider(level.boss);
+ q.target=best;
+ return best;
+}
+ for(const q of bulletsFriendly){q.t-=dt;q.age=(q.age||0)+dt;
+   if(q.homing){
+     const target=findHomingTarget(q);
+     if(target){const lead=rhHomingLeadPoint(q,target);const theta=Math.atan2(lead.y-q.y,lead.x-q.x);
+       const current=Math.atan2(q.vy,q.vx);
+       const turn=Math.atan2(Math.sin(theta-current),Math.cos(theta-current));
+       // V6.9: tighten terminal homing turns to avoid orbiting a nearby target.
+       const distanceToAim=Math.hypot(lead.x-q.x,lead.y-q.y);
+       const terminalScale=clamp(distanceToAim/140,.36,1);
+       const terminalTurn=q.homingTurn*(terminalScale<1?1.55:1);
+       const next=current+clamp(turn,-terminalTurn*dt,terminalTurn*dt);
+       q.vx=Math.cos(next)*q.homingSpeed*terminalScale;q.vy=Math.sin(next)*q.homingSpeed*terminalScale;
+     }
+   }
+   if(q.boomer&&q.age>.52){q.vx=-Math.sign(q.vx)*Math.abs(q.vx);q.boomer=false}
+   const shotStartX=q.x,shotStartY=q.y;
+   q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.gravity||0)*dt;
+   if(q.t<=0){if(q.splash)doSplash(q.x,q.y,q.splash,q.damage,q.id,q.affix);continue}
+   let landed=false;
+   // Sweep across every target; nearest impact wins even when enemy array order differs.
+   for(const impact of rhFriendlyHitCandidates(q,shotStartX,shotStartY,q.x,q.y,b)){
+     const target=impact.target;
+     if(!target.alive||q.hits.has(target))continue;
+     const hitX=shotStartX+(q.x-shotStartX)*impact.t;
+     const hitY=shotStartY+(q.y-shotStartY)*impact.t;
+     q.hits.add(target);
+     applyHit(target,q.damage,impact.isBoss?q.id:q.id+q.hits.size,hitX,q.affix);
+     landed=true;
+     if(q.splash)doSplash(hitX,hitY,q.splash,q.damage,q.id,q.affix);
+     if(impact.isBoss||!(q.pierce>0)){
+       q.x=hitX;q.y=hitY;q.t=0;break;
+     }
+     q.pierce--;
+   }
+   if(!landed&&q.x>level.totalX+100)q.t=0;
+ }
+ bulletsFriendly=bulletsFriendly.filter(q=>q.t>0);
+ for(const sl of slashes)sl.life-=dt;slashes=slashes.filter(s=>s.life>0);
+ for(const q of projectiles){
+  const x0=q.x,y0=q.y,x1=x0+q.vx*dt,y1=y0+q.vy*dt;
+  q.prevX=x0;q.prevY=y0;q.t-=dt;if(q.t<=0)continue;
+  const wallT=enemyShotTerrainHitT(x0,y0,x1,y1,q.r);
+  // V6.12: Sweep in Lulu's moving reference frame. This catches bullets she crosses
+  // between frames (and keeps grazing consistent with the same movement).
+  const laneSafe=rhUpperLaneThreatAllowed(q,p);
+  const heroT=laneSafe?rhMovingPlayerHitT(x0,y0,x1,y1,oldX,oldY,p.x,p.y,p.w,p.h,q.r):Infinity;
+  const hitT=Math.min(1,wallT,heroT);q.x=x0+(x1-x0)*hitT;q.y=y0+(y1-y0)*hitT;
+  // Reward only a near miss after the relative projectile path passes Lulu.
+  const grazeT=laneSafe?rhMovingPlayerHitT(x0,y0,x1,y1,oldX,oldY,p.x,p.y,p.w,p.h,q.r,-16):Infinity;
+  const heroAtX=oldX+(p.x-oldX)*hitT,heroAtY=oldY+(p.y-oldY)*hitT;
+  const relDx=(x1-x0)-(p.x-oldX),relDy=(y1-y0)-(p.y-oldY);
+  const passed=(q.x-(heroAtX+p.w/2))*relDx+(q.y-(heroAtY+p.h/2))*relDy>=0;
+  if(!q.grazed&&p.grace<=0&&heroT>1&&grazeT<=1&&grazeT<wallT&&passed){
+   q.grazed=true;score+=8;xpFloats.push({x:q.x,y:q.y-12,text:'JUST DODGE +8',life:.85,max:.85});
+   if(xpFloats.length>32)xpFloats.shift();part(q.x,q.y,'#92eaff',5,.35);
+  }
+  if(heroT<wallT&&heroT<=1){q.t=0;if(lethal('敵の弾幕に接触'))return}
+  else if(wallT<=1){q.t=0;part(q.x,q.y,'#ffd37e',2,.22)}
+ }
+ projectiles=projectiles.filter(q=>q.t>0);
+ for(const h of hazardTelegraphs){h.delay-=dt;if(h.delay<=0){h.duration-=dt;if(h.duration>0&&h.type!=='tell'&&rhPlayerSweptHazardHit(oldX,oldY,p,h.x-h.w/2,h.top,h.w,h.bottom-h.top,4,3,8,6)&&lethal('予告レーザーに接触'))return}}
+ hazardTelegraphs=hazardTelegraphs.filter(h=>h.duration>0);
+ for(const h of level.skyTraps){
+  if(!h.alive)continue;
+  const active=h.type==='rotor'||(clock+h.phase)%h.period<h.duty;
+  if(active&&rhSweptCirclePlayerHit(h.x,h.prevY??h.y,h.x,h.y,h.r-2,oldX,oldY,p)&&lethal('空中の電磁トラップに接触'))return;
+ }
+ for(const sp of level.spikes)if(rhPlayerSweptHazardHit(oldX,oldY,p,sp.x,sp.y-20,sp.w,20)&&lethal('トゲに接触'))return;
+ for(const sw of level.saws){const sy=sw.y+Math.sin(clock*sw.rate+sw.phase)*sw.amp;const prevSy=sw.y+Math.sin((clock-dt)*sw.rate+sw.phase)*sw.amp;if(rhSweptCirclePlayerHit(sw.x,prevSy,sw.x,sy,sw.size-2,oldX,oldY,p)&&lethal('ノコギリに接触'))return}
+ for(const l of level.lasers)if(rhLaserCycle(l,clock,level.world).active&&rhPlayerSweptHazardHit(oldX,oldY,p,l.x-5,l.y-168,10,168,4,3,8,4)&&lethal('レーザーに接触'))return;
+ if(p.y>(level.groundBaseY??level.platforms[0].y)+360){
+   // Falling always discards every collected/upgraded weapon; relics and survivor XP remain.
+   const lostWeapons=rhResetWeaponsOnFall();
+   const tookDamage=lethal('奈落へ落下');
+   if(mode==='playing'){
+     const safe=(checkpointIndex>0?level.platforms.find(s=>s.checkpointId===checkpointIndex&&s.active):null)||level.platforms[0];
+     p.x=safe.x+Math.min(48,safe.w/4);p.y=safe.y-p.h-8;p.vx=0;p.vy=0;p.grounded=false;
+     p.grace=Math.max(p.grace,1.65);
+     camera=clamp(p.x-visibleWorldWidth()*.3,0,Math.max(0,level.totalX-visibleWorldWidth()));cameraY=rhCameraYTarget(p);
+     toast((tookDamage?'落下ダメージ！ ':'落下から復帰！ ')+(lostWeapons?'武器を失った・初期装備へ':'初期装備を維持'),1.6);saveState();updateHud(true);
+   }
+   return;
+ }
+ if(p.x+p.w>=level.goalX-13&&p.grounded){
+   if(b?.alive||level.enemies.some(e=>e.guardian&&e.alive)){
+     if(toastTimer<=0)toast(b?.alive?'ボスを倒せ！':'出口の番人を倒せ！',.9);
+   }else{best=Math.max(best,levelIndex+1);saveState();soundCue('clear');part(p.x,p.y,'#aaffd0',36,1.2);showClear();return}
+ }
+ // V6.52: directional camera anticipation exposes hazards ahead of a moving Lulu.
+ // Do not change player velocity, collisions, jump physics or saved camera state.
+ camera+=(rhCameraTarget(p,visibleWorldWidth(),level.totalX)-camera)*Math.min(1,dt*8);
+  cameraY+=(rhCameraYTarget(p)-cameraY)*Math.min(1,dt*(p.vy<0?11.5:7.5));
+ if(Math.random()<.12&&Math.abs(p.vx)>115&&p.grounded){part(p.x,p.y+p.h,'#d3f1ff',1,.12);soundCue('footstep')}
+ updateHud();
+}
+function polygon(points,fill){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+
+/* V6.79: world-specific pixel terrain and three-state crystal sprite atlases. */
+const RH_WORLD_PIXEL_ATLASES=new Map();
+function rhWorldPixelAtlas(world,type){
+ if(world<1||world>7)return null;
+ const key=world+'-'+type;let img=RH_WORLD_PIXEL_ATLASES.get(key);
+ if(img)return img;
+ img=new Image();img.decoding='async';img.rhFailed=false;img.onerror=()=>{img.rhFailed=true};
+ img.src='./w'+(world+1)+(type==='ground'?'-ground-atlas.svg':'-crystal-states.svg');
+ RH_WORLD_PIXEL_ATLASES.set(key,img);return img;
+}
+function rhPixelAtlasReady(img,type){
+ return !!img&&!img.rhFailed&&img.complete&&img.naturalWidth===(type==='ground'?384:288)&&img.naturalHeight===(type==='ground'?76:96);
+}
+function rhPaintWorldTileAtlas(s,img){
+ const thin=s.upperRoute||s.kind==='moving',height=thin?20:76,cap=Math.min(12,Math.max(5,s.w/4));
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.beginPath();ctx.rect(s.x,s.y,s.w,height);ctx.clip();
+ const frame=s.kind==='moving'?3:0;
+ for(let x=s.x;x<s.x+s.w;x+=96)ctx.drawImage(img,frame*96,0,96,76,x,s.y,96,76);
+ ctx.drawImage(img,96,0,12,76,s.x,s.y,cap,76);
+ ctx.drawImage(img,276,0,12,76,s.x+s.w-cap,s.y,cap,76);
+ ctx.restore();
+}
+const RH_W1_ART={};
+for(const [key,file] of Object.entries({far:'w1-star-city-far.webp',ground:'w1-ground-center.webp',checkpoint:'w1-checkpoint.webp'})){
+ const img=new Image();img.decoding='async';img.src='./'+file;RH_W1_ART[key]=img;
+}
+
+
+/* V6.78: LRU stage cache with one-chapter lookahead; max four images. */
+const RH_STAGE_BG_CACHE=new Map();
+function rhStageBgImage(w,st){
+ if(w<1||w>8||st<1||st>3)return null;
+ const key=w+'-'+st;let img=RH_STAGE_BG_CACHE.get(key);
+ if(img){RH_STAGE_BG_CACHE.delete(key);RH_STAGE_BG_CACHE.set(key,img);return img}
+ img=new Image();img.decoding='async';img.rhFailed=false;
+ img.onerror=()=>{img.rhFailed=true};
+ RH_STAGE_BG_CACHE.set(key,img);
+ while(RH_STAGE_BG_CACHE.size>4)RH_STAGE_BG_CACHE.delete(RH_STAGE_BG_CACHE.keys().next().value);
+ img.src='./w'+w+'-stage-'+st+'-bg.webp';return img;
+}
+function rhGetStageBackground(){
+ if(!level)return null;
+ const w=level.world+1,st=level.stage+1,img=rhStageBgImage(w,st);
+ if(w<8||st<3)rhStageBgImage(st===3?w+1:w,st===3?1:st+1);
+ return img;
+}
+function rhDrawStageBackground(){
+ const img=rhGetStageBackground();
+ if(!img||img.rhFailed||!img.complete||!img.naturalWidth||!img.naturalHeight)return false;
+ const iw=img.naturalWidth,ih=img.naturalHeight;
+ const scale=Math.max((W+84)/iw,(H+84)/ih),tileH=ih*scale;
+ const yRoom=Math.max(0,(tileH-H)/2),baseY=(H-tileH)/2+clamp(-cameraY*.085,-yRoom,yRoom);
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=.96;
+ function layer(sy,sh,dy,dh,px,alpha){
+  if(sh<=0||dh<=0)return;
+  const dw=iw*dh/sh;if(dw<=0)return;
+  const scroll=camera*px,origin=Math.floor(scroll/dw),offset=scroll-origin*dw;
+  ctx.save();ctx.globalAlpha*=alpha;
+  ctx.beginPath();ctx.rect(0,Math.max(0,dy),W,Math.min(H,dh+Math.min(0,dy)));ctx.clip();
+  for(let k=-1;k<=Math.ceil(W/dw)+1;k++){
+   const x=k*dw-offset;
+   if((origin+k)%2){ctx.save();ctx.translate(x+dw,0);ctx.scale(-1,1);ctx.drawImage(img,0,sy,iw,sh,0,dy,dw,dh);ctx.restore()}
+   else ctx.drawImage(img,0,sy,iw,sh,x,dy,dw,dh);
+  }
+  ctx.restore();
+ }
+ layer(0,ih,baseY,tileH,.055,1);
+ layer(Math.floor(ih*.12),Math.floor(ih*.38),H*.33-clamp(cameraY*.15,-H*.16,H*.16),H*.39,.17,.13);
+ layer(Math.floor(ih*.38),Math.floor(ih*.29),H*.56-clamp(cameraY*.29,-H*.19,H*.19),H*.36,.34,.17);
+ ctx.restore();return true;
+}
+
+// V6.72: World-specific two-axis parallax silhouettes; image assets remain a separate task.
+function rhDrawWorldParallax(){
+ if(!level||level.world===0)return;
+ const world=level.world,t=level.theme;
+ ctx.save();
+ for(let layer=0;layer<2;layer++){
+  const stride=layer?148:228,scroll=camera*(layer?.21:.075),shift=((scroll%stride)+stride)%stride;
+  const y=Math.round(H*(layer?.66:.53)-cameraY*(layer?.23:.085));
+  ctx.globalAlpha=layer?.33:.19;ctx.fillStyle=layer?t.near:t.far;ctx.strokeStyle=t.edge;
+  for(let i=-2;i<Math.ceil(W/stride)+2;i++){
+   const x=Math.round(i*stride-shift),h=layer?112:78;
+   switch(world){
+    case 1: // Mirrored crystal city.
+     ctx.fillRect(x+34,y-h,28,h+37);ctx.fillRect(x+24,y-h+19,10,h-7);
+     ctx.fillRect(x+62,y-h+24,12,h-13);
+     for(let k=0;k<4;k++)ctx.fillRect(x+12+k*23,y+42+k*4,18,3);break;
+    case 2: // Emerald forest canopy.
+     ctx.fillRect(x+47,y-62,17,118);ctx.fillRect(x+11,y-99,90,25);
+     ctx.fillRect(x+21,y-124,69,25);ctx.fillRect(x+34,y-140,43,17);break;
+    case 3: // Frozen clock towers.
+     ctx.fillRect(x+29,y-h,59,h+55);ctx.fillRect(x+18,y-h+9,81,9);
+     ctx.fillStyle=t.edge;ctx.fillRect(x+57,y-h+24,4,19);ctx.fillRect(x+57,y-h+40,14,4);
+     ctx.fillStyle=layer?t.near:t.far;break;
+    case 4: // Celestial sea waves.
+     for(let k=0;k<4;k++){ctx.fillRect(x+10+(k%2)*17,y+k*17,90,5);ctx.fillRect(x+30+(k%3)*11,y+k*17-6,32,6)}
+     ctx.fillRect(x+65,y-77,9,9);ctx.fillRect(x+77,y-101,5,5);break;
+    case 5: // Silver palace and arched windows.
+     ctx.fillRect(x+16,y-h+24,96,h+55);ctx.fillRect(x+37,y-h-15,50,40);
+     ctx.fillRect(x+53,y-h-38,19,23);
+     for(let k=0;k<3;k++){ctx.fillStyle=t.sky[0];ctx.fillRect(x+28+k*26,y-35,10,25);ctx.fillStyle=layer?t.near:t.far}break;
+    case 6: // Memory constellations.
+     ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+12,y-70);ctx.lineTo(x+51,y-121);
+     ctx.lineTo(x+95,y-58);ctx.lineTo(x+123,y-104);ctx.stroke();
+     for(const [dx,dy] of [[12,-70],[51,-121],[95,-58],[123,-104]])ctx.fillRect(x+dx-4,y+dy-4,9,9);break;
+    case 7: // Dawn temples.
+     ctx.fillRect(x+23,y-h+28,92,h+57);ctx.fillRect(x+36,y-h+10,65,19);
+     ctx.fillRect(x+48,y-h-11,42,22);ctx.fillRect(x+63,y-h-31,12,20);
+     ctx.fillStyle=t.accent;ctx.fillRect(x+68,y-h-49,4,14);ctx.fillStyle=layer?t.near:t.far;break;
+   }
+  }
+ }
+ ctx.restore();
+}
+
+// V6.76: W1 art parallax; use upper image crops to avoid false painted ground.
+function rhDrawW1ParallaxBands(img){
+ if(!img||!img.complete||!img.naturalWidth||!img.naturalHeight)return;
+ const bands=[
+  {sy:.17,sh:.40,dy:.34,dh:.39,px:.16,py:.13,alpha:.15},
+  {sy:.38,sh:.27,dy:.56,dh:.40,px:.34,py:.27,alpha:.19}
+ ];
+ for(const b of bands){
+  const srcY=Math.floor(img.naturalHeight*b.sy),srcH=Math.max(1,Math.floor(img.naturalHeight*b.sh));
+  const destH=H*b.dh,destW=img.naturalWidth*destH/srcH;
+  if(!(destW>0&&destH>0))continue;
+  const scroll=camera*b.px,base=Math.floor(scroll/destW),offset=scroll-base*destW;
+  const destY=H*b.dy-clamp(cameraY*b.py,-H*.13,H*.13);
+  ctx.save();ctx.globalAlpha=b.alpha;ctx.imageSmoothingEnabled=false;
+  ctx.beginPath();ctx.rect(0,destY,W,destH);ctx.clip();
+  for(let k=-1;k<=Math.ceil(W/destW)+1;k++){
+   const x=k*destW-offset;
+   if((base+k)%2!==0){
+    ctx.save();ctx.translate(x+destW,0);ctx.scale(-1,1);
+    ctx.drawImage(img,0,srcY,img.naturalWidth,srcH,0,destY,destW,destH);ctx.restore();
+   }else ctx.drawImage(img,0,srcY,img.naturalWidth,srcH,x,destY,destW,destH);
+  }
+  ctx.restore();
+ }
+}
+
+function background(){const t=level?.theme||themes[0],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,t.sky[0]);g.addColorStop(1,t.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const hasStageArt=rhDrawStageBackground();
+ if(!hasStageArt&&level?.world===0&&RH_W1_ART.far.complete&&RH_W1_ART.far.naturalWidth){
+  const img=RH_W1_ART.far,scale=Math.max((W+80)/img.naturalWidth,(H+120)/img.naturalHeight);
+  const iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;
+  // Adjacent mirrored tiles share edge pixels, avoiding seams on long runs.
+  const scroll=camera*.055,origin=Math.floor(scroll/iw),offset=scroll-origin*iw;
+  const verticalRoom=Math.max(0,(ih-H)/2),verticalDrift=clamp(-cameraY*.09,-verticalRoom,verticalRoom);
+  const y=(H-ih)/2+verticalDrift;
+  ctx.save();ctx.globalAlpha=.82;
+  for(let k=-1;k<=Math.ceil(W/iw)+1;k++){
+   const x=k*iw-offset;
+   if((origin+k)%2){ctx.save();ctx.translate(x+iw,0);ctx.scale(-1,1);ctx.drawImage(img,0,y,iw,ih);ctx.restore()}
+   else ctx.drawImage(img,x,y,iw,ih);
+  }
+  ctx.restore();
+ }
+ if(!hasStageArt&&level?.world===0)rhDrawW1ParallaxBands(RH_W1_ART.far);
+ if(!hasStageArt)rhDrawWorldParallax();
+ if(!hasStageArt){const moonX=W*.79-camera*.025,moonY=H*.25-cameraY*.045;
+ const glow=ctx.createRadialGradient(moonX,moonY,5,moonX,moonY,180);glow.addColorStop(0,t.accent+'48');glow.addColorStop(1,'transparent');ctx.fillStyle=glow;ctx.fillRect(moonX-180,moonY-180,360,360);
+ // Celestial rift with animated shattered orbit in every procedural biome.
+ ctx.save();ctx.translate(moonX,moonY);const core=Math.max(23,Math.min(43,W*.055));
+ ctx.strokeStyle=t.edge;ctx.lineWidth=2;ctx.globalAlpha=.48;
+ ctx.beginPath();ctx.ellipse(0,0,core*1.9,core*.65,-.43,0,TAU);ctx.stroke();
+ ctx.globalAlpha=.78;ctx.fillStyle=t.accent;ctx.beginPath();ctx.arc(0,0,core*.76,0,TAU);ctx.fill();
+ ctx.globalAlpha=.78;ctx.fillStyle=t.sky[0];ctx.beginPath();ctx.moveTo(-core*.13,-core*.78);ctx.lineTo(core*.20,-core*.1);ctx.lineTo(-core*.09,core*.15);ctx.lineTo(core*.16,core*.72);ctx.lineTo(-core*.27,core*.12);ctx.fill();
+ ctx.strokeStyle='#f0faff';ctx.globalAlpha=.68;for(let i=0;i<6;i++){const a=i*TAU/6+clock*.05;ctx.beginPath();ctx.moveTo(Math.cos(a)*core*1.13,Math.sin(a)*core*1.13);ctx.lineTo(Math.cos(a+.1)*core*1.45,Math.sin(a+.1)*core*1.45);ctx.stroke()}
+ ctx.restore();}
+ const r=rngGen(hash(seed^0x89ff0123^levelIndex));for(let j=0;j<60;j++){let xx=(r()*level.totalX*.35-camera*.12)% (W+70);if(xx<0)xx+=W+70;ctx.fillStyle='#ffffff';ctx.globalAlpha=.12+r()*.45;ctx.fillRect(xx,((r()*H*.68-cameraY*.08)%(H*.75)+H*.75)%(H*.75),1.5,1.5)}ctx.globalAlpha=1;
+ if(!hasStageArt)for(const deco of level.decor){let xx=deco.x-camera*(deco.layer?.21:.08);xx%=Math.max(W*2,1800);if(xx< -200)xx+=Math.max(W*2,1800);if(xx<-100||xx>W+100)continue;ctx.fillStyle=deco.layer?t.near:t.far;ctx.globalAlpha=deco.layer?.44:.3;ctx.fillRect(xx,baseY+70-deco.h-cameraY*(deco.layer?.28:.12),deco.w,deco.h+H);ctx.fillStyle=t.edge;ctx.globalAlpha=deco.glow*.14;ctx.fillRect(xx+5,baseY+75-deco.h-cameraY*(deco.layer?.28:.12),3,deco.h*.4)}ctx.globalAlpha=1;
+ const fog=ctx.createLinearGradient(0,baseY-100,0,H);fog.addColorStop(0,'transparent');fog.addColorStop(1,'#00000055');ctx.fillStyle=fog;ctx.fillRect(0,baseY-100,W,H-baseY+100);
+ // Three chapters progress from bright outskirts to a slightly darker boss approach.
+ const chapterDusk=level.stage===2?.12:level.stage===1?.055:0;
+ if(chapterDusk){ctx.fillStyle='rgba(8,9,29,'+chapterDusk+')';ctx.fillRect(0,0,W,H);}
+
+}
+
+// V3.5: animated cutout pixel-art sprites; asset failure falls back to the original geometric characters.
+// RHINF_CONCEPT_ART_INTEGRATION_V635_20261024: actual cutouts from approved concept sheet.
+const RH_CONCEPT=window.RH_CONCEPT_ATLAS||null;
+const RH_CONCEPT_IMG=new Image();
+if(RH_CONCEPT?.url){RH_CONCEPT_IMG.decoding='async';RH_CONCEPT_IMG.src=RH_CONCEPT.url}
+const RH_CONCEPT_ENEMIES={0:'enemy_shadow_slime',1:'enemy_bomb_rabbit',4:'enemy_crystal_beetle',5:'enemy_shield_knight',10:'enemy_flyeye',19:'enemy_blaze_dragon'};
+function drawRHConceptSprite(name,x,y,w,h,face=1,alpha=1){
+ const f=RH_CONCEPT?.frames?.[name];
+ if(!f||!RH_CONCEPT_IMG.complete||!RH_CONCEPT_IMG.naturalWidth)return false;
+ ctx.save();ctx.globalAlpha*=Math.max(0,Math.min(1,alpha));ctx.imageSmoothingEnabled=false;
+ if(face<0){ctx.translate(x+w,0);ctx.scale(-1,1);x=0}
+ ctx.drawImage(RH_CONCEPT_IMG,f[0],f[1],f[2],f[3],x,y,w,h);
+ ctx.restore();return true;
+}
+
+/* RHINF_V643_USER_SPRITES: curated from four user-provided transparent sheets. */
+const RH_USER_PACK=window.RH_USER_ART||null;
+const RH_USER_IMG=new Image();
+if(RH_USER_PACK?.url){RH_USER_IMG.decoding='async';RH_USER_IMG.src=RH_USER_PACK.url}
+// V6.45: preserve proportions and feet alignment for the user's 37-frame art atlas.
+// V6.67: 16 original poses supplied by the user, isolated from legacy hero artwork.
+const RH_NEW_LULU=new Image();RH_NEW_LULU.decoding='async';RH_NEW_LULU.src='./hero-lulu-v667.png';
+const RH_LULU_SEQUENCE={idle:[0,1],run:[4,5,6,7],jump:[2,3],fall:[3,2],attack:[8,9,10,11],shoot:[12,13],guard:[11],hurt:[14],crouch:[15]};
+// V6.68: Align the boots of every Lulu pose with the physics feet.
+let RH_LULU_FOOT_ROWS=null;
+function rhLuluFootRows(){
+ if(RH_LULU_FOOT_ROWS)return RH_LULU_FOOT_ROWS;
+ if(!RH_NEW_LULU.complete||RH_NEW_LULU.naturalWidth!==192||RH_NEW_LULU.naturalHeight!==192)return null;
+ try{
+  const scan=document.createElement('canvas');scan.width=192;scan.height=192;
+  const cc=scan.getContext('2d',{willReadFrequently:true});cc.drawImage(RH_NEW_LULU,0,0);
+  const rgba=cc.getImageData(0,0,192,192).data,rows=[];
+  for(let frame=0;frame<16;frame++){
+   const col=(frame%4)*48,row=Math.floor(frame/4)*48;let foot=-1,backup=-1;
+   // V6.86: sample the actual central boot region of the user PNG, not cape tails or star particles.
+   for(let y=47;y>=0;y--){
+    let count=0,run=0,longest=0;
+    for(let x=19;x<30;x++){
+     const opaque=rgba[((row+y)*192+col+x)*4+3]>48;
+     if(opaque){count++;run++;longest=Math.max(longest,run)}else run=0;
+    }
+    if(count>0&&backup<0)backup=y;
+    if(count>=3&&longest>=2){foot=y;break}
+   }
+   rows.push(foot>=0?foot:backup>=0?backup:47);
+  }
+  RH_LULU_FOOT_ROWS=rows;return rows;
+ }catch(_){return null}
+}
+function drawNewLulu(state,time,x,y,w,h,face=1,flash=false,feetY=null){
+ if(!RH_NEW_LULU.complete||RH_NEW_LULU.naturalWidth!==192||RH_NEW_LULU.naturalHeight!==192)return false;
+ const frames=RH_LULU_SEQUENCE[state]||RH_LULU_SEQUENCE.idle,i=frames[Math.floor(Math.max(0,time))%frames.length];
+ const footRow=rhLuluFootRows()?.[i]??47,drawY=feetY===null?y:feetY-(footRow+1)/48*h;
+ ctx.save();ctx.imageSmoothingEnabled=false;if(flash)ctx.filter='brightness(1.7) saturate(.7)';
+ if(face<0){ctx.translate(x+w,0);ctx.scale(-1,1);ctx.drawImage(RH_NEW_LULU,(i%4)*48,Math.floor(i/4)*48,48,48,0,drawY,w,h)}
+ else ctx.drawImage(RH_NEW_LULU,(i%4)*48,Math.floor(i/4)*48,48,48,x,drawY,w,h);
+ ctx.restore();return true;
+}
+function drawRHUserArt(name,x,y,w,h,face=1,alpha=1){
+ const f=RH_USER_PACK?.frames?.[name];
+ if(!f||!RH_USER_IMG.complete||!RH_USER_IMG.naturalWidth||f.length!==4||
+    f.some(v=>!Number.isFinite(v))||f[0]<0||f[1]<0||f[2]<=0||f[3]<=0||
+    f[0]+f[2]>RH_USER_IMG.naturalWidth||f[1]+f[3]>RH_USER_IMG.naturalHeight||
+    !Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return false;
+ const scale=Math.min(w/f[2],h/f[3]),dw=f[2]*scale,dh=f[3]*scale;
+ const insetX=(w-dw)*.5,drawY=y+h-dh;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha*=Math.max(0,Math.min(1,alpha));
+ if(face<0){ctx.translate(x+w,0);ctx.scale(-1,1);ctx.drawImage(RH_USER_IMG,f[0],f[1],f[2],f[3],insetX,drawY,dw,dh)}
+ else ctx.drawImage(RH_USER_IMG,f[0],f[1],f[2],f[3],x+insetX,drawY,dw,dh);
+ ctx.restore();return true;
+}
+function rhUserEnemyFrame(kind,state,t,e=null){
+ if(kind===5){
+  if(state==='attack')return Math.floor(t*8)%2?'knight_thrust':'knight_sweep';
+  if(state==='hurt'||(e&&e.shieldBreakTimer>0))return 'knight_impact';
+  if(e&&rhGuardIsUp(e))return 'knight_guard';
+  return state==='move'?'knight_run':'knight_idle';
+ }
+ const names={0:'enemy_slime',1:'enemy_rabbit',2:'enemy_turret',3:'enemy_eye',4:'enemy_beetle',6:'enemy_sniper',10:'enemy_eye',11:'enemy_turret',12:'enemy_lancer',13:'enemy_rabbit',14:'enemy_beetle',15:'enemy_eye',16:'enemy_sniper',18:'enemy_beetle',19:'enemy_bat',20:'enemy_eye',21:'enemy_beetle',22:'enemy_spider',23:'enemy_turret',25:'enemy_turret',26:'enemy_eye',27:'enemy_beetle'};
+ return names[kind]||null;
+}
+function rhUserHeroFrame(state,t,vy){
+ if(state==='attack')return combo>=4&&Math.floor(t)%4===3?'hero_longslash':['hero_slash0','hero_slash1','hero_slash2'][Math.floor(t)%3];
+ if(state==='shoot')return ['hero_attack0','hero_attack1'][Math.floor(t)%2];
+ if(state==='run')return ['hero_run0','hero_idle1'][Math.floor(t)%2];
+ if(state==='jump')return vy<0?'hero_slash0':'hero_dash';
+ return ['hero_idle0','hero_idle1'][Math.floor(t)%2];
+}
+
+const RH_PACK=window.RH_SPRITES||null;
+const RH_ATLAS=new Image();
+if(RH_PACK?.url) RH_ATLAS.src=RH_PACK.url;
+const RH_SPRITE_IMAGES={};
+for(const name of ['hero','slime','rabbit','beetle','turret','sniper','boss']){
+ const pack=RH_PACK?.[name];
+ if(pack?.url){const img=new Image();img.decoding='async';img.src=pack.url;RH_SPRITE_IMAGES[name]=img}
+}
+const RH_SAFE={
+ hero:{idle:[0,1,2],run:[0,1,3],jump:[0,3],attack:[0,1,2],shoot:[0,1,2],hurt:[0],star:[0,2]},
+ slime:{idle:[0,1,2],move:[0,1,3],attack:[0,1,2],hurt:[0,1]},
+ rabbit:{idle:[0,1,3],move:[0,1,3],attack:[0,3],hurt:[0,1]},
+ beetle:{idle:[0,2],move:[0,3],attack:[0,3],hurt:[0,2]},
+ turret:{idle:[0,1],move:[0,1],attack:[0],hurt:[0]},
+ ghost:{idle:[0,3],move:[0,1],attack:[0,1],hurt:[0,1]},
+ sniper:{idle:[0,1],move:[0,1],attack:[0],hurt:[0,1]},
+ boss:{idle:[0,1,2],move:[0],attack:[0,1],hurt:[0]}
+};
+const RH_ENEMY_SPRITES=['slime','rabbit','turret','ghost','beetle','beetle','sniper','rabbit','slime','ghost','ghost','turret','turret','rabbit','beetle','slime','sniper','beetle','slime','beetle','turret','beetle','beetle','sniper','slime','turret','sniper','beetle'];
+// All frames use one source-pixel scale per character, so poses never stretch or jump in size.
+const RH_FRAME_BASE={};
+for(const name of new Set([...Object.keys(RH_PACK?.frames||{}),...Object.keys(RH_SPRITE_IMAGES)])){
+ const states=RH_PACK?.[name]?.frames||RH_PACK?.frames?.[name];
+ if(!states)continue;
+ let width=1,height=1;
+ for(const frames of Object.values(states))for(const f of frames){width=Math.max(width,f[2]);height=Math.max(height,f[3])}
+ RH_FRAME_BASE[name]=[width,height];
+}
+// Cache one cleaned canvas per sprite frame; ignore tiny disconnected sheet fragments.
+const RH_FRAME_CACHE=new WeakMap();
+const RH_DETAIL_CACHE=new WeakMap();
+function rhCleanSpriteFrame(img,f){
+ let map=RH_FRAME_CACHE.get(img);if(!map){map=new Map();RH_FRAME_CACHE.set(img,map)}
+ const key=f.join(',');if(map.has(key))return map.get(key);
+ let result=null;
+ try{
+  const w=f[2],h=f[3],n=w*h,canvas=document.createElement('canvas');
+  canvas.width=w;canvas.height=h;
+  const cx=canvas.getContext('2d',{willReadFrequently:true});
+  cx.drawImage(img,f[0],f[1],w,h,0,0,w,h);
+  const image=cx.getImageData(0,0,w,h),d=image.data,seen=new Uint8Array(n),groups=[];
+  for(let i=0;i<n;i++){
+   if(seen[i]||d[i*4+3]<24)continue;
+   const pixels=[],stack=[i];seen[i]=1;
+   let minX=w,minY=h,maxX=0,maxY=0;
+   while(stack.length){
+    const k=stack.pop(),x=k%w,y=(k/w)|0;
+    pixels.push(k);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+    for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){
+     const j=yy*w+xx;if(!seen[j]&&d[j*4+3]>=24){seen[j]=1;stack.push(j)}
+    }
+   }
+   groups.push({pixels,minX,minY,maxX,maxY});
+  }
+  if(groups.length>1){
+   const main=groups.reduce((a,b)=>a.pixels.length>=b.pixels.length?a:b);
+   let removed=0;
+   for(const g of groups){
+    if(g===main)continue;
+    const dx=Math.max(0,main.minX-g.maxX,g.minX-main.maxX);
+    const dy=Math.max(0,main.minY-g.maxY,g.minY-main.maxY);
+    // Preserve detached hairpins, scarf tips and interior sparkles.
+    const edge=Math.max(2,Math.min(5,Math.floor(Math.min(w,h)*.06)));
+    const touchesEdge=g.minX<=edge||g.minY<=edge||g.maxX>=w-1-edge||g.maxY>=h-1-edge;
+    const tiny=g.pixels.length<Math.max(7,Math.floor(main.pixels.length*.22));
+    if(!touchesEdge||!tiny||Math.hypot(dx,dy)<=Math.max(7,Math.min(w,h)*.085))continue;
+    for(const k of g.pixels){d[k*4+3]=0;removed++}
+   }
+   if(removed)cx.putImageData(image,0,0);
+  }
+  // V6.53: retain the authored frame origin. Re-centering opaque bounds on
+  // every animation pose made enemy bodies, limbs and ears jump between frames.
+  // drawRHSprite already uses a consistent frame-size/feet anchor.
+  result=canvas;
+ }catch(_){result=null}
+ map.set(key,result);return result;
+}
+// V6.16: Cache a one-pixel, four-neighbor ink outline for each original sprite frame.
+// Keep the original palette, scarf, hairpin and detached character details intact.
+function rhDetailSpriteFrame(img,source,sx,sy,f,name){
+ let frames=RH_DETAIL_CACHE.get(img);
+ if(!frames){frames=new Map();RH_DETAIL_CACHE.set(img,frames)}
+ const key=name+':'+f.join(',');
+ if(frames.has(key))return frames.get(key);
+ let ink=null;
+ try{
+  const w=f[2],h=f[3],cw=w+2,ch=h+2;
+  const canvas=document.createElement('canvas');canvas.width=cw;canvas.height=ch;
+  const c=canvas.getContext('2d',{willReadFrequently:true});
+  c.drawImage(source,sx,sy,w,h,1,1,w,h);
+  const image=c.getImageData(0,0,cw,ch),data=image.data;
+  const alpha=new Uint8Array(cw*ch);
+  for(let i=0;i<alpha.length;i++)alpha[i]=data[i*4+3];
+  const color=name==='hero'?[16,36,72]:name==='boss'?[36,19,65]:[22,24,45];
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){
+   const i=y*cw+x;
+   if(alpha[i]>=32)continue;
+   const near=(x>0&&alpha[i-1]>=64)||(x<cw-1&&alpha[i+1]>=64)||(y>0&&alpha[i-cw]>=64)||(y<ch-1&&alpha[i+cw]>=64);
+   if(!near)continue;
+   const k=i*4;data[k]=color[0];data[k+1]=color[1];data[k+2]=color[2];data[k+3]=225;
+  }
+  c.putImageData(image,0,0);ink=canvas;
+ }catch(_){ink=null}
+ frames.set(key,ink);return ink;
+}
+let heroSpriteState='idle',heroSpriteStart=0;
+function drawRHSprite(name,state,time,x,y,w,h,face=1,flash=false,hue=0){
+ const specific=RH_SPRITE_IMAGES[name],useSpecific=!!(specific?.complete&&specific.naturalWidth);
+ const img=useSpecific?specific:RH_ATLAS;
+ if(!RH_PACK||!img.complete||!img.naturalWidth)return false;
+ const set=useSpecific?RH_PACK[name]?.frames:RH_PACK.frames?.[name];if(!set)return false;
+ const frames=set[state]||set.idle;if(!frames?.length)return false;
+ const preferred=useSpecific&&name==='hero'&&state==='jump'?[0,1]:RH_SAFE[name]?.[state];
+ const safe=(preferred||frames.map((_,i)=>i)).filter(i=>Number.isInteger(i)&&i>=0&&i<frames.length);
+ const seq=safe.length?safe:frames.map((_,i)=>i);
+ const f=frames[seq[Math.floor(Math.max(0,time))%seq.length]];if(!f||f.length<4||f[2]<=0||f[3]<=0||f[0]<0||f[1]<0||f[0]+f[2]>img.naturalWidth||f[1]+f[3]>img.naturalHeight)return false;
+ // Enemy/boss artwork may contain intentionally detached limbs, eyes or effects. Never strip their pixels.
+ // Do not prune, shift or distort the heroine's original hand-authored pixels.
+ const cleaned=useSpecific&&name!=='hero'?rhCleanSpriteFrame(img,f):null,source=cleaned||img,sx=cleaned?0:f[0],sy=cleaned?0:f[1];
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ // Consistent feet anchor across frames; preserve source aspect ratio to prevent stretching.
+ const base=RH_FRAME_BASE[name]||[f[2],f[3]],scale=Math.min(w/base[0],h/base[1]);const dw=f[2]*scale,dh=f[3]*scale;x+=(w-dw)/2;y+=h-dh;w=dw;h=dh;
+ if(flash)ctx.filter='brightness(1.75) saturate(.65)';
+ if(hue)ctx.filter=(flash?'brightness(1.75) ':'')+'hue-rotate('+hue+'deg)';
+ // V6.16: A single cached, crisp pixel-ink pass replaces per-frame blurred copies.
+ const dx=face<0?-w/2:x;
+ if(face<0){ctx.translate(x+w/2,0);ctx.scale(-1,1)}
+ const ink=rhDetailSpriteFrame(img,source,sx,sy,f,name);
+ if(ink){
+  ctx.drawImage(ink,0,0,f[2]+2,f[3]+2,dx-scale,y-scale,w+scale*2,h+scale*2);
+ }else{
+  ctx.drawImage(source,sx,sy,f[2],f[3],dx,y,w,h);
+ }
+ ctx.restore();return true;
+}
+
+// V5.5: Eight original pixel seals give each Star-Eater world boss its own silhouette.
+const RH_BOSS_SIGILS=[[24,153,126,60,255,60,102,129],[16,56,124,126,254,124,56,24],[24,60,126,255,255,126,60,24],[6,12,56,252,62,28,48,96],[129,195,102,60,60,102,195,129],[60,102,195,192,192,195,102,60],[60,102,219,189,189,219,102,60],[60,126,195,189,165,195,126,60]];
+function drawBossWorldSigils(b,phase){
+ if(b.x+b.w<camera-175||b.x>camera+visibleWorldWidth()+175)return;
+ const glyph=RH_BOSS_SIGILS[b.kind%8],count=phase===3?4:phase===2?3:2;
+ const warning=b.chargeWindup>0||(b._spriteAttackUntil||0)>clock;
+ const speed=warning?1.6:phase===3?.94:phase===2?.7:.48;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle=BOSSES[b.kind].color;
+ ctx.shadowColor=BOSSES[b.kind].color;ctx.shadowBlur=warning?10:phase>1?6:3;
+ for(let i=0;i<count;i++){
+  const a=clock*speed+i*TAU/count+b.kind*.39;
+  const x=Math.round(b.x+b.w*.5+Math.cos(a)*b.w*(phase===3?1.52:1.27)-8);
+  const y=Math.round(b.y+b.h*.43+Math.sin(a)*b.h*(phase===3?.87:.76)-8);
+  ctx.globalAlpha=Math.min(.94,(warning?.74:.46)+.13*Math.sin(clock*5+i*2)+.09*(phase-1));
+  for(let row=0;row<8;row++)for(let col=0;col<8;col++)
+   if(glyph[row]&(128>>col))ctx.fillRect(x+col*2,y+row*2,2,2);
+ }
+ ctx.restore();
+}
+
+
+/* V6.78: Existing illustrated W1 tiles are tinted to match the other seven
+   worlds; small themed pixel ornaments are clipped to real platform geometry. */
+const RH_WORLD_ART_FILTERS=[
+ 'none','hue-rotate(61deg) saturate(.94)','hue-rotate(-67deg) saturate(.95)',
+ 'hue-rotate(-142deg) saturate(.82)','hue-rotate(-11deg) saturate(1.1)',
+ 'grayscale(.72) brightness(1.03)','hue-rotate(47deg) saturate(.75)',
+ 'hue-rotate(139deg) saturate(.78) brightness(1.18)'
+];
+function rhDrawWorldGroundMotifs(s){
+ if(!level||level.world===0)return;
+ const world=level.world,t=level.theme,thin=s.upperRoute||s.kind==='moving';
+ const depth=thin?20:Math.min(55,Math.max(24,H-s.y+180));
+ ctx.save();ctx.beginPath();ctx.rect(s.x,s.y+5,s.w,depth-5);ctx.clip();
+ ctx.imageSmoothingEnabled=false;ctx.globalAlpha=.7;
+ for(let x=s.x+17;x<s.x+s.w-7;x+=64){
+  const y=s.y+(thin?9:21);
+  ctx.fillStyle=t.edge;ctx.strokeStyle=t.edge;ctx.lineWidth=1.5;
+  switch(world){
+   case 1: // W2: mirror facets
+    ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+7,y);ctx.lineTo(x,y+7);ctx.lineTo(x-7,y);ctx.closePath();ctx.stroke();ctx.fillRect(x+12,y+3,14,2);break;
+   case 2: // W3: forest leaves
+    ctx.fillRect(x,y-3,2,13);ctx.fillRect(x-5,y-6,6,3);ctx.fillRect(x+3,y-2,7,3);ctx.fillStyle=t.accent;ctx.fillRect(x+20,y-4,3,3);break;
+   case 3: // W4: clockwork
+    ctx.strokeRect(x-6,y-6,13,13);ctx.fillRect(x-2,y-10,5,4);ctx.fillRect(x-2,y+7,5,4);ctx.fillRect(x-10,y-2,4,5);ctx.fillRect(x+7,y-2,4,5);break;
+   case 4: // W5: ocean ripples
+    ctx.fillRect(x-9,y-4,17,2);ctx.fillRect(x-4,y,19,2);ctx.fillStyle=t.accent;ctx.fillRect(x+3,y+5,8,2);break;
+   case 5: // W6: palace windows
+    ctx.strokeRect(x-8,y-7,17,15);ctx.fillRect(x-4,y-9,9,2);ctx.fillStyle=t.accent;ctx.fillRect(x,y-2,2,7);break;
+   case 6: // W7: memory stars
+    ctx.fillRect(x-2,y-6,3,13);ctx.fillRect(x-7,y-1,13,3);ctx.fillStyle=t.accent;ctx.fillRect(x+15,y+2,3,3);break;
+   case 7: // W8: dawn rays
+    ctx.fillRect(x-2,y-7,4,8);ctx.fillRect(x-10,y-2,5,2);ctx.fillRect(x+5,y-2,5,2);ctx.fillStyle=t.accent;ctx.fillRect(x-5,y+5,11,2);break;
+  }
+ }
+ ctx.restore();
+}
+
+// V6.74: pixel-style end caps, movement markers and fracture seams, anchored to collision tops.
+function rhDrawPlatformTrim(s){
+ const thin=s.upperRoute||s.kind==='moving',depth=thin?20:Math.min(62,H-s.y+180);
+ const cap=Math.min(10,Math.max(5,Math.floor(s.w*.075)));
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.fillStyle=s.upperRoute?'#8fa8d7':level.world===0?'#a5e6f4':level.theme.edge;ctx.globalAlpha=.72;
+ ctx.fillRect(s.x,s.y+4,cap,Math.max(0,depth-4));
+ ctx.fillRect(s.x+s.w-cap,s.y+4,cap,Math.max(0,depth-4));
+ ctx.fillStyle=level.world===0?'#24345a':level.theme.near;ctx.globalAlpha=.86;
+ ctx.fillRect(s.x+2,s.y+9,Math.max(1,cap-4),Math.min(15,depth-9));
+ ctx.fillRect(s.x+s.w-cap+2,s.y+9,Math.max(1,cap-4),Math.min(15,depth-9));
+ ctx.globalAlpha=1;
+ if(s.kind==='moving'){
+  const travel=Math.sin(clock*3+s.phase);ctx.fillStyle=level.theme.accent;ctx.globalAlpha=.62+.24*travel;
+  for(let i=0;i<3;i++)ctx.fillRect(s.x+s.w*.5-17+i*13,s.y+10,7,3);
+  ctx.fillRect(s.x+s.w*.5-9,s.y-7,18,3);
+ }else if(s.kind==='crumble'){
+  ctx.strokeStyle='#2b304b';ctx.lineWidth=2;
+  for(let i=1;i<Math.ceil(s.w/50);i++){const cx=s.x+i*50;if(cx>s.x+s.w-8)break;
+   ctx.beginPath();ctx.moveTo(cx,s.y+5);ctx.lineTo(cx+5,s.y+11);ctx.lineTo(cx+1,s.y+17);ctx.stroke();}
+ }else if(s.upperRoute&&!s.treasurePlatform){
+  ctx.fillStyle='#a9d8ff';ctx.globalAlpha=.55+.3*Math.sin(clock*2+s.x*.02);
+  ctx.fillRect(s.x+s.w*.5-3,s.y+11,6,3);
+ }
+ ctx.restore();
+}
+function draw(){if(!level)return;ctx.save();ctx.clearRect(0,0,W,H);
+ const zoom=gameZoom();
+ // Keep the backdrop covering the complete screen when phone world zoom is below 1.
+ // Do not scale HUD or action controls.
+ if(zoom<1){background()}
+ else{ctx.save();ctx.translate(W*(1-zoom)/2,H*(1-zoom)/2);ctx.scale(zoom,zoom);background();ctx.restore()}
+ if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ // Keep the ground at its existing screen height, so mobile controls do not conceal Lulu.
+ ctx.save();ctx.translate(0,baseY*(1-zoom));ctx.scale(zoom,zoom);ctx.translate(-camera,-cameraY);
+ // Cull against the full world width visible at mobile zoom, not the CSS viewport width.
+ const viewRight=camera+visibleWorldWidth();
+ const t=level.theme;
+ const worldGround=rhWorldPixelAtlas(level.world,'ground'),worldCrystal=rhWorldPixelAtlas(level.world,'crystal');
+ for(const s of level.platforms){if(s.x+s.w<camera-40||s.x>viewRight+40)continue;if(!s.active)continue;ctx.fillStyle=s.upperRoute?'#344365':s.kind==='moving'?t.accent:t.floor;ctx.globalAlpha=s.kind==='crumble'?.80:1;ctx.fillRect(s.x,s.y,s.w,(s.kind==='moving'||s.upperRoute)?20:Math.max(22,H-s.y+180));ctx.globalAlpha=1;ctx.fillStyle=s.upperRoute?'#ffe0a2':t.edge;ctx.fillRect(s.x,s.y,s.w,6);
+ if(rhPixelAtlasReady(worldGround,'ground'))rhPaintWorldTileAtlas(s,worldGround);
+ else if(RH_W1_ART.ground.complete&&RH_W1_ART.ground.naturalWidth){
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.filter=RH_WORLD_ART_FILTERS[level.world];ctx.beginPath();ctx.rect(s.x,s.y,s.w,(s.upperRoute||s.kind==='moving')?20:83);ctx.clip();
+  for(let tileX=s.x;tileX<s.x+s.w;tileX+=96)ctx.drawImage(RH_W1_ART.ground,tileX,s.y,96,76);
+  ctx.restore();
+ }
+  // Physical top remains visible after the ground texture is painted.
+  ctx.fillStyle=s.upperRoute?'#ffe2a5':t.edge;ctx.globalAlpha=.92;ctx.fillRect(s.x,s.y,s.w,3);ctx.globalAlpha=1;
+  rhDrawPlatformTrim(s);if(!rhPixelAtlasReady(worldGround,'ground'))rhDrawWorldGroundMotifs(s);
+  if(s.treasurePlatform){ctx.save();ctx.fillStyle='#ffe4a0';ctx.shadowColor='#ffcc70';ctx.shadowBlur=13;ctx.globalAlpha=.7+.2*Math.sin(clock*3);ctx.fillRect(s.x+4,s.y-3,s.w-8,4);ctx.fillRect(s.x+s.w*.5-4,s.y-13,8,5);ctx.restore()}
+  ctx.fillStyle='#00000020';for(let a=s.x+15;a<s.x+s.w;a+=33)ctx.fillRect(a,s.y+17,2,24);if(s.kind==='crumble'){
+  const warning=rhCrumblePhase(s.collapse);
+  ctx.fillStyle=warning.critical?'#ff7897':warning.active?'#ffcc87':'#ffe3b6';
+  for(let k=0;k<Math.ceil(s.w/47);k++)ctx.fillRect(s.x+k*47+6,s.y+9,35,3);
+  if(warning.active){
+   // Cracks become deeper as the real .66s timer runs out; never exceed platform width.
+   ctx.strokeStyle=warning.critical?'#ff5677':'#fca86b';ctx.lineWidth=2;
+   const depth=7+(1-warning.ratio)*17;
+   for(let k=0;k<Math.ceil(s.w/33);k++){
+    const cx=s.x+k*33+12;
+    ctx.beginPath();ctx.moveTo(cx,s.y+3);ctx.lineTo(cx+4,s.y+3+depth*.5);
+    ctx.lineTo(cx-3,s.y+3+depth);ctx.stroke();
+   }
+   ctx.fillStyle=warning.critical&&Math.sin(clock*22)>0?'#ff5275':'#ffb975';
+   ctx.fillRect(s.x,s.y-5,s.w*warning.ratio,4);
+   ctx.strokeStyle='#2a2136';ctx.lineWidth=1;ctx.strokeRect(s.x,s.y-5,s.w,4);
+  }
+ }}
+ // Sparse star breadcrumbs reveal the optional sky path without difficulty labels.
+ for(const q of level.platforms){if(!q.upperRoute||q.treasurePlatform||q.x+q.w<camera||q.x>viewRight||Math.floor(q.x/85)%3!==0)continue;
+  ctx.save();ctx.globalAlpha=.36+.24*Math.sin(clock*2.4+q.x*.03);ctx.fillStyle='#fbe8aa';
+  ctx.fillRect(q.x+q.w*.5-1,q.y-22,3,10);ctx.fillRect(q.x+q.w*.5-5,q.y-18,11,2);ctx.restore();
+ }
+ for(const route of level.upperRoutes||[]){
+  if(route.fromX<camera-90||route.fromX>viewRight+90)continue;
+  ctx.save();ctx.textAlign='center';ctx.font='900 14px system-ui';ctx.shadowColor='#101529';ctx.shadowBlur=7;
+  ctx.fillStyle='#ffe1a2';ctx.shadowColor='#ffd978';ctx.shadowBlur=12;ctx.fillText('✦',route.fromX,route.fromY-107);
+   // V6.85: three subtle rising star pixels show the first sky landing.
+   if(Number.isFinite(route.entryX)&&Number.isFinite(route.entryY)){
+    ctx.shadowBlur=0;ctx.globalAlpha=.58;
+    for(let k=1;k<=3;k++){
+     const t=k/4,x=Math.round(route.fromX+(route.entryX-route.fromX)*t);
+     const y=Math.round(route.fromY-28+(route.entryY-route.fromY)*t-12*Math.sin(Math.PI*t));
+     const size=k===2?5:3;ctx.fillRect(x-size/2,y-1,size,2);ctx.fillRect(x-1,y-size/2,2,size);
+    }
+   }
+   ctx.restore();
+ }
+ for(const s of level.platforms){if(!s.checkpointId||s.x+s.w<camera-30||s.x>viewRight+30)continue;
+   const active=checkpointIndex>=s.checkpointId;
+   if(rhPixelAtlasReady(worldCrystal,'crystal')||(RH_W1_ART.checkpoint.complete&&RH_W1_ART.checkpoint.naturalWidth)){
+     if(active&&rhCheckpointFlash>0&&s.checkpointId===checkpointIndex){ctx.save();ctx.globalAlpha=Math.min(.85,rhCheckpointFlash/1.25*.85);ctx.strokeStyle='#b5fff3';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(s.x+63,s.y-43,26+(1-rhCheckpointFlash/1.25)*22,37+(1-rhCheckpointFlash/1.25)*15,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+      ctx.save();ctx.globalAlpha=active?1:.75;ctx.shadowColor=active?level.theme.accent:'#ffd8a4';ctx.shadowBlur=active?14:3;
+     const crystalY=s.y-91+Math.sin(clock*2+s.checkpointId)*1.5;
+     if(rhPixelAtlasReady(worldCrystal,'crystal')){
+      const state=active?(s.checkpointId===checkpointIndex&&rhCheckpointResumeGlow>0?2:1):0;
+      ctx.imageSmoothingEnabled=false;ctx.drawImage(worldCrystal,state*96,0,96,96,s.x+20,crystalY,86,90);
+     }else{
+      ctx.filter=RH_WORLD_ART_FILTERS[level.world]+' '+(active?'brightness(1.06)':'grayscale(.65) brightness(.78)');
+      ctx.drawImage(RH_W1_ART.checkpoint,s.x+20,crystalY,86,90);
+     }
+     ctx.restore();ctx.save();ctx.fillStyle=active?level.theme.accent:'#f5cc9b';
+      ctx.globalAlpha=active?.65+.25*Math.sin(clock*3+s.checkpointId):.38;
+      for(let k=0;k<3;k++){const angle=clock*(active?.8:.25)+k*TAU/3+s.checkpointId;
+       const xx=s.x+63+Math.cos(angle)*34,yy=s.y-48+Math.sin(angle)*30;
+       ctx.fillRect(Math.round(xx)-1,Math.round(yy)-4,2,8);
+       ctx.fillRect(Math.round(xx)-4,Math.round(yy)-1,8,2)}
+      ctx.restore();ctx.fillStyle=active?level.theme.edge:'#ffdfac';ctx.font='bold 11px system-ui';ctx.textAlign='center';
+     if(active&&s.checkpointId===checkpointIndex&&rhCheckpointResumeGlow>0){ctx.save();ctx.globalAlpha=Math.min(.85,rhCheckpointResumeGlow/2.2);ctx.strokeStyle='#b9e7ff';ctx.shadowColor='#8be7ff';ctx.shadowBlur=16;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(s.x+63,s.y-43,32+Math.sin(clock*7)*4,41,0,0,TAU);ctx.stroke();ctx.restore()}
+      ctx.fillText(active?(s.checkpointId===checkpointIndex&&rhCheckpointResumeGlow>0?'✦ 再開地点':'✦ 起動済'):'✧ CHECK '+s.checkpointId,s.x+63,s.y-100);
+   }else{
+   // Keep a readable star crystal even if both image atlases fail to load.
+   ctx.save();const cx=s.x+63,cy=s.y-48;
+   ctx.globalAlpha=active?1:.72;ctx.shadowColor=active?'#8cffe9':'#ffdca4';ctx.shadowBlur=active?14:5;
+   polygon([[cx,cy-32],[cx+17,cy-9],[cx+11,cy+18],[cx,cy+29],[cx-11,cy+18],[cx-17,cy-9]],active?'#82ffe4':'#f2c38d');
+   ctx.shadowBlur=0;polygon([[cx,cy-22],[cx+7,cy-5],[cx,cy+15],[cx-7,cy-5]],active?'#e9fffc':'#ffe8b9');
+   ctx.fillStyle=active?'#83d6e7':'#8a739b';ctx.fillRect(cx-16,s.y-16,32,7);ctx.fillRect(cx-10,s.y-9,20,8);ctx.restore();
+   ctx.fillStyle=active?level.theme.edge:'#ffdfac';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(active?'✦ 起動済':'✧ CHECK '+s.checkpointId,s.x+63,s.y-96);
+   }
+ }
+ for(const pad of level.springPads){if(pad.x+pad.w<camera-30||pad.x>viewRight+30)continue;
+   const bounce=Math.sin(clock*5+pad.phase)*2;
+   ctx.fillStyle='#5a4e7d';ctx.beginPath();ctx.roundRect(pad.x,pad.y-9+bounce,pad.w,10,4);ctx.fill();
+   ctx.fillStyle='#ffdc72';ctx.beginPath();ctx.roundRect(pad.x+3,pad.y-13+bounce,pad.w-6,6,4);ctx.fill();
+   ctx.fillStyle='#fff8ce';ctx.fillRect(pad.x+10,pad.y-15+bounce,5,3);ctx.fillRect(pad.x+25,pad.y-15+bounce,5,3);
+ }
+ // Floating saw rotors and intermittently charged lightning mines.
+ for(const h of level.skyTraps){
+  if(!h.alive||h.x<camera-60||h.x>viewRight+60)continue;
+  const phase=(clock+h.phase)%h.period,active=h.type==='rotor'||phase<h.duty;
+  const warning=h.type==='pulse'&&!active&&phase>h.period-.34;
+  ctx.save();ctx.translate(h.x,h.y);
+  ctx.globalAlpha=active?1:warning?.83:.35;
+  ctx.strokeStyle=h.type==='rotor'?'#ffaf80':warning?'#ffe188':'#85dfff';
+  ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=active?13:4;
+  ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,h.r+3,0,TAU);ctx.stroke();
+  ctx.rotate(clock*(h.type==='rotor'?4.8:2.7));
+  for(let k=0;k<4;k++){
+   const a=k*TAU/4;
+   polygon([[Math.cos(a-.26)*7,Math.sin(a-.26)*7],[Math.cos(a)*h.r,Math.sin(a)*h.r],
+    [Math.cos(a+.26)*7,Math.sin(a+.26)*7]],h.type==='rotor'?'#ffa379':'#a8f2ff');
+  }
+  ctx.fillStyle=active?'#fff0ad':'#8898ad';ctx.beginPath();ctx.arc(0,0,5,0,TAU);ctx.fill();
+  ctx.restore();
+ }
+ for(const s of level.spikes){if(s.x+s.w<camera-20||s.x>viewRight+20)continue;let count=Math.max(2,Math.ceil(s.w/12)),wid=s.w/count;for(let j=0;j<count;j++)polygon([[s.x+j*wid,s.y],[s.x+(j+.5)*wid,s.y-20],[s.x+(j+1)*wid,s.y]],'#ff6385')}
+ for(const laser of level.lasers){
+  if(laser.x<camera-30||laser.x>viewRight+30)continue;
+  const state=rhLaserCycle(laser,clock,level.world);
+  const pulse=.60+.4*Math.sin(clock*20)**2;
+  ctx.save();
+  ctx.fillStyle=state.active?'#ff4c73':state.warning?'#ffe8a0':'#7c6677';
+  ctx.globalAlpha=state.active?1:state.warning?.65+.30*pulse:.45;
+  ctx.fillRect(laser.x-7,laser.y-170,14,12);
+  ctx.fillRect(laser.x-7,laser.y-8,14,8);
+  if(state.active){
+   ctx.fillStyle='#ff6f8d55';ctx.fillRect(laser.x-14,laser.y-158,28,152);
+   ctx.fillStyle='#fff6c3';ctx.fillRect(laser.x-3,laser.y-159,6,155);
+  }else if(state.warning){
+   // Show the entire impending hit lane and its countdown, not just the emitters.
+   ctx.globalAlpha=(.35+.42*state.warningProgress)*pulse;
+   ctx.strokeStyle='#ffe8a0';ctx.lineWidth=1.7+state.warningProgress*1.5;
+   ctx.setLineDash([6,5]);ctx.beginPath();
+   ctx.moveTo(laser.x,laser.y-158);ctx.lineTo(laser.x,laser.y-8);ctx.stroke();
+   ctx.setLineDash([]);
+   ctx.globalAlpha=.8;ctx.fillStyle='#fff0b3';
+   ctx.fillRect(laser.x-7,laser.y-175,14*state.warningProgress,3);
+  }
+  ctx.restore();
+ }
+ for(const s of level.saws){if(s.x<camera-40||s.x>viewRight+40)continue;const y=s.y+Math.sin(clock*s.rate+s.phase)*s.amp,r=s.size;ctx.save();ctx.translate(s.x,y);ctx.rotate(clock*4);for(let k=0;k<12;k++){const a=k*TAU/12;polygon([[Math.cos(a-.15)*r*.75,Math.sin(a-.15)*r*.75],[Math.cos(a)*r*1.28,Math.sin(a)*r*1.28],[Math.cos(a+.15)*r*.75,Math.sin(a+.15)*r*.75]],'#ff9c74')}ctx.beginPath();ctx.arc(0,0,r*.85,0,TAU);ctx.fillStyle='#dbe6f2';ctx.fill();ctx.beginPath();ctx.arc(0,0,r*.32,0,TAU);ctx.fillStyle='#35446a';ctx.fill();ctx.restore();}
+ for(const c of level.pickups){if(c.taken||c.x<camera-40||c.x>viewRight+40)continue;const y=pickupVisualY(c);ctx.save();ctx.translate(c.x,y);if(c.upperTreasure&&c.type==='weapon'){ctx.save();ctx.globalAlpha=.12+.08*Math.sin(clock*2);ctx.fillStyle='#ffe5a1';ctx.fillRect(-7,-82,14,70);ctx.fillStyle='#fff6c7';ctx.fillRect(-2,-78,4,64);ctx.restore();ctx.save();ctx.shadowColor='#ffd46e';ctx.shadowBlur=22;ctx.strokeStyle='#ffe2a1';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,24+3*Math.sin(clock*3),0,TAU);ctx.stroke();ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe4a4';ctx.fillText('★ Lv.'+masteryLevel(c.item.tier),0,-30);ctx.restore()}ctx.shadowColor='#ffffff';ctx.shadowBlur=15;ctx.rotate(clock*1.3);if(c.type==='shield'){polygon([[0,-12],[10,-6],[8,8],[0,13],[-8,8],[-10,-6]],'#81fff5')}else{ctx.beginPath();ctx.arc(0,0,c.type==='weapon'?14:10,0,TAU);ctx.fillStyle=c.type==='weapon'?rarity(c.item.tier):c.type==='relic'?'#c8b3ff':c.type==='starxp'?'#9defff':'#fff88c';ctx.fill();ctx.fillStyle='#202741';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='15px system-ui';ctx.fillText(c.type==='weapon'?'⚔':c.type==='relic'?'✦':c.type==='starxp'?'✧':'★',0,0)}ctx.restore()}
+ // Teleport destination is visible before arrival, including when the source is off-screen.
+ for(const e of level.enemies){
+  if(!e.alive||!(e.blinkWindup>0)||!Number.isFinite(e.blinkDest))continue;
+  const tx=e.blinkDest;
+  if(tx>viewRight+50||tx+e.w<camera-50)continue;
+  ctx.save();
+  ctx.globalAlpha=.4+.35*Math.pow(Math.sin(clock*18),2);
+  ctx.strokeStyle='#e6b3ff';ctx.lineWidth=2.5;ctx.setLineDash([6,4]);
+  ctx.strokeRect(tx-5,e.y-6,e.w+10,e.h+12);ctx.setLineDash([]);
+  ctx.fillStyle='#ffe3ff';ctx.textAlign='center';ctx.font='bold 14px system-ui';
+  ctx.fillText('⚡',tx+e.w*.5,e.y-14);
+  ctx.restore();
+ }
+ for(const e of level.enemies){if(!e.alive||e.x<camera-70||e.x>viewRight+70)continue;const ename=RH_ENEMY_SPRITES[e.kind]||'slime';
+ const moving=Math.abs(e.x-(e._spriteLastX??e.x))>.12||Math.abs(e.y-(e._spriteLastY??e.y))>.12;
+ e._spriteLastX=e.x;e._spriteLastY=e.y;
+ const estate=e.flash>0?'hurt':e.charge>0||e.windup>0||(e._spriteAttackUntil||0)>clock?'attack':moving?'move':'idle';
+ if(e._spriteState!==estate){e._spriteState=estate;e._spriteStart=clock}
+ const ew=Math.max(43,e.w*1.7),eh=Math.max(40,e.h*1.5);const conceptName=RH_CONCEPT_ENEMIES[e.kind];// Keep shield-knight artwork; other enemies use their original, aspect-safe pixel animations.
+ // V6.53: Render the original distinct eye, lancer, bat and spider art.
+ // Core enemy families retain animated V3.5 sprites; missing images use fallback.
+ const useUniqueArt=[3,5,10,12,15,19,20,22,26].includes(e.kind);
+ const userFrame=useUniqueArt?rhUserEnemyFrame(e.kind,estate,clock-e._spriteStart,e):null;
+ const drawn=!!(userFrame&&drawRHUserArt(userFrame,e.x+e.w/2-ew/2,e.y+e.h-eh+3,ew,eh,e.dir||1,1));if(!drawn&&!drawRHSprite(ename,estate,(clock-e._spriteStart)*(estate==='move'?7:estate==='attack'?10:3),e.x+e.w/2-ew/2,e.y+e.h-eh+3,ew,eh,e.dir||1,e.flash>0,e.kind>=12?((e.kind-11)*33)%360:0)){ctx.fillStyle=e.flash>0?'#fff':ENEMY_TYPES[e.kind].color;ctx.beginPath();ctx.roundRect(e.x,e.y,e.w,e.h,5);ctx.fill();ctx.fillStyle='#25314c';ctx.beginPath();ctx.arc(e.x+(e.dir>0?e.w*.7:e.w*.3),e.y+9,3.5,0,TAU);ctx.fill();ctx.fillStyle='#fffc';ctx.fillRect(e.x+2,e.y+2,e.w-5,3);}if(e.windup>0&&Number.isFinite(e.aimX)&&Number.isFinite(e.aimY)){
+  // Warn for every projectile, including the outer lanes of three-way bursts.
+  ctx.save();const lanes=rhRangedVolleyTargets(e,e.kind),progress=clamp(1-e.windup/Math.max(.01,e.windupMax||.5),0,1);
+  ctx.strokeStyle='#ffd56e';ctx.lineWidth=2.3;ctx.setLineDash([7,5]);
+  for(let i=0;i<lanes.length;i++){
+   const lane=lanes[i];ctx.globalAlpha=(lanes.length===1||i===(lanes.length-1)/2?.68:.40)+.18*progress;
+   ctx.beginPath();ctx.moveTo(e.x+12,e.y+12);ctx.lineTo(lane.x,lane.y);ctx.stroke();
+   ctx.beginPath();ctx.arc(lane.x,lane.y,5+2*progress,0,TAU);ctx.stroke();
+  }
+  ctx.setLineDash([]);ctx.globalAlpha=1;ctx.strokeStyle='#fff2b0';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(e.x+e.w/2,e.y-16,10,-Math.PI/2,-Math.PI/2+TAU*progress);ctx.stroke();
+  ctx.fillStyle='#fff2b0';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('!',e.x+e.w/2,e.y-11);ctx.restore()
+ }if(e.guardian){ctx.save();ctx.fillStyle='#ffdb7f';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.shadowColor='#ff8f62';ctx.shadowBlur=10;ctx.fillText('🔒 GATEKEEPER',e.x+e.w/2,e.y-24);ctx.restore()}
+ // RHINF_GUARD_INPUT_FX_V634_20261024: directional shield in front of the guard, not a box over the sprite.
+ if(rhGuardIsUp(e)){ctx.save();
+  const dir=e.dir||1,front=e.x+e.w*.5+dir*(e.w*.48+4),cy=e.y+e.h*.5;
+  const shieldW=Math.max(9,e.w*.37),shieldH=Math.max(19,e.h*.67);
+  const flash=(e.shieldFlash||0)>0,cracked=e.shieldDurability<=Math.ceil(e.shieldMaxDurability*.5);
+  const strength=e.shieldDurability/e.shieldMaxDurability;
+  ctx.globalAlpha=flash?1:(.55+.25*strength);ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(front,cy-shieldH);
+  ctx.quadraticCurveTo(front+dir*shieldW,cy-shieldH*.92,front+dir*shieldW,cy-shieldH*.35);
+  ctx.lineTo(front+dir*shieldW*.86,cy+shieldH*.32);
+  ctx.quadraticCurveTo(front+dir*shieldW*.48,cy+shieldH*.79,front,cy+shieldH);
+  ctx.quadraticCurveTo(front-dir*shieldW*.32,cy+shieldH*.66,front-dir*shieldW*.45,cy+shieldH*.15);
+  ctx.lineTo(front-dir*shieldW*.4,cy-shieldH*.55);
+  ctx.quadraticCurveTo(front-dir*shieldW*.32,cy-shieldH*.86,front,cy-shieldH);ctx.closePath();
+  const glass=ctx.createLinearGradient(front-dir*shieldW,cy-shieldH,front+dir*shieldW,cy+shieldH);
+  glass.addColorStop(0,flash?'rgba(255,255,255,.85)':'rgba(174,247,255,.46)');
+  glass.addColorStop(.5,'rgba(72,144,231,.16)');
+  glass.addColorStop(1,e.elite?'rgba(255,189,94,.35)':'rgba(67,203,255,.32)');
+  ctx.fillStyle=glass;ctx.fill();ctx.strokeStyle=flash?'#ffffff':e.elite?'#ffe19a':'#9deaff';
+  ctx.lineWidth=flash?3.4:2.4;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=flash?15:5;ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(235,251,255,.68)';ctx.lineWidth=1.1;ctx.beginPath();
+  ctx.moveTo(front,cy-shieldH*.65);ctx.lineTo(front,cy+shieldH*.66);
+  ctx.moveTo(front-dir*shieldW*.26,cy-shieldH*.28);ctx.lineTo(front+dir*shieldW*.54,cy-shieldH*.1);ctx.stroke();
+  if(cracked){ctx.strokeStyle='#ffe4cf';ctx.lineWidth=1.5;ctx.beginPath();
+   ctx.moveTo(front,cy-shieldH*.3);ctx.lineTo(front+dir*shieldW*.25,cy);
+   ctx.lineTo(front-dir*shieldW*.13,cy+shieldH*.25);ctx.lineTo(front+dir*shieldW*.2,cy+shieldH*.48);ctx.stroke()}
+  // Durability pips stay attached to the shield and follow its facing direction.
+  const dots=e.shieldMaxDurability,step=Math.min(6,shieldH*.65/dots);
+  for(let i=0;i<dots;i++){ctx.fillStyle=i<e.shieldDurability?'#d4ffff':'#293953';ctx.fillRect(front+dir*shieldW*.28-2,cy+shieldH*.4-i*step,4,3)}
+  ctx.restore()}
+ else if(rhGuardState(e)&&e.shieldBreakTimer>0){
+  // Broken guard is visibly absent: faint fragments and a countdown ring instead.
+  ctx.save();const x=e.x+e.w*.5+(e.dir||1)*(e.w*.48+4),y=e.y+e.h*.5;
+  const phase=e.shieldBreakTimer/(e.elite?3.3:2.6);
+  ctx.globalAlpha=.35+.3*Math.sin(clock*12)**2;ctx.strokeStyle='#ffa6a3';ctx.lineWidth=2.3;
+  ctx.beginPath();ctx.arc(x,y,Math.max(10,e.w*.36),-Math.PI/2,-Math.PI/2+Math.PI*2*(1-phase));ctx.stroke();
+  for(let i=0;i<4;i++){const a=i*Math.PI/2+clock*1.4;ctx.fillStyle=i%2?'#d6efff':'#ffd6ad';ctx.fillRect(x+Math.cos(a)*13-2,y+Math.sin(a)*13-2,4,4)}
+  ctx.restore()}
+ if(e.frost>0){ctx.strokeStyle='#a9f8ff';ctx.lineWidth=2;ctx.strokeRect(e.x-2,e.y-2,e.w+4,e.h+4)}if(e.burn>0){ctx.fillStyle='#ffb15a';ctx.fillRect(e.x+e.w*.4,e.y-7,5,7)}if(e.hp>1){ctx.fillStyle='#e9fbff';ctx.fillRect(e.x,e.y-8,(e.w*e.hp/e.maxhp),3)}}
+ if(level.boss?.alive){const b=level.boss;
+ if(b.x+b.w>=camera-70&&b.x<=viewRight+70){
+  ctx.save();ctx.font='900 15px system-ui';ctx.textAlign='center';
+  ctx.fillStyle='#fff5da';ctx.shadowColor=BOSSES[b.kind].color;ctx.shadowBlur=14;
+  ctx.fillText(b.active?'⚔ BOSS ⚔':'⚠ BOSS',b.x+b.w/2,b.y-66);ctx.restore();
+ }
+ // Keep the V3.5 Star-Eater sprite, but give each of the eight worlds a distinct aura.
+ const bossColor=BOSSES[b.kind].color,bossPhase=b.hp/b.maxhp<.33?3:b.hp/b.maxhp<.70?2:1,enraged=bossPhase>1;
+ ctx.save();ctx.strokeStyle=bossColor;ctx.globalAlpha=(bossPhase===3?.63:bossPhase===2?.43:.24)+.07*Math.sin(clock*3+b.kind);
+ ctx.lineWidth=bossPhase===3?5.5:enraged?4.2:2.8;ctx.shadowColor=bossColor;ctx.shadowBlur=bossPhase===3?29:enraged?21:12;
+ ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.55,b.w*.76+(enraged?9:0),b.h*.70+(enraged?9:0),0,0,TAU);ctx.stroke();
+ if(enraged){ctx.globalAlpha=.21+.09*Math.sin(clock*6);ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.55,b.w*.95,b.h*.85,0,0,TAU);ctx.stroke()}
+ if(bossPhase===3){ctx.globalAlpha=.17+.08*Math.sin(clock*8);ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h*.55,b.w*1.18,b.h*1.01,0,0,TAU);ctx.stroke()}
+ ctx.restore();
+ if(b.teleportWindup>0&&Number.isFinite(b.teleportTargetX)){ctx.save();const progress=1-b.teleportWindup/Math.max(.01,b.teleportWindupMax||.52),tx=b.teleportTargetX+b.w/2;ctx.globalAlpha=.38+.42*progress;ctx.strokeStyle='#d9a9ff';ctx.shadowColor='#d9a9ff';ctx.shadowBlur=16;ctx.lineWidth=3+2*progress;ctx.setLineDash([8,6]);ctx.beginPath();ctx.ellipse(tx,b.y+b.h*.55,b.w*.62,b.h*.85,0,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff0ff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('⚠ 転移',tx,b.y-44);ctx.restore()}
+ // V6.5: Locked, dodgeable three-lane volley; the warning lines match the final shot angles.
+ if(b.teleportBurstDelay>0&&Number.isFinite(b.teleportBurstAimX)&&Number.isFinite(b.teleportBurstAimY)){
+  ctx.save();ctx.strokeStyle='#ffe6a0';ctx.lineWidth=2.5;ctx.setLineDash([9,7]);
+  ctx.globalAlpha=.45+.30*Math.pow(Math.sin(clock*23),2);
+  const ox=b.x+23,oy=b.y+28;
+  for(const offset of [-80,0,80]){
+   const dx=b.teleportBurstAimX-ox,dy=b.teleportBurstAimY+offset-oy;
+   const scale=Math.min(1,340/Math.max(1,Math.hypot(dx,dy)));
+   ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+dx*scale,oy+dy*scale);ctx.stroke();
+  }
+  ctx.setLineDash([]);ctx.fillStyle='#fff1b4';ctx.font='bold 13px system-ui';
+  ctx.textAlign='center';ctx.fillText('⚠ 予告射線',b.x+b.w/2,b.y-46);ctx.restore();
+ }
+ if(b.teleportContactGrace>0){ctx.save();ctx.globalAlpha=.28+.42*b.teleportContactGrace/.26;ctx.strokeStyle='#e4b5ff';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(b.x+b.w/2,b.y+b.h/2,b.w*.72,b.h*.82,0,0,TAU);ctx.stroke();ctx.restore()}
+ // V6.63: Preview actual locked shot directions before firing, behind the boss sprite.
+ if(b.projectileWindup>0&&b.projectileQueue?.length){
+  const progress=clamp(1-b.projectileWindup/Math.max(.01,b.projectileWindupMax||.58),0,1);
+  ctx.save();ctx.strokeStyle=b.projectilePattern==='orb'?'#a3eaff':'#ffe5a5';
+  ctx.lineWidth=1.7;ctx.globalAlpha=.19+.22*progress;ctx.setLineDash([7,6]);
+  for(const shot of b.projectileQueue){
+   const dx=shot[2]-shot[0],dy=shot[3]-shot[1],distance=Math.max(1,Math.hypot(dx,dy)),length=Math.min(245,distance);
+   ctx.beginPath();ctx.moveTo(shot[0],shot[1]);ctx.lineTo(shot[0]+dx/distance*length,shot[1]+dy/distance*length);ctx.stroke();
+  }
+  ctx.setLineDash([]);ctx.globalAlpha=.96;ctx.lineWidth=3;ctx.beginPath();
+  ctx.arc(b.x+b.w/2,b.y-25,11,-Math.PI/2,-Math.PI/2+TAU*progress);ctx.stroke();
+  ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff2c5';
+  ctx.fillText(b.projectilePattern==='orb'?'⚠ 星弾散開':'⚠ 星弾扇射',b.x+b.w/2,b.y-47);
+  ctx.restore();
+ }
+ // Preview the complete hazard behind the sprite; do not obscure its animation.
+ if(b.chargeWindup>0){
+  const lane=rhBossChargeWarning(b);
+  ctx.save();
+  ctx.fillStyle='#ff875a';ctx.globalAlpha=.09+.09*lane.progress;
+  ctx.fillRect(lane.x,lane.y,lane.w,lane.h);
+  ctx.strokeStyle='#ffdf7b';ctx.lineWidth=2.4;ctx.globalAlpha=.72+.20*Math.sin(clock*20)**2;
+  ctx.setLineDash([9,6]);ctx.strokeRect(lane.x,lane.y,lane.w,lane.h);ctx.setLineDash([]);
+  ctx.globalAlpha=.95;ctx.fillStyle='#fff4b8';
+  ctx.fillRect(lane.x,lane.y-9,lane.w*lane.progress,4);
+  ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText('⚠ 突進',b.x+b.w/2,b.y-41);
+  ctx.restore();
+ }
+ const bstate=b.chargeWindup>0||b.teleportWindup>0||b.projectileWindup>0||(b._spriteAttackUntil||0)>clock?'attack':b.hitGrace>0?'hurt':Math.abs(b.x-(b._spriteLastX??b.x))>.35?'move':'idle';if(b._spriteState!==bstate){b._spriteState=bstate;b._spriteStart=clock}b._spriteLastX=b.x;
+ const bw=Math.max(120,b.w*2.3),bh=Math.max(104,b.h*1.45),bframe=(clock-(b._spriteStart??clock))*(bstate==='attack'?11:bstate==='move'?6:3),bossBob=Math.sin(clock*3.6+b.kind)*2;
+ if(!drawRHSprite('boss',bstate,bframe,b.x+b.w/2-bw/2,b.y+b.h-bh+6+bossBob,bw,bh,b.dir||1,b.hitGrace>0,(b.kind*47)%360)){ctx.fillStyle=b.hitGrace>0?'#ffffff':BOSSES[b.kind].color;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,10);ctx.fill();ctx.fillStyle='#532249';ctx.fillRect(b.x+9,b.y+15,11,10);ctx.fillRect(b.x+30,b.y+15,11,10);polygon([[b.x+1,b.y],[b.x+5,b.y-18],[b.x+20,b.y]],'#e34a78');polygon([[b.x+30,b.y],[b.x+46,b.y-18],[b.x+49,b.y]],'#e34a78');ctx.fillStyle='#20213e';ctx.fillRect(b.x+8,b.y+40,35,6);}drawBossWorldSigils(b,bossPhase);ctx.fillStyle='#fc557f';ctx.fillRect(b.x,b.y-30,b.w*b.hp/b.maxhp,5);}
+ for(const bullet of projectiles){ctx.save();ctx.strokeStyle='#ffb06e';ctx.globalAlpha=.55;ctx.lineWidth=Math.max(2,bullet.r*.75);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bullet.prevX??bullet.x,bullet.prevY??bullet.y);ctx.lineTo(bullet.x,bullet.y);ctx.stroke();ctx.restore();ctx.beginPath();ctx.arc(bullet.x,bullet.y,bullet.r,0,TAU);ctx.fillStyle='#ffda66';ctx.shadowColor='#ff3f7d';ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0}
+ // Goal portal: locked while the final-stage boss survives.
+ const gx=level.goalX,gy=level.platforms.at(-1).y-75,bossLocked=!!level.boss?.alive||level.enemies.some(e=>e.guardian&&e.alive);ctx.strokeStyle=bossLocked?'#ff688a':t.accent;ctx.lineWidth=7;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=19;ctx.beginPath();ctx.ellipse(gx,gy+36,17,35,0,0,TAU);ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle=bossLocked?'#ff688a36':'#a5ffe744';ctx.beginPath();ctx.ellipse(gx,gy+36,13,31,0,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(bossLocked?'LOCK':'GOAL',gx,gy-13);
+ // Directional near-impact ring stays behind Lulu and does not obscure her sprite.
+ const incomingShot=rhNearestThreat(projectiles,player);
+ if(incomingShot&&player&&!player.dead){
+  const px=player.x+player.w*.5,py=player.y+player.h*.45;
+  const angle=Math.atan2(incomingShot.q.y-py,incomingShot.q.x-px);
+  const alpha=.28+.44*(1-incomingShot.t/.95);
+  ctx.save();ctx.translate(px,py);ctx.rotate(angle);
+  ctx.globalAlpha=alpha;ctx.strokeStyle='#ffbe83';ctx.lineWidth=2.3;
+  ctx.beginPath();ctx.arc(0,0,40,-.35,.35);ctx.stroke();
+  ctx.fillStyle='#ffe6a3';ctx.beginPath();ctx.moveTo(43,0);ctx.lineTo(34,-6);ctx.lineTo(34,6);ctx.closePath();ctx.fill();
+  ctx.restore();
+ }
+ // Player remains topmost: combat and projectile visuals never paint over the heroine.
+ // V6.50: Small, sparse and translucent weapon trails. Hitboxes are unchanged.
+ const visualSlashes=slashes.filter(q=>q.life>0&&q.x+q.w>=camera-40&&q.x<=viewRight+40).slice(-3);
+ for(const sl of visualSlashes){
+   const alpha=Math.min(.28,Math.max(0,sl.life/sl.max)*.28);
+   const origin=sl.dir>0?sl.x:sl.x+sl.w,tip=sl.dir>0?sl.x+Math.min(sl.w,86):sl.x+sl.w-Math.min(sl.w,86);
+   const cy=sl.y+sl.h*.5;
+   ctx.save();ctx.lineCap='round';ctx.shadowBlur=0;
+   ctx.strokeStyle=sl.color;ctx.globalAlpha=alpha;ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(origin+sl.dir*13,cy-3);
+   ctx.quadraticCurveTo((origin+tip)*.5,cy-19,tip,cy+4);ctx.stroke();
+   ctx.strokeStyle='#e9f6ff';ctx.globalAlpha=alpha*.75;ctx.lineWidth=1.1;
+   ctx.beginPath();ctx.moveTo(origin+sl.dir*18,cy-3);
+   ctx.quadraticCurveTo((origin+tip)*.5,cy-15,tip,cy+4);ctx.stroke();
+   ctx.restore();
+ }
+ // V6.50: Cap cosmetic rings and bolts; wide area attacks still deal full damage.
+ for(const fx of combatFX.slice(-9)){
+   const l=fx.type==='bolt'?Math.min(fx.x,fx.x2):fx.x-(fx.r||0),r=fx.type==='bolt'?Math.max(fx.x,fx.x2):fx.x+(fx.r||0);
+   if(r<camera-65||l>viewRight+65)continue;
+   const opacity=Math.min(.23,Math.max(0,fx.life/fx.max)*.23);
+   ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=fx.color;ctx.shadowBlur=0;ctx.lineCap='round';ctx.lineWidth=fx.type==='bolt'?2:1.5;
+   ctx.beginPath();
+   if(fx.type==='bolt'){ctx.moveTo(fx.x,fx.y);ctx.lineTo((fx.x+fx.x2)*.5,(fx.y+fx.y2)*.5-5);ctx.lineTo(fx.x2,fx.y2)}
+   else ctx.arc(fx.x,fx.y,Math.min(32,fx.r)*(1.12-Math.max(0,fx.life/fx.max)*.12),0,TAU);
+   ctx.stroke();ctx.restore();
+ }
+ for(const xp of xpFloats){if(xp.x<camera-100||xp.x>viewRight+100)continue;ctx.save();ctx.globalAlpha=xp.life/xp.max;ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#16213d';ctx.strokeText(xp.text,xp.x,xp.y);ctx.fillStyle='#b9f7ff';ctx.fillText(xp.text,xp.x,xp.y);ctx.restore()}
+ // Even with 31 weapons equipped, render only the most recent projectiles.
+ // Every projectile still exists in physics and remains capable of hitting enemies.
+ for(const q of rhPriorityFriendlyShots(bulletsFriendly,camera,viewRight,player,40)){
+   const r=Math.min(5.3,q.r||4);
+   if(q.x+r<camera-20||q.x-r>viewRight+20)continue;
+   ctx.save();ctx.globalAlpha=q.homing?.59:.47;ctx.fillStyle=q.color;ctx.shadowBlur=0;
+   ctx.beginPath();ctx.arc(q.x,q.y,r,0,TAU);ctx.fill();
+   if(q.homing){ctx.strokeStyle='#f3faff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(q.x,q.y,Math.min(7,r+2),0,TAU);ctx.stroke()}
+   ctx.restore();
+ }
+ for(const h of hazardTelegraphs){if(h.type==='tell')continue;ctx.globalAlpha=h.delay>0?.26:.9;ctx.fillStyle=h.delay>0?'#ffdf7c':h.color;ctx.fillRect(h.x-h.w/2,h.top,h.w,h.bottom-h.top);if(h.type==='crossfire'&&h.delay>0){ctx.save();ctx.globalAlpha=.75;ctx.strokeStyle='#fff2d0';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.strokeRect(h.x-h.w/2,h.top,h.w,h.bottom-h.top);ctx.restore()}ctx.globalAlpha=1}
+ for(const q of particles.slice(-45)){if(q.x+q.size<camera-20||q.x>viewRight+20)continue;ctx.globalAlpha=clamp(q.l/q.max,0,1)*.42;ctx.fillStyle=q.color;ctx.fillRect(q.x,q.y,Math.min(2.5,q.size),Math.min(2.5,q.size))}ctx.globalAlpha=1;
+ // Final world-space pass: preserve readable Lulu silhouette and HUD health bar.
+ if(player&&!player.dead){const p=player;ctx.save();ctx.translate(p.x,p.y);
+ if(p.respawnGlow>0){ctx.save();ctx.globalAlpha=Math.min(1,p.respawnGlow/.35)*(.55+.23*Math.sin(clock*12));ctx.strokeStyle='#84e7ff';ctx.shadowColor='#5bd7ff';ctx.shadowBlur=15;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(13,17,23+Math.sin(clock*8)*2,30+Math.sin(clock*8)*2,0,0,TAU);ctx.stroke();ctx.restore()}
+ if(p.shield){ctx.strokeStyle='#c0ffff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(13,17,22,29,0,0,TAU);ctx.stroke()}
+ const striking=rhPoseRemaining>0,ranged=striking&&rhPoseRanged;
+  const visualFace=striking?rhPoseFacing:p.face,hurtFlash=p.grace>0&&!p.respawnGlow&&damageFlashTimer>0;
+  const pstate=rhGuardActive>0?'guard':hurtFlash?'hurt':striking?(ranged?'shoot':'attack'):!p.grounded?(p.vy<0?'jump':'fall'):Math.abs(p.vx)>42?'run':'idle';
+  if(heroSpriteState!==pstate){heroSpriteState=pstate;heroSpriteStart=clock}
+  const poseTime=striking?Math.max(0,1-rhPoseRemaining/Math.max(.01,rhPoseLength))*8:(clock-heroSpriteStart)*(pstate==='run'?11+Math.abs(p.vx)/120:3);
+  // Render the correct sword/magic/airborne pose. The old hero atlas is never consulted.
+  if(!drawNewLulu(pstate,poseTime,-27,-30,80,70,visualFace,hurtFlash,p.h)&&!RH_NEW_LULU.complete){
+    ctx.save();ctx.fillStyle='#dcf2ff';ctx.font='12px sans-serif';ctx.fillText('LOADING',-12,12);ctx.restore();
+  }
+  if(rhGuardActive>0||rhGuardFlash>0){
+    const perfect=rhGuardPerfect>0||rhGuardFlash>.22;
+    ctx.save();ctx.strokeStyle=perfect?'#ecffff':'#67b9ff';ctx.lineWidth=perfect?3:2;
+    ctx.globalAlpha=rhGuardActive>0?.78:.62*Math.min(1,rhGuardFlash/.3);
+    ctx.beginPath();ctx.ellipse(13,17,31,35,0,0,TAU);ctx.stroke();
+    ctx.fillStyle=perfect?'#fff4a3':'#8fe7ff';
+    for(let i=0;i<4;i++){const a=i*Math.PI/2+clock*1.8;ctx.fillRect(13+Math.cos(a)*30,17+Math.sin(a)*33,3,3)}
+    ctx.restore();
+  }
+  // Keep player translation active until the health bar has been drawn.
+ // Character-following health bar, drawn above the existing V3.5 sprite.
+ if(p.maxhp>0){const ratio=Math.max(0,Math.min(1,p.hp/p.maxhp));
+   ctx.fillStyle='#121a30e8';ctx.fillRect(-9,-53,44,10);
+   ctx.fillStyle=ratio<=.25?'#ff405c':'#ff79a2';ctx.fillRect(-7,-51,40*ratio,6);
+   ctx.strokeStyle='#fff';ctx.lineWidth=.9;ctx.strokeRect(-8,-52,42,8);
+ }
+ // No opaque weapon blob over Lulu; forward strike strokes render behind her.
+ ctx.restore()}
+
+ ctx.restore();
+ if(mode==='dying'){ctx.fillStyle=`rgba(241,35,88,${Math.min(.25,deathTimer*.38)})`;ctx.fillRect(0,0,W,H)}
+ ctx.restore();}
+function frame(time){if(!frame.prev)frame.prev=time;let dt=Math.min(.04,(time-frame.prev)/1000);frame.prev=time;
+ if(mode==='playing'){const count=Math.max(1,Math.ceil(dt/(1/120))),s=dt/count;for(let i=0;i<count;i++){update(s);if(mode!=='playing')break}if(mode==='playing'&&survivorPending>0)survivorDraft()}else if(level&&mode!=='survivorDraft'){clock+=dt;for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}particles=particles.filter(p=>p.l>0)}
+ window.RH_AUDIO?.sync(mode,level?.world||0,!!(level?.boss?.alive&&level.boss.active));
+ if(mode!=='survivorDraft')draw();requestAnimationFrame(frame)}
+
+// Version 3.2: one pointer per stick, multiple pointers per action; tilt controls run speed.
+const joy=$('joystick'),knob=$('joyKnob'),moveZone=$('moveZone');
+let joyPointer=null,joyStartX=0,joyStartY=0,attackHeld=false;
+// RHINF_GUARD_INPUT_FX_V634_20261024: retain short attack taps through cooldown recovery.
+let attackTapBuffer=0;
+const actionPointers=new Map();
+// Keep action state true while ANY touch or keyboard binding is still held.
+function rhSyncActionHolds(){
+ jumpHeld=(actionPointers.get('jump')?.size||0)>0||['Space','ArrowUp','KeyW'].some(code=>keys.has(code));
+ attackHeld=(actionPointers.get('punch')?.size||0)>0||['KeyJ','KeyZ'].some(code=>keys.has(code));
+}
+function joyMove(e){
+  if(e.pointerId!==joyPointer)return;
+  joyGuardHeld=(e.clientY-joyStartY)>34;
+  const distance=clamp((e.clientX-joyStartX)/55,-1,1);
+  joyX=Math.abs(distance)<.06?0:Math.sign(distance)*Math.pow(Math.abs(distance),1.12);
+  knob.style.transform=`translate(calc(-50% + ${Math.round(distance*39)}px),-50%)`;
+  joy.style.opacity=(Math.abs(distance)>.7?1:.83).toString();
+}
+function joyDown(e){
+  if(joyPointer!==null||mode!=='playing')return;
+  e.preventDefault();e.stopPropagation();
+  joyPointer=e.pointerId;
+  // Use the actual finger-down point as the neutral origin, no matter where pressed.
+  joyStartX=e.clientX;joyStartY=e.clientY;
+  const rect=$('portraitViewport').getBoundingClientRect();joy.style.left=(e.clientX-rect.left)+'px';joy.style.top=(e.clientY-rect.top)+'px';
+  joy.style.bottom='auto';joy.style.transform='translate(-50%,-50%)';
+  try{moveZone.setPointerCapture(e.pointerId)}catch(err){}
+  joyMove(e);
+}
+moveZone.addEventListener('pointerdown',joyDown);
+moveZone.addEventListener('pointermove',joyMove);
+function resetJoyAnchor(){
+  joyGuardHeld=false;
+  for(const property of ['left','top','bottom','transform'])joy.style.removeProperty(property);
+}
+function joyStop(e){
+  if(e.pointerId!==joyPointer)return;
+  joyPointer=null;joyX=0;
+  resetJoyAnchor();knob.style.transform='translate(-50%,-50%)';joy.style.opacity='.82';
+  try{if(moveZone.hasPointerCapture(e.pointerId))moveZone.releasePointerCapture(e.pointerId)}catch(err){}
+}
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])moveZone.addEventListener(ev,joyStop);
+function setupAction(id,press,release){
+  const b=$(id),active=new Set();actionPointers.set(id,active);
+  b.addEventListener('pointerdown',e=>{
+    if(mode!=='playing'||active.has(e.pointerId))return;
+    e.preventDefault();e.stopPropagation();active.add(e.pointerId);
+    try{b.setPointerCapture(e.pointerId)}catch(err){}
+    b.classList.add('pressed');press();
+  });
+  const stop=e=>{
+    if(!active.has(e.pointerId))return;
+    active.delete(e.pointerId);
+    if(active.size===0){b.classList.remove('pressed');release?.()}
+    rhSyncActionHolds();
+    try{if(b.hasPointerCapture(e.pointerId))b.releasePointerCapture(e.pointerId)}catch(err){}
+  };
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,stop);
+}
+setupAction('jump',()=>{jumpHeld=true;jumpBuffer=.15},()=>{jumpHeld=false});
+setupAction('punch',()=>{punchQueue=true;attackHeld=true;attackTapBuffer=1.3},()=>{attackHeld=false});
+window.addEventListener('keydown',e=>{
+  if(e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(keys.has(e.code))return;
+  keys.add(e.code);
+  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){jumpHeld=true;jumpBuffer=.15}
+  if(e.code==='KeyJ'||e.code==='KeyZ'){punchQueue=true;attackHeld=true;attackTapBuffer=1.3}
+  if(e.code==='KeyK'||e.code==='KeyX')dashQueue=true;
+  if(e.code==='KeyM')toggleSound();
+  if(e.code==='KeyR'&&(mode==='playing'||mode==='dying')){createLevel(false,player?.hp);mode='playing';saveState();toast('リトライ（HP継続）')}
+  if(e.code==='Escape')showMenu()
+});
+window.addEventListener('keyup',e=>{
+  keys.delete(e.code);
+  rhSyncActionHolds();
+});
+function resetInputs(){
+  keys.clear();joyX=0;jumpHeld=false;attackHeld=false;attackTapBuffer=0;dashQueue=false;punchQueue=false;jumpBuffer=0;
+  rhGuardActive=0;rhGuardPerfect=0;rhGuardFlash=0;rhGuardInputPrev=false;rhGuardCooldown=0;joyGuardHeld=false;
+  const oldPointer=joyPointer;joyPointer=null;
+  if(oldPointer!==null){try{if(moveZone.hasPointerCapture(oldPointer))moveZone.releasePointerCapture(oldPointer)}catch(err){}}
+  resetJoyAnchor();knob.style.transform='translate(-50%,-50%)';joy.style.opacity='.82';
+  for(const [id,active] of actionPointers){
+    const b=$(id),ids=[...active];active.clear();b.classList.remove('pressed');
+    for(const pid of ids){try{if(b.hasPointerCapture(pid))b.releasePointerCapture(pid)}catch(err){}}
+  }
+}
+window.addEventListener('blur',resetInputs);
+window.addEventListener('pagehide',()=>{resetInputs();if(mode==='playing')saveState()});
+window.addEventListener('pageshow',()=>{resetInputs();frame.prev=0});
+window.addEventListener('focus',()=>{resetInputs();frame.prev=0});
+window.addEventListener('orientationchange',()=>{resetInputs();frame.prev=0;requestAnimationFrame(resize);setTimeout(resize,200)});
+// Browser chrome can only be hidden through Fullscreen API after a real user gesture.
+$('fullscreenTiny').addEventListener('click',async()=>{try{if(!document.fullscreenElement){if(!document.documentElement.requestFullscreen)throw Error('unsupported');await document.documentElement.requestFullscreen({navigationUI:'hide'});}else{await document.exitFullscreen()}}catch(_){toast('ブラウザの全画面表示が使えません。ホーム画面に追加して起動してください',3)}resize()});
+document.addEventListener('fullscreenchange',()=>{$('fullscreenTiny').textContent='⛶';resize()});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(Math.abs($('portraitViewport').clientWidth-W)>1||Math.abs($('portraitViewport').clientHeight-H)>1)resize()});
+$('soundTiny').addEventListener('click',toggleSound);
+$('menuTiny').addEventListener('click',()=>{if(mode==='gameover'){save=null;showMenu();return}showMenu()});
+document.addEventListener('visibilitychange',()=>{resetInputs();frame.prev=0;if(document.hidden&&mode==='playing'){showMenu()}});
+const bgmInput=$('bgmRange');if(bgmInput){bgmInput.value=String(Math.round((window.RH_AUDIO?.getMusicVolume?.()??.30)*100));bgmInput.addEventListener('input',()=>window.RH_AUDIO?.setMusicVolume?.(Number(bgmInput.value)/100));}
+resize();seed=save?.seed??randSeed();levelIndex=save?.levelIndex??0;deaths=save?.deaths??0;loadout=save?.loadout?.length?save.loadout:[{id:'fist',tier:1,affix:'none'}];relics=save?.relics||[];activeSlot=save?.activeSlot||0;score=save?.score||0;kills=save?.kills||0;survivorXP=save?.survivorXP||0;survivorLevel=save?.survivorLevel||1;survivorPending=save?.survivorPending||0;createLevel(false,save?.hp);showMenu();window.RH_AUDIO?.setMuted(muted);$('soundTiny').textContent=muted?'🔇':'🔊';requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

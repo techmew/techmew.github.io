@@ -1,0 +1,58 @@
+"use strict";
+const fs=require("node:fs"),assert=require("node:assert/strict");
+const read=n=>fs.readFileSync(__dirname+"/"+n,"utf8");
+const moduleSource=read("severe-weather.js"),game=read("game.js"),html=read("index.html");new Function(game);new Function(moduleSource);
+const w={};new Function("window",moduleSource)(w);const a=w.WildSevereWeather;
+assert.equal(a.gust(4,"CLEAR",0),null);assert.equal(a.gust(1,"WIND",0),null);assert.equal(a.gust(7,"WIND",0),null);
+const g=a.gust(4.3,"WIND",0),storm=a.gust(4.3,"THUNDER",Math.PI/2);
+assert(g.strength>.7&&storm.strength>.95);
+const small={hp:100,r:10,type:"cat"},big={hp:100,r:50,type:"elephant"};
+const light=a.drift(small,g,.03),heavy=a.drift(big,g,.03);
+assert(light.dx>heavy.dx*5&&light.dy===0);assert(a.drift(small,g,.03,{covered:true}).dx<light.dx*.25);
+assert.equal(a.drift(small,g,.03,{sheltered:true}).dx,0);
+assert.equal(a.drift({...small,_ufoAbducting:true},g,.03).dx,0);
+assert(a.drift(small,storm,.03).dy>0);
+const P={...small,x:100,y:100},near={...small,x:120,y:100},far={...small,x:1000,y:100};
+let moved=[];a.tick(.03,{P,mobs:[near,far],elapsed:4.3,weather:"WIND",windDirection:0,move:(o,x,y)=>moved.push({o,x,y}),insideShelter:()=>false,cover:o=>o===near});
+assert.equal(moved.length,2);assert(moved[1].x<moved[0].x*.25);
+let strokes=0,depth=0;const ctx={save(){depth++},restore(){depth--},beginPath(){},moveTo(){},lineTo(){},stroke(){strokes++},ellipse(){},fillRect(){}};
+a.drawGust(ctx,{P,elapsed:4.3,weather:"WIND",windDirection:0,project:(x,y)=>({x,y}),vw:1200,vh:1200});
+assert(strokes>0&&strokes<=36);assert.equal(depth,0);
+strokes=0;a.lightningColumn(ctx,{x:100,y:400},{x:200,countdown:0,afterglow:.7},.8);
+assert.equal(strokes,8);assert.equal(depth,0);
+strokes=0;a.lightningColumn(ctx,{x:100,y:400},{x:200,countdown:1,afterglow:.7},.8);assert.equal(strokes,0);
+assert(game.includes("WildSevereWeather?.tick(dt,")&&game.includes("WildSevereWeather?.drawGust(")&&game.includes("WildSevereWeather?.lightningColumn"));
+assert(game.includes("P.hp-38")&&game.includes("m.hp-45")&&game.includes("WildStormCover?.ignite"));
+assert(html.indexOf("severe-weather.js")<html.indexOf('src="./game.js?'));
+console.log("PASS gust weather/phase/weight/cover/UFO/NPC bounds, bounded drawing, lightning column, integration");
+const radialSamples=[];
+let arcs=[],path=[],rings=0;
+const ringCtx={save(){depth++},restore(){depth--},beginPath(){path=[]},moveTo(x,y){path.push([x,y])},lineTo(x,y){path.push([x,y])},closePath(){},fill(){rings++},stroke(){arcs.push(path.slice())}};
+const project=(x,y)=>{radialSamples.push(Math.hypot(x-100,y-180));return {x:0.3*x-y,y:0.6*y+x*.5-(x>100?12:0)};};
+a.lightningFootprint(ringCtx,project,{x:100,y:180,countdown:.825},65,1.65);
+assert.equal(rings,1);assert.equal(depth,0);assert.deepEqual(arcs.map(p=>p.length),[33,17]);
+assert(radialSamples.every(r=>Math.abs(r-65)<1e-9));
+assert(arcs[1].every((point,i)=>point[0]===arcs[0][i][0]&&point[1]===arcs[0][i][1]));
+arcs=[];
+a.lightningFootprint(ringCtx,project,{x:100,y:180,countdown:0},65,1.65);
+assert.deepEqual(arcs.map(p=>p.length),[33]);
+a.lightningFootprint(ringCtx,()=>({x:NaN,y:0}),{x:100,y:180,countdown:0},65,1.65);
+assert.equal(arcs.length,1);
+
+const strikeFn=game.slice(game.indexOf('function updateLightning('),game.indexOf('function drawLightning('));
+const fire= new Function('P','mobs',`
+let lightningStrike={x:0,y:0,countdown:.1,kind:"ground"},weather="THUNDER",thunderFlash=0,shake=0,elapsed=240,lightningHistory=[];
+let saves=0;const saveAuto=()=>{saves++};
+const window={}, LIGHTNING_RADIUS=65, dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),
+playEffect=()=>{},hurtVoice=()=>{},insideShelter=o=>o.sheltered,notify=()=>{},species={};
+${strikeFn}
+updateLightning(.05);const warningHP=P.hp;updateLightning(.06);updateLightning(.01);
+return {history:lightningHistory,warningHP,saves};
+`);
+const animal=(x,sheltered=false)=>({x,y:0,hp:100,sp:60,sheltered}), player=animal(20), inside=animal(64.9),outside=animal(65), npcSheltered=animal(10,true);
+const result=fire(player,[inside,outside,npcSheltered]);
+assert.equal(result.warningHP,100);assert.equal(result.history.length,1);assert.equal(result.saves,1);
+assert.deepEqual([player.hp,player.sp,inside.hp,outside.hp,npcSheltered.hp],[62,38,55,100,100]);
+const shelteredP=animal(15,true);fire(shelteredP,[]);
+assert.deepEqual([shelteredP.hp,shelteredP.sp],[100,60]);
+console.log("PASS lightning visual footprint and countdown match world-space damage; shared indoor protection");

@@ -1,0 +1,57 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs");
+const w={};
+for(const file of ["coast.js","tideline.js"])new Function("window",fs.readFileSync(__dirname+"/"+file,"utf8"))(w);
+const A=w.WildTideLine,C=w.WildCoast;
+for(const year of [0,25,50,75,100]){
+ C.setYear(year);
+ for(const site of A.sites){
+  const p=A.point(site);assert(p,site.id+" displaced or blocked at year "+year);
+  if(site.offshore)assert(C.canPaddle(p.x,p.y));else assert.equal(C.depth(p.x,p.y),0);
+ }
+}
+C.setYear(0);
+const site=A.point(A.sites[1]),P={x:site.x,y:site.y,sp:40,maxSp:100,hunger:40,hp:100,r:17};
+const yes=()=>true,no=()=>false;
+assert(A.ready(site,0));assert(!A.ready(site,65));
+assert.equal(A.nearest({...P,y:C.shore(P.x)-2},0),null);
+assert.equal(A.nearest({...P,jumpTime:.4},0),null);
+assert.equal(A.nearest(P,0,no),null);
+assert.equal(A.forage(P,0,yes,no).status,"save_error");
+assert.deepEqual([P.sp,P.hunger],[40,40]);
+assert(A.ready(site,0));
+assert.equal(A.forage(P,0,yes,yes).status,"foraged");
+assert.deepEqual([P.sp,P.hunger],[54,64]);
+assert.equal(A.forage(P,0,yes,yes),null);
+const snapshot=A.snapshot();
+A.restore({...snapshot,garbage:50,"west-pool":15},0);
+assert.deepEqual(A.snapshot(),snapshot);
+assert.equal(A.forage({...P,sp:100,hunger:100},156,yes,yes).status,"full");
+assert.equal(A.forage(P,156,yes,yes).status,"foraged");
+let calls=0;
+const ctx=new Proxy({},{get:(o,k)=>o[k]??(()=>{calls++})});
+A.drawMap(ctx,x=>x,y=>y,P,156);
+A.effects(ctx,{P,elapsed:156,project:(x,y)=>({x:x-P.x+250,y:y-P.y+250}),vw:500,vh:500});
+assert(calls>25);
+console.log("PASS six tide sites in all eras, low-tide cycles, rollback, reload, reach and visuals");
+A.restore({},20);
+const west=A.point(A.sites[0]);
+const cat={x:west.x-300,y:C.shore(west.x-300)+65,hp:85,r:16,type:"cat",speed:320};
+const guide=A.guidance(cat,20,470);
+assert.equal(guide.site.id,west.id);
+assert(guide.eta>0&&guide.eta<10);
+assert.equal(A.stateAt(west,93).seconds,1);
+assert.deepEqual(A.stateAt(west,94),{open:false,harvested:false,seconds:62});
+assert.equal(A.guidance(cat,93,470),null,"do not send a player toward food closing before arrival");
+assert.equal(A.guidance({...cat,flying:true},20,470),null);
+assert.equal(A.guidance({...cat,type:"carp"},20,470),null,"no dry bank destinations for carp");
+const blocked=(x,y,r)=>C.blocked(x,y,r)||(x>1230&&x<1360&&y>C.shore(x)-33&&y<C.shore(x)+147);
+w.WildCoast={...C,blocked};
+const detour=A.guidance(cat,20,470);
+assert.equal(detour.site.id,west.id);
+assert(detour.points.length>2,"route should detour around modeled port obstructions");
+w.WildCoast=C;
+const q=A.point(A.sites[1]);
+const fish={x:q.x,y:q.y-85,hp:60,r:15,type:"carp",speed:180};
+assert.equal(A.guidance(fish,20,300).site.id,q.id);
+console.log("PASS coastal map routes account for tide time, walking/swimming speed, species, and obstacles");

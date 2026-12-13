@@ -1,0 +1,18 @@
+/* Illustrated opening; independent from the gameplay HUD and camera. */
+#opening-slides[hidden]{display:none!important}
+#opening-slides{position:fixed;inset:0;z-index:10000;background:#070c0e;color:#f8f7ed;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-family:system-ui,sans-serif;overflow:hidden;touch-action:none}
+#opening-slides .opening-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;color:#bad5c6}
+#opening-slides .opening-picture{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#opening-art{width:100%;height:100%;max-width:1280px;object-fit:contain;display:block;touch-action:none;user-select:none;-webkit-user-drag:none}
+#opening-art[hidden]{display:none!important}
+#opening-slides .opening-copy{text-align:center;max-width:1000px;justify-self:center}
+#opening-title{font-size:clamp(19px,4vw,32px);line-height:1.25;margin:0 0 5px;color:#fff}
+#opening-caption{white-space:pre-line;font-size:clamp(14px,2.8vw,19px);line-height:1.55;margin:0}
+#opening-slides .opening-controls{display:flex;align-items:center;justify-content:center;gap:12px}
+#opening-slides button,#menu #opening-replay{font:700 14px system-ui,sans-serif;border:1px solid #6e9785;border-radius:8px;background:#162b29;color:#fff;padding:8px 15px;min-height:44px;cursor:pointer}
+#opening-slides button:disabled{opacity:.38;cursor:default}
+#opening-next{min-width:124px}
+#opening-count{color:#bdd2c4;font-size:13px;font-variant-numeric:tabular-nums}
+#menu #opening-replay{display:block;width:100%;margin:0 0 12px}
+@media(orientation:landscape) and (max-height:540px){#opening-slides{gap:4px;padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}#opening-title{font-size:19px;margin-bottom:2px}#opening-caption{font-size:13px;line-height:1.35}#opening-slides button{min-height:34px;padding:5px 13px}}
+@media(orientation:portrait){#opening-slides .opening-picture{align-items:center}#opening-slides .opening-copy{padding:8px 0 14px}}
