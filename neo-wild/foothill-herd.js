@@ -1,7 +1,7 @@
 (() => {
  "use strict";
  const PERIOD=29, WARNING=2.8, SPEED=129, SPACING=.52, COUNT=5, RADIUS=13;
- const cache=new WeakMap(), crossing=new WeakMap(), bumped=new WeakMap();
+ const cache=new WeakMap(), crossing=new WeakMap(), bumped=new WeakMap(), wake=new WeakMap(), warned=new WeakMap();
  const near=p=>p&&p.x>9780&&p.x<10840&&p.y>3170&&p.y<4470;
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  function survey(p,o){
@@ -35,8 +35,34 @@
   }
   return {route,cycle,age,from,to,animals,duration};
  }
+ // The herd throws dust behind it, not beneath its damaging front edge.
+ // Derive a bounded wake from past hoof positions; no particle state in saves.
+ function dustPatches(s,o){
+  if(o.wet||s.age<WARNING+.26||s.age>s.duration+1.35)return [];
+  const dx=s.to.x-s.from.x,dy=s.to.y-s.from.y,travel=Math.hypot(dx,dy)/SPEED, clouds=[];
+  for(let i=0;i<COUNT;i++){
+   const age=s.age-WARNING-i*SPACING, old=age-.42;
+   if(age<.26||old>travel+1.15)continue;
+   const progress=Math.max(0,Math.min(1,old/travel));
+   const decay=Math.max(0,old-travel);
+   clouds.push({x:s.from.x+dx*progress,y:s.from.y+dy*progress,
+    radius:Math.max(16,43-22*decay),alpha:Math.min(1,age*2.2)*(1-decay/1.22),phase:i});
+  }
+  return clouds;
+ }
+ function dustCover(p,t,m,d){
+  // Close pursuit, already airborne movement and major encounters stay dangerous.
+  if(!p||!m||m.strongBoss||m.sealGuardian||m.releasedIndividualId||m.squadIndividualId||p.flying||
+     (p.jumpHeight||0)>12||p.dashTime>0||d<Math.max(67,p.r+m.r+19))return false;
+  const v=wake.get(p);
+  return v?.at===t&&!!v.cover;
+ }
  function tick(p,t,o){
   const s=state(p,t,o);if(!s)return;
+  const clouds=dustPatches(s,o);
+  const covered=!p.flying&&(p.jumpHeight||0)<=12&&(p.dashTime||0)<=0&&clouds.some(q=>q.alpha>.27&&dist(p,q)<q.radius-7);
+  wake.set(p,{at:t,cover:covered});
+  if(covered&&warned.get(p)!==s.cycle){warned.set(p,s.cycle);o.dust?.(p);}
   if(s.age>=s.duration||dist(p,s.route.q)>265)return;
   const phase=Math.floor(s.age/.45), key=s.cycle*100+phase;
   if(crossing.get(p)!==key){
@@ -58,6 +84,19 @@
    const v=mark(s.from.x,s.from.y,0);
    if(v){c.save();c.globalAlpha=.25+.24*Math.sin(t*9)**2;c.fillStyle="#d9b386";
     c.beginPath();c.ellipse(v.x,v.y,17+8*Math.sin(t*7)**2,6,0,0,Math.PI*2);c.fill();c.restore();}
+  }
+  for(const d of dustPatches(s,o)){
+   const v=mark(d.x,d.y,5),edge=mark(d.x+d.radius,d.y,5);if(!v)continue;
+   const k=Math.max(11,Math.min(56,edge?Math.hypot(edge.x-v.x,edge.y-v.y):d.radius));
+   c.save();c.fillStyle="#ad8665";c.globalAlpha=.30*d.alpha;
+   c.beginPath();c.ellipse(v.x,v.y,k,k*.35,0,0,Math.PI*2);c.fill();
+   for(let i=0;i<3;i++){
+    const seed=t*3+d.phase*1.38+i*2.15;
+    c.fillStyle=i===1?"#e9c89a":"#d8ae83";c.globalAlpha=.26*d.alpha;
+    c.beginPath();c.ellipse(v.x+Math.cos(seed)*k*.58,v.y-3+Math.sin(seed)*k*.25,
+     k*(.23+i*.09),k*(.12+i*.018),.15,0,Math.PI*2);c.fill();
+   }
+   c.restore();
   }
   for(const a of [...s.animals].sort((a,b)=>a.y-b.y)){
    const base=mark(a.x,a.y,1), top=mark(a.x,a.y,27);if(!base||!top||!o.visible(p,a))continue;
@@ -82,5 +121,5 @@
   c.fillStyle=s.age<s.duration?"#eac69a":"#927458";
   for(const q of [s.route.a,s.route.q,s.route.b])c.fillRect(X(q.x)-2,Y(q.y)-2,4,4);
  }
- window.WildFoothillHerd={near,survey,state,tick,draw,map};
+ window.WildFoothillHerd={near,survey,state,tick,draw,map,dustPatches,dustCover};
 })();

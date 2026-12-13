@@ -4376,9 +4376,10 @@ function detectsPlayer(m,sp,d){
  const facing=Math.atan2(P.y-m.y,P.x-m.x);
  const delta=Math.atan2(Math.sin(facing-m.dir),Math.cos(facing-m.dir));
  const inSight=Math.abs(delta)<(sp.prey?2.22:m.strongBoss?2.05:1.37)||d<(m.strongBoss?85:57);
- const visibleNow=los&&inSight&&d<Math.max(42,sightRange);
- const heard=d<(los?38:24)+P.noise*(los?(m.strongBoss?195:116):58);
-  const smelled=d<scentReachTo(m);
+ const hiddenByDust=!sp.prey&&isWildPredator(m)&&window.WildFoothillHerd?.dustCover(P,elapsed,m,d);
+ const visibleNow=los&&inSight&&d<Math.max(42,sightRange*(hiddenByDust?.24:1));
+ const heard=d<(los?38:24)+P.noise*(los?(m.strongBoss?195:116):58)*(hiddenByDust?.36:1);
+ const smelled=d<scentReachTo(m)*(hiddenByDust?.42:1);
  return visibleNow||heard||smelled||(los&&d<P.r+m.r+17);
 }
 // Direct-control steering: both facing and velocity follow the input without a turning arc.
@@ -8829,6 +8830,8 @@ function snowGapOptions(){
 }
 function foothillHerdOptions(){
  return {center:MOUNTAIN.center,
+  wet:weather==="RAIN"||weather==="THUNDER"||weather==="SNOW"||(window.WildDisaster?.floodDepth?.(P.x,P.y,elapsed/120)||0)>.035,
+  dust:q=>label(q.x,q.y-40,window.WildI18n?.locale==="en"?"Hidden in the herd’s dust":"シカの砂ぼこりに身を隠した","#e3c29a"),
   clear:(x,y,r)=>waterDepth(x,y)<.025&&!collides(x,y,r,P),
   closed:mode!=="play"||boarDeadfallOptions().closed||weather==="THUNDER"||
    !!P._ufoAbducting||!!P._ufoAbducted||!!window.WildTornado?.captured(P)||
@@ -8836,7 +8839,7 @@ function foothillHerdOptions(){
   visible:(a,b)=>!lineBlocked(a,b),
   beat:(q,warning)=>{
    const d=dist(P,q);if(d>295)return;
-   playEffect("land",{volume:(warning?.13:.28)*Math.max(.15,1-d/350),rate:warning?.65:.88});
+   playEffect("land",{volume:(warning?.13:.28)*Math.max(.15,1-d/350),rate:warning?.65:.88,pan:clamp((q.x-P.x)/280,-.8,.8)});
   },
   hit:(q,route)=>{
    P.sp=Math.max(0,P.sp-18);P.inv=Math.max(P.inv||0,.58);interruptRush();
