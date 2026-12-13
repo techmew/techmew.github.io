@@ -8891,10 +8891,15 @@ function caveRockfallOptions(){
      entry:["中央を急ぐか、緑の足場で横を回ろう","Cross the centre between falls or take the green footholds"],
      turn:["奥の岩棚に到着。入口へ引き返そう","Far shelf reached. Return to the entrance"],
      hit:["落石！ スタミナを消耗","Rockfall! Stamina lost"],
+     springFill:["湧き水を確保。落石をよけて入口へ","Spring water collected. Avoid rockfall on the way out"],
+     springSpill:["落石で湧き水がこぼれた","The rockfall spilled the spring water"],
+     springFinish:[reward>0?"湧き水を持ち帰った：体力 +"+Math.round(reward):"湧き水を持ち帰った",
+      reward>0?"Spring water brought back: HP +"+Math.round(reward):"Spring water brought back"],
      saveError:["保存できません。いったん待って再試行","Unable to save. Wait briefly to retry"],
      finish:[(reward?.[2]?"岩棚の備蓄：満腹 +":"洞窟を往復：満腹 +")+Math.round(reward?.[0]||0)+"・スタミナ +"+Math.round(reward?.[1]||0),
       (reward?.[2]?"Ledge provisions: food +":"Cave round trip: food +")+Math.round(reward?.[0]||0)+" / stamina +"+Math.round(reward?.[1]||0)]};
-    if(msg[kind])label(P.x,P.y-P.r-38,msg[kind][en?1:0],kind==="hit"?"#ffd0a0":"#d9eeb9");
+    if(msg[kind])label(P.x,P.y-P.r-(kind==="springFinish"||kind==="springSpill"?57:38),msg[kind][en?1:0],kind.startsWith("spring")?"#bbf4ff":kind==="hit"?"#ffd0a0":"#d9eeb9");
+    if(kind==="springFill"||kind==="springFinish")playEffect(kind==="springFill"?"collect":"advance",{volume:.20,rate:kind==="springFill"?1.22:.91});
     if(kind==="ledge"){playEffect("collect",{volume:.14});label(q.x,q.y-19,en?"Provisions":"備蓄を発見","#a9e5bd");}
     if(kind==="hit"){shake=Math.max(shake,3);startleCaveWildlife(q,235,5);}
     if(kind==="hit"||kind==="warning"||kind==="finish")playEffect(kind==="hit"?"hit":kind==="finish"?"advance":"warning",{volume:kind==="hit"?.20:.16});

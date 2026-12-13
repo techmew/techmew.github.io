@@ -28,7 +28,7 @@ function traverse(type,route,year=1,weatherKind="SNOW"){
   const events=[],warnings=[],labels=[];
   const tick=service.tick;
   service.tick=(p,now,o)=>tick(p,now,{...o,signal:(...args)=>{events.push([...args,{px:p.x,py:p.y}]);o.signal(...args);}});
-  P.x=13060;P.y=center(P.x);P.hunger=37;P.sp=36;P.vx=P.vy=0;
+  P.x=13060;P.y=center(P.x);P.hunger=37;P.sp=36;if(route===2)P.hp=31;P.vx=P.vy=0;
   const clear=[13060,13124,13196,13262,13320,13372].map(x=>!collides(x,center(x),P.r));
   function step(n=1){for(let i=0;i<n;i++)update(1/30);}
   function walk(x,y){
@@ -42,7 +42,8 @@ function traverse(type,route,year=1,weatherKind="SNOW"){
   step(3);
   const paths=service.bypasses(P,caveRockfallOptions());
   const outward=route?paths.flat():null;
-  const points=outward?[...outward,...outward.slice(0,-1).reverse(),{x:13060,y:center(13060)}]:null;
+  const spring=outward?service.spring(P,caveRockfallOptions()):null;
+  const points=route===2?[...outward,{x:13372,y:center(13372)},...paths[1].slice(4).reverse(),spring,...paths[1].slice(0,5).reverse(),...paths[0].slice().reverse(),{x:13060,y:center(13060)}]:outward?[...outward,...outward.slice(0,-1).reverse(),{x:13060,y:center(13060)}]:null;
   const marks=[];
   service.draw(new Proxy({fillText:s=>marks.push(s)},{get:(o,k)=>o[k]??(()=>{})}),P,elapsed,
     {...caveRockfallOptions(),width:900,height:460,project:(x,y,z)=>({x:450+(x-P.x)*.8,y:230+(y-P.y)*.8-(z||0)*.4})});
@@ -90,6 +91,12 @@ for(const era of [1,12,99])for(const type of ["cat","dog","deer"]){
  sample.r=54;
  assert.equal(checker.bypasses(sample,where).length,0,"do not advertise a cramped path to a large animal");
 }
+for(const era of [1,12,99])for(const type of ["cat","dog","deer"]){
+ const r=traverse(type,2,era,"CLEAR"),kinds=Array.from(r.events,e=>e[0]);
+ assert(kinds.includes("springFill")&&kinds.includes("springFinish")&&r.save,JSON.stringify({type,era,r}));
+ assert(!kinds.includes("springSpill"),JSON.stringify({type,era,r}));
+ assert.equal(r.events.find(e=>e[0]==="springFinish")[2],24);
+}
 const context={window:{}};vm.runInNewContext(read("cave-rockfall.js"),context);
 const mod=context.window.WildCaveRockfall;
 function fixture(type,scenario){
@@ -120,3 +127,22 @@ for(const [type,t,closed] of [["cat",0,false],["carp",140,false],["cat",140,true
  let n=0;mod.tick({type,x:13060,y:3800,hp:40},t,{center:()=>3800,closed,signal:()=>n++});assert.equal(n,0);
 }
 console.log("Cave rockfall: 12 centre and 9 ledge round trips across species/eras; timing and ledge reward tradeoff, JP/EN, size gating, old ledger, dodge/jump, per-pulse hit, rollback and cooldown.");
+
+for(const scenario of ["spill","retry","carry","dry"]){
+ const p={x:13060,y:3800,hp:35,maxHp:100,hunger:26,sp:80,r:13,type:"cat"};
+ const events=[];let saved=scenario!=="retry";
+ const o={center:()=>3800,clear:()=>true,closed:false,save:()=>saved,signal:(...args)=>events.push(args[0])};
+ const step=(x,t,y=3800)=>{p.x=x;p.y=y;mod.tick(p,t,o)};
+ step(13060,125);step(13372,127);
+ if(scenario==="carry")p.carry={id:"held"};
+ if(scenario!=="dry")step(13344,128,3885);
+ if(scenario==="spill"){step(13196,131.08);step(13344,131.5,3885);}
+ step(13060,136);
+ if(scenario==="retry"){assert.equal(p.hp,35);assert.equal(events.at(-1),"saveError");saved=true;step(13060,137.2);}
+ assert.equal(p.hp,scenario==="retry"?59:35);
+ assert.equal(events.filter(e=>e==="springFill").length,["retry","spill"].includes(scenario)?1:0);
+ assert.equal(events.filter(e=>e==="springSpill").length,scenario==="spill"?1:0);
+ step(13060,139);
+ assert.equal(events.filter(e=>e==="springFinish").length,scenario==="retry"?1:0);
+}
+console.log("Cave spring: 9 live ledge pickups and returns, spill-timing, carried-item exclusion, optional dry route, and atomic rollback.");

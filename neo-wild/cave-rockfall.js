@@ -30,6 +30,14 @@
    }));
   routes.set(p,{r:p.r,points});return points;
  }
+ // An optional spring off the direct route. Its reward stays provisional until
+ // the existing round trip is saved. Carrying it adds no inventory/save fields.
+ function spring(p,o){
+  const bank=bypasses(p,o).find(row=>row[0].x===BANKS[1][0][0]);
+  if(!bank)return null;
+  const q={x:bank[4].x,y:bank[4].y+10};
+  return o.clear?.(q,p.r)?q:bank[4];
+ }
  function tick(p,t,o){
   if(!ready(p,t,o)){ if(rows.get(p)?.state!=="done")rows.delete(p);return; }
   let s=rows.get(p);
@@ -38,7 +46,7 @@
   if(s.state==="run"&&t>s.until)s.state="idle";
   if(!grounded(p))return;
   if(s.state==="idle"&&gap(p,at(WEST,o))<38){
-   s.state="run";s.deep=false;s.touched=false;s.banks=new Set();s.retry=0;s.until=t+40;o.signal("entry",at(WEST,o));
+   s.state="run";s.deep=false;s.touched=false;s.water=false;s.spilled=false;s.banks=new Set();s.retry=0;s.until=t+40;o.signal("entry",at(WEST,o));
   }
   for(let i=0;i<SPOTS.length;i++){
    const q=spot(SPOTS[i],t,o),d=gap(p,q);
@@ -49,9 +57,14 @@
     s.cycles[i]={warn:q.k,hit:q.k};
     p.sp=Math.max(0,p.sp-(p.type==="deer"||p.type==="boar"?11:16));
     s.touched=true;o.signal("hit",q);
+    if(s.water){s.water=false;s.spilled=true;o.signal("springSpill",q);}
    }
   }
   if(s.state!=="run")return;
+  if(s.deep&&!s.water&&!s.spilled&&!p.carry){
+   const q=spring(p,o);
+   if(q&&gap(p,q)<14){s.water=true;o.signal("springFill",q);}
+  }
   for(const bank of bypasses(p,o)){
    const a=bank[3],b=bank[4],q={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
    if(gap(p,q)<19&&!s.banks.has(a.x)){s.banks.add(a.x);o.signal("ledge",q);}
@@ -59,19 +72,41 @@
   if(!s.deep&&gap(p,at(EAST,o))<38){
    s.deep=true;o.signal("turn",at(EAST,o));
   }else if(s.deep&&gap(p,at(WEST,o))<34&&(s.retry||0)<=t){
-   const a=p.hunger,b=p.sp;
+   const a=p.hunger,b=p.sp,h=p.hp;
    const wallRun=!s.touched&&s.banks.size===2;
    p.hunger=Math.min(100,a+(s.touched?8:wallRun?23:17));p.sp=Math.min(p.maxSp||100,b+(s.touched?11:26));
+   if(s.water)p.hp=Math.min(p.maxHp||h,h+24);
    if(!o.save()){
-    p.hunger=a;p.sp=b;s.retry=t+1;s.until=Math.max(s.until,t+3);o.signal("saveError",at(WEST,o));return;
+    p.hunger=a;p.sp=b;p.hp=h;s.retry=t+1;s.until=Math.max(s.until,t+3);o.signal("saveError",at(WEST,o));return;
    }
    s.state="done";s.until=t+165;o.signal("finish",at(WEST,o),[p.hunger-a,p.sp-b,wallRun]);
+   if(s.water)o.signal("springFinish",at(WEST,o),p.hp-h);
+   s.water=false;
   }
  }
  function draw(c,p,t,o){
   if(!ready(p,t,o))return;
   const s=rows.get(p),marks=[];
   const paths=bypasses(p,o);
+  const source=s?.state==="run"&&s.deep&&!s.water&&!s.spilled?spring(p,o):null;
+  const carried=s?.state==="run"&&s.water;
+  const water=source|| (carried?p:null);
+  if(water&&gap(p,water)<165){
+   const q=o.project(water.x,water.y,carried?21:5);
+   if(q&&q.x>=8&&q.x<=o.width-8&&q.y>=14&&q.y<=o.height-8){
+    c.save();c.translate(q.x,q.y);
+    const pulse=(1+Math.sin(t*6))*.5;
+    if(source){
+     c.fillStyle="rgba(109,217,249,.2)";c.strokeStyle="#90d8ee";
+     c.beginPath();c.ellipse(0,0,12+pulse*4,5+pulse*2,0,0,Math.PI*2);c.fill();c.stroke();
+    }
+    c.beginPath();c.moveTo(0,-11);c.quadraticCurveTo(9,-2,5,2);c.quadraticCurveTo(0,8,-5,2);c.quadraticCurveTo(-9,-2,0,-11);
+    c.fillStyle="#9ae7f9";c.fill();c.strokeStyle="#2a5f73";c.stroke();
+    if(source&&gap(p,source)<97){c.textAlign="center";c.font="bold 12px sans-serif";c.lineWidth=4;c.strokeStyle="#172b24";c.fillStyle="#bbf4ff";
+     const msg=o.en?"Cave spring":"洞窟の湧き水";c.strokeText(msg,0,-17);c.fillText(msg,0,-17);}
+    c.restore();
+   }
+  }
   // Each green foothold is actual walkable ground. Safe marks are visible in
   // either renderer (projectGroundLabel), not painted over the rock itself.
   for(const bank of paths){
@@ -136,7 +171,9 @@
   if(s?.state!=="done"){c.fillStyle="#d9eeac";c.fillRect(X(x)-2,Y(o.center(x))-2,5,5);}
   c.fillStyle="#82c6a5";
   for(const bank of bypasses(p,o))for(const q of bank.slice(1,-1))c.fillRect(X(q.x)-1,Y(q.y)-1,2,2);
+  const water=s?.state==="run"&&s.deep&&!s.water&&!s.spilled?spring(p,o):null;
+  if(water){c.fillStyle="#9ae7f9";c.fillRect(X(water.x)-2,Y(water.y)-2,5,5);}
   for(const loc of SPOTS){const q=spot(loc,t,o);c.fillStyle=q.phase<WARN?"#ffc45e":"#8b826f";c.fillRect(X(q.x)-2,Y(q.y)-2,4,4);}
  }
- window.WildCaveRockfall={near,tick,draw,map,bypasses};
+ window.WildCaveRockfall={near,tick,draw,map,bypasses,spring};
 })();
