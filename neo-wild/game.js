@@ -2101,7 +2101,7 @@ function start(newWorld=false){
  // New games start in free survival, never require 4 popup quests to unlock exploration.
  gameIntroPending=!!newWorld&&(!gameIntroSeen||!!window.WildOpening?.shouldShow?.())&&!debugTutorialSession;
  firstStepsPending=!!newWorld&&!debugTutorialSession&&!window.WildFirstSteps?.done?.();
- window.WildFirstSteps?.reset?.();window.WildRoofWind?.reset();window.WildTideLine?.restore(null,elapsed);scoreTimer=0;spawnTimer=0;lastPackSpawnAt=-WILDLIFE.packCooldown;lastPopulatedRegion=-1;ecology=initialEcology();ecologyClock=0;ecologyNews="生態系は変化し続けている";worldEventJournal=newWorld?[]:loadWorldChronicle().worldEventJournal;trophySurveyClock=0;discoveredSites=newWorld?[]:[...new Set([...loadWorldChronicle().discoveredSites,...loadWorldChronicle().earnedDiscoveries])].filter(id=>EXPLORE_SITES.some(site=>site.id===id));earnedDiscoveries=[];window.WildWreckSalvage?.restore(null);window.WildShoreRescue?.restore(null);window.WildCoastalTrials?.restore(null);window.WildTidePassage?.restore(null);window.WildSeaRefuge?.restore(null,elapsed);window.WildShoreWindbreak?.restore(null);window.WildPortCrossing?.restore(null);window.WildCoastalTyphoon?.restore(null);window.WildSunkenStation?.restore(null);window.WildReturnSurf?.restore(null);eastTrailMask=0;eastTrailSupplyYears=Array(8).fill(-99);eastWaterMask=0;eastWaterSupplyYears=Array(4).fill(-99);eastTrailClock=0;eastTrailHazardNoticeAt=-100;debugWeatherOverride=null;weather=tokyoWeatherAt(elapsed);weatherTimer=85-(elapsed%85);nextWeather=null;thunderFlash=0;thunderTimer=10;lightningStrike=null;window.WildStormCover?.restore([]);lightningHistory=newWorld?[]:loadWorldChronicle().lightningHistory;windDirection=rnd(0,TWO);shake=0;flash=0;particles=[];popups=[];mobs=[];carcasses=[];weaponScraps=[];weaponScrapSerial=0;weaponScrapClock=0;weaponGuardianClock=0;strongRolls={};strongTrophies={};strongRegionCurrent=-1;resetControls();guideCache=null;huntTarget=null;
+ window.WildFirstSteps?.reset?.();window.WildForestEcho?.reset();window.WildRoofWind?.reset();window.WildTideLine?.restore(null,elapsed);scoreTimer=0;spawnTimer=0;lastPackSpawnAt=-WILDLIFE.packCooldown;lastPopulatedRegion=-1;ecology=initialEcology();ecologyClock=0;ecologyNews="生態系は変化し続けている";worldEventJournal=newWorld?[]:loadWorldChronicle().worldEventJournal;trophySurveyClock=0;discoveredSites=newWorld?[]:[...new Set([...loadWorldChronicle().discoveredSites,...loadWorldChronicle().earnedDiscoveries])].filter(id=>EXPLORE_SITES.some(site=>site.id===id));earnedDiscoveries=[];window.WildWreckSalvage?.restore(null);window.WildShoreRescue?.restore(null);window.WildCoastalTrials?.restore(null);window.WildTidePassage?.restore(null);window.WildSeaRefuge?.restore(null,elapsed);window.WildShoreWindbreak?.restore(null);window.WildPortCrossing?.restore(null);window.WildCoastalTyphoon?.restore(null);window.WildSunkenStation?.restore(null);window.WildReturnSurf?.restore(null);eastTrailMask=0;eastTrailSupplyYears=Array(8).fill(-99);eastWaterMask=0;eastWaterSupplyYears=Array(4).fill(-99);eastTrailClock=0;eastTrailHazardNoticeAt=-100;debugWeatherOverride=null;weather=tokyoWeatherAt(elapsed);weatherTimer=85-(elapsed%85);nextWeather=null;thunderFlash=0;thunderTimer=10;lightningStrike=null;window.WildStormCover?.restore([]);lightningHistory=newWorld?[]:loadWorldChronicle().lightningHistory;windDirection=rnd(0,TWO);shake=0;flash=0;particles=[];popups=[];mobs=[];carcasses=[];weaponScraps=[];weaponScrapSerial=0;weaponScrapClock=0;weaponGuardianClock=0;strongRolls={};strongTrophies={};strongRegionCurrent=-1;resetControls();guideCache=null;huntTarget=null;
  objectiveBannerTime=0;$("objective-banner").classList.remove("visible");tutorialSeen.clear();for(const stage of tutorialLessonsSeenEver)tutorialSeen.add(stage);guideNeedsFrame=false;milestoneUntil=0;$("mission-milestone").classList.add("hidden");$("mission-milestone").classList.remove("show");$("app").classList.remove("tutorial-paused");$("tutorial-dialog").classList.add("hidden");$("den-inventory").classList.add("hidden");ambushTarget=null;huntSlowUntil=0;pounceStreaks.length=0;$("hunt-cinematic").classList.remove("show");
  const origin=restoringSavedWorld?(choice==="carp"?START_LOCATIONS.river:(START_LOCATIONS[$("start-region")?.value]||START_LOCATIONS.home)):
   randomizedStart(choice);
@@ -8803,6 +8803,29 @@ function eastGateRouteOptions(){
    if(kind==="noticed"||kind==="alarm"||kind==="finish")playEffect(kind==="finish"?"advance":"warning",{volume:kind==="finish"?.23:.16});
   }};
 }
+function forestEchoOptions(speed=0,dash=false){
+ return {center:MOUNTAIN.center,speed,dash,closed:mode!=="play"||boarDeadfallOptions().closed,
+  clear:(x,y,r)=>waterDepth(x,y)<.045&&!collides(x,y,r,P),
+  distract:q=>{
+   let count=0;
+   for(const m of mobs){
+    if(count>=2)break;
+    if(!m||m.hp<=0||m.companion||m.strongBoss||m.releasedIndividualId||m.sealGuardian||
+     m._ufoAbducted||m._ufoAbducting||m.kind==="ghost"||m.kind==="ufo"||m.ghost||m.ufo||
+     !WILD_PREDATOR_TYPES.has(m.type)||!species[m.type]||species[m.type].prey||m.windup>0||m.chargeTime>0)continue;
+    const d=dist(m,q);
+    if(d<80||d>360||dist(m,P)<P.r+m.r+86||lineBlocked(m,q))continue;
+    m.decoyX=q.x;m.decoyY=q.y;m.forestEchoUntil=m.decoyUntil=elapsed+3.6;
+    m.lastX=q.x;m.lastY=q.y;m.alert=Math.max(m.alert||0,3.6);m.search=0;m.wander=0;m.navPath=null;count++;
+   }
+   return count;
+  },
+  signal:(q,count)=>{
+   const en=window.WildI18n?.locale==="en";
+   playEffect("land",{volume:.31,rate:.70});playEffect("impact",{volume:.16,rate:1.44});
+   label(q.x,q.y-39,count?(en?"Predators heard the boards":"捕食者が板の音に気づいた"):(en?"Clack!":"バキッ！"),"#f5c880");
+  }};
+}
 function forestRabbitOptions(speed=0){
  return {trail:MOUNTAIN.northTrail,speed,
   clear:(x,y,r)=>waterDepth(x,y)<.045&&!collides(x,y,r,P),
@@ -9455,6 +9478,7 @@ function update(dt){
   if(MOUNTAIN&&window.WildMeadowSeed?.near(P))window.WildMeadowSeed.tick(P,elapsed,dt,meadowSeedOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(MOUNTAIN&&window.WildMeadowWatch?.near(P))window.WildMeadowWatch.update(P,elapsed,dt,meadowWatchOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.tick(P,elapsed,dt,eastGateRouteOptions());
+  if(MOUNTAIN&&window.WildForestEcho?.near(P))window.WildForestEcho.tick(P,elapsed,forestEchoOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001),P.dashTime>0));
   if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.tick(P,elapsed,dt,forestRabbitOptions(Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001)));
   if(elapsed>=120&&P.x>8720&&P.x<10500&&P.y>1130&&P.y<2550)window.WildForestListening?.tick(P,elapsed,dt,{
    ...boarDeadfallOptions(),speed:Math.hypot(P.x-boarStartX,P.y-boarStartY)/Math.max(dt,.001),signal:(kind,a,r)=>{
@@ -9634,7 +9658,7 @@ function update(dt){
   const provoked=(m.releasedIndividualId&&m.releasedMood==="aggressive"&&d<410&&!lineBlocked(m,P))||isProvokedPrey(m,s,d);
   const decoyActive=!s.prey&&!m.strongBoss&&elapsed<(m.decoyUntil||0)&&
    Math.hypot(m.x-(m.decoyX||0),m.y-(m.decoyY||0))>36&&
-   d>P.r+m.r+70&&!lineBlocked(m,{x:m.decoyX,y:m.decoyY});
+   d>P.r+m.r+(m.forestEchoUntil===m.decoyUntil?36:70)&&!lineBlocked(m,{x:m.decoyX,y:m.decoyY});
   const spotted=!decoyActive&&((m.releasedIndividualId&&m.releasedMood==="aggressive"&&d<410&&!lineBlocked(m,P))||detectsPlayer(m,s,d)||
    (elapsed<(m.reactiveUntil||0)&&d<Math.max(190,P.r+m.r+125)&&!lineBlocked(m,P))||
    (provoked&&d<330&&!lineBlocked(m,P)));
@@ -10408,6 +10432,7 @@ function drawWorldMap(){
  if(MOUNTAIN&&window.WildMeadowWatch?.near(P))window.WildMeadowWatch.map(bm,X,Y,P,elapsed,meadowWatchOptions());
  if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.map(bm,X,Y,P,elapsed,eastGateRouteOptions());
  if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.map(bm,X,Y,P,elapsed,forestRabbitOptions());
+ if(MOUNTAIN&&window.WildForestEcho?.near(P))window.WildForestEcho.map(bm,X,Y,P,elapsed,forestEchoOptions());
  if(elapsed>=120)window.WildForestListening?.map(bm,X,Y,P,elapsed,boarDeadfallOptions());
  if(elapsed>=120&&P)window.WildPassWindline?.map(bm,X,Y,P,elapsed,passWindlineOptions());
  if(elapsed>=120&&P&&P.x>10540&&P.x<11370&&P.y>2700&&P.y<4250)window.WildRavineSurge?.map(bm,X,Y,P,elapsed,ravineSurgeOptions());
@@ -12348,6 +12373,7 @@ function drawScene(){
   if(MOUNTAIN&&window.WildMeadowWatch?.near(P))window.WildMeadowWatch.draw(ctx,P,elapsed,{...meadowWatchOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(window.WildEastGateRoute?.near(P))window.WildEastGateRoute.draw(ctx,P,elapsed,{...eastGateRouteOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(MOUNTAIN&&window.WildForestRabbit?.near(P))window.WildForestRabbit.draw(ctx,P,elapsed,{...forestRabbitOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
+  if(MOUNTAIN&&window.WildForestEcho?.near(P))window.WildForestEcho.draw(ctx,P,elapsed,{...forestEchoOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>8520&&P.x<10750&&P.y>900&&P.y<2790)window.WildForestListening?.draw(ctx,P,elapsed,{...boarDeadfallOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&P&&P.x>8720&&P.x<10260&&P.y>1520&&P.y<2625)window.WildBoarDeadfall?.draw(ctx,P,elapsed,{...deadfallDigOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
   if(elapsed>=120&&(P?.type==="otter"||P?.type==="carp")&&window.WildRiverSlalom)window.WildRiverSlalom.draw(ctx,P,elapsed,{...riverSlalomOptions(),project:projectGroundLabel,width:vw,height:vh,en:window.WildI18n?.locale==="en"});
