@@ -8968,6 +8968,7 @@ function caveRockfallOptions(){
     if(msg[kind])label(P.x,P.y-P.r-(kind==="springFinish"||kind==="springSpill"?57:38),msg[kind][en?1:0],kind.startsWith("spring")?"#bbf4ff":kind==="hit"?"#ffd0a0":"#d9eeb9");
     if(kind==="springFill"||kind==="springFinish")playEffect(kind==="springFill"?"collect":"advance",{volume:.20,rate:kind==="springFill"?1.22:.91});
     if(kind==="ledge"){playEffect("collect",{volume:.14});label(q.x,q.y-19,en?"Provisions":"備蓄を発見","#a9e5bd");}
+    if(kind==="rubbleStep")playEffect("step",{volume:.17,rate:.62,pan:clamp((q.x-P.x)/170,-.8,.8)});
     if(kind==="hit"){shake=Math.max(shake,3);startleCaveWildlife(q,235,5);}
     if(kind==="hit"||kind==="warning"||kind==="finish")playEffect(kind==="hit"?"hit":kind==="finish"?"advance":"warning",{volume:kind==="hit"?.20:.16});
    }};
@@ -9488,7 +9489,8 @@ function update(dt){
     if(P.sp<=10)P.sprintExhausted=true;
    }
    const snowPace=weather==="SNOW"&&window.WildSnowShelter?.nearZone(P)?window.WildSnowShelter.pace(P,elapsed,snowShelterOptions()):1;
-   const target=P.speed*snowPace*(window.WildCoastalTyphoon?.multiplier(P,elapsed)??1)*(window.WildCoastalTyphoon?.recoverySpeed(P,elapsed)??1)*(window.WildWreckSalvage?.burden(P)??1)*(1-.24*carryBurden)*((P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)?(window.WildRuinSupply?.burden(P)??1):1)*(P.flying?(roofWindLift?1.68:1.35):1)*(sneaking?.34:1)*(P.pendingStrike?.7:1)*boost*(sprinting?1.62:1)*(P.type==="shoebill"&&waterDepth(P.x,P.y)>.0001?.79:1)*(P.type==="otter"&&fishWaterAt(P.x,P.y)?1.20:P.type==="hippo"&&fishWaterAt(P.x,P.y)?.77:1)*(paddling?window.WildCoast.paddleSpeed(P.type)*(earnedDiscoveries.includes("westWreck")?1.08:1):coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!P.flying?.74:1)*rainStrength(P.type)*traction*(P.strongSlow>0?traitEffect("giantAnaconda",.54):1)*(P.hauntedTime>0?.72:1);
+   const cavePace=MOUNTAIN&&window.WildCaveRockfall?.near(P)?window.WildCaveRockfall.pace(P,elapsed,caveRockfallOptions()):1;
+   const target=P.speed*snowPace*cavePace*(window.WildCoastalTyphoon?.multiplier(P,elapsed)??1)*(window.WildCoastalTyphoon?.recoverySpeed(P,elapsed)??1)*(window.WildWreckSalvage?.burden(P)??1)*(1-.24*carryBurden)*((P&&P.x>2280&&P.x<3230&&P.y>330&&P.y<1110)?(window.WildRuinSupply?.burden(P)??1):1)*(P.flying?(roofWindLift?1.68:1.35):1)*(sneaking?.34:1)*(P.pendingStrike?.7:1)*boost*(sprinting?1.62:1)*(P.type==="shoebill"&&waterDepth(P.x,P.y)>.0001?.79:1)*(P.type==="otter"&&fishWaterAt(P.x,P.y)?1.20:P.type==="hippo"&&fishWaterAt(P.x,P.y)?.77:1)*(paddling?window.WildCoast.paddleSpeed(P.type)*(earnedDiscoveries.includes("westWreck")?1.08:1):coastWading(P.x,P.y)&&!WATER_PLAYABLES.has(P.type)&&!P.flying?.74:1)*rainStrength(P.type)*traction*(P.strongSlow>0?traitEffect("giantAnaconda",.54):1)*(P.hauntedTime>0?.72:1);
    if(ghostSteering){
     // Steering belongs entirely to the ghost; physical collisions still apply.
     P.ghostWanderClock=(P.ghostWanderClock||0)-dt;

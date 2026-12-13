@@ -8,7 +8,8 @@
   [[13121,0],[13136,-27],[13156,-64],[13185,-76],[13213,-76],[13242,-66],[13263,-34],[13263,0]],
   [[13263,0],[13265,38],[13280,70],[13303,75],[13344,75],[13365,64],[13380,30],[13387,0]]
  ];
- const rows=new WeakMap(), routes=new WeakMap();
+ const rows=new WeakMap(), routes=new WeakMap(), crunch=new WeakMap();
+ const SETTLE=4.55;
  const gap=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
  const near=p=>p&&p.x>=12960&&p.x<=13515&&p.y>=3530&&p.y<=4130;
  const at=(x,o)=>({x,y:o.center(x)});
@@ -17,6 +18,18 @@
  function spot([x,dy,r,offset],t,o){
   const y=o.center(x)+dy,k=Math.floor((t+offset)/CYCLE),phase=t+offset-k*CYCLE;
   return {x,y,r,k,phase};
+ }
+ function rubbleAt(p,t,o){
+  if(!ready(p,t,o)||!grounded(p))return null;
+  for(const loc of SPOTS){
+   const q=spot(loc,t,o);
+   if(q.phase>=WARN+HOLD&&q.phase<SETTLE&&gap(p,q)<q.r*.79+Math.min(5,p.r*.15))return q;
+  }
+  return null;
+ }
+ function pace(p,t,o){
+  const q=rubbleAt(p,t,o);if(!q)return 1;
+  return p.type==="deer"||p.type==="boar"?.85:.68;
  }
  function bypasses(p,o){
   if(!o.clear)return [];
@@ -56,6 +69,15 @@
   if(s.state==="done"&&t>=s.until)s.state="idle";
   if(s.state==="run"&&t>s.until)s.state="idle";
   if(!grounded(p))return;
+  const loose=rubbleAt(p,t,o);
+  if(!loose)crunch.delete(p);
+  else if(Math.hypot(p.vx||0,p.vy||0)>19){
+   const was=crunch.get(p);
+   if(!was||was.x!==loose.x||t-was.at>.72){
+    crunch.set(p,{x:loose.x,at:t});o.signal("rubbleStep",{x:p.x,y:p.y});
+   }
+  }
+
   if(s.state==="idle"&&gap(p,at(WEST,o))<38){
    s.state="run";s.deep=false;s.touched=false;s.water=false;s.spilled=false;s.banks=new Set();s.rested=new Set();s.rest=null;s.retry=0;s.until=t+40;o.signal("entry",at(WEST,o));
   }
@@ -179,6 +201,22 @@
     if(i===0)c.moveTo(v.x,v.y);else c.lineTo(v.x,v.y);
    }
    c.closePath();c.fill();c.stroke();
+   if(!warning&&k.phase>=WARN+HOLD&&k.phase<SETTLE){
+    // Leave a footprint of real rubble, not an icon. The larger pieces are
+    // also where grounded creatures lose traction after the fall itself.
+    const fade=Math.min(1,(SETTLE-k.phase)*3);
+    c.globalAlpha=fade*.92;
+    for(let j=0;j<12;j++){
+     const a=j*2.399,s=Math.sqrt((j+1)/12)*k.r*.69;
+     const v=o.project(k.x+Math.cos(a)*s,k.y+Math.sin(a)*s,4);if(!v)continue;
+     const r=2+j%4;
+     c.fillStyle="#262421";c.beginPath();c.ellipse(v.x+2,v.y+2,r+2,r*.54,0,0,Math.PI*2);c.fill();
+     c.fillStyle=j%2?"#a89d84":"#746957";c.beginPath();
+     c.moveTo(v.x-r,v.y+1);c.lineTo(v.x-r*.54,v.y-r*.63);c.lineTo(v.x+r*.55,v.y-r*.7);c.lineTo(v.x+r,v.y+1);c.closePath();c.fill();
+     c.fillStyle="#cabb99";c.fillRect(v.x-r*.5,v.y-r*.69,r,1);
+    }
+    c.globalAlpha=1;
+   }
    if(warning||fall){
     const f=warning?k.phase/WARN:Math.min(1,(k.phase-WARN)/.32);
     for(let j=0;j<(warning?4:11);j++){
@@ -205,7 +243,7 @@
   }
   const water=s?.state==="run"&&s.deep&&!s.water&&!s.spilled?spring(p,o):null;
   if(water){c.fillStyle="#9ae7f9";c.fillRect(X(water.x)-2,Y(water.y)-2,5,5);}
-  for(const loc of SPOTS){const q=spot(loc,t,o);c.fillStyle=q.phase<WARN?"#ffc45e":"#8b826f";c.fillRect(X(q.x)-2,Y(q.y)-2,4,4);}
+  for(const loc of SPOTS){const q=spot(loc,t,o);c.fillStyle=q.phase<WARN?"#ffc45e":q.phase>=WARN+HOLD&&q.phase<SETTLE?"#aa926e":"#8b826f";c.fillRect(X(q.x)-2,Y(q.y)-2,4,4);}
  }
- window.WildCaveRockfall={near,tick,draw,map,bypasses,spring,shelves};
+ window.WildCaveRockfall={near,tick,draw,map,bypasses,spring,shelves,pace,rubbleAt};
 })();
