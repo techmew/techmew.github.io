@@ -24,7 +24,7 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
   choice=type;if(!start(false))throw Error("start failed");
   weather=debugWeatherOverride=weatherKind;elapsed=year*120+25.2;weatherTimer=100;mobs.length=0;
   const service=window.WildRuinSupply,q=service.location(buildings);
-  P.x=q.safe.x;P.y=q.safe.y;P.hunger=34;P.sp=24;P.vx=P.vy=0;P.carry=null;
+  P.x=q.safe.x;P.y=q.safe.y;P.hunger=34;P.sp=24;P.hp=Math.max(1,P.maxHp-32);P.vx=P.vy=0;P.carry=null;
   const events=[],labels=[],gains=[];
   const tick=service.tick,interact=service.interact;
   service.tick=(p,now,o)=>{
@@ -78,6 +78,11 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
   }
   miss.push(walk(q.door));probe();
   const attempt=[P.hunger,P.sp];
+  if(scenario.startsWith("medic")){
+   miss.push(walk(q.corner,1,16));probe();
+   const hp=P.hp;miss.push(walk(q.bench,1,16));probe();
+   return {miss,events,labels,hp: P.hp-hp,burden:service.burden(P),save:!!getAutoSnapshot()};
+  }
   miss.push(walk(q.safe));probe();
   const afterBurden=service.burden(P);
   if(scenario==="repeat"){
@@ -115,3 +120,17 @@ assert(!lightFail.gains.length&&lightFail.afterBurden===.97&&lightFail.events.so
 const oneOnly=traverse("cat",false,12,"CLEAR","parcel-repeat");
 assert(oneOnly.gains.length===1&&oneOnly.events.some(e=>e[0]==="restock"));
 console.log("Side parcel: nine live engine journeys, faster retreat and lower burden than deep sack, smaller reward, one shared cooldown and rollback.");
+
+for(const year of [1,12,99])for(const type of ["cat","dog","deer"]){
+ const r=traverse(type,false,year,"CLEAR","medic");
+ try {
+  assert(r.miss.every(d=>d<42));
+  assert.equal(r.events.filter(e=>e[0]==="corner").length,1);
+  const finish=r.events.find(e=>e[0]==="finish");assert(finish?.[2].aid);
+  assert.equal(Math.round(finish[2].food),9);assert.equal(Math.round(r.hp),25);
+  assert(r.save&&r.burden===1&&r.labels.some(t=>t.includes("手当て台")));
+ }catch(e){console.error({year,type,r});throw e;}
+}
+const medicFail=traverse("dog",false,12,"CLEAR","medic-fail");
+assert(medicFail.events.some(e=>e[0]==="saveError"));assert.equal(medicFail.hp,0);assert(medicFail.burden<1);
+console.log("First aid: nine actual alternate deliveries, healing vs supplies, route feedback, and HP rollback.");

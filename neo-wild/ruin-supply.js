@@ -8,7 +8,7 @@ function location(buildings){
  const b=buildings?.find(b=>b.interior&&b.x===X&&b.y===Y);
  if(!b)return null;
  const x=b.x+b.w*.5;
- return {x,door:{x,y:b.y-45},crate:{x,y:b.y+b.h*.71},parcel:{x:x-47,y:b.y+63},safe:{x,y:b.y-150},from:b.y+32,to:b.y+b.h*.58};
+ return {x,door:{x,y:b.y-45},crate:{x,y:b.y+b.h*.71},parcel:{x:x-47,y:b.y+63},safe:{x,y:b.y-150},bench:{x:x-141,y:b.y-118},corner:{x:x-73,y:b.y-104},from:b.y+32,to:b.y+b.h*.58};
 }
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const ground=p=>!p.flying&&!(p.jumpTime>0||p.pounceTime>0||p.fallTime>0||p.groundZ>14);
@@ -25,6 +25,11 @@ function interact(p,t,o){
  s={phase:"return",light:pickup===site.parcel,until:0,noisy:!!s?.noisy,at:t,walkout:false,lastCreak:s?.lastCreak??-Infinity};
  inventory.set(p,s);o.signal("take",pickup,{light:s.light});
  return true;
+}
+function medicalRoute(p,o,s){
+ // Don't advertise an impassable alley after an era or terrain change.
+ if(!o.clear)return false;
+ return [s.corner,s.bench].every(q=>o.clear(q,p))&&o.visible(s.door,s.corner)&&o.visible(s.corner,s.bench);
 }
 function tick(p,t,o){
  const s=p&&inventory.get(p),site=location(o.buildings);
@@ -46,16 +51,24 @@ function tick(p,t,o){
  }
  if(step.phase!=="return")return;
  if(gap(p,site.door)<39)step.walkout=true;
- if(!step.walkout||gap(p,site.safe)>44||!o.visible(p,site.safe))return;
- const food=Math.min(100-p.hunger,step.light?11:step.noisy?14:23),sp=Math.min((p.maxSp||100)-p.sp,step.light?18:step.noisy?15:32);
- const snapshot=[p.hunger,p.sp],wasNoisy=step.noisy;
+ if(!step.walkout)return;
+ const medic=medicalRoute(p,o,site);
+ if(medic&&!step.medicalCorner&&gap(p,site.corner)<32&&o.visible(p,site.corner)){step.medicalCorner=true;o.signal("corner",site.corner);}
+ const firstAid=medic&&step.medicalCorner&&gap(p,site.bench)<=35&&o.visible(p,site.bench);
+ const supply=gap(p,site.safe)<=44&&o.visible(p,site.safe);
+ if(!firstAid&&!supply)return;
+ const target=firstAid?site.bench:site.safe;
+ const food=Math.min(100-p.hunger,firstAid?(step.light?5:9):step.light?11:step.noisy?14:23);
+ const sp=Math.min((p.maxSp||100)-p.sp,firstAid?(step.light?12:19):step.light?18:step.noisy?15:32);
+ const hp=firstAid?Math.max(0,Math.min((p.maxHp||p.hp)-p.hp,step.light?12:step.noisy?17:25)):0;
+ const snapshot=[p.hunger,p.sp,p.hp],wasNoisy=step.noisy;
  p.hunger+=Math.max(0,food);p.sp+=Math.max(0,sp);
- step.phase="cool";step.until=t+145;step.noisy=false;
+ p.hp+=hp;step.phase="cool";step.until=t+145;step.noisy=false;
  if(!o.save()){
-  [p.hunger,p.sp]=snapshot;step.phase="return";step.noisy=wasNoisy;step.until=t+1.25;o.signal("saveError",site.safe);
+  [p.hunger,p.sp,p.hp]=snapshot;step.phase="return";step.noisy=wasNoisy;step.until=t+1.25;o.signal("saveError",target);
   return;
  }
- o.signal("finish",site.safe,{food:Math.max(0,food),sp:Math.max(0,sp)});
+ o.signal("finish",target,{food:Math.max(0,food),sp:Math.max(0,sp),hp,aid:firstAid});
 }
 function draw(c,p,t,o){
  const s=p&&inventory.get(p),site=location(o.buildings);
@@ -73,6 +86,19 @@ function draw(c,p,t,o){
   c.fillStyle="#6da18f";c.fillRect(mat.x-2,mat.y-2,4,4);
  }
  c.globalAlpha=1;c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=2;
+ if(goal===site.safe&&medicalRoute(p,o,site)){
+  const points=[site.door,site.corner,site.bench].map(a=>o.project(a.x,a.y,5));
+  if(points.every(Boolean)){
+   c.strokeStyle="#87d8ee";c.fillStyle="#b8efff";c.lineWidth=2;c.setLineDash([4,5]);c.beginPath();
+   points.forEach((v,i)=>i?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.stroke();c.setLineDash([]);
+   const v=points[s.medicalCorner?2:1];if(v.x>=0&&v.x<=o.width&&v.y>=0&&v.y<=o.height){
+    c.fillRect(v.x-6,v.y-15,12,4);c.fillRect(v.x-2,v.y-19,4,12);
+    const txt=s.medicalCorner?(o.en?"First-aid bench":"手当て台"):(o.en?"Blue alley → first aid":"青い路地 → 手当て台");
+    c.textAlign="center";c.font="bold 12px sans-serif";c.strokeStyle="#14202b";c.lineWidth=4;c.strokeText(txt,v.x,v.y-23);c.fillText(txt,v.x,v.y-23);
+   }
+  }
+  c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=2;
+ }
  if(goal===site.crate){
   const v=o.project(site.parcel.x,site.parcel.y,10);
   if(v&&v.x>=0&&v.x<=o.width&&v.y>=0&&v.y<=o.height){
@@ -106,6 +132,10 @@ function map(c,Xm,Ym,p,t,o){
  const a=s?.phase==="return"?(s.walkout?site.safe:site.door):site.door;
  c.fillStyle=s?.phase==="return"?"#aff1bf":"#ffc888";
  c.fillRect(Xm(a.x)-3,Ym(a.y)-3,6,6);
+ if(s?.phase==="return"&&s.walkout&&medicalRoute(p,o,site)){
+  const q=s.medicalCorner?site.bench:site.corner;
+  c.fillStyle="#9bdff3";c.fillRect(Xm(q.x)-2,Ym(q.y)-2,5,5);
+ }
 }
 function handlesDoor(b,p,t,o){
  const s=p&&inventory.get(p);
