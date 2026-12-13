@@ -257,6 +257,12 @@ for(let x=11930;x<13000;x+=176){
   if(j===2||n>.18)alpinePines.push(obj);else alpineRocks.push(obj);
  }
 }
+// Two continuous rock faces leave a 38-unit natural gap in the Whitepeak trail.
+const rockGap=Object.freeze({x:12105,y:center(12105),width:38});
+for(const side of [-1,1]){
+ const x=rockGap.x,y=rockGap.y+side*61;
+ alpineRocks.push({x,y,r:42,z:height(x,y),gapFace:true});
+}
 for(let x=11910;x<13500;x+=112)for(const side of [-1,1]){
  const y=center(x)+side*(x>=CAVE_START&&x<=CAVE_END?55:220);
  alpineGrass.push({x:x+Math.sin(x*.013)*12,y,r:13,z:height(x,y)});
@@ -617,6 +623,6 @@ for(let i=0;i<24;i++){
 }
 // Renewable food sites are the same visible ferns/heather in both renderers.
 const forageSites=Object.freeze([...ferns,...heather,...alpineGrass,...meadowGrass,...habitatGroves]);
-const api=Object.freeze({WEST,FOOTHILL_END,SUMMIT_START,EAST,CITY_EDGE,center,trail,height,fitTrailScenery,snowCover,active,northWood,northTrail,blocked,sightBlocked,zone,southReach,meadowTrail,meadowAt,spawnCandidate,choose,forageSites,habitatGroves,meadowGrass,trees,rocks,ferns,pines,scree,heather,alpinePines,alpineRocks,alpineGrass,caveStones,caveColumns,caveSeams,caveWallMarks,cave,ruins,ridgeHuts,creek,gorge,headwater,draw2D});
+const api=Object.freeze({WEST,FOOTHILL_END,SUMMIT_START,EAST,CITY_EDGE,center,trail,height,fitTrailScenery,snowCover,active,northWood,northTrail,blocked,sightBlocked,zone,southReach,meadowTrail,meadowAt,spawnCandidate,choose,forageSites,habitatGroves,meadowGrass,trees,rocks,ferns,pines,scree,heather,alpinePines,alpineRocks,rockGap,alpineGrass,caveStones,caveColumns,caveSeams,caveWallMarks,cave,ruins,ridgeHuts,creek,gorge,headwater,draw2D});
 window.WildMountain=api;
 })();
