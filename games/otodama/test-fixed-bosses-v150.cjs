@@ -8,7 +8,7 @@ const B=moduleBoss.exports,html=fs.readFileSync(base+'/index.html','utf8');
 const inline=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(inline,'game script present');new vm.Script(inline);
 assert.equal(html.includes('boss-roster-v150.js?v=150'),true,'boss data loaded before game');
-assert.equal(html.includes('combat-director-v135.js?v=151'),true,'fresh combat director');
+assert.equal(html.includes('combat-director-v135.js?v=153'),true,'fresh combat director');
 const all=Array.from({length:100},(_,i)=>B.stage(i+1));
 assert.equal(all.length,100);assert.equal(new Set(all.map(x=>x.name)).size,100);
 assert.equal(new Set(all.map(x=>x.seed)).size,100);

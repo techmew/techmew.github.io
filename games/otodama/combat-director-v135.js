@@ -60,6 +60,10 @@ function chooseAttack(style,rng,energy,near,guarding,atWall,combo){
 }
 function simulate(a,b,options={}){
  const fighters=[a,b],profiles=options.profiles||fighters.map(c=>({style:styleFor(c),mutation:{tier:0},potential:50}));
+ const plan=['rush','counter'].includes(options.plan)?options.plan:'balance';
+ const boss=options.boss||null;
+ const voices=Array.isArray(options.voiceStyles)?options.voiceStyles:[];
+ let bossSwings=0;
  const personas=fighters.map((c,i)=>getCombatPersona(c,profiles[i]));
  const evo=fighters.map(evolutionCombatBonus);
  const max=fighters.map((c,i)=>{const tier=i===1?c?.stageBoss?.tier:'';const factor=tier==='final'?1.85:tier==='boss'?1.48:tier==='mid'?1.24:1;return Math.round((132+(c.stats?.[1]||50)*.92+(profiles[i].mutation?.tier||0)*7)*(1+evo[i].hp/100)*factor);});
@@ -70,8 +74,10 @@ function simulate(a,b,options={}){
  let distance=280,lastAtk=-1,streak=0,lastKind=['',''],arena=null;
  for(let turn=0;turn<50&&hp[0]>0&&hp[1]>0;turn++){
   const p0=personas[0],p1=personas[1],s0=a.stats,s1=b.stats;
+  const burst=boss?.rule==='burst'&&bossSwings<3;
+  const openBias=(plan==='rush'&&turn<6?.115:0)-(burst?.16:0);
   const aggressiveness=(momentum[0]-momentum[1])*.035+((s0[2]-s1[2])/600)+(p0.initiative-p1.initiative)*.12;
-  let atk=rng()<clamp(.5+aggressiveness,.30,.70)?0:1;
+  let atk=rng()<clamp(.5+aggressiveness+openBias,.25,.74)?0:1;
   if(atk===lastAtk)streak++;else streak=0;
   if(streak>=3){atk=1-atk;streak=0}
   lastAtk=atk;
@@ -86,6 +92,15 @@ function simulate(a,b,options={}){
   let skill=energy[atk]>=72&&(rng()<.73||hp[atk]/max[atk]<.42);
   let kind=chooseAttack(P.style,rng,skill?100:energy[atk],near,guarding,atWall,lastKind[atk]==='combo');
   if(!skill&&energy[atk]>=72&&rng()<.27){kind='uppercut';}
+  const voice=voices[atk],defVoice=voices[def];
+  if(!skill&&voice==='beat'&&turn%3!==2)kind='combo';
+  if(!skill&&voice==='held'&&turn%4===1)kind='beam';
+  const openingBoss=atk===1&&!!boss&&(boss.rule==='burst'&&bossSwings<3||boss.rule==='echo'&&bossSwings%3===1);
+  const tiredBoss=atk===1&&boss?.rule==='burst'&&bossSwings>=3;
+  const shieldBoss=def===1&&boss?.rule==='shield'&&turn%4<2;
+  const flickBoss=def===1&&boss?.rule==='flick'&&turn%4===1;
+  const lastBoss=atk===1&&boss?.rule==='last'&&hp[1]<max[1]*.36;
+  if(atk===1&&boss)bossSwings++;
   let hits=['combo','spin','aerial'].includes(kind)?2+Math.floor(rng()*3):1;
   if(skill)hits=Math.max(3,hits);
   if(kind==='combo'&&resonance.rhythm&&rng()<.18*resonance.rhythm)hits=Math.min(5,hits+1);
@@ -93,9 +108,9 @@ function simulate(a,b,options={}){
   const feint=P.feint&&rng()<.21&&!skill;
   const precision=clamp(.052+(aa[3]-50)/1300+(momentum[atk]*.018),.045,.18);
   const crit=rng()<precision;
-  const dodge=rng()<clamp(.07+retreat.dodge+(bb[2]-50)/1250+(arena==='無重力ゾーン'?.04:0)+(near?-.025:.018)+shelter.change*.016,.025,.27);
-  const guard=!dodge&&rng()<clamp(.10+retreat.guard+(bb[1]-50)/1400-(P.style===5?.025:0)+shelter.steady*.018,.04,.35);
-  const counter=!dodge&&rng()<clamp(.036+retreat.counter+(bb[3]-50)/1700+(guard?.025:0),.02,.25);
+  const dodge=rng()<clamp(.07+retreat.dodge+(bb[2]-50)/1250+(arena==='無重力ゾーン'?.04:0)+(near?-.025:.018)+shelter.change*.016+(defVoice==='quiet'?.10:0)+(flickBoss?.12:0),.025,.37);
+  const guard=!dodge&&rng()<clamp(.10+retreat.guard+(bb[1]-50)/1400-(P.style===5?.025:0)+shelter.steady*.018+(def===0&&plan==='counter'?.105:0)+(shieldBoss?.15:0),.04,.47);
+  const counter=!dodge&&rng()<clamp(.036+retreat.counter+(bb[3]-50)/1700+(guard?.025:0)+(def===0&&plan==='counter'?.09:0),.02,.34);
   let awakenSide=-1;
   for(const side of [atk,def]){
    if(!awaken[side]&&hp[side]>0&&hp[side]/max[side]<.36&&rng()<.53){
@@ -105,7 +120,9 @@ function simulate(a,b,options={}){
   // Modest stat spread, capped elemental edge, small rarity-independent growth, and low single-hit spike.
   const base=8+aa[0]*.123+aa[4]*.057-bb[1]*.067+(rng()-.5)*5;
   const bossPressure=atk===1?(A?.stageBoss?.tier==='final'?1.17:A?.stageBoss?.tier==='boss'?1.12:A?.stageBoss?.tier==='mid'?1.06:1):1;
-  const raw=base*bossPressure*(P.style===0?1.24:1)*(hits>1?1+.11*(hits-1):1)*(crit?1.3:1)*(skill?1.53:1)
+  const tactic=(atk===0&&plan==='rush'&&turn<6?1.14:atk===0&&plan==='counter'?.94:1)
+     *(openingBoss?1.23:tiredBoss?.78:lastBoss?1.19:1)*(def===0&&plan==='rush'&&turn>=6?1.08:1);
+  const raw=base*bossPressure*tactic*(P.style===0?1.24:1)*(hits>1?1+.11*(hits-1):1)*(crit?1.3:1)*(skill?1.53:1)
      *(awaken[atk]?1.12:1)*(skill?1+resonance.echo*.024:1)*clamp(edge(A,B),.89,1.11)
      *(1+Math.min(4,ps.mutation?.tier||0)*.0175)
      *(1+evo[atk].attack/100)
@@ -128,7 +145,9 @@ function simulate(a,b,options={}){
     feint?'動きで相手を揺さぶった！':crit?'強打が決まった！':hits>1&&resonance.rhythm?'重ねた声で連撃！':hits>1?'連撃をつないだ！':
     turn%7===6&&arena?'地形変化：'+arena:state.tell;
   events.push({atk,kind,damage,crit,hits,dodge,guard,counter,skill,selfDamage,arena,hp:hp.slice(),
-    awakenSide,commentary,phase,feint,distanceBefore:before,distanceAfter:distance,style:P.style,enemyStyle:D.style,
+    awakenSide,commentary,phase,feint,
+    bossBeat:openingBoss?'opening':tiredBoss?'tired':shieldBoss?'shield':flickBoss?'flick':lastBoss?'last':null,
+    distanceBefore:before,distanceAfter:distance,style:P.style,enemyStyle:D.style,
     motion:skill?'special':counter?'counter':dodge?'evade':guard?'block':feint?'feint':near?'close':'dash',
     comboStep:hits>1?hits:0,windup:skill?.27:P.style===0?.31:feint?.25:.15});
  }

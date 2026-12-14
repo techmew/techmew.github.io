@@ -176,9 +176,26 @@
 .result-next-mode input{width:19px;height:19px;accent-color:#9cffd6;flex:none}
 #battleModal.victory #rematchBtn:not(:disabled){min-height:42px;background:#9b392b;color:#fff;font-weight:850}
 #battleModal:not(.victory) #rematchBtn:disabled{display:none}
+
+.party-console{margin:8px 0;padding:10px 12px;border:1px solid #57c6cf66;border-radius:12px;background:#101e31;color:#eafafa}
+.party-console label,.party-console summary{font-size:13px;font-weight:850;color:#bdf8f2}
+.party-console small,.party-console p{color:#c5e3ee;display:block;font-size:12px;margin:5px 0 1px;line-height:1.55}
+.party-console select{background:#172e46;color:#f5fbff;padding:8px;border:1px solid #72c9d5;border-radius:8px;font:inherit;min-width:0;max-width:100%}
+.party-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.party-grid>*{min-width:0}
+.party-grid label{display:grid;gap:3px}.labActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.party-grid .btn,.labActions .btn{min-height:42px}.labOutcome{font-variant-numeric:tabular-nums;line-height:1.6}
+#funCardPanel{padding:4px 12px;text-align:center;grid-column:1/-1}#funCardPanel [role=status]{display:block;color:#bde9ff;font-size:12px}
+@media(max-width:420px){.party-grid{gap:5px}.party-console{padding:8px}.party-console select{width:100%}}
 </style><link rel="stylesheet" href="./ui-refresh-v124.css?v=145"></head><body><div class="wrap"><header class="top"><div class="brand"><div class="brandmark">〰</div><div><div class="brandname">声魂<span style="font-size:.6em;letter-spacing:0">（こえだま）</span></div><div class="micro">VOICE-BORN CREATURE ARENA</div></div></div><div class="status"><span class="dot" id="netDot"></span><span id="netLabel">SOLO DEMO</span></div></header>
 <section class="heading"><div><div class="eyebrow">声を録って、キャラをつくる。</div><h1>その声が、<span style="color:var(--sky)">生き物になる。</span></h1><p>2秒の声からキャラを生成。自分だけのキャラでバトルしよう。</p></div><div class="count">声の特徴が、キャラの強さと成長に影響します。</div></section>
-<main class="layout"><section class="card stage"><div class="headrow"><div class="sectionname">キャラプレビュー</div><div class="idpill" id="creatureId">#-------</div></div><div class="preview-art"><div class="preview-figure"><canvas id="heroCanvas" width="700" height="570" aria-label="生成キャラのプレビュー"></canvas></div><section class="card status-card preview-stat-pane" id="statusCard" aria-label="選択キャラのステータスと詳細"><div class="status-main-title"><h2>ステータス</h2><span id="rarityBadge" class="rarity-badge" data-grade="B">B</span></div><div class="preview-kind"><div class="kind" id="kind">声のタイプ</div></div><div class="preview-total" id="totalPower">TOTAL / 000</div><div class="metrics combatbars" id="battleMetrics"></div><div class="voice-role"><b id="voiceRoleName">声のタイプ</b><span id="voiceRoleDesc">声の特徴から特殊能力が生まれます。</span></div><details class="home-details" id="characterDetails"><summary><span class="drawer-copy"><b>詳しいステータス</b><small>声の解析・36項目の音響DNA</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="divider"></div><div class="paneltitle"><h2>声の解析結果</h2><span class="sub" id="voiceType">サンプル</span></div><div class="metrics" id="voiceMetrics"></div><div class="dna-card" id="dnaPanel" aria-live="polite"><div class="dna-head"><strong>音響DNA・36項目解析</strong><span id="dnaQuality">体験キャラ</span></div><p id="dnaSummary">声を録音すると、音の変化・倍音・リズムから能力と潜在特性が決まります。</p><div id="dnaFeatures" class="dna-features"></div><details class="dna-all" id="dnaAllDetails"><summary>解析36項目をすべて表示</summary><div id="dnaAllFeatures" class="dna-features"></div></details><div id="dnaTraits" class="dna-traits"></div><small id="dnaGrowth">録音した声の組み合わせで、レベルアップ後の強さも変化します。</small></div></div></details></section></div><div class="nametag character-footer"><div class="character-nameblock"><div class="creaturename" id="creatureName">---</div><span class="element" id="element">---</span></div><section class="evolution-card inline-evolution" aria-label="進化"><span id="evolutionInfo" class="evo-unlock-hint" aria-live="polite">Lv.10で解放</span><button class="btn primary" id="evolveBtn" type="button" disabled>声を重ねて進化</button></section></div><div class="launchpad" aria-label="バトル開始と挑戦者受付"><div class="launch-actions" id="firstLoopLaunch"><p class="first-loop-note" id="firstLoopNote" role="status" hidden></p><div class="battlebuttons"><button class="btn fight" id="fightBtn">▶ 探索開始</button><button class="btn outline" id="saveBtn" type="button" hidden aria-hidden="true" tabindex="-1">＋ キャラを保存</button></div></div><section class="card journey-summary" id="journeySummary" aria-label="探索と声ガチャ研究"><h2 class="journey-heading">探索</h2><section class="play-next" aria-label="探索の進行"><div class="questline" id="questLine"><div>探索 <b id="adventureStage">STAGE 01</b><div class="next-stage-note" id="stageHint">声の冒険を始めよう</div></div><div class="quest-progress"><small id="stageWins">突破 0戦</small><button type="button" id="resetAdventureBtn" class="btn small ghost" aria-label="探索の進行だけを最初に戻す">探索をリセット</button></div></div><div id="resetAdventureNotice" class="tiny" role="status" aria-live="polite"></div><div class="stage-mission" id="stageMissionHint" aria-live="polite">ステージミッションを準備中</div><div class="campaign"><span><b id="campaignRank">Lv.1</b> <small id="campaignXp">XP 0/3</small></span><span id="campaignStreak">連勝 0 / 最高 0</span></div></section></section><label class="survival-online-setting" for="survivalChallengerOptIn"><input type="checkbox" id="survivalChallengerOptIn"><span>オンライン挑戦者を受け付ける</span></label>
+<main class="layout"><section class="card stage"><div class="headrow"><div class="sectionname">キャラプレビュー</div><div class="idpill" id="creatureId">#-------</div></div><div class="preview-art"><div class="preview-figure"><canvas id="heroCanvas" width="700" height="570" aria-label="生成キャラのプレビュー"></canvas></div><section class="card status-card preview-stat-pane" id="statusCard" aria-label="選択キャラのステータスと詳細"><div class="status-main-title"><h2>ステータス</h2><span id="rarityBadge" class="rarity-badge" data-grade="B">B</span></div><div class="preview-kind"><div class="kind" id="kind">声のタイプ</div></div><div class="preview-total" id="totalPower">TOTAL / 000</div><div class="metrics combatbars" id="battleMetrics"></div><div class="voice-role"><b id="voiceRoleName">声のタイプ</b><span id="voiceRoleDesc">声の特徴から特殊能力が生まれます。</span></div><details class="home-details" id="characterDetails"><summary><span class="drawer-copy"><b>詳しいステータス</b><small>声の解析・36項目の音響DNA</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="divider"></div><div class="paneltitle"><h2>声の解析結果</h2><span class="sub" id="voiceType">サンプル</span></div><div class="metrics" id="voiceMetrics"></div><div class="dna-card" id="dnaPanel" aria-live="polite"><div class="dna-head"><strong>音響DNA・36項目解析</strong><span id="dnaQuality">体験キャラ</span></div><p id="dnaSummary">声を録音すると、音の変化・倍音・リズムから能力と潜在特性が決まります。</p><div id="dnaFeatures" class="dna-features"></div><details class="dna-all" id="dnaAllDetails"><summary>解析36項目をすべて表示</summary><div id="dnaAllFeatures" class="dna-features"></div></details><div id="dnaTraits" class="dna-traits"></div><small id="dnaGrowth">録音した声の組み合わせで、レベルアップ後の強さも変化します。</small></div></div></details></section></div><div class="nametag character-footer"><div class="character-nameblock"><div class="creaturename" id="creatureName">---</div><span class="element" id="element">---</span></div><section class="evolution-card inline-evolution" aria-label="進化"><span id="evolutionInfo" class="evo-unlock-hint" aria-live="polite">Lv.10で解放</span><button class="btn primary" id="evolveBtn" type="button" disabled>声を重ねて進化</button></section></div><div class="launchpad" aria-label="バトル開始と挑戦者受付"><div class="launch-actions" id="firstLoopLaunch"><p class="first-loop-note" id="firstLoopNote" role="status" hidden></p>
+<div class="party-console"><div class="party-grid"><label for="partyPlan">出撃前の作戦<select id="partyPlan"><option value="balance">おまかせ</option><option value="rush">先手で押す</option><option value="counter">待って返す</option></select></label><div><b>この素体の声クセ</b><small id="partyVoice">分析中…</small></div></div><p id="partyNext"></p></div>
+<details class="party-console" id="partyLab"><summary>声くらべ道場（マイク不要）</summary>
+<p>同じ相手・同じ運で2体を試す。経験値や勝敗記録は変わりません。</p>
+<div class="party-grid"><label>出場A<select id="partyA" aria-label="出場A"><option value="quiet">見本：ぼそぼそ</option></select></label>
+<label>出場B<select id="partyB" aria-label="出場B"><option value="beat">見本：タッタッタ</option></select></label></div>
+<div class="labActions"><button type="button" class="btn small outline" id="partyCompare">2体を比べる</button><button type="button" class="btn small outline" id="partyReplayA" hidden>A戦を見る</button><button type="button" class="btn small outline" id="partyReplayB" hidden>B戦を見る</button></div>
+<p class="labOutcome" id="partyOutcome" role="status" aria-live="polite"></p></details><div class="battlebuttons"><button class="btn fight" id="fightBtn">▶ 探索開始</button><button class="btn outline" id="saveBtn" type="button" hidden aria-hidden="true" tabindex="-1">＋ キャラを保存</button></div></div><section class="card journey-summary" id="journeySummary" aria-label="探索と声ガチャ研究"><h2 class="journey-heading">探索</h2><section class="play-next" aria-label="探索の進行"><div class="questline" id="questLine"><div>探索 <b id="adventureStage">STAGE 01</b><div class="next-stage-note" id="stageHint">声の冒険を始めよう</div></div><div class="quest-progress"><small id="stageWins">突破 0戦</small><button type="button" id="resetAdventureBtn" class="btn small ghost" aria-label="探索の進行だけを最初に戻す">探索をリセット</button></div></div><div id="resetAdventureNotice" class="tiny" role="status" aria-live="polite"></div><div class="stage-mission" id="stageMissionHint" aria-live="polite">ステージミッションを準備中</div><div class="campaign"><span><b id="campaignRank">Lv.1</b> <small id="campaignXp">XP 0/3</small></span><span id="campaignStreak">連勝 0 / 最高 0</span></div></section></section><label class="survival-online-setting" for="survivalChallengerOptIn"><input type="checkbox" id="survivalChallengerOptIn"><span>オンライン挑戦者を受け付ける</span></label>
 <div id="voiceQuickConsentRow" class="voice-quick-consent" hidden><label for="voiceQuickConsent"><input type="checkbox" id="voiceQuickConsent"> 録音した声を相手と交換する</label><small>双方が許可したときのみ。声は事前審査されません。</small></div><div class="launch-net-status" id="launchNetStatus" role="status" aria-live="polite">CPUバトル待機中</div><section class="battle-ranking"><div class="card online"><details class="home-details" id="onlineDrawer"><summary><span class="drawer-copy"><b>ランキング</b><small>月間順位・設定</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="online-ranking"><strong>オンライン月間ランキング</strong><p>登録した2人の対戦でサーバーが勝敗を確定した場合のみ加点。登録しない場合も通常対戦できます。</p><div class="field"><input id="rankingAlias" maxlength="18" placeholder="ランキングに表示する名前" aria-label="ランキング表示名"><button id="rankingRegisterBtn" type="button" class="btn small outline">ランキング登録</button></div><div class="field"><button id="rankingRefreshBtn" type="button" class="btn small ghost">順位を見る</button></div><div id="rankingStatus" role="status">オンライン月間ランキングを確認できます。</div><div class="online-privacy" id="voiceSharingControls"><strong>対戦中の録音声（任意）</strong><label><input type="checkbox" id="shareVoice"> 自分の録音声を相手に送る</label><label><input type="checkbox" id="receiveVoice"> 相手の録音声を再生する</label><label><input type="checkbox" id="muteOpponentVoice"> 相手の声をミュート</label><small>両プレイヤーの同意がそろったときだけ2秒の録音声を一時転送します。録音内容は審査されません。個人情報を話さないでください。送受信はいつでもOFFにできます。</small><div id="voiceShareStatus" role="status" aria-live="polite">声の交換はOFFです</div></div><div id="rankingMine" class="ranking-self" role="status">オンラインIDを登録すると自分の順位・対戦履歴が表示されます。</div>
 <ol id="onlineLeaderboard"><li>まだオンラインの順位を取得していません</li></ol>
 <details class="ranking-history"><summary>自分の対戦履歴・ID引き継ぎ</summary><ol id="onlineMatchHistory"><li>対戦履歴はまだありません</li></ol>
@@ -206,11 +223,12 @@
   <button type="button" id="evoCancel" class="evolution-dialog-cancel">キャンセル（保存しない）</button>
   <p class="evolution-dialog-note">確定するまでキャラ・レベル・能力・登録済みの声は変わりません。</p>
  </div></div>
-<div class="modal" id="battleModal" role="dialog" aria-modal="true" aria-label="バトル画面"><div class="modalbox"><div class="modalhead"><b id="battleTitle">声魂（こえだま） 対戦 / コンピューター戦</b><label class="pvp-accept"><input id="battleChallengerOptIn" type="checkbox" aria-label="対人挑戦者の受付"><span id="battleChallengerStatus">対人受付 OFF</span></label><button class="close" id="closeBattle" aria-label="バトルを閉じる">×</button></div><div class="arenaHud"><div class="fighter"><b id="nameA">PLAYER</b><div class="hpbg"><div id="hpA"></div></div></div><div class="vs">VS</div><div class="fighter enemy"><b id="nameB">COM</b><div class="hpbg"><div id="hpB"></div></div></div></div><div class="arena-wrap"><div id="voiceFxLabel" class="voice-fx-label" hidden aria-live="off"></div><div id="rushBanner" class="rush-banner" role="status" aria-live="polite" hidden></div><div id="matchIntro" class="match-intro" role="status" aria-live="polite" hidden></div><canvas id="arenaCanvas" width="720" height="450" aria-label="高速空中アクションバトル"></canvas><div class="timing-callout" id="timingCallout" aria-live="off"></div><div class="arena-effect" id="arenaEffect">準備中</div><div id="challengerBanner" class="challenger-banner" hidden role="status" aria-live="polite"><b>NEW CHALLENGER</b><small>オンラインの挑戦者が現れた！</small></div><div class="arena-battle-tip">素体同士が自動で勝負</div></div><div id="battleSpeech" class="battle-speech" role="status" aria-live="polite" hidden><b id="battleSpeechWho"></b><span id="battleSpeechText"></span><small id="battleSpeechState" hidden></small></div><div id="campaignTrack" class="campaign-track" aria-live="off" hidden></div><div class="battle-matchup" id="matchupBadge"></div><div class="fightlog" id="fightLog">声から生まれたキャラ同士がぶつかる！</div><div id="enemyTactic" role="status" aria-live="polite"></div><div id="battleReport" role="status" aria-live="polite"></div><div id="battlePanel"><div class="boss-panel" id="bossPanel" hidden><b id="bossWarning">ボス</b><div class="boss-break"><i id="bossBreakFill"></i></div><small>素体が自動で戦います。ボスの行動を見極めよう。</small></div><div class="survival-battle-bar"><span id="survivalBattleStatus" aria-live="polite" hidden></span><button type="button" id="autoBattleBtn" aria-pressed="false">自動操作：OFF</button></div><div class="battle-guide" id="battleGuide">素体の能力と個性で自動対戦。戦いの行方を見守ろう！</div><div class="battle-topline"><span id="skillName">特別な技</span><span>技ゲージ <b id="resonanceLabel">0 / 60</b></span></div><div id="guardMeter"><i id="guardFill"></i></div><div class="actions"><button class="btn outline" id="guardBtn" type="button">◆ ガード</button><button class="btn outline" id="dodgeBtn" type="button">↗ 回避</button><button class="btn outline" id="strikeBtn" type="button">⚡ タイミング攻撃</button><button class="btn" id="skillBtn" type="button" disabled>✦ 特別な技 60</button></div><div class="stance"><button type="button" id="stanceRush">攻め</button><button type="button" id="stanceBalance" class="active">バランス</button><button type="button" id="stanceGuard">守り</button></div><div id="battleMsg">攻撃の直前にガード！</div><div class="battle-tactics"><span id="comboBadge">ガード連続 0</span><span id="incomingBadge">敵の攻撃を見切れ！</span></div><div class="stage-mission" id="missionBadge" aria-live="polite" hidden></div><div class="battle-keyhint">PC操作：Space＝ガード / J＝回避 / L＝タイミング攻撃 / K＝特別な技 / 1・2・3＝戦術</div></div><div id="battlePrize" aria-live="polite"></div><div id="nextStagePreview" aria-live="polite" hidden></div><div id="nextBuffPanel" class="next-buff-panel" hidden><b>次のバトルの作戦を選択</b><div class="next-buff-choices"><button type="button" data-buff="power" aria-pressed="false">⚔ 攻撃 +15%</button><button type="button" data-buff="shield" aria-pressed="false">◆ HP +30</button><button type="button" data-buff="resonance" aria-pressed="false">✦ 技ゲージ +34</button><button type="button" data-buff="focus" aria-pressed="false">◎ タイミングが合わせやすくなる</button><button type="button" data-buff="lifeline" aria-pressed="false">♡ ピンチ時に一度ダメージ -20</button><button type="button" data-buff="rhythm" aria-pressed="false">♫ タイミング攻撃が続くと強化</button></div><small id="nextBuffHint">選択した強化は次のCOM戦のみ有効。選ばなくても進めます。</small></div><div class="modalfoot"><button type="button" id="audioResumeBtn" class="audio-recover">🔊 声を再開</button><details class="battle-settings" id="battleAudioSettings"><summary>音声設定</summary><div class="audio-rows"><label class="soundrow" for="battleVolume">声・効果音 <input id="battleVolume" type="range" min="0" max="30" value="12"><b id="battleVolumeLabel">12%</b></label><label class="soundrow" for="musicVolume">BGM <input id="musicVolume" type="range" min="0" max="25" value="8"><b id="musicVolumeLabel">8%</b></label><label class="soundrow"><input type="checkbox" id="lowFx"> 省電力描画</label><label class="soundrow"><input type="checkbox" id="voiceFxEnabled" checked> 28種類の声の変化（録音の原音も必ず再生）</label><label class="soundrow"><input type="checkbox" id="roarEnabled" checked> 勝者の雄叫びを鳴らす</label></div></details><button class="btn ghost" id="repeatSpeechBtn" type="button" hidden>▶ 雄叫びをもう一度鳴らす</button><label class="result-next-mode" id="campaignAutoRow" hidden><input id="campaignAuto" type="checkbox"> 自動で次へ進む</label><button class="btn primary" id="rematchBtn" disabled>次のバトルへ →</button><button class="btn ghost" id="backBtn">戻る</button></div></div></div>
+<div class="modal" id="battleModal" role="dialog" aria-modal="true" aria-label="バトル画面"><div class="modalbox"><div class="modalhead"><b id="battleTitle">声魂（こえだま） 対戦 / コンピューター戦</b><label class="pvp-accept"><input id="battleChallengerOptIn" type="checkbox" aria-label="対人挑戦者の受付"><span id="battleChallengerStatus">対人受付 OFF</span></label><button class="close" id="closeBattle" aria-label="バトルを閉じる">×</button></div><div class="arenaHud"><div class="fighter"><b id="nameA">PLAYER</b><div class="hpbg"><div id="hpA"></div></div></div><div class="vs">VS</div><div class="fighter enemy"><b id="nameB">COM</b><div class="hpbg"><div id="hpB"></div></div></div></div><div class="arena-wrap"><div id="voiceFxLabel" class="voice-fx-label" hidden aria-live="off"></div><div id="rushBanner" class="rush-banner" role="status" aria-live="polite" hidden></div><div id="matchIntro" class="match-intro" role="status" aria-live="polite" hidden></div><canvas id="arenaCanvas" width="720" height="450" aria-label="高速空中アクションバトル"></canvas><div class="timing-callout" id="timingCallout" aria-live="off"></div><div class="arena-effect" id="arenaEffect">準備中</div><div id="challengerBanner" class="challenger-banner" hidden role="status" aria-live="polite"><b>NEW CHALLENGER</b><small>オンラインの挑戦者が現れた！</small></div><div class="arena-battle-tip">素体同士が自動で勝負</div></div><div id="battleSpeech" class="battle-speech" role="status" aria-live="polite" hidden><b id="battleSpeechWho"></b><span id="battleSpeechText"></span><small id="battleSpeechState" hidden></small></div><div id="campaignTrack" class="campaign-track" aria-live="off" hidden></div><div class="battle-matchup" id="matchupBadge"></div><div class="fightlog" id="fightLog">声から生まれたキャラ同士がぶつかる！</div><div id="enemyTactic" role="status" aria-live="polite"></div><div id="battleReport" role="status" aria-live="polite"></div><div id="battlePanel"><div class="boss-panel" id="bossPanel" hidden><b id="bossWarning">ボス</b><div class="boss-break"><i id="bossBreakFill"></i></div><small>素体が自動で戦います。ボスの行動を見極めよう。</small></div><div class="survival-battle-bar"><span id="survivalBattleStatus" aria-live="polite" hidden></span><button type="button" id="autoBattleBtn" aria-pressed="false">自動操作：OFF</button></div><div class="battle-guide" id="battleGuide">素体の能力と個性で自動対戦。戦いの行方を見守ろう！</div><div class="battle-topline"><span id="skillName">特別な技</span><span>技ゲージ <b id="resonanceLabel">0 / 60</b></span></div><div id="guardMeter"><i id="guardFill"></i></div><div class="actions"><button class="btn outline" id="guardBtn" type="button">◆ ガード</button><button class="btn outline" id="dodgeBtn" type="button">↗ 回避</button><button class="btn outline" id="strikeBtn" type="button">⚡ タイミング攻撃</button><button class="btn" id="skillBtn" type="button" disabled>✦ 特別な技 60</button></div><div class="stance"><button type="button" id="stanceRush">攻め</button><button type="button" id="stanceBalance" class="active">バランス</button><button type="button" id="stanceGuard">守り</button></div><div id="battleMsg">攻撃の直前にガード！</div><div class="battle-tactics"><span id="comboBadge">ガード連続 0</span><span id="incomingBadge">敵の攻撃を見切れ！</span></div><div class="stage-mission" id="missionBadge" aria-live="polite" hidden></div><div class="battle-keyhint">PC操作：Space＝ガード / J＝回避 / L＝タイミング攻撃 / K＝特別な技 / 1・2・3＝戦術</div></div><div id="battlePrize" aria-live="polite"></div>
+<div id="funCardPanel" hidden><button type="button" class="btn outline small" id="funCardBtn">📸 変顔カードを保存</button><span id="funCardStatus" role="status"></span></div><div id="nextStagePreview" aria-live="polite" hidden></div><div id="nextBuffPanel" class="next-buff-panel" hidden><b>次のバトルの作戦を選択</b><div class="next-buff-choices"><button type="button" data-buff="power" aria-pressed="false">⚔ 攻撃 +15%</button><button type="button" data-buff="shield" aria-pressed="false">◆ HP +30</button><button type="button" data-buff="resonance" aria-pressed="false">✦ 技ゲージ +34</button><button type="button" data-buff="focus" aria-pressed="false">◎ タイミングが合わせやすくなる</button><button type="button" data-buff="lifeline" aria-pressed="false">♡ ピンチ時に一度ダメージ -20</button><button type="button" data-buff="rhythm" aria-pressed="false">♫ タイミング攻撃が続くと強化</button></div><small id="nextBuffHint">選択した強化は次のCOM戦のみ有効。選ばなくても進めます。</small></div><div class="modalfoot"><button type="button" id="audioResumeBtn" class="audio-recover">🔊 声を再開</button><details class="battle-settings" id="battleAudioSettings"><summary>音声設定</summary><div class="audio-rows"><label class="soundrow" for="battleVolume">声・効果音 <input id="battleVolume" type="range" min="0" max="30" value="12"><b id="battleVolumeLabel">12%</b></label><label class="soundrow" for="musicVolume">BGM <input id="musicVolume" type="range" min="0" max="25" value="8"><b id="musicVolumeLabel">8%</b></label><label class="soundrow"><input type="checkbox" id="lowFx"> 省電力描画</label><label class="soundrow"><input type="checkbox" id="voiceFxEnabled" checked> 28種類の声の変化（録音の原音も必ず再生）</label><label class="soundrow"><input type="checkbox" id="roarEnabled" checked> 勝者の雄叫びを鳴らす</label></div></details><button class="btn ghost" id="repeatSpeechBtn" type="button" hidden>▶ 雄叫びをもう一度鳴らす</button><label class="result-next-mode" id="campaignAutoRow" hidden><input id="campaignAuto" type="checkbox"> 自動で次へ進む</label><button class="btn primary" id="rematchBtn" disabled>次のバトルへ →</button><button class="btn ghost" id="backBtn">戻る</button></div></div></div>
 <script src="/assets/indie-game-metrics.js?v=1" data-game="koedama"></script>
 <script src="./progression-v134.js?v=152"></script>
 <script src="./boss-roster-v150.js?v=150"></script>
-<script src="./combat-director-v135.js?v=151"></script>
+<script src="./combat-director-v135.js?v=153"></script>
 <script src="./pvp-pace-v139.js?v=139"></script>
 <script src="./combat-cinema-v138.js?v=140"></script>
 <script>
@@ -559,7 +577,7 @@ function stageEnemy(n,player,attempt=0){const book=typeof window!=='undefined'?w
  if(fixed&&fixed.tier!=='normal'){const boost=fixed.tier==='final'?8:fixed.tier==='boss'?6:3;enemy.stats=enemy.stats.map((v,i)=>clamp(v+boost+(i===1?3:0),25,99));enemy.archetypeHint=fixed.advice;}
  const relief=learningRelief(n,attempt);if(relief)enemy.stats=enemy.stats.map(v=>clamp(v-relief,25,95));enemy.learningRelief=relief;
  enemy.stage=n;return enemy}
-function showStage(){if(!$('adventureStage'))return;$('adventureStage').textContent='STAGE '+String(adventureStage).padStart(2,'0');$('stageHint').textContent=stageBiome(adventureStage).name+' · '+stageTitle(adventureStage)+'：'+(typeof window!=='undefined'?window.OtodamaBosses?.stage(adventureStage).name||'':'')+' · '+(typeof window!=='undefined'?window.OtodamaBosses?.stage(adventureStage).advice||'':CHAPTERS[Math.floor((adventureStage-1)/5)%CHAPTERS.length])+(adventureStage%5===0?' · ボス撃破で追加XP':isRivalStage(adventureStage)?' · ライバル撃破で追加XP +2':' · 固定の声魂')+(stageAttempts?' · 再挑戦 '+(stageAttempts+1)+'回目':'')+(learningRelief(adventureStage,stageAttempts)?' · 攻略補正：敵能力 -'+learningRelief(adventureStage,stageAttempts):'');$('stageWins').textContent='突破 '+stageWins+'戦';$('stageMissionHint').textContent='目標：'+stageMission(adventureStage).label+'（勝利で +1XP）'}
+function showStage(){if(!$('adventureStage'))return;if(typeof refreshPartyConsole==='function'&&typeof PARTY_VOICES!=='undefined')refreshPartyConsole();$('adventureStage').textContent='STAGE '+String(adventureStage).padStart(2,'0');$('stageHint').textContent=stageBiome(adventureStage).name+' · '+stageTitle(adventureStage)+'：'+(typeof window!=='undefined'?window.OtodamaBosses?.stage(adventureStage).name||'':'')+' · '+(typeof window!=='undefined'?window.OtodamaBosses?.stage(adventureStage).advice||'':CHAPTERS[Math.floor((adventureStage-1)/5)%CHAPTERS.length])+(adventureStage%5===0?' · ボス撃破で追加XP':isRivalStage(adventureStage)?' · ライバル撃破で追加XP +2':' · 固定の声魂')+(stageAttempts?' · 再挑戦 '+(stageAttempts+1)+'回目':'')+(learningRelief(adventureStage,stageAttempts)?' · 攻略補正：敵能力 -'+learningRelief(adventureStage,stageAttempts):'');$('stageWins').textContent='突破 '+stageWins+'戦';$('stageMissionHint').textContent='目標：'+stageMission(adventureStage).label+'（勝利で +1XP）'}
 const dailyKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('')};
 const discoveryKey='otodama.discovery.v08';
 let discovered=new Set(),dailyCleared='';
@@ -764,6 +782,9 @@ function drawFunnyFace(c,seed,t=0,opts={}){
  const fill=color=>{c.fillStyle=color;c.fill()};
  const line=(ax,ay,bx,by)=>{c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by)};
  c.save();c.lineJoin='round';c.lineCap='round';
+ const face=opts.face;
+ if(face==='bonk')c.translate(0,-3-3*Math.sin(t*16));
+ if(face==='dud')c.rotate(-.13);
  // Blush stamps and cheek marks are deliberately big enough for the battle view.
  for(const side of [-1,1]){
   const x=side*(cheek&8?47:42),y=(cheek&8?9:3),many=!!(cheek&4);
@@ -784,8 +805,8 @@ function drawFunnyFace(c,seed,t=0,opts={}){
   const px=side*(eyes&4?6:-6),py=shape===1?5:0;
   blob(px,py,shape===2?4.8:4.1,shape===1?5:8);fill(ink);
   blob(px-1.4,py-2,1.6,1.65);fill('#fff');c.restore();
-  c.save();c.translate(side*(brow&4?26:24),-60+(brow&8&&side===1?-4:0));
-  c.rotate(side*(brow&8?.24:-.19));
+  c.save();c.translate(side*(brow&4?26:24),-60+(brow&8&&side===1?-4:0)-(face==='bonk'?12:face==='smug'&&side===1?9:0));
+  c.rotate(side*(brow&8?.24:-.19)+(face==='bonk'?side*.32:face==='rage'?side*-.24:0));
   const w=brow&4?21:16;
   c.beginPath();
   if((brow&3)===0){c.moveTo(-w,1);c.lineTo(w,-1)}
@@ -805,7 +826,7 @@ function drawFunnyFace(c,seed,t=0,opts={}){
   c.restore();
  }
  {
-  const w=mouth&4?31:25, m=mouth&3;
+  const w=(mouth&4?31:25)+(face==='dud'||face==='rage'?7:0), m=face==='dud'?1:face==='rage'?2:mouth&3;
   c.save();c.translate(mouth&8?5:-3,30);c.rotate(mouth&8?.12:-.09);
   c.beginPath();
   if(m===0){c.moveTo(-w,-10);c.quadraticCurveTo(1,0,w,-11);c.quadraticCurveTo(w*.6,31,0,29);c.quadraticCurveTo(-w*.7,28,-w,-10);c.closePath()}
@@ -814,7 +835,7 @@ function drawFunnyFace(c,seed,t=0,opts={}){
   if(m===3){c.moveTo(-w,5);c.quadraticCurveTo(-w*.6,-20,3,-16);c.quadraticCurveTo(w*.67,-13,w,2);c.quadraticCurveTo(w*.55,31,-3,26);c.quadraticCurveTo(-w*.8,22,-w,5);c.closePath()}
   stroke(ink,m===2?8:6);stroke(lip,m===2?5:3);fill(ink);
   blob(m===3?5:2,18,w*.36,m===1?4:5);fill('#e86c86');
-  const spread=teeth&4?2.4:.8, len=teeth&8?15:11;
+  const spread=teeth&4?2.4:.8, len=(teeth&8?15:11)+(face==='dud'?4:0);
   const tooth=(x,y,tw,th,angle=0)=>{c.save();c.translate(x,y);c.rotate(angle);pathRound(c,-tw/2,0,tw,th,Math.min(3,th/3));fill('#fff2c8');stroke('#884e4e',1.2);c.restore()};
   const top=m===0?-1:-6;
   if((teeth&3)===0){tooth(-6-spread,top,11,len,-.08);tooth(6+spread,top+.6,12,len+3,.06)} // the big buck-tooth grin
@@ -942,7 +963,7 @@ function persistSelected(){
  }
 }
 function renderMeter(parent,names,vals,suffix=''){parent.innerHTML='';names.forEach((name,i)=>{let node=document.createElement('div');let v=clamp(vals[i],0,100);node.innerHTML=`<div class="metainfo"><span>${name}</span><b>${v}${suffix}</b></div><div class="bar"><i style="width:${v}%"></i></div>`;parent.appendChild(node)})}
-function setCurrent(cr,fromBirth=false){if(!fromBirth)cancelBirthReveal();if(!fromBirth&&evolutionDialogSeed!==null&&cr.seed!==evolutionDialogSeed)cancelEvolutionDialog();cur=cr;persistSelected();if($('firstLoopNote')){$('firstLoopNote').hidden=true;$('firstLoopLaunch').classList.remove('first-loop-ready')}trackDiscovery(cr);showDaily();$('creatureId').textContent='#'+String(cur.seed>>>0).padStart(10,'0').slice(-10);$('creatureName').textContent=displayName(cur)+'  Lv.'+levelOf(cur);$('element').textContent=cur.element+' 属性';$('kind').textContent='タイプ：'+cur.type+' · '+rarityOf(cur)+' RANK · 戦型：'+specimenProfile(cur).name+' · '+specimenMutation(cur).label;$('voiceType').textContent=cur.type.toUpperCase();let v=cur.voice;renderMeter($('voiceMetrics'),voiceNames,[v.vol,v.pitch,v.res,v.rhythm,v.stable,v.breath]);renderMeter($('battleMetrics'),statNames,cur.stats);$('totalPower').textContent='TOTAL / '+cur.stats.reduce((a,b)=>a+b,0);renderRoster();updateVoicePreviewButton();renderAudioDNA(cur);showCampaign();updateEvolutionUI();updateRarityClock()}
+function setCurrent(cr,fromBirth=false){if(!fromBirth)cancelBirthReveal();if(!fromBirth&&evolutionDialogSeed!==null&&cr.seed!==evolutionDialogSeed)cancelEvolutionDialog();cur=cr;persistSelected();if(typeof PARTY_VOICES!=='undefined')refreshPartyConsole();if($('firstLoopNote')){$('firstLoopNote').hidden=true;$('firstLoopLaunch').classList.remove('first-loop-ready')}trackDiscovery(cr);showDaily();$('creatureId').textContent='#'+String(cur.seed>>>0).padStart(10,'0').slice(-10);$('creatureName').textContent=displayName(cur)+'  Lv.'+levelOf(cur);$('element').textContent=cur.element+' 属性';$('kind').textContent='タイプ：'+cur.type+' · '+rarityOf(cur)+' RANK · 戦型：'+specimenProfile(cur).name+' · '+specimenMutation(cur).label;$('voiceType').textContent=cur.type.toUpperCase();let v=cur.voice;renderMeter($('voiceMetrics'),voiceNames,[v.vol,v.pitch,v.res,v.rhythm,v.stable,v.breath]);renderMeter($('battleMetrics'),statNames,cur.stats);$('totalPower').textContent='TOTAL / '+cur.stats.reduce((a,b)=>a+b,0);renderRoster();updateVoicePreviewButton();renderAudioDNA(cur);showCampaign();updateEvolutionUI();updateRarityClock()}
 // Four short, local-only birth ceremonies for characters created with the microphone.
 let birthRevealToken=0,birthRevealTimers=[],birthStockCallback=null;
 let birthRevealActive=false,birthRevealCreature=null,birthVoiceBusy=false;
@@ -2534,6 +2555,7 @@ function setCampaignResultStep(m,won){
  $('nextStagePreview').textContent=(won?'次の相手：':'再挑戦：')+$('nextStagePreview').textContent.replace(/^次：/,'');
 }
 function scheduleNextAfterQuote(m){
+ if(m.mode==='VOICE LAB')return;
  if(m.mode==='COM MATCH'&&!m.live&&!shouldAutoAdvanceCampaign(m))return;
  if(m.outcome.winner!==0&&m.mode!=='COM MATCH'&&!m.live)return; // Survival defeat remains on results.
  const start=performance.now();
@@ -2569,13 +2591,16 @@ function specimenProfile(c){
  power:s[0],defense:s[1],speed:s[2],intuition:s[3],voice:s[4],mutation:specimenMutation(c),
  potential:c.audioDNA?.version===1?clamp(c.audioDNA.potential,0,100):hash(c.seed^0x5a55fa)%100};
 }
-function randCombat(a,b){
+function randCombat(a,b,partyOptions=null){
  const fighters=[a,b],profile=fighters.map(specimenProfile);
  // Preserve the historical simulator for extracted regression fragments; production uses the style-aware director.
  if(typeof window!=='undefined'&&window.OtodamaDirector){
    const outcome=window.OtodamaDirector.simulate(a,b,{profiles:profile,edge:elementalEdge,stage:b.stage||adventureStage,
-     seed:hash(a.seed^Math.imul(b.seed,97)^Date.now())});
-   return b.stageBoss&&window.OtodamaBosses?window.OtodamaBosses.decorate(outcome,b.stage):outcome;
+     seed:partyOptions?.seed??hash(a.seed^Math.imul(b.seed,97)^Date.now()),
+     plan:partyOptions?.plan,voiceStyles:partyOptions?.voices,boss:partyOptions?.boss});
+   const result=b.stageBoss&&window.OtodamaBosses?window.OtodamaBosses.decorate(outcome,b.stage):outcome;
+   if(partyOptions?.boss)for(const ev of result.events)if(ev.bossBeat)ev.commentary=partyBossBeatText(ev.bossBeat,ev.commentary);
+   return result;
  }
  const max=fighters.map((c,i)=>Math.round((132+c.stats[1]*.92+profile[i].mutation.tier*7)*(1+(GROWTH?.evolutionCombatBonus(c).hp||0)/100)));
  const hp=max.slice(),events=[],rng=getRand(hash(a.seed^Math.imul(b.seed,97)^Date.now()));
@@ -2681,11 +2706,11 @@ function drawBlast(c,x,y,power,color,seed){
  for(let i=0;i<24;i++){const a=TAU*i/24+seed*.002,rad=(16+rng()*125)*power;c.globalAlpha=.3+.6*power;c.strokeStyle=i%4===0?'#ffffff':color;c.lineWidth=1.5+rng()*5;c.beginPath();c.moveTo(Math.cos(a)*9,Math.sin(a)*9);c.lineTo(Math.cos(a)*rad,Math.sin(a)*rad);c.stroke()}
  c.globalAlpha=power*.8;c.strokeStyle=color;c.lineWidth=8;c.beginPath();c.arc(0,0,(1-power)*135+4,0,TAU);c.stroke();c.restore()
 }
-function drawCombatant(c,cr,x,y,scale,t,mirror,rot,alpha=1){
+function drawCombatant(c,cr,x,y,scale,t,mirror,rot,alpha=1,face=''){
  c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha*=alpha;
  let designed=false;
  if(cr?.stageBoss&&typeof window!=='undefined'&&window.OtodamaBosses){c.save();c.scale(scale*(mirror?-1:1),scale);designed=window.OtodamaBosses.draw(c,cr,t,{lowFx:$('lowFx').checked,phase:match?.current?.bossPhase||0});c.restore();}
- if(!designed)drawCreature(c,cr,0,0,scale,t,{mirror});
+ if(!designed)drawCreature(c,cr,0,0,scale,t,{mirror,face});
  if(match?.spectator&&!match.done){
   const side=cr===match.a?0:cr===match.b?1:-1;
   if(side>=0){
@@ -2994,7 +3019,8 @@ function battleDraw(ms){
    drawCombatant(canvas,cr,trailX,trailY,pt.scale,t,i===1,pt.rot,.065+(3-k)*.035);
   }canvas.restore();
   canvas.save();canvas.shadowColor=palette;canvas.shadowBlur=16+impact*28;
-  drawCombatant(canvas,cr,pt.x,pt.y,pt.scale,t*3.2,i===1,pt.rot);canvas.restore();
+  const face=!lowFx&&event?(p>.48&&p<.83?(i===def?(event.dodge?'smug':'bonk'):(event.dodge?'dud':event.skill?'rage':'')):(event.skill&&i===atk&&p<.48?'rage':'')):'';
+ drawCombatant(canvas,cr,pt.x,pt.y,pt.scale,t*3.2,i===1,pt.rot,1,face);canvas.restore();
   canvas.save();canvas.strokeStyle=palette;canvas.globalAlpha=.48;canvas.lineWidth=2;
   for(let k=0;k<(event?.skill?3:match.awakened?.[i]?2:1);k++){const angle=t*4+k*TAU/3+i;canvas.beginPath();canvas.arc(pt.x,pt.y,77+k*8,angle,angle+.32);canvas.stroke()}
   canvas.restore();
@@ -3110,7 +3136,7 @@ function resolveCombatImpact(ms){const m=match;if(!m||!m.interactive||m.live||m.
    const before=m.hp.slice();m.hp=ev.hp.slice();ev.parry=!!ev.guard;ev.resolved=true;ev.impactAt=ms;
    ev.impactPoint=m.prevPos?.[def]?{...m.prevPos[def]}:null;
    m.damageDealt+=Math.max(0,before[1]-m.hp[1]);m.damageTaken+=Math.max(0,before[0]-m.hp[0]);
-   if(atk===0){if(ev.skill)m.skillsUsed++;if(ev.crit)m.strikes++;}
+   if(atk===0){if(ev.skill){m.skillsUsed++;m.partyMoment={label:ev.bossMove||BATTLE_LABEL[ev.kind]||'必殺技',face:ev.dodge?'dud':'rage'};}if(ev.crit)m.strikes++;}
    else{if(ev.dodge)m.dodges++;
      if(ev.guard){m.parries++;m.guardChain++;m.guardBest=Math.max(m.guardBest,m.guardChain);}else m.guardChain=0;
      if(ev.counter)m.counterHits++;}
@@ -3269,13 +3295,15 @@ function finishCombat(){const m=match;if(!m||m.done)return;
   if($('survivalChallengerOptIn').checked&&!pendingChallenge)$('launchNetStatus').textContent=pvpWaitMessage();
  }
  hideMatchIntro();hideRushBanner();$('voiceFxLabel').hidden=true;m.done=true;stopBgm(); // Let the final recorded attack finish naturally.
- if(m.interactive&&!m.live){const win=m.hp[0]/m.max[0]>=m.hp[1]/m.max[1];const score=(win?40:0)+Math.min(30,m.parries*12)+Math.min(15,m.dodges*10)+Math.min(15,m.skillsUsed*8)+Math.min(10,m.strikes*5)+Math.round(20*m.hp[0]/m.max[0]);m.grade=score>=85?'S':score>=65?'A':score>=45?'B':'C';$('battleReport').classList.add('visible');$('battleReport').innerHTML='<strong>RANK '+m.grade+'</strong> · ガード '+m.parries+' · 回避 '+m.dodges+' · 必殺 '+m.skillsUsed+(win&&['S','A'].includes(m.grade)?' · XP +'+(m.grade==='S'?2:1):'');}
+ if(m.interactive&&!m.live){const win=m.hp[0]/m.max[0]>=m.hp[1]/m.max[1];const score=(win?40:0)+Math.min(30,m.parries*12)+Math.min(15,m.dodges*10)+Math.min(15,m.skillsUsed*8)+Math.min(10,m.strikes*5)+Math.round(20*m.hp[0]/m.max[0]);m.grade=score>=85?'S':score>=65?'A':score>=45?'B':'C';$('battleReport').classList.add('visible');$('battleReport').innerHTML='<strong>RANK '+m.grade+'</strong> · ガード '+m.parries+' · 回避 '+m.dodges+' · 必殺 '+m.skillsUsed+(m.mode!=='VOICE LAB'&&win&&['S','A'].includes(m.grade)?' · XP +'+(m.grade==='S'?2:1):'');}
  else $('battleReport').classList.remove('visible');
- if(m.interactive&&!m.live){m.outcome.winner=m.hp[0]/m.max[0]>=m.hp[1]/m.max[1]?0:1;m.outcome.max=m.max.slice();updateCharacterProgress(m);if(m.cleanDefenseAwarded)$('battleReport').textContent+=' ／ 完璧防御 +1XP'}
+ if(m.interactive&&!m.live&&m.mode!=='VOICE LAB'){m.outcome.winner=m.hp[0]/m.max[0]>=m.hp[1]/m.max[1]?0:1;m.outcome.max=m.max.slice();updateCharacterProgress(m);if(m.cleanDefenseAwarded)$('battleReport').textContent+=' ／ 完璧防御 +1XP'}
  clearAutoAction();
  $('timingCallout').textContent='';if(m.mode==='COM MATCH'){const next=stageEnemy(adventureStage,cur,stageAttempts),hint=$('nextStagePreview');hint.hidden=false;hint.textContent='次：STAGE '+adventureStage+' · '+displayName(next)+'（'+(next.archetype||specimenProfile(next).name)+'）';}else $('nextStagePreview').hidden=true;
  finishSurvivalRound(m);finishJingle(m.outcome.winner===0);m.victoryAt=performance.now();m.finalPositions=m.prevPos?.map(p=>({...p}))||[{x:170,y:190},{x:550,y:190}];$('battleModal').classList.add('victory');$('arenaEffect').textContent='決着！';$('fightLog').textContent=displayName(m.outcome.winner===0?m.a:m.b)+'  WIN❗️';$('rematchBtn').disabled=!['COM MATCH','DAILY CHALLENGE','ONLINE LIVE'].includes(m.mode);$('rematchBtn').textContent=m.live?'次の対戦相手を探す →':'次のバトルへ →';$('nextBuffPanel').hidden=true;if(m.mode==='SURVIVAL'||m.survivalChallenge){$('rematchBtn').textContent=survivalActive?'次の対戦へ →':'もう一度挑戦';$('rematchBtn').disabled=false;}document.querySelectorAll('[data-buff]').forEach(b=>{b.classList.toggle('selected',b.dataset.buff===pendingBuff);b.setAttribute('aria-pressed',String(b.dataset.buff===pendingBuff))});clearInterval(battleInterval);if(m.interactive){$('battlePanel').classList.remove('playable');$('guardBtn').disabled=true;$('dodgeBtn').disabled=true;$('strikeBtn').disabled=true;$('skillBtn').disabled=true;}
- const won=m.outcome.winner===0;if(won&&!m.live)window.HimanekoGameCount?.track('checkpoint',0);
+ const won=m.outcome.winner===0;if(won&&!m.live&&m.mode!=='VOICE LAB')window.HimanekoGameCount?.track('checkpoint',0);
+ const partyCard=$('funCardPanel');if(partyCard){partyCard.hidden=false;$('funCardBtn').disabled=false;$('funCardStatus').textContent='';}
+ if(m.mode==='VOICE LAB'){$('rematchBtn').disabled=true;$('battleGuide').textContent='声くらべの試合です。探索の記録には入りません。';return;}
  if(!won&&!m.live&&typeof window!=='undefined'&&window.OtodamaDirector){
    $('battleGuide').textContent='次へのヒント：'+window.OtodamaDirector.advice(m.outcome.events,m.outcome.winner);
  }
@@ -3302,7 +3330,7 @@ function showBattle(a,b,outcome,mode,buff=null,live=false){
 
  clearAutoAction();clearInterval(battleInterval);cancelAnimationFrame(aframe);stopAttackVoices();stopBgm();unlockBattleAudio();primeBattleVoices(a,b);
  lastBattleFrame=0;configureBattleCanvas();
- const interactive=['COM MATCH','DAILY CHALLENGE','ONLINE LIVE','SURVIVAL'].includes(mode);
+ const interactive=['COM MATCH','DAILY CHALLENGE','ONLINE LIVE','SURVIVAL','VOICE LAB'].includes(mode);
  $('nextBuffPanel').hidden=true;$('bossPanel').hidden=true;$('missionBadge').hidden=mode!=='COM MATCH';$('battleReport').classList.remove('visible');$('enemyTactic').classList.remove('visible');$('battleModal').classList.remove('victory');$('battleModal').classList.add('open');$('comboBadge').textContent='ガード連続 0';$('incomingBadge').textContent='敵の攻撃を見切れ！';$('battleTitle').textContent='声魂（こえだま） 対戦 / '+(mode==='COM MATCH'?'STAGE '+String(adventureStage).padStart(2,'0')+' · '+stageBiome(adventureStage).name+' · '+stageTitle(adventureStage):mode==='SURVIVAL'?'サバイバル 第'+survivalRound+'戦':({'DAILY CHALLENGE':'日替わり対戦','ONLINE LIVE':'オンライン対戦','ONLINE MATCH':'オンライン対戦'}[mode]||mode));
  const matchNumber=mode==='SURVIVAL'?survivalRound:mode==='COM MATCH'?adventureStage:1;
  showMatchIntro(matchNumber);if(mode==='COM MATCH'&&b.stageBoss&&b.stageBoss.tier!=='normal'){const intro=$('matchIntro');intro.classList.add('boss-entry');intro.textContent=(b.stageBoss.tier==='final'?'FINAL BOSS':b.stageBoss.tier==='boss'?'BOSS':'MID BOSS')+'\n'+b.stageBoss.name;}updateCampaignTrack(mode);
@@ -3311,7 +3339,8 @@ function showBattle(a,b,outcome,mode,buff=null,live=false){
  $('battlePanel').classList.toggle('playable',interactive);$('battleGuide').textContent=live?'オンライン自動対戦中':'キャラが自動で戦います';
  const battleMax=outcome.max.slice();if(interactive&&buff==='shield')battleMax[0]+=30;
  match={a,b,outcome,live,spectator:interactive,awakened:[false,false],turn:-1,pop:performance.now(),current:null,arena:null,done:false,prevPos:null,mode,interactive,max:battleMax,hp:battleMax.slice(),charge:buff==='resonance'?52:18,stance:'balance',skillArmed:false,guardUsed:false,parried:false,guardChain:0,guardBest:0,counterReady:false,evadeCounterReady:false,cueTurn:-1,strikeCueTurn:-1,clutchUsed:false,dodgeUsed:false,dodgeSuccess:false,dodgeCooldown:0,ultimateAt:0,endAfterCurrent:false,nextBuff:buff,lifelineUsed:false,stageNo:mode==='SURVIVAL'?survivalRound:mode==='COM MATCH'?adventureStage:mode==='DAILY CHALLENGE'?Number(dailyKey())%100+1:1,rival:['COM MATCH','SURVIVAL'].includes(mode)&&isRivalStage(mode==='SURVIVAL'?survivalRound:adventureStage),boss:['COM MATCH','SURVIVAL'].includes(mode)&&(mode==='SURVIVAL'?survivalRound:adventureStage)%5===0,bossReward:adventureStage%10===0?4:2,breakMeter:0,bossStunned:false,bossAttacks:0,parries:0,dodges:0,skillsUsed:0,damageDealt:0,damageTaken:0,strikeUsed:false,strikeSuccess:false,strikeChain:0,strikeBest:0,strikes:0,counterHits:0,grade:'C',pausedAt:0};
- window.HimanekoGameCount?.track('start',0);
+ if(mode!=='VOICE LAB')window.HimanekoGameCount?.track('start',0);
+ if($('funCardPanel'))$('funCardPanel').hidden=true;
  let ix=-1;const currentMatch=match;
  const act=()=>{
   if(match!==currentMatch||match.done||document.hidden||match.pausedAt)return;
@@ -3342,8 +3371,8 @@ function showBattle(a,b,outcome,mode,buff=null,live=false){
  },MATCH_INTRO_MS);
  aframe=requestAnimationFrame(battleDraw);startBgm();
 }
-function closeBattle(){pendingChallenge=null;challengerHandoff=false;stopHandoffTimer();if(matchmakingRetryTimer!==null){clearTimeout(matchmakingRetryTimer);matchmakingRetryTimer=null}cancelRandomSearch(true);clearResultTimers();resultRoarGeneration++;hideMatchIntro();hideRushBanner();$('voiceFxLabel').hidden=true;stopBattleSpeech();$('repeatSpeechBtn').hidden=true;$('battleSpeech').hidden=true;clearAutoAction();clearTimeout(survivalNextTimer);survivalNextTimer=null;survivalAwaitingVisibility=false;if(survivalActive){saveSurvivalResult();survivalActive=false;setAutoBattle(false);showSurvivalStatus();cancelRandomSearch(true)}$('timingCallout').textContent='';if(ws||room||reconnectTimer)leaveRoom();$('enemyTactic').classList.remove('visible');$('battleReport').classList.remove('visible');clearInterval(battleInterval);cancelAnimationFrame(aframe);battleInterval=null;match=null;stopBgm();stopAttackVoices();$('battleModal').classList.remove('open','victory');$('battlePanel').classList.remove('playable')}
-function doCom(){if($('firstLoopNote')){$('firstLoopNote').hidden=true;$('firstLoopLaunch').classList.remove('first-loop-ready')}unlockBattleAudio();const enemy=stageEnemy(adventureStage,cur,stageAttempts);pendingBuff=null;showBattle(cur,enemy,randCombat(cur,enemy),'COM MATCH');maybeQueuePvP()}
+function closeBattle(){pendingChallenge=null;challengerHandoff=false;stopHandoffTimer();if(matchmakingRetryTimer!==null){clearTimeout(matchmakingRetryTimer);matchmakingRetryTimer=null}cancelRandomSearch(true);clearResultTimers();resultRoarGeneration++;hideMatchIntro();hideRushBanner();$('voiceFxLabel').hidden=true;if($('funCardPanel'))$('funCardPanel').hidden=true;stopBattleSpeech();$('repeatSpeechBtn').hidden=true;$('battleSpeech').hidden=true;clearAutoAction();clearTimeout(survivalNextTimer);survivalNextTimer=null;survivalAwaitingVisibility=false;if(survivalActive){saveSurvivalResult();survivalActive=false;setAutoBattle(false);showSurvivalStatus();cancelRandomSearch(true)}$('timingCallout').textContent='';if(ws||room||reconnectTimer)leaveRoom();$('enemyTactic').classList.remove('visible');$('battleReport').classList.remove('visible');clearInterval(battleInterval);cancelAnimationFrame(aframe);battleInterval=null;match=null;stopBgm();stopAttackVoices();$('battleModal').classList.remove('open','victory');$('battlePanel').classList.remove('playable')}
+function doCom(){if($('firstLoopNote')){$('firstLoopNote').hidden=true;$('firstLoopLaunch').classList.remove('first-loop-ready')}unlockBattleAudio();const enemy=stageEnemy(adventureStage,cur,stageAttempts);pendingBuff=null;const partyPlan=partySelectedPlan(),boss=partyBoss(enemy);  showBattle(cur,enemy,randCombat(cur,enemy,{plan:partyPlan,voices:[partyVoiceKey(cur)],boss}),'COM MATCH');  $('battleGuide').textContent='作戦：'+PARTY_PLANS[partyPlan]+' ／ '+PARTY_VOICES[partyVoiceKey(cur)].label+(boss?' ／ '+boss.label:'');  maybeQueuePvP()}
 function doDaily(){unlockBattleAudio();const enemy=dailyEnemy();showBattle(cur,enemy,randCombat(cur,enemy),'DAILY CHALLENGE');maybeQueuePvP()}
 
 // Online live combat: server is the sole authority for HP, action timing and outcome.
@@ -3395,6 +3424,7 @@ function receiveLiveImpact(data){
  if(data.atk===1){if(data.parry)m.parries++;if(data.dodge)m.dodges++;}else{if(data.skill)m.skillsUsed++;if(data.strike)m.strikes++;}
  $('hpA').style.width=clamp(m.hp[0]/m.max[0]*100,0,100)+'%';
  $('hpB').style.width=clamp(m.hp[1]/m.max[1]*100,0,100)+'%';
+ if(data.skill&&data.atk===0)m.partyMoment={label:BATTLE_LABEL[m.current.kind]||'必殺技',face:'rage'};
  $('fightLog').textContent=displayName(data.atk===0?m.a:m.b)+'：'+data.damage+' ダメージ'+(data.parry?' / ガード成功':data.dodge?' / 回避':data.skill?' / 特別な技':data.strike?' / 自動会心':'');
  reactionVoice(data.atk===0?m.b:m.a,1-data.atk,{...m.current,damage:data.damage});impactSfx(Number(data.damage)||0,m.current);updateActionHud();
 }
@@ -3683,6 +3713,123 @@ $('voiceQuickConsent').onclick=()=>{
  sendVoiceConsent();
  if(!ws){$('voiceShareStatus').textContent=enabled?'声の共有を許可しました。対戦相手の同意を待ちます。':'声の共有を停止しました。'}
 };
+const PARTY_PLANS=Object.freeze({balance:'おまかせ',rush:'先手で押す',counter:'待って返す'});
+var PARTY_VOICES=Object.freeze({
+ quiet:{label:'ぼそぼそ回避型',note:'攻撃をかわしやすい'},
+ beat:{label:'刻み声の連打型',note:'短い連続攻撃が出やすい'},
+ held:{label:'伸ばし声の遠距離型',note:'離れた攻撃が出やすい'},
+ even:{label:'自然体',note:'元の戦型を活かす'}
+});
+const PARTY_BOSSES=[
+ {rule:'burst',label:'せっかち',hint:'開幕の猛攻3回を耐えると息切れ。待って返すが有効。'},
+ {rule:'shield',label:'カチカチ',hint:'2手ごとに防御を固めたり緩めたりする。連打で隙を拾う。'},
+ {rule:'echo',label:'ため撃ち',hint:'3回に1回、溜めた声の一撃が来る。'},
+ {rule:'flick',label:'ひらり',hint:'ときどき回避率が跳ね上がる。早めに手数を出す。'},
+ {rule:'last',label:'負けず嫌い',hint:'残りHPが約3分の1で火力が上がる。'}
+];
+function partyBoss(enemy){
+ const stage=enemy?.stageBoss;if(!stage||stage.tier==='normal')return null;
+ return PARTY_BOSSES[Math.max(0,(stage.id/5|0)-1)%PARTY_BOSSES.length];
+}
+function partyBossBeatText(key,text){
+ return ({opening:'開幕から全力！',tired:'息切れ。いまは攻撃が軽い！',shield:'防御を固めた！',flick:'ひらりとかわす構え！',last:'ここからが本気！'})[key]+' '+text;
+}
+function partyVoiceKey(cr){
+ const v=cr?.voice||{};
+ if(Number(v.breath)>=65&&Number(v.rhythm)<57)return 'quiet';
+ if(Number(v.rhythm)>=67)return 'beat';
+ if(Number(v.stable)>=73&&Number(v.res)>=60)return 'held';
+ return 'even';
+}
+function partySelectedPlan(){
+ const el=$('partyPlan'),value=el?.value;
+ return Object.hasOwn(PARTY_PLANS,value)?value:'balance';
+}
+function refreshPartyConsole(){
+ const box=$('partyVoice');if(!box)return;
+ const voice=PARTY_VOICES[partyVoiceKey(cur)];
+ box.textContent=voice.label+'：'+voice.note;
+ const boss=partyBoss({stageBoss:window.OtodamaBosses?.stage(adventureStage)});
+ $('partyNext').textContent=boss?'次のボスは「'+boss.label+'」：'+boss.hint:'選んだ作戦は探索のCPU戦だけに反映。途中の操作は不要。';
+}
+function partySamples(){
+ const mk=(seed,name,voice)=>({...gen(seed,voice),name,stats:[52,52,52,52,52],element:'音',level:1});
+ return {
+  quiet:mk(40331,'見本：ぼそぼそ',{vol:31,pitch:42,res:34,rhythm:31,stable:56,breath:82}),
+  beat:mk(78947,'見本：タッタッタ',{vol:58,pitch:42,res:50,rhythm:86,stable:60,breath:38}),
+  held:mk(186824,'見本：のびる声',{vol:42,pitch:42,res:82,rhythm:25,stable:91,breath:41}),
+  dummy:mk(131725,'道場長 モチモチ',{vol:55,pitch:42,res:49,rhythm:47,stable:62,breath:32})
+ };
+}
+let partyCompared=null;
+function partyUpdateLab(){
+ const sampleLabels=[['quiet','見本：ぼそぼそ'],['beat','見本：タッタッタ'],['held','見本：のびる声']];
+ const rows=[...sampleLabels,...roster.map(c=>['c'+c.seed,displayName(c)])];
+ for(const [id,fallback] of [['partyA','quiet'],['partyB','beat']]){
+  const el=$(id),old=el.value;el.replaceChildren();
+  for(const [value,title] of rows){const option=document.createElement('option');option.value=value;option.textContent=title;el.append(option)}
+  el.value=rows.some(([key])=>key===old)?old:fallback;
+ }
+}
+function partyCompareVoices(){
+ const samples=partySamples(),keyA=$('partyA').value,keyB=$('partyB').value;
+ const pick=key=>samples[key]||roster.find(c=>'c'+c.seed===key);
+ const a=pick(keyA),b=pick(keyB);
+ if(!a||!b||keyA===keyB){$('partyOutcome').textContent='別々の2体を選んでね。';return}
+ const fixed=c=>({...c,stats:[52,52,52,52,52],element:'音',level:1,rarity:'B',rarityScore:0,evolutionVoices:[],audioDNA:null});
+ const simulate=c=>{
+  const f=fixed(c),v=partyVoiceKey(f);
+  const result=window.OtodamaDirector.simulate({...f,seed:90518},samples.dummy,{stage:1,seed:11382,plan:'balance',voiceStyles:[v],profiles:[{style:4,power:52},{style:4,power:52}]});
+  const lines=result.events,guards=lines.filter(e=>e.atk===1&&e.dodge).length,chains=lines.filter(e=>e.atk===0&&e.kind==='combo').length,beams=lines.filter(e=>e.atk===0&&e.kind==='beam').length;
+  const hp=Math.max(0,Math.round((lines.at(-1)?.hp?.[0]??0)/result.max[0]*100));
+  return{fighter:f,enemy:samples.dummy,result,label:PARTY_VOICES[v].label,summary:(result.winner===0?'勝ち':'負け')+'・残りHP '+hp+'%・回避 '+guards+'・連打 '+chains+'・遠距離 '+beams};
+ };
+ partyCompared=[simulate(a),simulate(b)];
+ $('partyOutcome').textContent=partyCompared.map((z,i)=>(i?'B':'A')+' '+displayName(z.fighter)+' / '+z.label+'：'+z.summary).join('\n');
+ $('partyOutcome').style.whiteSpace='pre-line';
+ $('partyReplayA').hidden=$('partyReplayB').hidden=false;
+}
+function partyWatch(i){
+ const z=partyCompared?.[i];if(!z||match)return;
+ // Replay uses the real combat canvas; no save, no online matchmaking and no XP.
+ showBattle(z.fighter,z.enemy,z.result,'VOICE LAB');
+ $('battleGuide').textContent='声くらべ道場：'+z.label+'（記録には入りません）';
+}
+function partyCardCanvas(m){
+ const cv=document.createElement('canvas');cv.width=800;cv.height=480;const c=cv.getContext('2d');if(!c)return null;
+ const g=c.createLinearGradient(0,0,800,480);g.addColorStop(0,'#15253f');g.addColorStop(.54,'#303057');g.addColorStop(1,'#142436');c.fillStyle=g;c.fillRect(0,0,800,480);
+ c.strokeStyle='#86fff1';c.lineWidth=3;c.strokeRect(18,18,764,444);
+ for(let i=0;i<14;i++){c.fillStyle=i%2?'#6edef440':'#ff9ec946';c.beginPath();c.arc(34+(i*109)%728,30+(i*37)%336,4+i%7,0,TAU);c.fill()}
+ c.textAlign='center';c.fillStyle='#defefa';c.font='bold 25px sans-serif';c.fillText('声魂∞  /  変顔バトルカード',400,64);
+ const moment=m.partyMoment,face=moment?.face||(m.outcome.winner===0?'smug':'dud');
+ drawCreature(c,m.a,400,222,1.02,0,{face});
+ c.fillStyle='#fff7d5';c.font='bold 33px sans-serif';c.fillText(String(displayName(m.a)).slice(0,20),400,372,710);
+ c.fillStyle='#c5f2f7';c.font='bold 22px sans-serif';c.fillText((m.outcome.winner===0?'WIN':'LOSE')+'　'+(moment?.label||'決着の顔'),400,414,710);
+ c.font='16px sans-serif';c.fillText('techmew.github.io/games/otodama',400,445);
+ return cv;
+}
+function partySaveCard(){
+ const m=match;if(!m?.done)return;
+ if(resultNextTimer!==null){clearTimeout(resultNextTimer);resultNextTimer=null}
+ const hint=$('funCardStatus');hint.textContent='画像を作成中…';
+ let cv;try{cv=partyCardCanvas(m)}catch(e){hint.textContent='画像を作成できませんでした。';return}
+ if(!cv){hint.textContent='画像を作成できませんでした。';return}
+ $('funCardBtn').disabled=true;
+ cv.toBlob(blob=>{
+  if(match!==m)return;$('funCardBtn').disabled=false;
+  if(!blob){hint.textContent='画像を作成できませんでした。';return}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='koedama-funny-face.png';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  hint.textContent='音声なしのPNGを保存しました。';
+ },'image/png');
+}
+$('partyPlan').onchange=()=>{try{localStorage.setItem('otodama.cpu.plan',partySelectedPlan())}catch{}};
+try{const stored=localStorage.getItem('otodama.cpu.plan');if(Object.hasOwn(PARTY_PLANS,stored))$('partyPlan').value=stored}catch{}
+$('partyLab').ontoggle=()=>{if($('partyLab').open)partyUpdateLab()};
+$('partyCompare').onclick=partyCompareVoices;
+$('partyReplayA').onclick=()=>partyWatch(0);$('partyReplayB').onclick=()=>partyWatch(1);
+$('funCardBtn').onclick=partySaveCard;refreshPartyConsole();
+
 setInterval(updateRarityClock,60000);$('recordBtn').onclick=()=>startRecord();$('evolveBtn').onclick=openEvolutionDialog;$('evoRecord').onclick=recordEvolutionDraft;$('evoListen').onclick=listenEvolutionDraft;$('evoRetry').onclick=retryEvolutionDraft;$('evoConfirm').onclick=confirmEvolutionDraft;$('evoCancel').onclick=cancelEvolutionDialog;$('evoClose').onclick=cancelEvolutionDialog;$('stopRecordBtn').onclick=stopRecord;$('voicePreviewBtn').onclick=previewRecordedVoice;$('birthVoicePlay').onclick=previewBirthVoice;$('birthVoiceRetry').onclick=retryBirthVoice;$('birthVoiceDone').onclick=()=>{const cr=cur,stored=roster.some(x=>x.seed===cr.seed);cancelBirthReveal();revealFirstFight(cr,stored)};$('birthFightBtn').onclick=beginFromBirth;$('randomBtn').onclick=newOne;$('fightBtn').onclick=doCom;$('resetAdventureBtn').onclick=resetAdventure;$('dailyBtn').onclick=doDaily;$('saveBtn').onclick=saveCurrent;$('closeBattle').onclick=closeBattle;$('backBtn').onclick=closeBattle;$('rematchBtn').onclick=()=>{if(match?.done&&(match.mode==='SURVIVAL'||match.survivalChallenge)){if(survivalActive)nextSurvivalBattle();else startSurvival()}else if(match?.done&&['COM MATCH','DAILY CHALLENGE'].includes(match.mode)){if(!activatePendingChallenge(match))doCom();}else if(match?.done&&match.live)advanceAfterWin(match);};
 $('campaignAuto').onchange=()=>{
  try{localStorage.setItem(CAMPAIGN_ADVANCE_KEY,$('campaignAuto').checked?'1':'0')}catch(e){}
