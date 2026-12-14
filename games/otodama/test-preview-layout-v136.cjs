@@ -19,12 +19,25 @@ assert.ok(pos('fightBtn')<pos('journeySummary')&&pos('journeySummary')<pos('onli
 assert.ok(pos('controlCard')<pos('rarityResearch'),'research moved below voice recording');
 assert.ok(pos('fightBtn')<pos('onlineDrawer')&&pos('onlineDrawer')<pos('roster'),'rankings immediately below start controls');
 assert.match(html,/id="saveBtn" type="button" hidden/,'manual save removed from UI');
-assert.match(html,/<canvas id="heroCanvas" width="700" height="570"/,'full-width hero canvas fills back of stats');
-assert.match(script,/drawCreature\(hc,cur,cx,288,1\.63,t\)/,'sprite enlarged and layered behind status panel');
-assert.match(css,/\.stage \.preview-art\{\s*display:block;position:relative;isolation:isolate/,'full width overlapping preview');
-assert.match(css,/\.stage \.preview-figure\{\s*position:absolute;z-index:0/,'large character sits behind info card');
-assert.match(css,/\.stage \.preview-art>\.preview-stat-pane\{\s*position:relative;z-index:2/,'info card overlays the character');
-assert.match(css,/@media\(max-width:730px\)/,'mobile-specific layout');
+const layout=html.match(/<style id="portraitNoOverlap">([\s\S]*?)<\/style>/)?.[1];
+if(layout){
+assert.match(html,/<canvas id="heroCanvas" width="700" height="570"/,'portrait canvas retains its pixel dimensions');
+assert.match(script,/drawCreature\(hc,cur,cx,279,1\.53,t\)/,'sprite centered to fit long ears and feet');
+assert.match(layout,/grid-template-columns:minmax\(0,1\.35fr\) minmax\(168px,1fr\)/,'separate desktop tracks');
+assert.match(layout,/\.preview-figure\{position:relative!important/,'no absolute portrait behind the stats card');
+assert.match(layout,/@media\(max-width:730px\).*grid-template-columns:minmax\(0,1fr\)/,'single column on mobile');
+assert.match(html,/id="bodyLooks"/,'body shape comparison drawer');
+const b0=script.indexOf('const BODY_SHAPES=Object.freeze('),b1=script.indexOf('function drawCreature(',b0);
+const shapeData=vm.runInNewContext(script.match(/^function hash\(n\)\{[^\n]+/m)[0]+';'+script.slice(b0,b1)+';[BODY_SHAPES,bodyShapeFor]');
+const [shapes,bodyShapeFor]=shapeData;
+assert.equal(shapes.length,8);
+assert.equal(new Set(shapes.map(s=>s.outline)).size,8,'distinct contours');
+assert.equal(new Set(Array.from({length:1024},(_,seed)=>bodyShapeFor({seed}))).size,8,'every contour can generate');
+assert.match(script,/if\(customBody\)c.clip\(customBody\)/,'gradient follows each contour');
+}else {
+ assert.match(script,/drawCreature\(hc,cur,cx,288,1\.63,t\)/,'legacy enlarged sprite framing');
+ assert.match(css,/\.stage \.preview-figure\{\s*position:absolute;z-index:0/,'legacy portrait layout before the center-and-stack flag');
+}
 assert.match(css,/\.preview-stat-pane \.metrics\.combatbars\{display:grid;grid-template-columns:1fr/,'five combat bars in one readable column');
 assert.match(css,/\.stage>\.nametag\.character-footer\{/,'name and evolution grouped together');
 assert.doesNotMatch(html,/class="evolution-levels"/,'remove evolution levels strip');
@@ -55,4 +68,4 @@ paint(90,8);assert.equal(nodes.evolveBtn.disabled,false);
 paint(90,9);assert.equal(nodes.evolveBtn.disabled,true);assert.equal(nodes.evolveBtn.textContent,'進化完了');
 paint(100,9);assert.equal(nodes.evolveBtn.disabled,true);
 assert.equal(nodes.rarityBadge.textContent,'S','selected rarity still shown');
-console.log('PREVIEW LAYOUT v137 PASS | big overlay fighter, one evolution button, long battle action, relocated ranking/research');
+console.log('PREVIEW LAYOUT v137 PASS | portrait and stats placement, one evolution button, long battle action, relocated ranking/research');
