@@ -809,6 +809,38 @@ function funnyFaceParts(seed){
  const key=hash((Number(seed)>>>0)^0x7cd93e51)&0x7ffffff;
  return [key&15,(key>>>4)&15,(key>>>8)&15,(key>>>12)&15,(key>>>16)&15,(key>>>20)&15,key>>>24];
 }
+// Each brow has its own silhouette; no color/width variants in this table.
+function drawFunnyBrow(c,kind,face,ink){
+ const lift=face==='bonk'?10:0;
+ const shape=(d)=>{c.beginPath();d();c.fillStyle=ink;c.fill()};
+ const oval=(x,y,rx,ry,a=0)=>shape(()=>c.ellipse(x,y,rx,ry,a,0,TAU));
+ const weight=(w,d)=>{c.beginPath();d();c.lineWidth=w;c.strokeStyle=ink;c.stroke()};
+ if(kind===4){ // one enormous unibrow
+  c.save();c.translate(0,-63-lift);shape(()=>{c.moveTo(-47,-2);c.quadraticCurveTo(-25,-18,0,-6);c.quadraticCurveTo(26,-18,47,-2);c.quadraticCurveTo(34,13,0,5);c.quadraticCurveTo(-34,13,-47,-2)});c.restore();return;
+ }
+ for(const side of [-1,1]){
+  c.save();c.translate(side*25,-63-lift-(face==='smug'&&side===1?7:0));c.scale(side,1);
+  c.rotate(face==='rage'?-.29:face==='bonk'?.2:0);
+  switch(kind){
+   case 0: pathRound(c,-19,-6,38,12,3);c.fillStyle=ink;c.fill();break; // slab
+   case 1: weight(4,()=>{c.moveTo(-19,3);c.quadraticCurveTo(-1,-13,19,-4)});break; // fine arc
+   case 2: shape(()=>{c.moveTo(-22,6);c.lineTo(2,-11);c.lineTo(25,-11);c.lineTo(10,4);c.lineTo(-9,10)});break; // wedge
+   case 3: oval(0,-2,8,7,.5);break; // bean dots
+   case 5: shape(()=>{c.moveTo(-19,6);c.quadraticCurveTo(6,-21,16,-11);c.quadraticCurveTo(27,-4,16,4);c.quadraticCurveTo(22,-12,4,-6);c.lineTo(-10,8)});break; // hooked crescent
+   case 6: shape(()=>{c.moveTo(-21,5);c.lineTo(-10,-11);c.lineTo(-2,-5);c.lineTo(8,-15);c.lineTo(11,-6);c.lineTo(23,-10);c.lineTo(13,4);c.lineTo(-3,8)});break; // thorny
+   case 7: if(side===1)weight(6,()=>{c.moveTo(-16,-14);c.lineTo(1,1);c.lineTo(17,-13)});else oval(0,0,13,4,-.15);break; // one raised chevron
+   case 8: weight(6,()=>{c.moveTo(-19,7);c.lineTo(-19,-7);c.lineTo(18,-7)});break; // square elbow
+   case 9: for(const x of [-13,0,13])oval(x,Math.abs(x)*.25-5,4.1,4.1);break; // three dots
+   case 10: weight(5,()=>{c.moveTo(-18,3);c.bezierCurveTo(-2,7,-5,-14,11,-12);c.bezierCurveTo(29,-11,14,2,10,-5)});break; // curl
+   case 11: if(side===1){weight(6,()=>{c.moveTo(-14,-8);c.lineTo(-4,-4);c.moveTo(5,-1);c.lineTo(17,4)})}break; // single broken brow
+   case 12: shape(()=>{c.moveTo(-20,6);c.lineTo(-12,-6);c.lineTo(-1,-9);c.lineTo(20,7);c.lineTo(9,8);c.lineTo(-2,0);c.lineTo(-14,9)});break; // peaked
+   case 13: weight(4,()=>{c.moveTo(-17,-5);c.lineTo(14,-5);c.moveTo(-12,3);c.lineTo(9,3)});break; // stacked strips
+   case 14: shape(()=>{c.moveTo(-18,-11);c.lineTo(13,-2);c.lineTo(23,9);c.lineTo(-13,4)});break; // weary droop
+   case 15: shape(()=>{c.moveTo(0,-14);c.lineTo(4,-4);c.lineTo(16,-2);c.lineTo(5,2);c.lineTo(0,9);c.lineTo(-5,2);c.lineTo(-16,-2);c.lineTo(-4,-4)});break; // star stamps
+  }
+  c.restore();
+ }
+}
 function drawFunnyFace(c,seed,t=0,opts={}){
  const [brow,eyes,nose,mouth,teeth,cheek,chin]=funnyFaceParts(seed);
  const ink='#171a2d',gloss='#fff7db',red='#a53853',lip='#f47d8a';
@@ -840,16 +872,8 @@ function drawFunnyFace(c,seed,t=0,opts={}){
   const px=side*(eyes&4?6:-6),py=shape===1?5:0;
   blob(px,py,shape===2?4.8:4.1,shape===1?5:8);fill(ink);
   blob(px-1.4,py-2,1.6,1.65);fill('#fff');c.restore();
-  c.save();c.translate(side*(brow&4?26:24),-60+(brow&8&&side===1?-4:0)-(face==='bonk'?12:face==='smug'&&side===1?9:0));
-  c.rotate(side*(brow&8?.24:-.19)+(face==='bonk'?side*.32:face==='rage'?side*-.24:0));
-  const w=brow&4?21:16;
-  c.beginPath();
-  if((brow&3)===0){c.moveTo(-w,1);c.lineTo(w,-1)}
-  if((brow&3)===1){c.moveTo(-w,2);c.quadraticCurveTo(0,-13,w,1)}
-  if((brow&3)===2){c.moveTo(-w,-4);c.lineTo(-3,5);c.lineTo(w,-2)}
-  if((brow&3)===3){c.moveTo(-w,1);c.bezierCurveTo(-w*.4,-9,5,7,w,-4)}
-  stroke(ink,brow&4?13:10);c.restore();
  }
+ drawFunnyBrow(c,brow,face,ink);
  // Two-tone bulb, pug snout, bent arrow or a triangular nose.
  {
   const r=nose&4?10:7,dx=nose&8?3:-2,dy=nose&8?1:-2;
