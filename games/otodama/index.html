@@ -217,6 +217,11 @@
 </section>
 <section class="card controls" id="controlCard"><div class="paneltitle"><h2>声を録る</h2><span class="sub">2秒で自動生成</span></div><div class="listen"><div id="birthReveal" class="birth-reveal" hidden data-phase="charge" aria-live="polite" aria-label="録音からキャラが誕生"><div class="birth-orbit"><div class="birth-core" id="birthCore">?</div><i class="birth-spark s1"></i><i class="birth-spark s2"></i><i class="birth-spark s3"></i><i class="birth-spark s4"></i></div><canvas id="birthCreatureCanvas" width="320" height="280" aria-label="誕生したキャラクター" hidden></canvas><b id="birthHeadline"></b><span id="birthSubline"></span><div id="birthVoiceActions" class="birth-voice-actions" hidden><button id="birthVoicePlay" class="btn outline" type="button">▶ 声を確認</button><button id="birthVoiceRetry" class="btn outline" type="button" disabled>↻ 声だけ録り直す</button><button id="birthVoiceDone" class="btn outline" type="button" disabled>キャラ確認へ</button><button id="birthFightBtn" class="btn primary" type="button" disabled>▶ このキャラで探索へ</button></div><span id="birthVoiceStatus" class="birth-voice-status" hidden role="status" aria-live="polite"></span></div><div class="listentop"><span id="micHint">声を2秒録音すると、自動でキャラを生成します</span><strong id="countdown">02.0 SEC</strong></div><canvas id="waveCanvas" class="wave" width="600" height="80"></canvas><div class="recordactions"><button class="btn primary" id="recordBtn">● 録音して生成</button><button class="btn stop-record" id="stopRecordBtn" style="display:none" disabled>2秒で自動終了</button><button class="btn ghost" id="randomBtn">おためし生成</button><button class="btn ghost" id="voicePreviewBtn" disabled>▶ 録音を試聴</button></div><div class="switch"><input type="checkbox" id="mutedCheck"><label for="mutedCheck">音声をミュート</label></div>
 <details class="recording-caution" id="recordingCaution"><summary>録音時の注意</summary><div class="caution-body"><strong>録音時の注意：</strong>卑猥な言葉、差別的な発言、暴言は使用しないでください。<small>録音声はこの端末内で保存・再生します。禁止ワードは発しないでください。音声の自動検査は行いません。オンラインへの録音声送信は停止中です。</small></div></details><div id="micNotice" class="tiny micnotice" aria-live="polite"></div></div>
+<details id="hauntLooks" style="margin:12px 0;padding:10px;border:1px solid #bad1dd;border-radius:10px;background:#f3fbff;color:#23445d">
+<summary style="cursor:pointer;font-weight:800">新しい目と幽霊を見る</summary><p style="font-size:12px;margin:7px 0">見本だけ。保存や対戦には影響しません。</p>
+<div id="hauntSampleGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
+<style>#hauntSampleGrid figure{margin:0;text-align:center;border-radius:9px;background:#bed8e7;padding:3px}#hauntSampleGrid canvas{display:block;width:100%;height:auto;max-width:145px;margin:auto}#hauntSampleGrid figcaption{font-size:12px;font-weight:800;padding:2px 4px 5px;overflow-wrap:anywhere}</style>
+</details>
 <div class="gacha-grade-panel" aria-label="声ガチャのレア度"><div class="gacha-grade-title"><b>声ガチャのレア度</b><div class="grade-stages"><span>B</span><span>A</span><span>S</span><span>S+</span></div></div><div id="rarityResearch" class="research-hint">音響DNAと録音した時間帯でレア度が変化します。</div><div id="rarityHistory" class="research-history" aria-live="polite">研究記録は、この端末にだけ保存します。</div></div><details class="home-details" id="extraModes" hidden aria-hidden="true"><summary><span class="drawer-copy"><b>別のゲームモード</b><small>日替わり対戦・サバイバル</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="challenge-box" id="dailyBox"><div class="challenge-head"><span>今日の対戦 <b id="dailyName">---</b></span><span class="challenge-tag" id="dailyFlag">未達成</span></div><div class="challenge-copy" id="dailyDesc">日替わりのライバルを倒して報酬を獲得</div><button class="btn challenge-btn" id="dailyBtn" type="button">今日の相手と対戦</button></div><div class="survival-home"><strong>サバイバル｜負けたら終了</strong><span id="survivalHomeStatus" aria-live="polite">最高記録：0 ポイント</span><div class="survival-history"><b>この端末の記録 TOP 5</b><ol id="survivalLocalTop5"><li>まだ記録がありません</li></ol></div><button class="btn primary" id="survivalBtn" type="button">▶ おまかせでスタート</button><small>自動で連戦。途中で手動操作に切り替えられます。ポイントはこの端末の記録で、オンラインランキングには反映されません。</small></div>
 </div></details><details class="home-details" id="collectionDetails"><summary><span class="drawer-copy"><b>キャラ図鑑</b><small>発見した種類を確認</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="collection-box"><b>声魂図鑑</b><span id="codexCounter">発見した種族 0 / 12</span><div class="codex-grid" id="codexGrid" aria-label="発見した種族"></div></div></div></details><details class="home-details" id="helpDetails"><summary><span class="drawer-copy"><b>ヘルプ・データ管理</b><small>遊び方・録音の注意・バックアップ</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div id="playGuide"><h3>遊び方 / 3ステップ</h3><div class="guideflow">① 声を録ってキャラを作る → ② 戦いを観て育てる → ③ Lv.10〜90の10レベルごとに声を追加して進化</div></div><div class="statfoot">音量だけでは最強になりません。高さ・息の混ざり方・リズム・安定感の組み合わせで、得意な戦い方が変化します。</div><div class="save-tools"><button class="btn small ghost" type="button" id="exportSaveBtn">進行データを書き出す</button><label class="btn small ghost" for="importSaveFile">進行データを読み込む<input id="importSaveFile" type="file" accept=".json,application/json" hidden></label></div><div class="tiny" id="saveNotice" role="status">音声録音そのものはバックアップに含まれません。</div></div></details></section></main>
 <footer class="footer">声魂（こえだま） · 追加モードの要望は <a href="https://himanekoblog.hatenablog.com/" target="_blank" rel="noopener noreferrer">ブログのコメント</a> で募集します。対戦時の録音声共有は双方の同意が必要です。</footer></div>
@@ -807,7 +812,8 @@ function drawSpeciesDetail(c,p,pal,t){
 // This is appearance only: no new save fields, no voice recording, no stat changes.
 function funnyFaceParts(seed){
  const key=hash((Number(seed)>>>0)^0x7cd93e51)&0x7ffffff;
- return [key&15,(key>>>4)&15,(key>>>8)&15,(key>>>12)&15,(key>>>16)&15,(key>>>20)&15,key>>>24];
+ const haunt=hash((Number(seed)>>>0)^0x5519e2cd)&31;
+ return [key&15,haunt<4?16+haunt:(key>>>4)&15,(key>>>8)&15,(key>>>12)&15,(key>>>16)&15,(key>>>20)&15,key>>>24];
 }
 // Each brow has its own silhouette; no color/width variants in this table.
 function drawFunnyBrow(c,kind,face,ink){
@@ -855,7 +861,7 @@ function drawFunnyEyes(c,kind,face,t){
   oval(0,1,10,10,'#f59561');pupil(0,1,5,8);c.restore();return;
  }
  for(const side of [-1,1]){
-  c.save();c.translate(side*(kind===10?29:24),-32+(kind===7&&side===1?4:0));c.scale(side,1+blink);
+  c.save();c.translate(side*(kind>=16?28:kind===10?29:24),-32+(kind===7&&side===1?4:0));c.scale(side,1+blink);
   switch(kind){
    case 0: contour(new Path2D(shapes[0]));pupil(-3,1);break; // bubble eyes
    case 1: contour(new Path2D('M-17 -2 Q-1 -13 18 -9 Q14 1 5 5 Q-5 8 -17 -2Z'));pupil(-4,-1,3,4.2);break; // bored slit
@@ -872,6 +878,20 @@ function drawFunnyEyes(c,kind,face,t){
    case 13: mark('M-10 -10 L10 10 M10 -10 L-10 10',5.4);break; // X
    case 14: contour(new Path2D('M-18 3 Q-15 -14 0 -12 Q15 -14 18 3 Q4 10 -18 3Z'));mark('M-5 0 L1 2 L8 -3',4.1);break; // suspicious
    case 15: contour(new Path2D('M-14 -11 H14 Q18 -5 14 10 Q0 18 -14 10 Q-18 0 -14 -11Z'));oval(-5,1,3,3,ink);oval(5,1,3,3,ink);break; // two pupils per eye
+   case 16: // バッキバキ：上下の黒い稲妻と、大きく見開いた白目
+    contour(new Path2D('M-20 -1 L-15 -11 L-8 -14 L-1 -21 L5 -15 L13 -17 L19 -9 L22 3 L15 14 L10 13 L5 21 L-4 16 L-13 19 L-19 11Z'));
+    oval(1,-1,7,13,'#ffb14b');mark('M2 -13 L-3 -2 L2 -2 L-2 13',5.3);mark('M-15 0 L-8 2 M15 -6 L10 -4',2.7,'#da6947');break;
+   case 17: // ガンぎまり：丸い見開き、極小の瞳孔、赤い血管
+    contour(new Path2D('M-20 0 C-20 -14 -8 -20 0 -20 C13 -20 20 -10 20 0 C20 12 12 18 0 18 C-12 18 -20 12 -20 0Z'));
+    mark('M-17 -6 L-11 -3 L-13 0 L-8 2 M14 -9 L12 -5 L8 -5 M17 6 L11 7 L9 10 M-5 14 L-4 9',2.2,'#d65d6d');
+    oval(1,1,5.5,5.5,'#dc6f90');oval(1,1,2.9,2.9,ink);oval(.1,.1,1,1,'#fff');break;
+   case 18: // くるくる片目：大きな標的と、逆側の細い縦瞳
+    if(side<0){contour(new Path2D('M-21 0 A21 20 0 1 1 21 0 A21 20 0 1 1 -21 0Z'));oval(0,0,15,14,'#f587ae');mark('M0 -1 C-8 -7 3 -14 10 -8 C20 5 5 15 -6 10 C-20 5 -17 -11 -7 -15',3.1);oval(1,0,3,3.5,ink);}
+    else{contour(new Path2D('M-17 0 Q0 -29 17 0 Q0 20 -17 0Z'));oval(1,-1,4.7,11,ink);}break;
+   case 19: // 幽霊：左右で横幅が違う、瞳のない白い目
+    {const g=new Path2D(side<0?'M-15 -11 Q-1 -16 12 -7 Q15 11 2 15 Q-13 15 -15 -1Z':'M-10 -14 Q1 -18 10 -7 L11 2 Q10 14 1 14 Q-9 13 -10 4Z');
+    c.strokeStyle='#14233d';c.lineWidth=6;c.stroke(g);c.fillStyle='#eefcff';c.fill(g);break;}
+
   }
   c.restore();
  }
@@ -1015,11 +1035,33 @@ function drawOddKit(c,k,pal,layer,t=0){
  }
  c.restore();
 }
+function drawGhostBody(c,cr,t,opts={}){
+ const kit=cr.visualVoice?.kit||cr.oddKit||oddKitFor(cr),f=Math.sin(t*2.2)*8;
+ c.save();c.translate(0,f-8);c.lineJoin='round';c.lineCap='round';
+ // A single taper and a soft ground shadow identify the body as floating, not a recolor.
+ c.fillStyle='#263e692e';c.beginPath();c.ellipse(0,139-f,66,11,0,0,TAU);c.fill();
+ const d=Math.sin(t*3+kit.feet)*12+kit.feet*4;
+ const sheet=new Path2D('M-81 -33 C-79 -87 -53 -111 -9 -110 C36 -113 80 -96 79 -43 C78 -5 67 17 68 40 Q72 '+(66+d)+' '+(12+d)+' 103 Q-58 125 -13 133 Q-86 133 -78 94 Q-69 70 -69 54 C-96 48 -108 30 -119 15 Q-96 10 -77 21Z');
+ const frost=c.createLinearGradient(-48,-108,63,132);
+ frost.addColorStop(0,'#fbffff');frost.addColorStop(.56,'#a5cbe6');frost.addColorStop(1,'#7386c175');
+ c.lineWidth=8;c.strokeStyle='#132544';c.stroke(sheet);c.fillStyle=frost;c.fill(sheet);
+ c.strokeStyle='#f0fbff';c.lineWidth=3;c.stroke(new Path2D('M-65 -33 Q-60 -84 -17 -95 M-51 72 Q-32 94 -50 115'));
+ // Floating trim reacts to the corresponding cosmetic parts; no stats or sound change.
+ c.strokeStyle='#5871a1';c.lineWidth=5;
+ c.stroke(new Path2D('M68 23 Q'+(87+kit.arms*4)+' '+(3-kit.wing*7)+' 120 '+(-2-kit.arms*3)));
+ c.stroke(new Path2D('M-79 -49 Q'+(-90-kit.ears*5)+' '+(-35-kit.hair*7)+' -105 -61'));
+ // Keep the no-pupil look clean: just the eyes and a single silent reaction.
+ drawFunnyEyes(c,19,opts.face,t);
+ c.beginPath();c.ellipse(0,24,opts.face==='bonk'?9:12,opts.face==='rage'?19:11,0,0,TAU);c.fillStyle='#253457';c.fill();
+ for(let i=0;i<3;i++){const u=t*1.4+i*1.8;c.beginPath();c.ellipse(91+Math.cos(u)*22,55+Math.sin(u)*26,3+i*1.8,3+i,0,0,TAU);c.fillStyle='#cbefffbb';c.fill()}
+ c.restore();
+}
 function drawCreature(c,cr,x,y,s=1,t=0,opts={}){
 const p=specimenAppearance(cr),pal=PALETTES[p.color],rng=getRand(cr.seed),breathe=Math.sin(t*1.75+cr.seed)*3,bonk=opts.bonk||0,mirror=opts.mirror?-1:1;
 const visual=cr.visualVoice?voiceLookContext(cr):cr;
 const morph=typeof window!=='undefined'&&window.OtodamaDirector?(cr.visualVoice?window.OtodamaDirector.morphology(visual):window.OtodamaDirector.morphology(cr)):{width:1,height:1,kind:0,evolution:0};
 c.save();c.translate(x,y);c.scale(s*mirror*morph.width,s*morph.height);c.translate(0,breathe-bonk*6);
+if(funnyFaceParts(cr.seed)[1]===19){drawGhostBody(c,cr,t,opts);c.restore();return;}
 // shadow, ambient particles
 c.fillStyle='#030e1966';c.beginPath();c.ellipse(0,133,94,19,0,0,TAU);c.fill();
 for(let i=0;i<7;i++){let ang=i*TAU/7+t*.18;let rr=112+Math.sin(t*2+i*1.7)*8;c.fillStyle=col(pal[0],.12+i*.013);c.beginPath();c.arc(Math.cos(ang)*rr,Math.sin(ang)*rr*.88-13,2.4+i%3,0,TAU);c.fill()}
@@ -1175,6 +1217,24 @@ function paintNewborn(creature){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  // Render the real creature sprite in the gacha screen, not an unrelated illustration.
  drawCreature(ctx,creature,canvas.width/2,140,.84,0);
+}
+// Read-only gallery: preview the art without creating a save or changing the selected character.
+const HAUNT_LOOKS=['バッキバキの稲妻目','ガンぎまりの点目','片目ぐるぐる','足のない白目幽霊'];
+function paintHauntSamples(){
+ const box=document.getElementById('hauntSampleGrid');
+ if(!box||box.childElementCount)return;
+ const seeds=new Map();for(let seed=1;seed<=2048&&seeds.size<4;seed++){
+  const i=funnyFaceParts(seed)[1];if(i>=16&&!seeds.has(i))seeds.set(i,seed);
+ }
+ HAUNT_LOOKS.forEach((name,i)=>{
+  const seed=seeds.get(16+i);if(!seed)return;
+  const cr=gen(seed);if(i!==3)cr.oddKit=oddKitFor(cr);
+  const fig=document.createElement('figure'),canvas=document.createElement('canvas'),cap=document.createElement('figcaption');
+  canvas.width=144;canvas.height=128;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',name);
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  drawCreature(ctx,cr,72,63,.38,0);
+  cap.textContent=name;fig.append(canvas,cap);box.append(fig);
+ });
 }
 function cancelBirthReveal(){
  const pending=birthStockCallback;
@@ -4176,7 +4236,8 @@ $('shareVoice').onchange=()=>{if(!$('shareVoice').checked)sentVoice=false;sendVo
 $('receiveVoice').onchange=()=>{if(!$('receiveVoice').checked)forgetRemoteVoice();sendVoiceConsent();};
 $('muteOpponentVoice').onchange=()=>{if($('muteOpponentVoice').checked){stopAttackVoices()}else if($('receiveVoice').checked)sendVoiceConsent();};
 $('applyServer').onclick=()=>{let b=serverBase();if(!b){roomMessage('HTTPSのURLを入力してください（ローカル開発ではlocalhostも可）');return}try{localStorage.setItem('otodama.server',b)}catch(e){}roomMessage('接続先を保存しました。部屋を作成・参加できます')};$('createRoom').onclick=()=>{let chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v='';let bytes=crypto.getRandomValues(new Uint8Array(6));for(let b of bytes)v+=chars[b%chars.length];joinRoom(v)};$('joinRoom').onclick=()=>joinRoom($('roomCode').value.toUpperCase().trim());$('readyBtn').onclick=()=>{unlockBattleAudio();if(ws&&ws.readyState===1){ws.send(JSON.stringify({type:'ready',autoOnly:true}));$('readyBtn').disabled=true;$('readyBtn').textContent='準備済み'}};$('leaveBtn').onclick=leaveRoom;
-setCurrent(cur);renderCodex();showMicNotice();showSurvivalStatus();setConnectionUI(false);heroLoop(0);setInterval(()=>{if(!recording)wavePaint(null,false)},90);const fromUrl=new URLSearchParams(location.search).get('room');if(fromUrl){$('roomCode').value=fromUrl.toUpperCase().slice(0,6);roomMessage('招待された部屋：'+$('roomCode').value+'（接続先を設定して「参加」）')}
+setCurrent(cur);renderCodex();showMicNotice();showSurvivalStatus();
+document.getElementById('hauntLooks')?.addEventListener('toggle',e=>{if(e.currentTarget.open)paintHauntSamples()});setConnectionUI(false);heroLoop(0);setInterval(()=>{if(!recording)wavePaint(null,false)},90);const fromUrl=new URLSearchParams(location.search).get('room');if(fromUrl){$('roomCode').value=fromUrl.toUpperCase().slice(0,6);roomMessage('招待された部屋：'+$('roomCode').value+'（接続先を設定して「参加」）')}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){abortCaptureForBackground();if(evolutionDialogSeed!==null)cancelEvolutionDialog();}
  if(document.hidden&&birthRevealActive)cancelBirthReveal();
