@@ -197,10 +197,10 @@
 .stage .preview-art>.preview-figure{position:relative!important;left:auto!important;top:auto!important;width:100%!important;margin:0;z-index:auto;overflow:hidden;border-radius:13px}
 .stage .preview-art .preview-figure>#heroCanvas{margin:0 auto;max-width:100%!important;aspect-ratio:700/570}
 .stage .preview-art>.preview-stat-pane{margin:0!important;width:100%!important;max-width:none!important;align-self:center}
-#bodySampleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#bodySampleGrid figure{margin:0;text-align:center;border-radius:9px;background:#bed8e7;padding:3px}
-#bodySampleGrid canvas{display:block;width:100%;height:auto;max-width:145px;margin:auto}
-#bodySampleGrid figcaption{font-size:12px;font-weight:800;padding:2px 4px 5px;overflow-wrap:anywhere}
+#bodySampleGrid,#limbSampleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bodySampleGrid figure,#limbSampleGrid figure{margin:0;text-align:center;border-radius:9px;background:#bed8e7;padding:3px}
+#bodySampleGrid canvas,#limbSampleGrid canvas{display:block;width:100%;height:auto;max-width:145px;margin:auto}
+#bodySampleGrid figcaption,#limbSampleGrid figcaption{font-size:12px;font-weight:800;padding:2px 4px 5px;overflow-wrap:anywhere}
 @media(max-width:730px){.stage .preview-art{grid-template-columns:minmax(0,1fr);padding:42px 9px 10px;gap:6px}.stage .preview-art .preview-figure>#heroCanvas{max-width:430px!important}.stage .preview-art>.preview-stat-pane{align-self:stretch}}
 </style></head><body><div class="wrap"><header class="top"><div class="brand"><div class="brandmark">〰</div><div><div class="brandname">声魂<span style="font-size:.6em;letter-spacing:0">（こえだま）</span></div><div class="micro">VOICE-BORN CREATURE ARENA</div></div></div><div class="status"><span class="dot" id="netDot"></span><span id="netLabel">SOLO DEMO</span></div></header>
 <section class="heading"><div><div class="eyebrow">声を録って、キャラをつくる。</div><h1>その声が、<span style="color:var(--sky)">生き物になる。</span></h1><p>2秒の声からキャラを生成。自分だけのキャラでバトルしよう。</p></div><div class="count">あなたの声で生まれる魂。声を重ねると、姿も進化する。</div></section>
@@ -235,6 +235,7 @@
 </details>
 <details id="bodyLooks" style="margin:12px 0;padding:10px;border:1px solid #bad1dd;border-radius:10px;background:#f3fbff;color:#23445d">
 <summary style="cursor:pointer;font-weight:800">8つの体格を見る</summary><p style="font-size:12px;margin:7px 0">色と装備をそろえて、形だけを比較できます。</p><div id="bodySampleGrid"></div></details>
+<details id="limbLooks" style="margin:12px 0;padding:10px;border:1px solid #bad1dd;border-radius:10px;background:#f3fbff;color:#23445d"><summary style="cursor:pointer;font-weight:800">腕と足の新パーツを見る</summary><p style="font-size:12px;margin:7px 0">片方ずつ変えて、対戦で見える大きさで比較できます。</p><div id="limbSampleGrid"></div></details>
 <div class="gacha-grade-panel" aria-label="声ガチャのレア度"><div class="gacha-grade-title"><b>声ガチャのレア度</b><div class="grade-stages"><span>B</span><span>A</span><span>S</span><span>S+</span></div></div><div id="rarityResearch" class="research-hint">音響DNAと録音した時間帯でレア度が変化します。</div><div id="rarityHistory" class="research-history" aria-live="polite">研究記録は、この端末にだけ保存します。</div></div><details class="home-details" id="extraModes" hidden aria-hidden="true"><summary><span class="drawer-copy"><b>別のゲームモード</b><small>日替わり対戦・サバイバル</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="challenge-box" id="dailyBox"><div class="challenge-head"><span>今日の対戦 <b id="dailyName">---</b></span><span class="challenge-tag" id="dailyFlag">未達成</span></div><div class="challenge-copy" id="dailyDesc">日替わりのライバルを倒して報酬を獲得</div><button class="btn challenge-btn" id="dailyBtn" type="button">今日の相手と対戦</button></div><div class="survival-home"><strong>サバイバル｜負けたら終了</strong><span id="survivalHomeStatus" aria-live="polite">最高記録：0 ポイント</span><div class="survival-history"><b>この端末の記録 TOP 5</b><ol id="survivalLocalTop5"><li>まだ記録がありません</li></ol></div><button class="btn primary" id="survivalBtn" type="button">▶ おまかせでスタート</button><small>自動で連戦。途中で手動操作に切り替えられます。ポイントはこの端末の記録で、オンラインランキングには反映されません。</small></div>
 </div></details><details class="home-details" id="collectionDetails"><summary><span class="drawer-copy"><b>キャラ図鑑</b><small>発見した種類を確認</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="collection-box"><b>声魂図鑑</b><span id="codexCounter">発見した種族 0 / 12</span><div class="codex-grid" id="codexGrid" aria-label="発見した種族"></div></div></div></details><details class="home-details" id="helpDetails"><summary><span class="drawer-copy"><b>ヘルプ・データ管理</b><small>遊び方・録音の注意・バックアップ</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div id="playGuide"><h3>遊び方 / 3ステップ</h3><div class="guideflow">① 声を録ってキャラを作る → ② 戦いを観て育てる → ③ Lv.10〜90の10レベルごとに声を追加して進化</div></div><div class="statfoot">音量だけでは最強になりません。高さ・息の混ざり方・リズム・安定感の組み合わせで、得意な戦い方が変化します。</div><div class="save-tools"><button class="btn small ghost" type="button" id="exportSaveBtn">進行データを書き出す</button><label class="btn small ghost" for="importSaveFile">進行データを読み込む<input id="importSaveFile" type="file" accept=".json,application/json" hidden></label></div><div class="tiny" id="saveNotice" role="status">音声録音そのものはバックアップに含まれません。</div></div></details></section></main>
 <footer class="footer">声魂（こえだま） · 追加モードの要望は <a href="https://himanekoblog.hatenablog.com/" target="_blank" rel="noopener noreferrer">ブログのコメント</a> で募集します。対戦時の録音声共有は双方の同意が必要です。</footer></div>
@@ -640,7 +641,7 @@ function validateOddKit(k){
  if(k?.version!==1)return null;
  const out={version:1};
  for(const key of ['hair','arms','feet','ears','wing']){
-  const v=k[key];if(!Number.isInteger(v)||v<0||v>5)return null;out[key]=v;
+  const v=k[key],limit=(key==='arms'||key==='feet')?12:6;if(!Number.isInteger(v)||v<0||v>=limit)return null;out[key]=v;
  }
  return out;
 }
@@ -995,7 +996,7 @@ function drawVoiceDorsal(c,kind,pal){
 function oddKitFor(cr){
  const seed=cr.seed>>>0,voice=cr.voice||{};
  const sig=hash(seed^Math.imul(1+(voice.rhythm||0),0x278dd)^Math.imul(1+(voice.pitch||0),0x32759));
- return {version:1,hair:hash(sig^0xd561)%6,arms:hash(sig^0x9acd)%6,feet:hash(sig^0x5a1c)%6,ears:hash(sig^0x698a)%6,wing:hash(sig^0x1ac3)%6};
+ return {version:1,hair:hash(sig^0xd561)%6,arms:hash(sig^0x9acd)%12,feet:hash(sig^0x5a1c)%12,ears:hash(sig^0x698a)%6,wing:hash(sig^0x1ac3)%6};
 }
 function drawOddKit(c,k,pal,layer,t=0){
  const ink='#101b30',warm='#f3a75e',light='#fff4c8';
@@ -1024,6 +1025,12 @@ function drawOddKit(c,k,pal,layer,t=0){
    if(k.feet===3){dot(49,117,32,23,pal[1],-.2);for(let i=0;i<3;i++)dot(27+i*15,117,6,9,light,-.1,2)}
    if(k.feet===4){poly([[27,78],[61,78],[61,105],[83,105],[80,126],[24,127]],warm);poly([[30,129],[64,129],[49,151]],light,3)}
    if(k.feet===5){line([[40,77],[48,101],[25,109],[57,120],[42,135]],ink,13);line([[40,77],[48,101],[25,109],[57,120],[42,135]],'#f5cb69',6);line([[23,141],[63,141]],pal[1],12)}
+   if(k.feet===6){line([[46,78],[53,110]],ink,19);poly([[37,107],[69,109],[94,131],[78,129],[86,145],[63,138],[58,150],[41,138],[25,144]],'#5cbe8b');line([[53,114],[64,133]],light,4)} // frog webbing
+   if(k.feet===7){line([[42,75],[49,105],[37,146]],ink,16);line([[42,75],[49,105],[37,146]],'#bcbbda',8);poly([[28,143],[47,143],[56,153],[22,154]],'#9b8bd2');dot(47,107,7,7,light)} // long hinged stilts
+   if(k.feet===8){line([[43,83],[60,110],[48,122]],ink,22);line([[43,83],[60,110],[48,122]],'#d29553',14);poly([[31,119],[63,118],[75,145],[58,153],[49,145],[39,152],[27,143]],'#724767');line([[36,126],[61,125]],'#f6cf9d',4)} // split hooves
+   if(k.feet===9&&side===1){poly([[-87,108],[87,108],[105,122],[105,140],[92,153],[-92,153],[-105,140],[-105,122]],'#25354e');for(const x of [-72,-25,25,72])dot(x,130,14,10,'#9ec4d2');line([[-87,114],[87,114]],light,3)} // one continuous track
+   if(k.feet===10&&side===1){const curl=Math.sin(t*3)*6;poly([[-50,94],[49,94],[32+curl,114],[-18,119],[27,125],[14,138],[-13+curl,143],[8,147],[-11,155],[-23,139],[6,129],[-44,121]],'#92d8fb');line([[-36,108],[26,105]],light,4);line([[-21,124],[12,128]],light,3)} // floating whirlwind
+   if(k.feet===11){poly([[34,75],[63,76],[56,112],[75,131],[94,137],[92,147],[60,147],[53,135],[45,133],[39,154],[31,154],[31,131],[26,120]],'#a54476');line([[63,133],[85,138]],'#ffe5b5',5)} // high heel
    c.restore();
   }
   for(const side of [-1,1]){
@@ -1035,6 +1042,12 @@ function drawOddKit(c,k,pal,layer,t=0){
    if(k.arms===3){poly([[66,-15],[90,-14],[116,14],[139,48],[98,48],[81,13]],'#d699e7');dot(121,52,23,15,warm,.3)}
    if(k.arms===4){dot(92,10,25,18,warm,.35);dot(118,41,26,25,'#ee849e',.22);dot(127,48,10,12,light)}
    if(k.arms===5){line([[71,0],[103,-2],[126,23]],ink,17);line([[71,0],[103,-2],[126,23]],pal[1],9);poly([[116,15],[152,15],[158,30],[130,53]],'#d4e9f5');line([[134,25],[151,29]],ink,3)}
+   if(k.arms===6){const y=12+Math.sin(t*3+side)*7;poly([[68,-6],[99,6],[124,33],[152,26],[158,y],[151,y-9],[136,y+1],[128,y-9],[135,y-22],[155,y-26],[172,y-13],[176,y+9],[166,43],[141,56],[115,52],[92,34],[68,25]],'#b886d8');for(const [x,yy] of [[102,28],[121,43],[143,45],[159,30]])dot(x,yy,5,5,'#f7c3d8',.2,2)} // long tentacle with suckers
+   if(k.arms===7){line([[71,14],[105,26],[122,8]],ink,18);line([[71,14],[105,26],[122,8]],'#daa763',10);poly([[108,-3],[96,-22],[100,-30],[108,-28],[118,-18],[112,-46],[118,-52],[124,-47],[129,-25],[134,-54],[141,-54],[144,-47],[141,-26],[151,-48],[158,-44],[156,-32],[149,-16],[161,-24],[168,-17],[165,-10],[148,5],[142,20],[120,19]],'#f3bf7a');line([[122,-11],[134,-8],[147,-12]],'#fff0aa',4)} // open raised palm
+   if(k.arms===8){line([[71,11],[95,10],[107,3]],ink,16);line([[71,11],[95,10],[107,3]],'#a0b7dd',8);poly([[122,-47],[140,-47],[140,-27],[146,-21],[155,-21],[161,-27],[161,-47],[179,-47],[179,-25],[172,-13],[158,-6],[143,-6],[130,-15],[122,-27]],'#75dce4');line([[124,-43],[138,-43]],warm,8);line([[163,-43],[177,-43]],warm,8)} // magnet floats above the wrist and faces up
+   if(k.arms===9){poly([[68,-13],[105,-33],[150,-42],[166,-29],[138,-16],[168,-15],[172,-7],[142,8],[164,8],[168,18],[149,32],[123,42],[93,29]],'#d6ecea');line([[96,17],[134,-21]],'#4e82a5',4)} // feather fan
+   if(k.arms===10){line([[71,-8],[100,-2],[118,19]],ink,21);line([[71,-8],[100,-2],[118,19]],'#d39771',12);poly([[105,22],[120,6],[166,6],[175,19],[175,42],[151,57],[109,50]],'#7d8cc8');poly([[109,26],[151,28],[151,57],[109,50]],'#b6cbe7',3);line([[121,24],[146,26]],light,4)} // big block fist
+   if(k.arms===11){line([[71,-2],[99,9],[124,34]],ink,20);line([[71,-2],[99,9],[124,34]],'#eb8273',13);poly([[114,27],[118,9],[139,-3],[158,-8],[174,0],[147,11],[139,25],[155,38],[174,34],[165,54],[146,63],[126,57],[117,45]],'#f18177');line([[123,32],[132,40]],light,4)} // open crab claw
    c.restore();
   }
  }else{
@@ -1272,6 +1285,19 @@ function paintBodySamples(){
   drawCreature(ctx,cr,75,63,.39,0,{bodySample:slot});
   cap.textContent=descriptor.name;fig.append(cv,cap);box.append(fig);
  }
+}
+const LIMB_SAMPLE_NAMES=[['タコ腕','大きな開き手','宙に浮く磁石手','羽扇の腕','四角いブロック拳','カニ爪の手'],['カエルの水かき','折れ脚の竹馬','割れひづめ','キャタピラ脚','一本の竜巻脚','ハイヒール']];
+function paintLimbSamples(){
+ const box=document.getElementById('limbSampleGrid');if(!box||box.childElementCount)return;
+ LIMB_SAMPLE_NAMES.forEach((list,category)=>list.forEach((name,i)=>{
+  const kit={version:1,hair:5,arms:1,feet:3,ears:3,wing:5};kit[category?'feet':'arms']=6+i;
+  const cr={...gen(9671),oddKit:kit};
+  const fig=document.createElement('figure'),cv=document.createElement('canvas'),cap=document.createElement('figcaption');
+  cv.width=132;cv.height=114;cv.setAttribute('role','img');cv.setAttribute('aria-label',name);
+  const ctx=cv.getContext('2d');if(!ctx)return;
+  drawCreature(ctx,cr,66,54,.34,0,{bodySample:1});
+  cap.textContent=name;fig.append(cv,cap);box.append(fig);
+ }));
 }
 function cancelBirthReveal(){
  const pending=birthStockCallback;
@@ -2889,7 +2915,7 @@ function planVoiceLook(cr,dna,on){
    // Back adornments keep the original species; use a clearly different crest family as a companion change.
    parts.back=(parts.back+7+variation)%16;dorsal=dorsal?1+((dorsal-1)+1+(variation%2))%3:1+variation%3;changed='背びれ';
   }
-  if(kit){const key=['ears','arms',changed==='耳'?'ears':'feet','wing'][mode];kit[key]=(kit[key]+1+variation)%6;}
+  if(kit){const key=['ears','arms',changed==='耳'?'ears':'feet','wing'][mode];const limit=(key==='arms'||key==='feet')?12:6;kit[key]=(kit[key]+1+variation)%limit;}
  }
  return validateVoiceLook({version:1,parts,level:levelOf(visual),voices:visual.evolutionVoices?.length||0,changed,dorsal,kit});
 }
@@ -4275,7 +4301,8 @@ $('muteOpponentVoice').onchange=()=>{if($('muteOpponentVoice').checked){stopAtta
 $('applyServer').onclick=()=>{let b=serverBase();if(!b){roomMessage('HTTPSのURLを入力してください（ローカル開発ではlocalhostも可）');return}try{localStorage.setItem('otodama.server',b)}catch(e){}roomMessage('接続先を保存しました。部屋を作成・参加できます')};$('createRoom').onclick=()=>{let chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v='';let bytes=crypto.getRandomValues(new Uint8Array(6));for(let b of bytes)v+=chars[b%chars.length];joinRoom(v)};$('joinRoom').onclick=()=>joinRoom($('roomCode').value.toUpperCase().trim());$('readyBtn').onclick=()=>{unlockBattleAudio();if(ws&&ws.readyState===1){ws.send(JSON.stringify({type:'ready',autoOnly:true}));$('readyBtn').disabled=true;$('readyBtn').textContent='準備済み'}};$('leaveBtn').onclick=leaveRoom;
 setCurrent(cur);renderCodex();showMicNotice();showSurvivalStatus();
 document.getElementById('hauntLooks')?.addEventListener('toggle',e=>{if(e.currentTarget.open)paintHauntSamples()});
-document.getElementById('bodyLooks')?.addEventListener('toggle',e=>{if(e.currentTarget.open)paintBodySamples()});setConnectionUI(false);heroLoop(0);setInterval(()=>{if(!recording)wavePaint(null,false)},90);const fromUrl=new URLSearchParams(location.search).get('room');if(fromUrl){$('roomCode').value=fromUrl.toUpperCase().slice(0,6);roomMessage('招待された部屋：'+$('roomCode').value+'（接続先を設定して「参加」）')}
+document.getElementById('bodyLooks')?.addEventListener('toggle',e=>{if(e.currentTarget.open)paintBodySamples()});
+document.getElementById('limbLooks')?.addEventListener('toggle',e=>{if(e.currentTarget.open)paintLimbSamples()});setConnectionUI(false);heroLoop(0);setInterval(()=>{if(!recording)wavePaint(null,false)},90);const fromUrl=new URLSearchParams(location.search).get('room');if(fromUrl){$('roomCode').value=fromUrl.toUpperCase().slice(0,6);roomMessage('招待された部屋：'+$('roomCode').value+'（接続先を設定して「参加」）')}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){abortCaptureForBackground();if(evolutionDialogSeed!==null)cancelEvolutionDialog();}
  if(document.hidden&&birthRevealActive)cancelBirthReveal();
