@@ -30,7 +30,7 @@ for(let n=5;n<=100;n+=5){
 }
 assert.equal(high.size,5);
 assert.match(src,/m\.interactive&&!m\.live&&m\.mode!=='VOICE LAB'[\s\S]{0,220}updateCharacterProgress/);
-assert.match(src,/m\.mode!=='VOICE LAB'&&win&&/);
+assert.match(src,/m\.mode!=='VOICE LAB'&&m\.mode!=='B CUP'&&win&&/);
 assert.match(src,/partyCardCanvas[\s\S]+?'image\/png'/);
 assert.match(src,/opts\.face[\s\S]+?face==='dud'/);
 console.log('PARTY PASS: 1,393 bouts; balanced voice samples, strategy impact, 20 bosses, no lab XP, local PNG card',count);

@@ -184,12 +184,21 @@
 .party-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.party-grid>*{min-width:0}
 .party-grid label{display:grid;gap:3px}.labActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .party-grid .btn,.labActions .btn{min-height:42px}.labOutcome{font-variant-numeric:tabular-nums;line-height:1.6}
+.cup-console summary{list-style:none;cursor:pointer}.cup-console summary::marker{content:""}.cup-console summary small{display:inline;margin-left:7px;color:#ffe4a0}.cup-picks{margin:8px 0}.cup-bracket{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}.cup-bracket span{padding:4px 7px;border:1px solid #516d88;border-radius:7px;font-size:11px;color:#c8e3f3}.cup-bracket .current{color:#1e2433;background:#ffdc82;border-color:#fff0aa;font-weight:900}.cup-bracket .won{color:#86eae1;border-color:#86eae1}
+#cupBattlePlanRow{grid-column:1/-1;padding:2px 12px 8px;text-align:center}#cupBattlePlanRow label,#cupBattlePlanRow select{color:#eafafa;font:inherit;font-size:13px}#cupBattlePlanRow select{background:#172e46;border:1px solid #72c9d5;border-radius:7px;padding:6px}
 #funCardPanel{padding:4px 12px;text-align:center;grid-column:1/-1}#funCardPanel [role=status]{display:block;color:#bde9ff;font-size:12px}
 @media(max-width:420px){.party-grid{gap:5px}.party-console{padding:8px}.party-console select{width:100%}}
 </style><link rel="stylesheet" href="./ui-refresh-v124.css?v=145"></head><body><div class="wrap"><header class="top"><div class="brand"><div class="brandmark">〰</div><div><div class="brandname">声魂<span style="font-size:.6em;letter-spacing:0">（こえだま）</span></div><div class="micro">VOICE-BORN CREATURE ARENA</div></div></div><div class="status"><span class="dot" id="netDot"></span><span id="netLabel">SOLO DEMO</span></div></header>
 <section class="heading"><div><div class="eyebrow">声を録って、キャラをつくる。</div><h1>その声が、<span style="color:var(--sky)">生き物になる。</span></h1><p>2秒の声からキャラを生成。自分だけのキャラでバトルしよう。</p></div><div class="count">声の特徴が、キャラの強さと成長に影響します。</div></section>
 <main class="layout"><section class="card stage"><div class="headrow"><div class="sectionname">キャラプレビュー</div><div class="idpill" id="creatureId">#-------</div></div><div class="preview-art"><div class="preview-figure"><canvas id="heroCanvas" width="700" height="570" aria-label="生成キャラのプレビュー"></canvas></div><section class="card status-card preview-stat-pane" id="statusCard" aria-label="選択キャラのステータスと詳細"><div class="status-main-title"><h2>ステータス</h2><span id="rarityBadge" class="rarity-badge" data-grade="B">B</span></div><div class="preview-kind"><div class="kind" id="kind">声のタイプ</div></div><div class="preview-total" id="totalPower">TOTAL / 000</div><div class="metrics combatbars" id="battleMetrics"></div><div class="voice-role"><b id="voiceRoleName">声のタイプ</b><span id="voiceRoleDesc">声の特徴から特殊能力が生まれます。</span></div><details class="home-details" id="characterDetails"><summary><span class="drawer-copy"><b>詳しいステータス</b><small>声の解析・36項目の音響DNA</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="divider"></div><div class="paneltitle"><h2>声の解析結果</h2><span class="sub" id="voiceType">サンプル</span></div><div class="metrics" id="voiceMetrics"></div><div class="dna-card" id="dnaPanel" aria-live="polite"><div class="dna-head"><strong>音響DNA・36項目解析</strong><span id="dnaQuality">体験キャラ</span></div><p id="dnaSummary">声を録音すると、音の変化・倍音・リズムから能力と潜在特性が決まります。</p><div id="dnaFeatures" class="dna-features"></div><details class="dna-all" id="dnaAllDetails"><summary>解析36項目をすべて表示</summary><div id="dnaAllFeatures" class="dna-features"></div></details><div id="dnaTraits" class="dna-traits"></div><small id="dnaGrowth">録音した声の組み合わせで、レベルアップ後の強さも変化します。</small></div></div></details></section></div><div class="nametag character-footer"><div class="character-nameblock"><div class="creaturename" id="creatureName">---</div><span class="element" id="element">---</span></div><section class="evolution-card inline-evolution" aria-label="進化"><span id="evolutionInfo" class="evo-unlock-hint" aria-live="polite">Lv.10で解放</span><button class="btn primary" id="evolveBtn" type="button" disabled>声を重ねて進化</button></section></div><div class="launchpad" aria-label="バトル開始と挑戦者受付"><div class="launch-actions" id="firstLoopLaunch"><p class="first-loop-note" id="firstLoopNote" role="status" hidden></p>
 <div class="party-console"><div class="party-grid"><label for="partyPlan">出撃前の作戦<select id="partyPlan"><option value="balance">おまかせ</option><option value="rush">先手で押す</option><option value="counter">待って返す</option></select></label><div><b>この素体の声クセ</b><small id="partyVoice">分析中…</small></div></div><p id="partyNext"></p></div>
+<details class="party-console cup-console" id="cupHall"><summary>🏆 Bランク限定杯 <small id="cupBadge">CPU 3連戦</small></summary>
+<p>激太眉でも出っ歯でも、Bなら出場。能力値をそろえて、声のクセと作戦で勝負。録音なしの貸出選手もいます。</p>
+<div class="party-grid cup-picks"><label for="cupPlayer">出場選手<select id="cupPlayer"><option value="loan">貸出：まゆげ番長</option></select></label>
+<label for="cupPlan">この試合の作戦<select id="cupPlan"><option value="balance">おまかせ</option><option value="rush">先手で押す</option><option value="counter">待って返す</option></select></label></div>
+<div id="cupBracket" class="cup-bracket" aria-label="対戦順"><span>① せっかち突進</span><span>② から回り連打</span><span>③ ラスト強打</span></div>
+<p id="cupHint" role="status" aria-live="polite"></p><div class="labActions"><button type="button" class="btn small primary" id="cupEnter">第1試合へ</button><button type="button" class="btn small outline" id="cupReset" hidden>最初から</button></div>
+<p>大会の記録はこの端末だけ。探索の進行・経験値・オンライン順位には入りません。</p></details>
 <details class="party-console" id="partyLab"><summary>声くらべ道場（マイク不要）</summary>
 <p>同じ相手・同じ運で2体を試す。経験値や勝敗記録は変わりません。</p>
 <div class="party-grid"><label>出場A<select id="partyA" aria-label="出場A"><option value="quiet">見本：ぼそぼそ</option></select></label>
@@ -224,7 +233,7 @@
   <p class="evolution-dialog-note">確定するまでキャラ・レベル・能力・登録済みの声は変わりません。</p>
  </div></div>
 <div class="modal" id="battleModal" role="dialog" aria-modal="true" aria-label="バトル画面"><div class="modalbox"><div class="modalhead"><b id="battleTitle">声魂（こえだま） 対戦 / コンピューター戦</b><label class="pvp-accept"><input id="battleChallengerOptIn" type="checkbox" aria-label="対人挑戦者の受付"><span id="battleChallengerStatus">対人受付 OFF</span></label><button class="close" id="closeBattle" aria-label="バトルを閉じる">×</button></div><div class="arenaHud"><div class="fighter"><b id="nameA">PLAYER</b><div class="hpbg"><div id="hpA"></div></div></div><div class="vs">VS</div><div class="fighter enemy"><b id="nameB">COM</b><div class="hpbg"><div id="hpB"></div></div></div></div><div class="arena-wrap"><div id="voiceFxLabel" class="voice-fx-label" hidden aria-live="off"></div><div id="rushBanner" class="rush-banner" role="status" aria-live="polite" hidden></div><div id="matchIntro" class="match-intro" role="status" aria-live="polite" hidden></div><canvas id="arenaCanvas" width="720" height="450" aria-label="高速空中アクションバトル"></canvas><div class="timing-callout" id="timingCallout" aria-live="off"></div><div class="arena-effect" id="arenaEffect">準備中</div><div id="challengerBanner" class="challenger-banner" hidden role="status" aria-live="polite"><b>NEW CHALLENGER</b><small>オンラインの挑戦者が現れた！</small></div><div class="arena-battle-tip">素体同士が自動で勝負</div></div><div id="battleSpeech" class="battle-speech" role="status" aria-live="polite" hidden><b id="battleSpeechWho"></b><span id="battleSpeechText"></span><small id="battleSpeechState" hidden></small></div><div id="campaignTrack" class="campaign-track" aria-live="off" hidden></div><div class="battle-matchup" id="matchupBadge"></div><div class="fightlog" id="fightLog">声から生まれたキャラ同士がぶつかる！</div><div id="enemyTactic" role="status" aria-live="polite"></div><div id="battleReport" role="status" aria-live="polite"></div><div id="battlePanel"><div class="boss-panel" id="bossPanel" hidden><b id="bossWarning">ボス</b><div class="boss-break"><i id="bossBreakFill"></i></div><small>素体が自動で戦います。ボスの行動を見極めよう。</small></div><div class="survival-battle-bar"><span id="survivalBattleStatus" aria-live="polite" hidden></span><button type="button" id="autoBattleBtn" aria-pressed="false">自動操作：OFF</button></div><div class="battle-guide" id="battleGuide">素体の能力と個性で自動対戦。戦いの行方を見守ろう！</div><div class="battle-topline"><span id="skillName">特別な技</span><span>技ゲージ <b id="resonanceLabel">0 / 60</b></span></div><div id="guardMeter"><i id="guardFill"></i></div><div class="actions"><button class="btn outline" id="guardBtn" type="button">◆ ガード</button><button class="btn outline" id="dodgeBtn" type="button">↗ 回避</button><button class="btn outline" id="strikeBtn" type="button">⚡ タイミング攻撃</button><button class="btn" id="skillBtn" type="button" disabled>✦ 特別な技 60</button></div><div class="stance"><button type="button" id="stanceRush">攻め</button><button type="button" id="stanceBalance" class="active">バランス</button><button type="button" id="stanceGuard">守り</button></div><div id="battleMsg">攻撃の直前にガード！</div><div class="battle-tactics"><span id="comboBadge">ガード連続 0</span><span id="incomingBadge">敵の攻撃を見切れ！</span></div><div class="stage-mission" id="missionBadge" aria-live="polite" hidden></div><div class="battle-keyhint">PC操作：Space＝ガード / J＝回避 / L＝タイミング攻撃 / K＝特別な技 / 1・2・3＝戦術</div></div><div id="battlePrize" aria-live="polite"></div>
-<div id="funCardPanel" hidden><button type="button" class="btn outline small" id="funCardBtn">📸 変顔カードを保存</button><span id="funCardStatus" role="status"></span></div><div id="nextStagePreview" aria-live="polite" hidden></div><div id="nextBuffPanel" class="next-buff-panel" hidden><b>次のバトルの作戦を選択</b><div class="next-buff-choices"><button type="button" data-buff="power" aria-pressed="false">⚔ 攻撃 +15%</button><button type="button" data-buff="shield" aria-pressed="false">◆ HP +30</button><button type="button" data-buff="resonance" aria-pressed="false">✦ 技ゲージ +34</button><button type="button" data-buff="focus" aria-pressed="false">◎ タイミングが合わせやすくなる</button><button type="button" data-buff="lifeline" aria-pressed="false">♡ ピンチ時に一度ダメージ -20</button><button type="button" data-buff="rhythm" aria-pressed="false">♫ タイミング攻撃が続くと強化</button></div><small id="nextBuffHint">選択した強化は次のCOM戦のみ有効。選ばなくても進めます。</small></div><div class="modalfoot"><button type="button" id="audioResumeBtn" class="audio-recover">🔊 声を再開</button><details class="battle-settings" id="battleAudioSettings"><summary>音声設定</summary><div class="audio-rows"><label class="soundrow" for="battleVolume">声・効果音 <input id="battleVolume" type="range" min="0" max="30" value="12"><b id="battleVolumeLabel">12%</b></label><label class="soundrow" for="musicVolume">BGM <input id="musicVolume" type="range" min="0" max="25" value="8"><b id="musicVolumeLabel">8%</b></label><label class="soundrow"><input type="checkbox" id="lowFx"> 省電力描画</label><label class="soundrow"><input type="checkbox" id="voiceFxEnabled" checked> 28種類の声の変化（録音の原音も必ず再生）</label><label class="soundrow"><input type="checkbox" id="roarEnabled" checked> 勝者の雄叫びを鳴らす</label></div></details><button class="btn ghost" id="repeatSpeechBtn" type="button" hidden>▶ 雄叫びをもう一度鳴らす</button><label class="result-next-mode" id="campaignAutoRow" hidden><input id="campaignAuto" type="checkbox"> 自動で次へ進む</label><button class="btn primary" id="rematchBtn" disabled>次のバトルへ →</button><button class="btn ghost" id="backBtn">戻る</button></div></div></div>
+<div id="funCardPanel" hidden><button type="button" class="btn outline small" id="funCardBtn">📸 変顔カードを保存</button><span id="funCardStatus" role="status"></span></div><div id="cupBattlePlanRow" hidden><label>次の試合の作戦 <select id="cupBattlePlan" aria-label="次の試合の作戦"><option value="balance">おまかせ</option><option value="rush">先手で押す</option><option value="counter">待って返す</option></select></label></div><div id="nextStagePreview" aria-live="polite" hidden></div><div id="nextBuffPanel" class="next-buff-panel" hidden><b>次のバトルの作戦を選択</b><div class="next-buff-choices"><button type="button" data-buff="power" aria-pressed="false">⚔ 攻撃 +15%</button><button type="button" data-buff="shield" aria-pressed="false">◆ HP +30</button><button type="button" data-buff="resonance" aria-pressed="false">✦ 技ゲージ +34</button><button type="button" data-buff="focus" aria-pressed="false">◎ タイミングが合わせやすくなる</button><button type="button" data-buff="lifeline" aria-pressed="false">♡ ピンチ時に一度ダメージ -20</button><button type="button" data-buff="rhythm" aria-pressed="false">♫ タイミング攻撃が続くと強化</button></div><small id="nextBuffHint">選択した強化は次のCOM戦のみ有効。選ばなくても進めます。</small></div><div class="modalfoot"><button type="button" id="audioResumeBtn" class="audio-recover">🔊 声を再開</button><details class="battle-settings" id="battleAudioSettings"><summary>音声設定</summary><div class="audio-rows"><label class="soundrow" for="battleVolume">声・効果音 <input id="battleVolume" type="range" min="0" max="30" value="12"><b id="battleVolumeLabel">12%</b></label><label class="soundrow" for="musicVolume">BGM <input id="musicVolume" type="range" min="0" max="25" value="8"><b id="musicVolumeLabel">8%</b></label><label class="soundrow"><input type="checkbox" id="lowFx"> 省電力描画</label><label class="soundrow"><input type="checkbox" id="voiceFxEnabled" checked> 28種類の声の変化（録音の原音も必ず再生）</label><label class="soundrow"><input type="checkbox" id="roarEnabled" checked> 勝者の雄叫びを鳴らす</label></div></details><button class="btn ghost" id="repeatSpeechBtn" type="button" hidden>▶ 雄叫びをもう一度鳴らす</button><label class="result-next-mode" id="campaignAutoRow" hidden><input id="campaignAuto" type="checkbox"> 自動で次へ進む</label><button class="btn primary" id="rematchBtn" disabled>次のバトルへ →</button><button class="btn ghost" id="backBtn">戻る</button></div></div></div>
 <script src="/assets/indie-game-metrics.js?v=1" data-game="koedama"></script>
 <script src="./progression-v134.js?v=152"></script>
 <script src="./boss-roster-v150.js?v=150"></script>
@@ -2555,7 +2564,7 @@ function setCampaignResultStep(m,won){
  $('nextStagePreview').textContent=(won?'次の相手：':'再挑戦：')+$('nextStagePreview').textContent.replace(/^次：/,'');
 }
 function scheduleNextAfterQuote(m){
- if(m.mode==='VOICE LAB')return;
+ if(m.mode==='VOICE LAB'||m.mode==='B CUP')return;
  if(m.mode==='COM MATCH'&&!m.live&&!shouldAutoAdvanceCampaign(m))return;
  if(m.outcome.winner!==0&&m.mode!=='COM MATCH'&&!m.live)return; // Survival defeat remains on results.
  const start=performance.now();
@@ -3295,15 +3304,16 @@ function finishCombat(){const m=match;if(!m||m.done)return;
   if($('survivalChallengerOptIn').checked&&!pendingChallenge)$('launchNetStatus').textContent=pvpWaitMessage();
  }
  hideMatchIntro();hideRushBanner();$('voiceFxLabel').hidden=true;m.done=true;stopBgm(); // Let the final recorded attack finish naturally.
- if(m.interactive&&!m.live){const win=m.hp[0]/m.max[0]>=m.hp[1]/m.max[1];const score=(win?40:0)+Math.min(30,m.parries*12)+Math.min(15,m.dodges*10)+Math.min(15,m.skillsUsed*8)+Math.min(10,m.strikes*5)+Math.round(20*m.hp[0]/m.max[0]);m.grade=score>=85?'S':score>=65?'A':score>=45?'B':'C';$('battleReport').classList.add('visible');$('battleReport').innerHTML='<strong>RANK '+m.grade+'</strong> · ガード '+m.parries+' · 回避 '+m.dodges+' · 必殺 '+m.skillsUsed+(m.mode!=='VOICE LAB'&&win&&['S','A'].includes(m.grade)?' · XP +'+(m.grade==='S'?2:1):'');}
+ if(m.interactive&&!m.live){const win=m.hp[0]/m.max[0]>=m.hp[1]/m.max[1];const score=(win?40:0)+Math.min(30,m.parries*12)+Math.min(15,m.dodges*10)+Math.min(15,m.skillsUsed*8)+Math.min(10,m.strikes*5)+Math.round(20*m.hp[0]/m.max[0]);m.grade=score>=85?'S':score>=65?'A':score>=45?'B':'C';$('battleReport').classList.add('visible');$('battleReport').innerHTML='<strong>RANK '+m.grade+'</strong> · ガード '+m.parries+' · 回避 '+m.dodges+' · 必殺 '+m.skillsUsed+(m.mode!=='VOICE LAB'&&m.mode!=='B CUP'&&win&&['S','A'].includes(m.grade)?' · XP +'+(m.grade==='S'?2:1):'');}
  else $('battleReport').classList.remove('visible');
- if(m.interactive&&!m.live&&m.mode!=='VOICE LAB'){m.outcome.winner=m.hp[0]/m.max[0]>=m.hp[1]/m.max[1]?0:1;m.outcome.max=m.max.slice();updateCharacterProgress(m);if(m.cleanDefenseAwarded)$('battleReport').textContent+=' ／ 完璧防御 +1XP'}
+ if(m.interactive&&!m.live&&m.mode!=='VOICE LAB'&&m.mode!=='B CUP'){m.outcome.winner=m.hp[0]/m.max[0]>=m.hp[1]/m.max[1]?0:1;m.outcome.max=m.max.slice();updateCharacterProgress(m);if(m.cleanDefenseAwarded)$('battleReport').textContent+=' ／ 完璧防御 +1XP'}
  clearAutoAction();
  $('timingCallout').textContent='';if(m.mode==='COM MATCH'){const next=stageEnemy(adventureStage,cur,stageAttempts),hint=$('nextStagePreview');hint.hidden=false;hint.textContent='次：STAGE '+adventureStage+' · '+displayName(next)+'（'+(next.archetype||specimenProfile(next).name)+'）';}else $('nextStagePreview').hidden=true;
  finishSurvivalRound(m);finishJingle(m.outcome.winner===0);m.victoryAt=performance.now();m.finalPositions=m.prevPos?.map(p=>({...p}))||[{x:170,y:190},{x:550,y:190}];$('battleModal').classList.add('victory');$('arenaEffect').textContent='決着！';$('fightLog').textContent=displayName(m.outcome.winner===0?m.a:m.b)+'  WIN❗️';$('rematchBtn').disabled=!['COM MATCH','DAILY CHALLENGE','ONLINE LIVE'].includes(m.mode);$('rematchBtn').textContent=m.live?'次の対戦相手を探す →':'次のバトルへ →';$('nextBuffPanel').hidden=true;if(m.mode==='SURVIVAL'||m.survivalChallenge){$('rematchBtn').textContent=survivalActive?'次の対戦へ →':'もう一度挑戦';$('rematchBtn').disabled=false;}document.querySelectorAll('[data-buff]').forEach(b=>{b.classList.toggle('selected',b.dataset.buff===pendingBuff);b.setAttribute('aria-pressed',String(b.dataset.buff===pendingBuff))});clearInterval(battleInterval);if(m.interactive){$('battlePanel').classList.remove('playable');$('guardBtn').disabled=true;$('dodgeBtn').disabled=true;$('strikeBtn').disabled=true;$('skillBtn').disabled=true;}
- const won=m.outcome.winner===0;if(won&&!m.live&&m.mode!=='VOICE LAB')window.HimanekoGameCount?.track('checkpoint',0);
+ const won=m.outcome.winner===0;if(won&&!m.live&&m.mode!=='VOICE LAB'&&m.mode!=='B CUP')window.HimanekoGameCount?.track('checkpoint',0);
  const partyCard=$('funCardPanel');if(partyCard){partyCard.hidden=false;$('funCardBtn').disabled=false;$('funCardStatus').textContent='';}
- if(m.mode==='VOICE LAB'){$('rematchBtn').disabled=true;$('battleGuide').textContent='声くらべの試合です。探索の記録には入りません。';return;}
+ if(m.mode==='B CUP'){cupFinish(m);return;}
+  if(m.mode==='VOICE LAB'){$('rematchBtn').disabled=true;$('battleGuide').textContent='声くらべの試合です。探索の記録には入りません。';return;}
  if(!won&&!m.live&&typeof window!=='undefined'&&window.OtodamaDirector){
    $('battleGuide').textContent='次へのヒント：'+window.OtodamaDirector.advice(m.outcome.events,m.outcome.winner);
  }
@@ -3330,7 +3340,7 @@ function showBattle(a,b,outcome,mode,buff=null,live=false){
 
  clearAutoAction();clearInterval(battleInterval);cancelAnimationFrame(aframe);stopAttackVoices();stopBgm();unlockBattleAudio();primeBattleVoices(a,b);
  lastBattleFrame=0;configureBattleCanvas();
- const interactive=['COM MATCH','DAILY CHALLENGE','ONLINE LIVE','SURVIVAL','VOICE LAB'].includes(mode);
+ const interactive=['COM MATCH','DAILY CHALLENGE','ONLINE LIVE','SURVIVAL','VOICE LAB','B CUP'].includes(mode);
  $('nextBuffPanel').hidden=true;$('bossPanel').hidden=true;$('missionBadge').hidden=mode!=='COM MATCH';$('battleReport').classList.remove('visible');$('enemyTactic').classList.remove('visible');$('battleModal').classList.remove('victory');$('battleModal').classList.add('open');$('comboBadge').textContent='ガード連続 0';$('incomingBadge').textContent='敵の攻撃を見切れ！';$('battleTitle').textContent='声魂（こえだま） 対戦 / '+(mode==='COM MATCH'?'STAGE '+String(adventureStage).padStart(2,'0')+' · '+stageBiome(adventureStage).name+' · '+stageTitle(adventureStage):mode==='SURVIVAL'?'サバイバル 第'+survivalRound+'戦':({'DAILY CHALLENGE':'日替わり対戦','ONLINE LIVE':'オンライン対戦','ONLINE MATCH':'オンライン対戦'}[mode]||mode));
  const matchNumber=mode==='SURVIVAL'?survivalRound:mode==='COM MATCH'?adventureStage:1;
  showMatchIntro(matchNumber);if(mode==='COM MATCH'&&b.stageBoss&&b.stageBoss.tier!=='normal'){const intro=$('matchIntro');intro.classList.add('boss-entry');intro.textContent=(b.stageBoss.tier==='final'?'FINAL BOSS':b.stageBoss.tier==='boss'?'BOSS':'MID BOSS')+'\n'+b.stageBoss.name;}updateCampaignTrack(mode);
@@ -3339,7 +3349,8 @@ function showBattle(a,b,outcome,mode,buff=null,live=false){
  $('battlePanel').classList.toggle('playable',interactive);$('battleGuide').textContent=live?'オンライン自動対戦中':'キャラが自動で戦います';
  const battleMax=outcome.max.slice();if(interactive&&buff==='shield')battleMax[0]+=30;
  match={a,b,outcome,live,spectator:interactive,awakened:[false,false],turn:-1,pop:performance.now(),current:null,arena:null,done:false,prevPos:null,mode,interactive,max:battleMax,hp:battleMax.slice(),charge:buff==='resonance'?52:18,stance:'balance',skillArmed:false,guardUsed:false,parried:false,guardChain:0,guardBest:0,counterReady:false,evadeCounterReady:false,cueTurn:-1,strikeCueTurn:-1,clutchUsed:false,dodgeUsed:false,dodgeSuccess:false,dodgeCooldown:0,ultimateAt:0,endAfterCurrent:false,nextBuff:buff,lifelineUsed:false,stageNo:mode==='SURVIVAL'?survivalRound:mode==='COM MATCH'?adventureStage:mode==='DAILY CHALLENGE'?Number(dailyKey())%100+1:1,rival:['COM MATCH','SURVIVAL'].includes(mode)&&isRivalStage(mode==='SURVIVAL'?survivalRound:adventureStage),boss:['COM MATCH','SURVIVAL'].includes(mode)&&(mode==='SURVIVAL'?survivalRound:adventureStage)%5===0,bossReward:adventureStage%10===0?4:2,breakMeter:0,bossStunned:false,bossAttacks:0,parries:0,dodges:0,skillsUsed:0,damageDealt:0,damageTaken:0,strikeUsed:false,strikeSuccess:false,strikeChain:0,strikeBest:0,strikes:0,counterHits:0,grade:'C',pausedAt:0};
- if(mode!=='VOICE LAB')window.HimanekoGameCount?.track('start',0);
+ if(mode!=='VOICE LAB'&&mode!=='B CUP')window.HimanekoGameCount?.track('start',0);
+ if($('cupBattlePlanRow'))$('cupBattlePlanRow').hidden=true;
  if($('funCardPanel'))$('funCardPanel').hidden=true;
  let ix=-1;const currentMatch=match;
  const act=()=>{
@@ -3591,7 +3602,7 @@ function restoreCpuAfterHandoff(){
  resumeInterruptedCpu(old);
 }
 function scheduleHandoffTimeout(){stopHandoffTimer();handoffTimer=setTimeout(()=>{handoffTimer=null;if(challengerHandoff&&!match?.live)restoreCpuAfterHandoff()},60000)}
-function canSearchPvP(){return $('survivalChallengerOptIn').checked&&!!serverBase()&&!!match&&!match.live&&!match.done&&!challengerHandoff&&$('battleModal').classList.contains('open')&&!document.hidden&&!pageSuspended&&!queueWs&&!ws&&!pendingChallenge&&pvpPace.eligibility(Date.now()).ready}
+function canSearchPvP(){return $('survivalChallengerOptIn').checked&&!!serverBase()&&!!match&&match.mode!=='B CUP'&&match.mode!=='VOICE LAB'&&!match.live&&!match.done&&!challengerHandoff&&$('battleModal').classList.contains('open')&&!document.hidden&&!pageSuspended&&!queueWs&&!ws&&!pendingChallenge&&pvpPace.eligibility(Date.now()).ready}
 function maybeQueuePvP(){if(matchmakingRetryTimer!==null){clearTimeout(matchmakingRetryTimer);matchmakingRetryTimer=null}if(!canSearchPvP())return;const delay=12000-(Date.now()-lastHandoffFailure);if(delay>0){matchmakingRetryTimer=setTimeout(()=>{matchmakingRetryTimer=null;maybeQueuePvP()},delay);return}startRandomMatch()}
 function setPvPAcceptance(on){
  $('survivalChallengerOptIn').checked=!!on;$('battleChallengerOptIn').checked=!!on;
@@ -3804,7 +3815,7 @@ function partyCardCanvas(m){
  const moment=m.partyMoment,face=moment?.face||(m.outcome.winner===0?'smug':'dud');
  drawCreature(c,m.a,400,222,1.02,0,{face});
  c.fillStyle='#fff7d5';c.font='bold 33px sans-serif';c.fillText(String(displayName(m.a)).slice(0,20),400,372,710);
- c.fillStyle='#c5f2f7';c.font='bold 22px sans-serif';c.fillText((m.outcome.winner===0?'WIN':'LOSE')+'　'+(moment?.label||'決着の顔'),400,414,710);
+ c.fillStyle='#c5f2f7';c.font='bold 22px sans-serif';c.fillText((m.cupChampion?'🏆 Bランク限定杯 優勝':(m.outcome.winner===0?'WIN':'LOSE'))+'　'+(moment?.label||'決着の顔'),400,414,710);
  c.font='16px sans-serif';c.fillText('techmew.github.io/games/otodama',400,445);
  return cv;
 }
@@ -3830,7 +3841,100 @@ $('partyCompare').onclick=partyCompareVoices;
 $('partyReplayA').onclick=()=>partyWatch(0);$('partyReplayB').onclick=()=>partyWatch(1);
 $('funCardBtn').onclick=partySaveCard;refreshPartyConsole();
 
-setInterval(updateRarityClock,60000);$('recordBtn').onclick=()=>startRecord();$('evolveBtn').onclick=openEvolutionDialog;$('evoRecord').onclick=recordEvolutionDraft;$('evoListen').onclick=listenEvolutionDraft;$('evoRetry').onclick=retryEvolutionDraft;$('evoConfirm').onclick=confirmEvolutionDraft;$('evoCancel').onclick=cancelEvolutionDialog;$('evoClose').onclick=cancelEvolutionDialog;$('stopRecordBtn').onclick=stopRecord;$('voicePreviewBtn').onclick=previewRecordedVoice;$('birthVoicePlay').onclick=previewBirthVoice;$('birthVoiceRetry').onclick=retryBirthVoice;$('birthVoiceDone').onclick=()=>{const cr=cur,stored=roster.some(x=>x.seed===cr.seed);cancelBirthReveal();revealFirstFight(cr,stored)};$('birthFightBtn').onclick=beginFromBirth;$('randomBtn').onclick=newOne;$('fightBtn').onclick=doCom;$('resetAdventureBtn').onclick=resetAdventure;$('dailyBtn').onclick=doDaily;$('saveBtn').onclick=saveCurrent;$('closeBattle').onclick=closeBattle;$('backBtn').onclick=closeBattle;$('rematchBtn').onclick=()=>{if(match?.done&&(match.mode==='SURVIVAL'||match.survivalChallenge)){if(survivalActive)nextSurvivalBattle();else startSurvival()}else if(match?.done&&['COM MATCH','DAILY CHALLENGE'].includes(match.mode)){if(!activatePendingChallenge(match))doCom();}else if(match?.done&&match.live)advanceAfterWin(match);};
+const CUP_KEY='otodama.b-cup.v1';
+const CUP_ROUNDS=Object.freeze([
+ {name:'せっかち突進',hint:'開幕の猛攻3回をしのぐと息切れ。守り切るか、先手で削るか。',seed:483264,style:0,rule:'burst',voice:'even',stats:[54,46,51,45,49]},
+ {name:'から回り連打',hint:'リズムのある連打を仕掛ける。先手でペースを奪おう。',seed:218958,style:1,rule:'',voice:'beat',stats:[49,46,54,45,48]},
+ {name:'ラスト強打',hint:'HPが約3分の1で攻撃が強くなる。終盤まで守りを崩さない。',seed:982718,style:3,rule:'last',voice:'held',stats:[55,50,49,51,50]}
+]);
+const cupFresh=()=>({key:'loan',round:0,losses:0,trophies:0,last:null});
+function cupValidate(raw){
+ const n=(v,max)=>Number.isInteger(v)&&v>=0?Math.min(v,max):0;
+ const key=/^(?:loan|c\d{1,10})$/.test(raw?.key||'')?raw.key:'loan';
+ return{key,round:n(raw?.round,3),losses:n(raw?.losses,9999),trophies:n(raw?.trophies,9999),
+ last:raw?.last&&typeof raw.last.name==='string'?{name:raw.last.name.slice(0,35),tries:n(raw.last.tries,9999)}:null};
+}
+let cupState=cupFresh();
+try{cupState=cupValidate(JSON.parse(localStorage.getItem(CUP_KEY)||'null'))}catch{}
+function cupWrite(){try{localStorage.setItem(CUP_KEY,JSON.stringify(cupState));return true}catch{return false}}
+function cupLoan(){
+ const sample=partySamples().quiet;return {...sample,name:'まゆげ番長（貸出）',rarity:'B',voiceClip:''};
+}
+function cupFighter(key){
+ if(key==='loan')return cupLoan();
+ const cr=roster.find(x=>'c'+x.seed===key);
+ return cr&&rarityOf(cr)==='B'?cr:null;
+}
+function cupShell(c){
+ return {...c,level:1,xp:0,rarity:'B',rarityScore:0,audioDNA:null,stats:[52,52,52,52,52],element:'音',evolutionVoices:[],stageBoss:null};
+}
+function cupOutcome(cr,index,plan){
+ const r=CUP_ROUNDS[index];if(!r)return null;
+ const a=cupShell(cr),b={...cupShell(gen(r.seed)),name:r.name,stats:[...r.stats],voice:{vol:49,pitch:45,res:52,rhythm:51,stable:58,breath:40},voiceClip:''};
+ const v=partyVoiceKey(a);
+ const outcome=window.OtodamaDirector.simulate({...a,seed:90518},b,{
+  stage:index+1,seed:r.seed,plan,voiceStyles:[v,r.voice],boss:r.rule?{rule:r.rule}:null,profiles:[{style:4,power:52},{style:r.style,power:r.stats[0]}]
+ });
+ for(const ev of outcome.events)if(ev.bossBeat)ev.commentary=partyBossBeatText(ev.bossBeat,ev.commentary);
+ return{a,b,outcome};
+}
+function cupRender(){
+ const el=$('cupPlayer'),btn=$('cupEnter'),want=cupState.key;
+ if(!el||!btn)return;
+ const options=[['loan','貸出：まゆげ番長'],...roster.filter(c=>rarityOf(c)==='B').map(c=>['c'+c.seed,displayName(c)])];
+ const present=!!options.find(([k])=>k===want);
+ if(!present){options.push([want,'出場選手が見つかりません']);}
+ el.replaceChildren();
+ for(const [value,label] of options){const option=document.createElement('option');option.value=value;option.textContent=label;el.append(option)}
+ el.value=want;el.disabled=cupState.round>0&&cupState.round<3&&present;
+ const r=CUP_ROUNDS[cupState.round];btn.disabled=!present;
+ btn.textContent=r?'第'+(cupState.round+1)+'試合へ':'もう一度出場';
+ $('cupReset').hidden=cupState.round===0&&cupState.losses===0;
+ $('cupBadge').textContent=cupState.trophies?'優勝 '+cupState.trophies+'回':'CPU 3連戦';
+ $('cupHint').textContent=!present?'選手を選び直すと、新しい大会を始められます。':r?r.name+'：'+r.hint+(cupState.losses?' ／ 再挑戦 '+cupState.losses+'回':''):'🏆 優勝：'+(cupState.last?.name||'Bランク魂')+'。3試合突破！';
+ $('cupBracket').replaceChildren();
+ for(const [i,round] of CUP_ROUNDS.entries()){
+  const e=document.createElement('span');e.textContent=(i<cupState.round?'✓ ':['① ','② ','③ '][i])+round.name;
+  e.className=i<cupState.round?'won':i===cupState.round?'current':'';$('cupBracket').append(e);
+ }
+}
+function cupStart(plan){
+ if(match||!window.OtodamaDirector)return;
+ if(cupState.round>=3){cupState.round=0;cupState.losses=0;cupWrite()}
+ const p=cupFighter(cupState.key);if(!p){cupRender();return}
+ plan=Object.hasOwn(PARTY_PLANS,plan)?plan:'balance';
+ const index=cupState.round,r=CUP_ROUNDS[index],game=cupOutcome(p,index,plan);if(!game)return;
+ showBattle(game.a,game.b,game.outcome,'B CUP');
+ match.cupRound=index;match.cupKey=cupState.key;match.cupPlan=plan;match.stageNo=index+1;
+ $('battleTitle').textContent='Bランク限定杯 / 第'+(index+1)+'試合';
+ $('matchIntro').textContent='Bランク限定杯\n第'+(index+1)+'試合：'+r.name;
+ $('battleGuide').textContent=PARTY_PLANS[plan]+' ／ '+r.hint;
+}
+function cupFinish(m){
+ if(cupState.round!==m.cupRound||cupState.key!==m.cupKey)return;
+ const win=m.outcome.winner===0;
+ if(win)cupState.round++;
+ else cupState.losses=Math.min(cupState.losses+1,9999);
+ m.cupChampion=win&&cupState.round===3;
+ if(m.cupChampion){cupState.trophies=Math.min(cupState.trophies+1,9999);cupState.last={name:displayName(m.a),tries:cupState.losses};}
+ const saved=cupWrite();cupRender();
+ $('battlePrize').textContent=(m.cupChampion?'🏆 Bランク限定杯 優勝！':win?'勝ち抜け！ 次は '+CUP_ROUNDS[cupState.round].name:'次は作戦を変えて再挑戦！')+(saved?'':'（端末に記録できませんでした）');
+ const next=$('rematchBtn');next.disabled=false;next.textContent=m.cupChampion?'大会結果へ':win?'次の試合へ':'同じ相手に再挑戦';
+ $('cupBattlePlan').value=m.cupPlan;
+ $('cupBattlePlanRow').hidden=m.cupChampion;
+}
+function cupAdvance(m){
+ if(match!==m||!m.done||m.mode!=='B CUP')return;
+ const plan=$('cupBattlePlan').value;closeBattle();
+ if(m.cupChampion){$('cupHall').open=true;$('cupEnter').focus();return}
+ $('cupPlan').value=plan;cupStart(plan);
+}
+$('cupHall').ontoggle=()=>{if($('cupHall').open)cupRender()};
+$('cupPlayer').onchange=()=>{cupState.key=$('cupPlayer').value;cupState.round=0;cupState.losses=0;cupWrite();cupRender()};
+$('cupEnter').onclick=()=>cupStart($('cupPlan').value);
+$('cupReset').onclick=()=>{cupState.round=0;cupState.losses=0;cupWrite();cupRender()};
+
+setInterval(updateRarityClock,60000);$('recordBtn').onclick=()=>startRecord();$('evolveBtn').onclick=openEvolutionDialog;$('evoRecord').onclick=recordEvolutionDraft;$('evoListen').onclick=listenEvolutionDraft;$('evoRetry').onclick=retryEvolutionDraft;$('evoConfirm').onclick=confirmEvolutionDraft;$('evoCancel').onclick=cancelEvolutionDialog;$('evoClose').onclick=cancelEvolutionDialog;$('stopRecordBtn').onclick=stopRecord;$('voicePreviewBtn').onclick=previewRecordedVoice;$('birthVoicePlay').onclick=previewBirthVoice;$('birthVoiceRetry').onclick=retryBirthVoice;$('birthVoiceDone').onclick=()=>{const cr=cur,stored=roster.some(x=>x.seed===cr.seed);cancelBirthReveal();revealFirstFight(cr,stored)};$('birthFightBtn').onclick=beginFromBirth;$('randomBtn').onclick=newOne;$('fightBtn').onclick=doCom;$('resetAdventureBtn').onclick=resetAdventure;$('dailyBtn').onclick=doDaily;$('saveBtn').onclick=saveCurrent;$('closeBattle').onclick=closeBattle;$('backBtn').onclick=closeBattle;$('rematchBtn').onclick=()=>{if(match?.done&&match.mode==='B CUP'){cupAdvance(match);return}if(match?.done&&(match.mode==='SURVIVAL'||match.survivalChallenge)){if(survivalActive)nextSurvivalBattle();else startSurvival()}else if(match?.done&&['COM MATCH','DAILY CHALLENGE'].includes(match.mode)){if(!activatePendingChallenge(match))doCom();}else if(match?.done&&match.live)advanceAfterWin(match);};
 $('campaignAuto').onchange=()=>{
  try{localStorage.setItem(CAMPAIGN_ADVANCE_KEY,$('campaignAuto').checked?'1':'0')}catch(e){}
  if(match?.done&&match.mode==='COM MATCH'&&!match.live){
