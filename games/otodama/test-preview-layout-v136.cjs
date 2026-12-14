@@ -26,7 +26,7 @@ assert.match(script,/drawCreature\(hc,cur,cx,279,1\.53,t\)/,'sprite centered to 
 assert.match(layout,/grid-template-columns:minmax\(0,1\.35fr\) minmax\(168px,1fr\)/,'separate desktop tracks');
 assert.match(layout,/\.preview-figure\{position:relative!important/,'no absolute portrait behind the stats card');
 assert.match(layout,/@media\(max-width:730px\).*grid-template-columns:minmax\(0,1fr\)/,'single column on mobile');
-assert.match(html,/id="bodyLooks"/,'body shape comparison drawer');
+assert.match(html,/function drawOddKit\(/,'body variants belong to the game renderer');
 const b0=script.indexOf('const BODY_SHAPES=Object.freeze('),b1=script.indexOf('function drawCreature(',b0);
 const shapeData=vm.runInNewContext(script.match(/^function hash\(n\)\{[^\n]+/m)[0]+';'+script.slice(b0,b1)+';[BODY_SHAPES,bodyShapeFor]');
 const [shapes,bodyShapeFor]=shapeData;
