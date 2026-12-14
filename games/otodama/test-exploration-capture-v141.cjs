@@ -6,7 +6,7 @@ const css=fs.readFileSync(__dirname+'/ui-refresh-v124.css','utf8');
 const js=html.match(/<script>([\s\S]*?)<\/script>/i)?.[1];
 assert.ok(js);new vm.Script(js,{filename:'otodama-v141.js'});
 const pos=id=>html.indexOf('id="'+id+'"');
-assert.match(html,/id="fightBtn">▶ 探索開始<\/button>/,'start button says exploration');
+assert.match(html,/id="fightBtn">▶ たたかう<\/button>/,'start button says exploration');
 assert.ok(pos('fightBtn')<pos('journeySummary')&&pos('journeySummary')<pos('survivalChallengerOptIn'),
  'exploration summary sits immediately under the start action');
 assert.equal(html.split('id="journeySummary"').length-1,1,'one exploration summary');
