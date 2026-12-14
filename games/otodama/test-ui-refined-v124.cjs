@@ -28,10 +28,10 @@ const drawerIDs=['characterDetails','extraModes','collectionDetails','helpDetail
 for(const id of [...mainIDs,...drawerIDs]){
  assert.equal(html.split('id="'+id+'"').length-1,1,'game element must be unique: '+id);
 }
-assert.equal((html.match(/<details class="home-details"/g)||[]).length,6);
+assert.equal((html.match(/<details class="home-details"/g)||[]).length,8);
 assert.equal((html.match(/<details class="battle-settings"/g)||[]).length,1);
-assert.match(html,/id="fightBtn">▶ 探索開始<\/button>/);
-assert.match(html,/id="recordBtn">● 録音して生成<\/button>/);
+assert.match(html,/id="fightBtn">▶ たたかう<\/button>/);
+assert.match(html,/id="recordBtn">● 声でキャラをつくる<\/button>/);
 assert.match(html,/id="battleMetrics"/,'five combat bars remain accessible');
 assert.match(script,/const CAPTURE_MS=2000/,'fixed microphone duration');
 assert.match(script,/const VOICE_EFFECTS=\[/,'28 recorded voice transformations');
@@ -77,6 +77,13 @@ for(const id of ['heroCanvas','recordBtn','voicePreviewBtn','fightBtn','saveBtn'
 }
 for(const id of ['dnaPanel','voiceMetrics'])assert.ok(found.get(id)?.details.includes('characterDetails'),'advanced audio analysis folded: '+id);
 for(const id of ['dailyBox','survivalBtn'])assert.ok(found.get(id)?.details.includes('extraModes'),'other modes folded');
+for(const id of ['partyPlan','cupPlayer','cupPlan','partyCompare']){
+ assert.ok(found.get(id)?.details.includes('optionalBattle'),'strategy remains optional: '+id);
+}
+assert.match(html,/<details class="home-details" id="optionalBattle">/,'options start closed');
+assert.ok(found.get('survivalChallengerOptIn')?.details.includes('onlineDrawer'),'online opt-in is not a start step');
+assert.ok(html.indexOf('id="recordBtn"')<html.indexOf('id="fightBtn"'),'creation comes first in reading order');
+assert.match(html,/<option value="balance">おまかせ<\/option>/);
 assert.ok(found.get('serverUrl')?.details.includes('onlineAdvanced'),'advanced server settings folded');
 assert.ok(found.get('rankingAlias')?.details.includes('onlineDrawer')&&!found.get('rankingAlias')?.details.includes('onlineAdvanced'),'monthly leaderboard appears on the first ranking disclosure');
 assert.deepEqual(found.get('audioResumeBtn')?.details,[],'audio recovery always visible in fight');
