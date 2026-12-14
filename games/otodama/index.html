@@ -188,8 +188,11 @@
 #cupBattlePlanRow{grid-column:1/-1;padding:2px 12px 8px;text-align:center}#cupBattlePlanRow label,#cupBattlePlanRow select{color:#eafafa;font:inherit;font-size:13px}#cupBattlePlanRow select{background:#172e46;border:1px solid #72c9d5;border-radius:7px;padding:6px}
 #funCardPanel{padding:4px 12px;text-align:center;grid-column:1/-1}#funCardPanel [role=status]{display:block;color:#bde9ff;font-size:12px}
 @media(max-width:420px){.party-grid{gap:5px}.party-console{padding:8px}.party-console select{width:100%}}
+.evo-look{margin:9px 0;padding:9px 12px;border-radius:12px;background:#12263b;border:1px solid #58c4c36d;color:#e9fbff}
+.evo-look label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;min-height:38px;cursor:pointer}.evo-look input{width:19px;height:19px;accent-color:#67eee2}.evo-look small{display:block;font-size:11px;color:#c4e6ee;line-height:1.45}.evo-look-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.evo-look-grid[hidden]{display:none}
+.evo-look-grid figure{margin:0;text-align:center;background:#182d49;border-radius:8px;min-width:0}.evo-look-grid canvas{width:100%;max-width:150px;height:auto;display:block;margin:auto}.evo-look-grid figcaption{font-weight:700;font-size:11px;padding:0 3px 5px}.evolution-dialog-card{max-height:92dvh;overflow-y:auto}
 </style><link rel="stylesheet" href="./ui-refresh-v124.css?v=145"></head><body><div class="wrap"><header class="top"><div class="brand"><div class="brandmark">〰</div><div><div class="brandname">声魂<span style="font-size:.6em;letter-spacing:0">（こえだま）</span></div><div class="micro">VOICE-BORN CREATURE ARENA</div></div></div><div class="status"><span class="dot" id="netDot"></span><span id="netLabel">SOLO DEMO</span></div></header>
-<section class="heading"><div><div class="eyebrow">声を録って、キャラをつくる。</div><h1>その声が、<span style="color:var(--sky)">生き物になる。</span></h1><p>2秒の声からキャラを生成。自分だけのキャラでバトルしよう。</p></div><div class="count">声の特徴が、キャラの強さと成長に影響します。</div></section>
+<section class="heading"><div><div class="eyebrow">声を録って、キャラをつくる。</div><h1>その声が、<span style="color:var(--sky)">生き物になる。</span></h1><p>2秒の声からキャラを生成。自分だけのキャラでバトルしよう。</p></div><div class="count">あなたの声で生まれる魂。声を重ねると、姿も進化する。</div></section>
 <main class="layout"><section class="card stage"><div class="headrow"><div class="sectionname">キャラプレビュー</div><div class="idpill" id="creatureId">#-------</div></div><div class="preview-art"><div class="preview-figure"><canvas id="heroCanvas" width="700" height="570" aria-label="生成キャラのプレビュー"></canvas></div><section class="card status-card preview-stat-pane" id="statusCard" aria-label="選択キャラのステータスと詳細"><div class="status-main-title"><h2>ステータス</h2><span id="rarityBadge" class="rarity-badge" data-grade="B">B</span></div><div class="preview-kind"><div class="kind" id="kind">声のタイプ</div></div><div class="preview-total" id="totalPower">TOTAL / 000</div><div class="metrics combatbars" id="battleMetrics"></div><div class="voice-role"><b id="voiceRoleName">声のタイプ</b><span id="voiceRoleDesc">声の特徴から特殊能力が生まれます。</span></div><details class="home-details" id="characterDetails"><summary><span class="drawer-copy"><b>詳しいステータス</b><small>声の解析・36項目の音響DNA</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="divider"></div><div class="paneltitle"><h2>声の解析結果</h2><span class="sub" id="voiceType">サンプル</span></div><div class="metrics" id="voiceMetrics"></div><div class="dna-card" id="dnaPanel" aria-live="polite"><div class="dna-head"><strong>音響DNA・36項目解析</strong><span id="dnaQuality">体験キャラ</span></div><p id="dnaSummary">声を録音すると、音の変化・倍音・リズムから能力と潜在特性が決まります。</p><div id="dnaFeatures" class="dna-features"></div><details class="dna-all" id="dnaAllDetails"><summary>解析36項目をすべて表示</summary><div id="dnaAllFeatures" class="dna-features"></div></details><div id="dnaTraits" class="dna-traits"></div><small id="dnaGrowth">録音した声の組み合わせで、レベルアップ後の強さも変化します。</small></div></div></details></section></div><div class="nametag character-footer"><div class="character-nameblock"><div class="creaturename" id="creatureName">---</div><span class="element" id="element">---</span></div><section class="evolution-card inline-evolution" aria-label="進化"><span id="evolutionInfo" class="evo-unlock-hint" aria-live="polite">Lv.10で解放</span><button class="btn primary" id="evolveBtn" type="button" disabled>声を重ねて進化</button></section></div><div class="launchpad" aria-label="バトル開始と挑戦者受付"><div class="launch-actions" id="firstLoopLaunch"><p class="first-loop-note" id="firstLoopNote" role="status" hidden></p>
 <div class="party-console"><div class="party-grid"><label for="partyPlan">出撃前の作戦<select id="partyPlan"><option value="balance">おまかせ</option><option value="rush">先手で押す</option><option value="counter">待って返す</option></select></label><div><b>この素体の声クセ</b><small id="partyVoice">分析中…</small></div></div><p id="partyNext"></p></div>
 <details class="party-console cup-console" id="cupHall"><summary>🏆 Bランク限定杯 <small id="cupBadge">CPU 3連戦</small></summary>
@@ -222,6 +225,10 @@
   <div class="evolution-dialog-header"><h2 id="evolutionDialogTitle">声を重ねて進化</h2><button type="button" id="evoClose" class="evolution-dialog-close" aria-label="進化画面を閉じる">×</button></div>
   <p id="evolutionTarget" class="evolution-target"></p>
   <p id="evolutionDialogStatus" class="evolution-dialog-status" role="status" aria-live="polite">新しい声を2秒録音してください。</p>
+  <div class="evo-look"><label for="evoLookOn"><input id="evoLookOn" type="checkbox">見た目も進化させる</label>
+  <small id="evoLookHint" aria-live="polite">OFF：姿はそのまま。声と能力の成長はどちらでも同じ。</small>
+  <div class="evo-look-grid" id="evoLookGrid" hidden><figure><canvas id="evoLookBefore" width="240" height="157" aria-label="進化前の素体"></canvas><figcaption>いまの姿</figcaption></figure><figure><canvas id="evoLookAfter" width="240" height="157" aria-label="進化後の素体"></canvas><figcaption id="evoLookAfterLabel">進化後</figcaption></figure></div>
+  </div>
   <div id="evolutionDialogRecording" class="evolution-dialog-recording" hidden><span id="evolutionCaptureLabel">マイクを準備中…</span><strong id="evolutionCountdown" role="timer" aria-live="off">2.0秒</strong></div>
   <div class="evolution-dialog-actions">
    <button type="button" id="evoRecord" class="btn primary">● 録音開始</button>
@@ -610,7 +617,24 @@ function resetAdventure(){
  showCampaign();notice.textContent='探索をSTAGE 01に戻しました。キャラの育成と記録はそのままです';return true;
 }
 // Local, opt-in progress export/import. Recorded audio is intentionally excluded.
-function compactCreature(c){return {seed:c.seed>>>0,voice:Object.fromEntries(['vol','pitch','res','rhythm','stable','breath'].map(k=>[k,clamp(Math.round(Number(c.voice?.[k])||0),0,100)])),stats:(c.stats||[]).slice(0,5).map(v=>clamp(Math.round(Number(v)||30),25,99)),level:clamp(levelOf(c),1,GROWTH?.MAX_LEVEL||100),xp:clamp(Math.floor(Number(c.xp)||0),0,2),audioDNA:validAudioDNA(c.audioDNA)||undefined,rarity:rarityOf(c),rarityScore:clamp(Math.round(Number(c.rarityScore)||0),0,100),bornWindow:Math.floor(Number(c.bornWindow)||0),evolutionVoices:(Array.isArray(c.evolutionVoices)?c.evolutionVoices:[]).slice(0,GROWTH?.EVOLUTION_LEVELS?.length||9).map(v=>({voice:v.voice,signature:v.signature>>>0,focus:String(v.focus||'').slice(0,12),addedAt:Number(v.addedAt)||0,boost:Array.isArray(v.boost)?v.boost.slice(0,5):[],attackBonus:v.attackBonus,hpBonus:v.hpBonus,quality:v.quality})),locked:c.locked===true}}
+function compactCreature(c){return {seed:c.seed>>>0,voice:Object.fromEntries(['vol','pitch','res','rhythm','stable','breath'].map(k=>[k,clamp(Math.round(Number(c.voice?.[k])||0),0,100)])),stats:(c.stats||[]).slice(0,5).map(v=>clamp(Math.round(Number(v)||30),25,99)),level:clamp(levelOf(c),1,GROWTH?.MAX_LEVEL||100),xp:clamp(Math.floor(Number(c.xp)||0),0,2),audioDNA:validAudioDNA(c.audioDNA)||undefined,rarity:rarityOf(c),rarityScore:clamp(Math.round(Number(c.rarityScore)||0),0,100),bornWindow:Math.floor(Number(c.bornWindow)||0),evolutionVoices:(Array.isArray(c.evolutionVoices)?c.evolutionVoices:[]).slice(0,GROWTH?.EVOLUTION_LEVELS?.length||9).map(v=>({voice:v.voice,signature:v.signature>>>0,focus:String(v.focus||'').slice(0,12),addedAt:Number(v.addedAt)||0,boost:Array.isArray(v.boost)?v.boost.slice(0,5):[],attackBonus:v.attackBonus,hpBonus:v.hpBonus,quality:v.quality})),visualVoice:validateVoiceLook(c.visualVoice)||undefined,oddKit:validateOddKit(c.oddKit)||undefined,locked:c.locked===true}}
+function validateOddKit(k){
+ if(k?.version!==1)return null;
+ const out={version:1};
+ for(const key of ['hair','arms','feet','ears','wing']){
+  const v=k[key];if(!Number.isInteger(v)||v<0||v>5)return null;out[key]=v;
+ }
+ return out;
+}
+function validateVoiceLook(raw){
+ if(!raw||raw.version!==1||!raw.parts)return null;
+ const limits={ears:20,back:16,left:30,right:30,legs:16,crest:30,pattern:24},parts={};
+ for(const [name,max] of Object.entries(limits)){const v=raw.parts[name];if(!Number.isInteger(v)||v<0||v>=max)return null;parts[name]=v;}
+ if(!Number.isInteger(raw.level)||raw.level<1||raw.level>100||!Number.isInteger(raw.voices)||raw.voices<0||raw.voices>9)return null;
+ const changed=['耳','腕','脚','背びれ'].includes(raw.changed)?raw.changed:'';
+ const dorsal=Number.isInteger(raw.dorsal)&&raw.dorsal>=0&&raw.dorsal<=3?raw.dorsal:0;
+ return {version:1,parts,level:raw.level,voices:raw.voices,changed,dorsal,kit:validateOddKit(raw.kit)||undefined};
+}
 function restoreCreature(raw){
  if(!raw||typeof raw!=='object'||!Number.isSafeInteger(raw.seed)||raw.seed<0||raw.seed>4294967295||!raw.voice||typeof raw.voice!=='object')throw Error('キャラクターデータが不正です');
  const voice={};for(const key of ['vol','pitch','res','rhythm','stable','breath']){if(!Number.isFinite(raw.voice[key]))throw Error('声データが不正です');voice[key]=clamp(Math.round(raw.voice[key]),0,100)}
@@ -618,6 +642,8 @@ function restoreCreature(raw){
  c.rarity=['B','A','S','S+'].includes(raw.rarity)?raw.rarity:rarityOf(c);c.rarityScore=clamp(Math.round(Number(raw.rarityScore)||0),0,100);c.bornWindow=Math.floor(Number(raw.bornWindow)||0);
  c.evolutionVoices=Array.isArray(raw.evolutionVoices)?raw.evolutionVoices.slice(0,GROWTH?.EVOLUTION_LEVELS?.length||9).filter(v=>v&&typeof v==='object'&&v.voice&&['vol','pitch','res','rhythm','stable','breath'].every(k=>Number.isFinite(v.voice[k])&&v.voice[k]>=0&&v.voice[k]<=100)).map(v=>({voice:Object.fromEntries(['vol','pitch','res','rhythm','stable','breath'].map(k=>[k,Math.round(v.voice[k])])),signature:Number(v.signature)>>>0,focus:String(v.focus||'').slice(0,12),addedAt:Number(v.addedAt)||0,boost:Array.isArray(v.boost)?v.boost.slice(0,5).map(x=>clamp(Number(x)||0,0,14)):[],attackBonus:Number.isFinite(v.attackBonus)?clamp(Math.round(v.attackBonus),8,14):undefined,hpBonus:Number.isFinite(v.hpBonus)?clamp(Math.round(v.hpBonus),5,10):undefined,quality:Number.isFinite(v.quality)?clamp(Math.round(v.quality),0,100):undefined,voiceClip:typeof v.voiceClip==='string'&&v.voiceClip.length<=125000&&clipData({voiceClip:v.voiceClip})?v.voiceClip:''})):[];
  if(Array.isArray(raw.stats)&&raw.stats.length===5&&raw.stats.every(Number.isFinite))c.stats=raw.stats.map(v=>clamp(Math.round(v),25,99));
+ const visualVoice=validateVoiceLook(raw.visualVoice);if(visualVoice)c.visualVoice=visualVoice;
+ const oddKit=validateOddKit(raw.oddKit);if(oddKit)c.oddKit=oddKit;
  c.locked=raw.locked===true;return c;
 }
 function exportSave(){
@@ -864,22 +890,92 @@ function drawFunnyFace(c,seed,t=0,opts={}){
  if(chin===7){c.beginPath();c.moveTo(-9,-3);c.lineTo(9,-3);c.lineTo(2,10);c.closePath();fill('#ffe2a1');stroke(ink,2)}
  c.restore();c.restore();
 }
+function drawVoiceDorsal(c,kind,pal){
+ c.save();c.lineWidth=5;c.strokeStyle='#071929';c.fillStyle=pal[2];
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);c.beginPath();
+  if(kind===1){c.moveTo(42,-25);c.lineTo(112,-137);c.lineTo(151,-101);c.lineTo(130,-14);c.closePath();}
+  else if(kind===2){c.moveTo(48,-38);c.bezierCurveTo(103,-107,153,-40,131,19);c.bezierCurveTo(113,49,92,29,55,4);c.closePath();}
+  else{c.moveTo(46,-12);c.lineTo(80,-91);c.lineTo(104,-61);c.lineTo(145,-89);c.lineTo(126,-15);c.lineTo(76,19);c.closePath();}
+  c.fill();c.stroke();c.restore();
+ }
+ c.restore();
+}
+function oddKitFor(cr){
+ const seed=cr.seed>>>0,voice=cr.voice||{};
+ const sig=hash(seed^Math.imul(1+(voice.rhythm||0),0x278dd)^Math.imul(1+(voice.pitch||0),0x32759));
+ return {version:1,hair:hash(sig^0xd561)%6,arms:hash(sig^0x9acd)%6,feet:hash(sig^0x5a1c)%6,ears:hash(sig^0x698a)%6,wing:hash(sig^0x1ac3)%6};
+}
+function drawOddKit(c,k,pal,layer,t=0){
+ const ink='#101b30',warm='#f3a75e',light='#fff4c8';
+ const poly=(pts,fill=pal[2],width=5)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=ink;c.lineWidth=width;c.stroke();};
+ const dot=(x,y,rx,ry,fill=pal[1],rotate=0,width=4)=>{c.beginPath();c.ellipse(x,y,rx,ry,rotate,0,TAU);c.fillStyle=fill;c.fill();c.strokeStyle=ink;c.lineWidth=width;c.stroke()};
+ const line=(pts,color,width)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.stroke()};
+ c.save();c.lineJoin='round';c.lineCap='round';
+ if(layer==='rear'){
+  for(const side of [-1,1]){
+   c.save();c.scale(side,1);
+   if(k.wing===0){poly([[55,12],[114,-84],[160,-94],[135,-22],[151,-6],[85,40]],'#97daee');line([[85,19],[130,-52]],light,4)}
+   if(k.wing===1){poly([[58,-19],[147,-15],[157,29],[136,76],[74,44]],warm);for(let i=0;i<3;i++)dot(112+i*12,26,5,5,light)}
+   if(k.wing===2){dot(123,8,41,48,pal[2],.2);dot(120,6,15,23,'#bdf6ff',.2);dot(121,5,5,11,light,.2,2)}
+   if(k.wing===3){line([[65,18],[108,-1],[146,32],[161,3]],ink,15);line([[65,18],[108,-1],[146,32],[161,3]],'#dbf293',8);dot(157,4,17,13,light)}
+   if(k.wing===4){poly([[68,21],[97,-45],[121,-32],[130,-68],[156,-78],[143,-11],[109,52]],'#eb8eaf');line([[96,12],[125,-31]],light,3)}
+   // Wing slot 5 is intentionally bare.
+   if(k.ears===0){dot(67,-104,13,38,warm,.45);dot(69,-109,6,23,light,.45,2)}
+   if(k.ears===1){poly([[52,-71],[77,-132],[106,-90],[83,-63]],'#71a8d6');poly([[72,-77],[82,-110],[91,-84]],light,2)}
+   if(k.ears===2){dot(82,-79,28,17,pal[2],-.28);dot(91,-80,12,7,light,-.28,2)}
+   if(k.ears===3){if(side===1){line([[71,-66],[94,-113],[118,-105]],ink,11);line([[71,-66],[94,-113],[118,-105]],warm,6);dot(119,-105,10,10,'#ffed8d')}}
+   if(k.ears===4){poly([[50,-70],[82,-122],[98,-94],[110,-100],[99,-65]],'#e593b0')}
+   if(k.ears===5){dot(84,-76,20,20,'#27354f');dot(89,-75,9,13,'#82efe2',0,2)}
+   if(k.feet===0){poly([[25,75],[55,77],[58,121],[73,127],[72,136],[23,137]],'#d5e9ff');line([[20,144],[75,144],[84,138]],light,6)}
+   if(k.feet===1){dot(47,116,25,25,ink);dot(47,116,11,11,warm);dot(47,116,3,4,light,0,1)}
+   if(k.feet===2){line([[41,76],[57,96],[34,121],[57,133]],ink,15);line([[41,76],[57,96],[34,121],[57,133]],'#81e5be',8);poly([[34,128],[68,126],[60,148]],pal[2])}
+   if(k.feet===3){dot(49,117,32,23,pal[1],-.2);for(let i=0;i<3;i++)dot(27+i*15,117,6,9,light,-.1,2)}
+   if(k.feet===4){poly([[27,78],[61,78],[61,105],[83,105],[80,126],[24,127]],warm);poly([[30,129],[64,129],[49,151]],light,3)}
+   if(k.feet===5){line([[40,77],[48,101],[25,109],[57,120],[42,135]],ink,13);line([[40,77],[48,101],[25,109],[57,120],[42,135]],'#f5cb69',6);line([[23,141],[63,141]],pal[1],12)}
+   c.restore();
+  }
+  for(const side of [-1,1]){
+   c.save();c.scale(side,1);c.rotate(Math.sin(t*2+side)*.055);
+   if(k.arms===0&&side===1){dot(91,6,36,25,'#ba8d67',.5);dot(117,37,37,29,'#c99b70',.7);dot(136,51,27,25,warm,.9);line([[119,43],[147,46]],light,3)}
+   if(k.arms===0&&side===-1){line([[70,-7],[91,19],[111,29]],pal[1],9);dot(112,30,9,9,light)}
+   if(k.arms===1){line([[69,-8],[129,11],[155,50],[122,80]],ink,16);line([[69,-8],[129,11],[155,50],[122,80]],'#aee3ac',8);dot(120,81,10,9,pal[1])}
+   if(k.arms===2){poly([[66,-15],[100,-23],[128,0],[127,41],[111,48],[97,28],[67,26]],'#90becd');poly([[118,31],[160,51],[136,72],[112,46]],'#f9876e');line([[129,41],[145,52]],ink,4)}
+   if(k.arms===3){poly([[66,-15],[90,-14],[116,14],[139,48],[98,48],[81,13]],'#d699e7');dot(121,52,23,15,warm,.3)}
+   if(k.arms===4){dot(92,10,25,18,warm,.35);dot(118,41,26,25,'#ee849e',.22);dot(127,48,10,12,light)}
+   if(k.arms===5){line([[71,0],[103,-2],[126,23]],ink,17);line([[71,0],[103,-2],[126,23]],pal[1],9);poly([[116,15],[152,15],[158,30],[130,53]],'#d4e9f5');line([[134,25],[151,29]],ink,3)}
+   c.restore();
+  }
+ }else{
+  const hair=['#192838','#643749','#a76463','#35294e','#776349','#182a5c'][k.hair];
+  if(k.hair===0)poly([[-82,-69],[-84,-116],[-56,-101],[-42,-146],[-20,-116],[13,-151],[21,-113],[59,-134],[49,-102],[83,-103],[60,-60],[29,-80],[-18,-65],[-39,-80]],hair);
+  if(k.hair===1){dot(-55,-115,30,27,hair,.25);dot(55,-115,30,27,hair,-.25);poly([[-78,-68],[-64,-105],[-17,-120],[59,-108],[75,-66],[39,-71],[24,-58],[4,-73],[-27,-60],[-48,-72]],hair);}
+  if(k.hair===2){poly([[-83,-42],[-90,-82],[-66,-116],[22,-124],[70,-101],[77,-73],[52,-73],[60,-43],[36,-49],[12,-80],[-31,-55],[-38,-81],[-60,-43]],hair);line([[-56,-95],[-20,-108],[13,-107]],'#ddad89',4);}
+  if(k.hair===3){poly([[-77,-59],[-70,-100],[-22,-120],[41,-106],[69,-73],[34,-53],[-18,-63],[-38,-50]],hair);poly([[53,-94],[99,-111],[128,-76],[112,-45],[145,-24],[85,-28],[80,-63]],hair);}
+  if(k.hair===4){poly([[-73,-66],[-77,-105],[-64,-127],[-25,-134],[-1,-153],[39,-143],[63,-119],[67,-88],[22,-87],[2,-72],[-32,-81]],hair);line([[-59,-111],[-24,-118],[8,-134],[43,-121]],'#b89a80',4);}
+  if(k.hair===5){poly([[-65,-82],[-42,-119],[27,-120],[52,-97],[67,-64],[24,-76],[-14,-53],[-35,-75]],hair);line([[5,-116],[17,-152],[42,-135],[48,-118]],ink,12);line([[5,-116],[17,-152],[42,-135],[48,-118]],'#a1b3f4',6);}
+ }
+ c.restore();
+}
 function drawCreature(c,cr,x,y,s=1,t=0,opts={}){
 const p=specimenAppearance(cr),pal=PALETTES[p.color],rng=getRand(cr.seed),breathe=Math.sin(t*1.75+cr.seed)*3,bonk=opts.bonk||0,mirror=opts.mirror?-1:1;
-const morph=typeof window!=='undefined'&&window.OtodamaDirector?window.OtodamaDirector.morphology(cr):{width:1,height:1,kind:0,evolution:0};
+const visual=cr.visualVoice?voiceLookContext(cr):cr;
+const morph=typeof window!=='undefined'&&window.OtodamaDirector?(cr.visualVoice?window.OtodamaDirector.morphology(visual):window.OtodamaDirector.morphology(cr)):{width:1,height:1,kind:0,evolution:0};
 c.save();c.translate(x,y);c.scale(s*mirror*morph.width,s*morph.height);c.translate(0,breathe-bonk*6);
 // shadow, ambient particles
 c.fillStyle='#030e1966';c.beginPath();c.ellipse(0,133,94,19,0,0,TAU);c.fill();
 for(let i=0;i<7;i++){let ang=i*TAU/7+t*.18;let rr=112+Math.sin(t*2+i*1.7)*8;c.fillStyle=col(pal[0],.12+i*.013);c.beginPath();c.arc(Math.cos(ang)*rr,Math.sin(ang)*rr*.88-13,2.4+i%3,0,TAU);c.fill()}
-drawSpeciesBack(c,p,pal,t);
+const kit=cr.visualVoice?.kit||cr.oddKit;
+if(kit)drawOddKit(c,kit,pal,'rear',t);else drawSpeciesBack(c,p,pal,t);
+if(!kit&&cr.visualVoice?.dorsal)drawVoiceDorsal(c,cr.visualVoice.dorsal,pal);
 // Voice-shaped silhouettes: distinct shoulder fins, armor, fur tufts or floating markings.
 if(morph.kind===2||morph.kind===4){c.save();c.strokeStyle=col(pal[1],.83);c.fillStyle=col(pal[0],.58);c.lineWidth=4;
  for(const side of [-1,1]){c.beginPath();c.moveTo(side*58,-49);c.lineTo(side*(107+7*morph.evolution),-79);c.lineTo(side*84,4);c.closePath();c.fill();c.stroke();}c.restore();}
 if(morph.kind===5){c.save();c.strokeStyle=pal[1];c.lineWidth=4;for(const side of [-1,1]){c.strokeRect(side*77-11,-58,22,38);c.beginPath();c.moveTo(side*77,-59);c.lineTo(side*104,-91);c.stroke();}c.restore();}
-const mutation=specimenMutation(cr);if(cr.rarity==='S'||cr.rarity==='S+'){c.save();const premium=cr.rarity==='S+';c.strokeStyle=premium?'#ffe9a1':col(pal[1],.75);c.lineWidth=premium?3:2;for(let k=0;k<(premium?4:2);k++){const angle=t*.48+k*TAU/(premium?4:2);const xx=Math.cos(angle)*121,yy=Math.sin(angle)*85-20;c.beginPath();c.moveTo(xx,yy-9);c.lineTo(xx+7,yy);c.lineTo(xx,yy+9);c.lineTo(xx-7,yy);c.closePath();c.stroke();}c.restore();}
+const mutation=specimenMutation(visual);if(cr.rarity==='S'||cr.rarity==='S+'){c.save();const premium=cr.rarity==='S+';c.strokeStyle=premium?'#ffe9a1':col(pal[1],.75);c.lineWidth=premium?3:2;for(let k=0;k<(premium?4:2);k++){const angle=t*.48+k*TAU/(premium?4:2);const xx=Math.cos(angle)*121,yy=Math.sin(angle)*85-20;c.beginPath();c.moveTo(xx,yy-9);c.lineTo(xx+7,yy);c.lineTo(xx,yy+9);c.lineTo(xx-7,yy);c.closePath();c.stroke();}c.restore();}
 if(mutation.tier){c.save();c.strokeStyle=mutation.rare?'#ffdb82':col(pal[1],.26+.08*mutation.tier);c.lineWidth=2+mutation.tier;c.beginPath();c.ellipse(0,-5,116+mutation.tier*7,118+mutation.tier*8,0,0,TAU);c.stroke();c.restore();}
 // independent leg details: 16 shapes, including fins, spikes, wheels and little paws
-for(const side of [-1,1]){let drift=Math.sin(t*2+side)*3,feet=p.legs??0; c.save();c.translate(side*42,80+drift);c.fillStyle=pal[2];c.strokeStyle='#071425';c.lineWidth=5;
+if(!kit)for(const side of [-1,1]){let drift=Math.sin(t*2+side)*3,feet=p.legs??0; c.save();c.translate(side*42,80+drift);c.fillStyle=pal[2];c.strokeStyle='#071425';c.lineWidth=5;
  if(p.family===0||p.family===7||p.family===11){c.fillStyle=col(pal[1],.6);c.beginPath();c.ellipse(0,33,18+feet%5,9+feet%6,0,0,TAU);c.fill()}
  else if(feet%4===0){pathRound(c,-21,0,42,49,14);c.fill();c.stroke();c.fillStyle=pal[1];pathRound(c,-22,33,47,18,9);c.fill()}
  else if(feet%4===1){c.beginPath();c.moveTo(-14,0);c.lineTo(21+feet,43);c.lineTo(-30,50);c.closePath();c.fill();c.stroke()}
@@ -893,14 +989,15 @@ function arm(side,index){c.save();c.translate(side*73,-12);c.rotate(side*(.18+Ma
  if(kind===3){c.strokeStyle=pal[2];c.lineWidth=25;c.beginPath();c.moveTo(0,0);c.lineTo(side*27,27);c.lineTo(side*37,len+1);c.stroke();c.strokeStyle=pal[0];c.lineWidth=15;c.stroke();c.fillStyle=pal[1];c.strokeStyle='#071624';c.lineWidth=4;pathRound(c,side*37-18,len-5,36,27,7);c.fill();c.stroke();for(let n=0;n<3;n++){c.fillStyle=pal[2];c.fillRect(side*37-12+n*9,len,4,16)}}
  if(kind===5){c.strokeStyle=pal[1];c.lineWidth=12;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(side*22,22,side*42,len);c.stroke();c.strokeStyle='#071421';c.lineWidth=3;c.stroke();c.fillStyle=pal[0];for(let i=0;i<4;i++){c.beginPath();let xx=side*(42+(i-1.5)*9),yy=len+5+Math.abs(i-1.5)*2;c.moveTo(xx-7,yy-4);c.lineTo(xx,yy+20+index%4*3);c.lineTo(xx+7,yy-4);c.closePath();c.fill();c.stroke()}}
  c.restore()}
- arm(-1,p.left);arm(1,p.right);
+ if(!kit){arm(-1,p.left);arm(1,p.right);}
  // ear design 20 varieties (4 families, 5 lengths)
- for(const side of [-1,1]){c.save();c.translate(side*66,-66);let family=p.ears%4,h=22+Math.floor(p.ears/4)*8;c.strokeStyle='#071725';c.lineWidth=5;c.fillStyle=pal[0];c.beginPath();if(family===0){c.moveTo(0,18);c.quadraticCurveTo(side*10,-h,side*(17+h*.4),-h);c.quadraticCurveTo(side*(25+h*.25),14,0,18)}if(family===1){c.ellipse(side*15,-9,14,h/2,side*.35,0,TAU)}if(family===2){c.moveTo(0,15);c.lineTo(side*(18+h*.27),-h);c.lineTo(side*33,-4);c.lineTo(side*27,22);c.closePath()}if(family===3){c.moveTo(0,15);c.bezierCurveTo(side*25,-h,side*38,h*.22,side*(21+h*.3),-h*.65);c.lineTo(side*36,20);c.closePath()}c.fill();c.stroke();c.fillStyle=pal[1];c.globalAlpha=.45;c.beginPath();c.ellipse(side*17,-9,6,10,side*.2,0,TAU);c.fill();c.restore()}
+ if(!kit)for(const side of [-1,1]){c.save();c.translate(side*66,-66);let family=p.ears%4,h=22+Math.floor(p.ears/4)*8;c.strokeStyle='#071725';c.lineWidth=5;c.fillStyle=pal[0];c.beginPath();if(family===0){c.moveTo(0,18);c.quadraticCurveTo(side*10,-h,side*(17+h*.4),-h);c.quadraticCurveTo(side*(25+h*.25),14,0,18)}if(family===1){c.ellipse(side*15,-9,14,h/2,side*.35,0,TAU)}if(family===2){c.moveTo(0,15);c.lineTo(side*(18+h*.27),-h);c.lineTo(side*33,-4);c.lineTo(side*27,22);c.closePath()}if(family===3){c.moveTo(0,15);c.bezierCurveTo(side*25,-h,side*38,h*.22,side*(21+h*.3),-h*.65);c.lineTo(side*36,20);c.closePath()}c.fill();c.stroke();c.fillStyle=pal[1];c.globalAlpha=.45;c.beginPath();c.ellipse(side*17,-9,6,10,side*.2,0,TAU);c.fill();c.restore()}
  // body contour 5 kinds
  c.save();c.fillStyle=pal[0];c.strokeStyle='#071929';c.lineWidth=8;c.shadowColor=col(pal[0],.38);c.shadowBlur=17;c.beginPath();if(p.body===0){c.ellipse(0,0,82,104,0,0,TAU)}else if(p.body===1){c.moveTo(0,-106);c.bezierCurveTo(57,-112,96,-65,79,8);c.lineTo(64,80);c.quadraticCurveTo(0,122,-61,78);c.lineTo(-86,8);c.bezierCurveTo(-104,-60,-54,-106,0,-106)}else if(p.body===2){c.roundRect(-78,-101,156,206,34)}else if(p.body===3){c.ellipse(0,0,64,116,0,0,TAU)}else{c.moveTo(-48,-96);c.lineTo(-12,-112);c.lineTo(23,-104);c.lineTo(74,-80);c.lineTo(70,-38);c.lineTo(99,-12);c.lineTo(77,30);c.lineTo(72,89);c.lineTo(17,111);c.lineTo(-54,99);c.lineTo(-81,54);c.lineTo(-94,11);c.lineTo(-69,-31);c.closePath()}c.fill();c.stroke();c.shadowBlur=0;c.save();c.clip();let g=c.createLinearGradient(-70,-105,86,90);g.addColorStop(0,col(pal[1],.85));g.addColorStop(.35,col(pal[0],.25));g.addColorStop(1,col(pal[2],.8));c.fillStyle=g;c.fillRect(-120,-140,250,300);c.fillStyle=col(pal[1],.16);c.beginPath();c.ellipse(-23,-30,41,75,-.3,0,TAU);c.fill();c.restore();c.restore();
  drawSpeciesDetail(c,p,pal,t);
 // forehead crest varying with body/seed
  c.fillStyle=pal[2];c.strokeStyle='#0a1b2b';c.lineWidth=3;for(let n=0;n<3;n++){let yy=-86+n*7;c.beginPath();c.ellipse(-8+n*8,yy,3+n%2,2,0,0,TAU);c.fill()}
+ if(kit)drawOddKit(c,kit,pal,'hair',t);
  drawFunnyFace(c,cr.seed,t,opts);
  c.restore();}
 // main state
@@ -1093,7 +1190,7 @@ function revealFirstFight(creature,saved){
  note.hidden=false;$('firstLoopLaunch').classList.add('first-loop-ready');
  $('fightBtn').focus();
 }
-function newOne(){if(birthRevealActive||birthStockCallback)return;let seed=crypto.getRandomValues(new Uint32Array(1))[0];setCurrent(gen(seed));const saved=saveNewborn(cur);$('micHint').textContent='おためし生成しました（音声入力なし）';$('countdown').textContent='DEMO';revealFirstFight(cur,saved)}
+function newOne(){if(birthRevealActive||birthStockCallback)return;let seed=crypto.getRandomValues(new Uint32Array(1))[0];const newborn=gen(seed);newborn.oddKit=oddKitFor(newborn);setCurrent(newborn);const saved=saveNewborn(cur);$('micHint').textContent='おためし生成しました（音声入力なし）';$('countdown').textContent='DEMO';revealFirstFight(cur,saved)}
 function beginFromBirth(){
  if($('birthFightBtn').disabled||birthStockCallback!==null||birthVoiceBusy||!birthRevealActive||cur.seed!==birthRevealCreature?.seed)return;
  cancelBirthReveal();doCom();
@@ -1553,6 +1650,7 @@ async function startRecord(mode='birth'){
    $('countdown').textContent='VOICE OK';return;
   }
    const newborn={...gen(seed,audioDNA?.voice||v,audioDNA),voiceClip};
+   if(typeof oddKitFor==='function')newborn.oddKit=oddKitFor(newborn);
    if(decodedAudio)cacheDecodedVoice(newborn,decodedAudio);
   const rated=GROWTH?.rarityForDNA(audioDNA,Date.now());newborn.rarity=rated?.grade||'B';newborn.rarityScore=rated?.score||0;newborn.bornWindow=rated?.phase?.windowId||0;
   if(audioDNA&&rated)rememberRarity(rated);
@@ -1595,6 +1693,7 @@ function syncEvolutionDialog(){
  $('evoRetry').disabled=busy||!valid;
  $('evoConfirm').disabled=busy||!valid||!GROWTH?.canEvolve(cur)||!roster.some(c=>c.seed===cur.seed);
  $('evoCancel').disabled=busy;$('evoClose').disabled=busy;
+ syncVoiceLookPreview(busy,valid);
 }
 function openEvolutionDialog(){
  if(!evolutionEligible()){
@@ -1609,6 +1708,7 @@ function openEvolutionDialog(){
  }
  stopAttackVoices();
  evolutionDialogSeed=cur.seed;evolutionDraft=null;
+ if($('evoLookOn'))$('evoLookOn').checked=false;
  $('evolutionTarget').textContent=displayName(cur)+' Lv.'+levelOf(cur)+'　声 '+(1+(cur.evolutionVoices?.length||0))+'/'+(1+(GROWTH?.EVOLUTION_LEVELS?.length||9))+'　（録音の特徴で攻撃+8〜14%・HP+5〜10%）';
  $('evolutionDialogStatus').textContent='新しい声を2秒録音してください。録音後に試聴・録り直し・確定できます。';
  $('evolutionDialog').hidden=false;syncEvolutionDialog();
@@ -1642,10 +1742,26 @@ function confirmEvolutionDraft(){
  const draft=evolutionDraft;
  if(!draft||recording||recordingRequestPending||evolutionDialogSeed!==draft.seed||
     cur.seed!==draft.seed||!GROWTH?.canEvolve(cur))return false;
- const saved=commitEvolutionVoice(cur,draft.voice,draft.dna,draft.clip);
+ const saved=commitEvolutionVoice(cur,draft.voice,draft.dna,draft.clip,$('evoLookOn')?.checked===true);
  if(!saved){$('evolutionDialogStatus').textContent='確定できませんでした。空き容量または録音を確認してください。';syncEvolutionDialog();return false}
  evolutionDraft=null;evolutionDialogSeed=null;
  $('evolutionDialog').hidden=true;stopAttackVoices();updateEvolutionUI();const bonuses=GROWTH.evolutionCombatBonus(cur);$('micNotice').textContent='進化成功！攻撃+'+bonuses.attack+'%・HP+'+bonuses.hp+'%（累積）。能力値の最大は99。';return true;
+}
+function syncVoiceLookPreview(busy,valid){
+ const opt=$('evoLookOn'),grid=$('evoLookGrid');if(!opt||!grid)return;
+ opt.disabled=busy;
+ const enabled=opt.checked===true;
+ const canDraw=valid&&typeof planVoiceLook==='function'&&typeof drawCreature==='function';
+ const look=canDraw?planVoiceLook(cur,evolutionDraft.dna,enabled):null;
+ $('evoLookHint').textContent=enabled?(look?'ON：'+look.changed+'の形が変わります。顔・色・体型は引き継ぎます。':'ON：録った声で変わる部位を、録音後に表示します。'):'OFF：姿はそのまま。声と能力の成長はどちらでも同じ。';
+ grid.hidden=!canDraw;
+ if(!canDraw)return;
+ for(const [id,cr] of [['evoLookBefore',cur],['evoLookAfter',{...cur,visualVoice:look}]]){
+  const canvas=$(id),c=canvas?.getContext?.('2d');if(!c)continue;
+  c.clearRect(0,0,canvas.width,canvas.height);
+  drawCreature(c,cr,canvas.width/2,canvas.height*.5,.43,0);
+ }
+ $('evoLookAfterLabel').textContent=enabled?(look?.changed||'部位')+'が変わった姿':'同じ姿';
 }
 function updateEvolutionUI(){
  const node=$('evolutionInfo'),btn=$('evolveBtn');if(!node||!btn)return;
@@ -1677,10 +1793,10 @@ function updateRarityClock(){const el=$('rarityResearch');if(!el||!GROWTH)return
  if(current!==null&&current<84)node.textContent+=' · 選択中の声：S+目標まで '+(84-current)+'点（録音環境や時間帯で変化）';
  }
 }
-function commitEvolutionVoice(cr,voice,dna,clip){
+function commitEvolutionVoice(cr,voice,dna,clip,changeLook=false){
  const idx=roster.findIndex(c=>c.seed===cr.seed);
  if(idx<0||!GROWTH?.canEvolve(cr)||!validAudioDNA(dna)||!clipData({voiceClip:clip})||clip.length>125000){$('micNotice').textContent='進化に必要な条件や音声DNAを確認してください';return false}
- let next;try{next=GROWTH.applyEvolution(cr,voice,dna,clip,Date.now())}catch(e){$('micNotice').textContent=String(e.message||e);return false}
+ let next;try{next=GROWTH.applyEvolution(cr,voice,dna,clip,Date.now());const visualVoice=planVoiceLook(cr,dna,changeLook===true);if(visualVoice)next.visualVoice=visualVoice;}catch(e){$('micNotice').textContent=String(e.message||e);return false}
  const previous=roster[idx];roster[idx]=next;
  if(!saveStore()){roster[idx]=previous;$('micNotice').textContent='保存容量が足りません。進化は確定していません';return false}
  setCurrent(next);$('micNotice').textContent='共鳴進化！ 追加した音声 '+next.evolutionVoices.length+' / '+(GROWTH?.EVOLUTION_LEVELS?.length||9)+'。戦闘で声が切り替わります。';return true;
@@ -2586,9 +2702,41 @@ function scheduleNextAfterQuote(m){
 const AUTO_STYLES=['パワー型','スピード型','守備型','カウンター型','バランス型','変化型'];
 function specimenMutation(c){const voiceCount=Math.min(3,Array.isArray(c?.evolutionVoices)?c.evolutionVoices.length:0);const tier=Math.min(4,Math.floor((levelOf(c)-1)/6)+voiceCount);const rare=!!tier&&(c.audioDNA?.version===1?(c.audioDNA.traits?.length>=3&&c.audioDNA.potential>=65):hash((c.seed>>>0)^0x17b4a2)%24===0);return {tier,rare,voiceCount,label:tier?(voiceCount?'共鳴進化・':rare?'希少変異・':'成長・')+['','光る紋様','新しい角','発光する体','特異な姿'][tier]:'未進化'};}
 function specimenAppearance(c){
+ if(c.visualVoice){const look=validateVoiceLook(c.visualVoice);if(look)return {...c.parts,...look.parts};}
  const p=c.parts,mutation=specimenMutation(c),m=mutation.tier,e=mutation.voiceCount;
  return m?{...p,crest:(p.crest+m*3+e*2)%30,pattern:(p.pattern+m*5+e*3)%24,
  ears:m>=2?(p.ears+3+e*2)%20:p.ears,back:m>=3?(p.back+4+e*3)%16:p.back}:p;
+}
+function voiceLookContext(cr){
+ const look=validateVoiceLook(cr.visualVoice);if(!look)return cr;
+ return {...cr,level:look.level,evolutionVoices:Array(look.voices).fill(null)};
+}
+function planVoiceLook(cr,dna,on){
+ const visual=voiceLookContext(cr),current=specimenAppearance(cr),parts={};
+ for(const key of ['ears','back','left','right','legs','crest','pattern'])parts[key]=current[key]??0;
+ const previous=validateVoiceLook(cr.visualVoice),kit=validateOddKit(previous?.kit||cr.oddKit);
+ let changed='',dorsal=previous?.dorsal||0;
+ if(on){
+  const v=dna?.voice||{},f=dna?.features||[],finger=(Number(dna?.signature)||0)>>>0;
+  // Use the newly recorded voice, not rarity, ID generation, or device volume.
+  const signals=[Number(v.pitch)||0,Number(v.rhythm)||0,Number(v.breath)||0,Number(v.res)||0];
+  const most=Math.max(...signals);const choices=signals.map((x,i)=>[x,i]).filter(([x])=>x>=most-8);
+  const mode=choices[hash(finger^((Number(f[14])||0)<<7))%choices.length][1];
+  const variation=hash(finger^0x079f26)%5;
+  const alternate=(old,families,variations,step)=>((old%families+1+(step%(families-1)))%families)+families*(variation%variations);
+  if(mode===0){parts.ears=alternate(parts.ears,4,5,finger);changed='耳';}
+  if(mode===1){const arm=(old,sig)=>{let pick=alternate(old,6,5,sig);if([0,4].includes(old%6)&&[0,4].includes(pick%6))pick=1+6*variation;return pick;};parts.left=arm(parts.left,finger);parts.right=arm(parts.right,finger>>>4);changed='腕';}
+  if(mode===2){
+   if([0,7,11].includes(cr.parts.family)){parts.ears=alternate(parts.ears,4,5,finger);changed='耳';}
+   else{parts.legs=alternate(parts.legs,4,4,finger);changed='脚';}
+  }
+  if(mode===3){
+   // Back adornments keep the original species; use a clearly different crest family as a companion change.
+   parts.back=(parts.back+7+variation)%16;dorsal=dorsal?1+((dorsal-1)+1+(variation%2))%3:1+variation%3;changed='背びれ';
+  }
+  if(kit){const key=['ears','arms',changed==='耳'?'ears':'feet','wing'][mode];kit[key]=(kit[key]+1+variation)%6;}
+ }
+ return validateVoiceLook({version:1,parts,level:levelOf(visual),voices:visual.evolutionVoices?.length||0,changed,dorsal,kit});
 }
 function specimenProfile(c){
  const s=c.stats,v=c.voice||{},score=[
@@ -3397,6 +3545,7 @@ function beginLiveBattle(data){
  challengerHandoff=false;stopHandoffTimer();
  pvpPace.started(Date.now());storePvpPace();pendingChallenge=null;
  const interruptedSurvival=survivalActive&&match?.mode==='SURVIVAL';clearTimeout(survivalNextTimer);survivalNextTimer=null;const a=hydrate(data.creatures[0]),b=hydrate(data.creatures[1]);
+ if(a.seed===cur.seed){if(cur.visualVoice)a.visualVoice=validateVoiceLook(cur.visualVoice);if(cur.oddKit)a.oddKit=validateOddKit(cur.oddKit);}
  a.voiceClip=clipData(cur)||'';b.voiceClip=($('receiveVoice').checked&&remoteVoiceClip)?remoteVoiceClip:'';
  showBattle(a,b,{events:[],max:data.max,winner:0},'ONLINE LIVE',null,true);match.resumeSurvival=interruptedSurvival;announceChallenger();if(interruptedSurvival)showSurvivalStatus();
  roomMessage('リアルタイム対戦開始 · HP/ダメージはサーバー判定');
@@ -3934,7 +4083,7 @@ $('cupPlayer').onchange=()=>{cupState.key=$('cupPlayer').value;cupState.round=0;
 $('cupEnter').onclick=()=>cupStart($('cupPlan').value);
 $('cupReset').onclick=()=>{cupState.round=0;cupState.losses=0;cupWrite();cupRender()};
 
-setInterval(updateRarityClock,60000);$('recordBtn').onclick=()=>startRecord();$('evolveBtn').onclick=openEvolutionDialog;$('evoRecord').onclick=recordEvolutionDraft;$('evoListen').onclick=listenEvolutionDraft;$('evoRetry').onclick=retryEvolutionDraft;$('evoConfirm').onclick=confirmEvolutionDraft;$('evoCancel').onclick=cancelEvolutionDialog;$('evoClose').onclick=cancelEvolutionDialog;$('stopRecordBtn').onclick=stopRecord;$('voicePreviewBtn').onclick=previewRecordedVoice;$('birthVoicePlay').onclick=previewBirthVoice;$('birthVoiceRetry').onclick=retryBirthVoice;$('birthVoiceDone').onclick=()=>{const cr=cur,stored=roster.some(x=>x.seed===cr.seed);cancelBirthReveal();revealFirstFight(cr,stored)};$('birthFightBtn').onclick=beginFromBirth;$('randomBtn').onclick=newOne;$('fightBtn').onclick=doCom;$('resetAdventureBtn').onclick=resetAdventure;$('dailyBtn').onclick=doDaily;$('saveBtn').onclick=saveCurrent;$('closeBattle').onclick=closeBattle;$('backBtn').onclick=closeBattle;$('rematchBtn').onclick=()=>{if(match?.done&&match.mode==='B CUP'){cupAdvance(match);return}if(match?.done&&(match.mode==='SURVIVAL'||match.survivalChallenge)){if(survivalActive)nextSurvivalBattle();else startSurvival()}else if(match?.done&&['COM MATCH','DAILY CHALLENGE'].includes(match.mode)){if(!activatePendingChallenge(match))doCom();}else if(match?.done&&match.live)advanceAfterWin(match);};
+setInterval(updateRarityClock,60000);$('recordBtn').onclick=()=>startRecord();$('evolveBtn').onclick=openEvolutionDialog;$('evoLookOn').onchange=syncEvolutionDialog;$('evoRecord').onclick=recordEvolutionDraft;$('evoListen').onclick=listenEvolutionDraft;$('evoRetry').onclick=retryEvolutionDraft;$('evoConfirm').onclick=confirmEvolutionDraft;$('evoCancel').onclick=cancelEvolutionDialog;$('evoClose').onclick=cancelEvolutionDialog;$('stopRecordBtn').onclick=stopRecord;$('voicePreviewBtn').onclick=previewRecordedVoice;$('birthVoicePlay').onclick=previewBirthVoice;$('birthVoiceRetry').onclick=retryBirthVoice;$('birthVoiceDone').onclick=()=>{const cr=cur,stored=roster.some(x=>x.seed===cr.seed);cancelBirthReveal();revealFirstFight(cr,stored)};$('birthFightBtn').onclick=beginFromBirth;$('randomBtn').onclick=newOne;$('fightBtn').onclick=doCom;$('resetAdventureBtn').onclick=resetAdventure;$('dailyBtn').onclick=doDaily;$('saveBtn').onclick=saveCurrent;$('closeBattle').onclick=closeBattle;$('backBtn').onclick=closeBattle;$('rematchBtn').onclick=()=>{if(match?.done&&match.mode==='B CUP'){cupAdvance(match);return}if(match?.done&&(match.mode==='SURVIVAL'||match.survivalChallenge)){if(survivalActive)nextSurvivalBattle();else startSurvival()}else if(match?.done&&['COM MATCH','DAILY CHALLENGE'].includes(match.mode)){if(!activatePendingChallenge(match))doCom();}else if(match?.done&&match.live)advanceAfterWin(match);};
 $('campaignAuto').onchange=()=>{
  try{localStorage.setItem(CAMPAIGN_ADVANCE_KEY,$('campaignAuto').checked?'1':'0')}catch(e){}
  if(match?.done&&match.mode==='COM MATCH'&&!match.live){
