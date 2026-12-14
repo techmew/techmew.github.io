@@ -468,7 +468,7 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea){
  <div id="extraLane" class="run-lane" hidden><button id="extraStart" class="main" type="button">エクストラステージ</button>
  <details id="extraMenu"><summary id="extraSummary">激ムズのステージ選択</summary><p class="hint">水たまりの向こうで、一晩に一ぴき。12夜かけて、こねこを連れて帰ろう。</p><div id="extraOptions" class="challenge-list" aria-label="第一夜から第十二夜"></div></details></div>
 </div>
-<div id="acoustic" class="hint" aria-live="off"></div><div id="end" class="block" hidden><h2 id="endTitle"></h2><p id="endDesc"></p><p id="progressSaveNote" role="status" hidden></p><div id="scoreResult" hidden><strong id="scorePoints"></strong><small id="scoreDetail"></small><small id="scoreTotal"></small></div><button type="button" id="trophyEnd" aria-haspopup="dialog" hidden>🏆 トロフィー</button><p id="debugUnlockNote" hidden></p><div class="choose"><button id="again" class="main">この面をやり直す</button><button id="next" class="main" type="button" data-no-translation hidden>次のステージへ</button><button id="shareResult" type="button" hidden>画像付きでXへ</button><button id="showExtraEnding" type="button" hidden>エクストラの結末を見る</button><button id="showEnding" type="button" hidden>エンディングを見る</button></div></div>
+<div id="acoustic" class="hint" aria-live="off"></div><div id="end" class="block" hidden><h2 id="endTitle"></h2><p id="endDesc"></p><p id="progressSaveNote" role="status" hidden></p><div id="scoreResult" hidden><strong id="scorePoints"></strong><small id="scoreDetail"></small><small id="scoreTotal"></small></div><button type="button" id="trophyEnd" aria-haspopup="dialog" hidden>🏆 トロフィー</button><p id="debugUnlockNote" hidden></p><div class="choose"><button id="again" class="main">この面をやり直す</button><button id="next" class="main" type="button" data-no-translation hidden>次のステージへ</button><button id="shareResult" type="button" hidden>画像付きでXへ</button><button id="showExtraEnding" type="button" hidden>エクストラの結末を見る</button><button id="showEnding" type="button" hidden>エンディングを見る</button></div><a id="demoFeedbackEnd" data-no-translation hidden target="_blank" rel="noopener noreferrer" style="color:#edd1a6;text-decoration:underline;text-underline-offset:.22em;padding:.55rem .25rem"></a></div>
 <dialog id="storyDialog" aria-labelledby="storyTitle">
  <header class="ending-head"><span id="storyTitle">月夜のしっぽのはじまり</span><div class="story-head-actions"><button id="storyAudio" type="button" aria-label="雨音を再生" title="雨音を再生" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button><button id="storySkip" type="button">スキップ</button></div></header>
  <div aria-live="polite">
@@ -4787,6 +4787,20 @@ function sync(){
   $('endTitle').textContent=lost?'夜に呑まれた。':fullClear?'体験版クリア。':'子猫を連れて帰った。';
   $('endDesc').textContent=lost?((!$('soft').checked&&!lowered&&w.captureVariant?.end)||(w.weatherDeath?w.weatherDeath.kind==='bolt'?'黄色い稲妻マークの水たまりから離れよう。':'足元に影が落ちたら、その場から離れよう。':w.pitDeath?'黒ずんだひびの床は、次に踏むとくずれる。':w.steelDeath?'鉄球にぶつかった。':w.lostByJet?'火柱が消えてから渡ろう。':'怪異に捕まった。')):(w.number>F.MAIN_NIGHTS?extraRescueLine(w,progress,nextNumber):((w.stage.label||('第'+w.number+'章'))+'クリア。'+(w.number===F.MAIN_NIGHTS?'本編完走。':advance?'次は '+F.STAGES[nextNumber-1].place+'。':w.number===F.CHALLENGE_LAST?'第十二夜まで到達。おつかれさま。':'子猫を助け出した。')))+' · '+$('clock').textContent;
   if(!lost&&w.number===F.MAIN_NIGHTS){const en=extraLang()==='en';$('endTitle').textContent=en?'Demo complete':'体験版クリア。';$('endDesc').textContent=en?'Thanks for playing all five chapters!':'第5章まで遊んでくれてありがとう！';}
+  // Optional demo feedback is deliberately confined to a normal chapter-five clear.
+  {
+   const feedback=$('demoFeedbackEnd');
+   feedback.hidden=lost||w.debug||w.lab||w.labTest||w.searchRun||w.number!==F.MAIN_NIGHTS;
+   feedback.style.display=feedback.hidden?'none':'inline-block';
+   if(!feedback.hidden){
+    const english=extraLang()==='en';
+    feedback.href=english?"https://docs.google.com/forms/d/e/1FAIpQLScz7aixy5fp3dBkIYGcmWqkXqTixLMyr4ehRnqsuAnQIAuyyA/viewform?hl=en":"https://docs.google.com/forms/d/e/1FAIpQLScXXWj1BmNIzm7_cz2PdaAeTrv_hJvcLACHRKzJnqM-BShi2Q/viewform?hl=ja";
+    feedback.textContent=english?"Share demo feedback (anonymous, optional)":"体験版の感想を送る（匿名・任意）";
+   }else{
+    feedback.removeAttribute('href');
+    feedback.textContent='';
+   }
+  }
   if(typeof window!=='undefined'&&window.TailsScore){showScoreResult(w);if(!lost&&window.TailsTrophies)updateTrophies(w,progress);}
   if(!savedStage){$('progressSaveNote').textContent=extraLang()==='en'?'Could not save permanently. Keep this page open to continue.':'進行を保存できませんでした。続けるには、この画面を開いたままにしてください。';$('progressSaveNote').hidden=false;}else $('progressSaveNote').hidden=true;
   if(typeof prepareResultCapture==='function')prepareResultCapture(w);
