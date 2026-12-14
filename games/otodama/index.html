@@ -191,7 +191,18 @@
 .evo-look{margin:9px 0;padding:9px 12px;border-radius:12px;background:#12263b;border:1px solid #58c4c36d;color:#e9fbff}
 .evo-look label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;min-height:38px;cursor:pointer}.evo-look input{width:19px;height:19px;accent-color:#67eee2}.evo-look small{display:block;font-size:11px;color:#c4e6ee;line-height:1.45}.evo-look-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.evo-look-grid[hidden]{display:none}
 .evo-look-grid figure{margin:0;text-align:center;background:#182d49;border-radius:8px;min-width:0}.evo-look-grid canvas{width:100%;max-width:150px;height:auto;display:block;margin:auto}.evo-look-grid figcaption{font-weight:700;font-size:11px;padding:0 3px 5px}.evolution-dialog-card{max-height:92dvh;overflow-y:auto}
-</style><link rel="stylesheet" href="./ui-refresh-v124.css?v=145"></head><body><div class="wrap"><header class="top"><div class="brand"><div class="brandmark">〰</div><div><div class="brandname">声魂<span style="font-size:.6em;letter-spacing:0">（こえだま）</span></div><div class="micro">VOICE-BORN CREATURE ARENA</div></div></div><div class="status"><span class="dot" id="netDot"></span><span id="netLabel">SOLO DEMO</span></div></header>
+</style><link rel="stylesheet" href="./ui-refresh-v124.css?v=145"><style id="portraitNoOverlap">
+/* Art and the numbers have separate tracks. Below tablet width the art gets the full row. */
+.stage .preview-art{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(168px,1fr);gap:11px;align-items:center;min-height:0!important;padding:48px 12px 12px}
+.stage .preview-art>.preview-figure{position:relative!important;left:auto!important;top:auto!important;width:100%!important;margin:0;z-index:auto;overflow:hidden;border-radius:13px}
+.stage .preview-art .preview-figure>#heroCanvas{margin:0 auto;max-width:100%!important;aspect-ratio:700/570}
+.stage .preview-art>.preview-stat-pane{margin:0!important;width:100%!important;max-width:none!important;align-self:center}
+#bodySampleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bodySampleGrid figure{margin:0;text-align:center;border-radius:9px;background:#bed8e7;padding:3px}
+#bodySampleGrid canvas{display:block;width:100%;height:auto;max-width:145px;margin:auto}
+#bodySampleGrid figcaption{font-size:12px;font-weight:800;padding:2px 4px 5px;overflow-wrap:anywhere}
+@media(max-width:730px){.stage .preview-art{grid-template-columns:minmax(0,1fr);padding:42px 9px 10px;gap:6px}.stage .preview-art .preview-figure>#heroCanvas{max-width:430px!important}.stage .preview-art>.preview-stat-pane{align-self:stretch}}
+</style></head><body><div class="wrap"><header class="top"><div class="brand"><div class="brandmark">〰</div><div><div class="brandname">声魂<span style="font-size:.6em;letter-spacing:0">（こえだま）</span></div><div class="micro">VOICE-BORN CREATURE ARENA</div></div></div><div class="status"><span class="dot" id="netDot"></span><span id="netLabel">SOLO DEMO</span></div></header>
 <section class="heading"><div><div class="eyebrow">声を録って、キャラをつくる。</div><h1>その声が、<span style="color:var(--sky)">生き物になる。</span></h1><p>2秒の声からキャラを生成。自分だけのキャラでバトルしよう。</p></div><div class="count">あなたの声で生まれる魂。声を重ねると、姿も進化する。</div></section>
 <main class="layout"><section class="card stage"><div class="headrow"><div class="sectionname">キャラプレビュー</div><div class="idpill" id="creatureId">#-------</div></div><div class="preview-art"><div class="preview-figure"><canvas id="heroCanvas" width="700" height="570" aria-label="生成キャラのプレビュー"></canvas></div><section class="card status-card preview-stat-pane" id="statusCard" aria-label="選択キャラのステータスと詳細"><div class="status-main-title"><h2>ステータス</h2><span id="rarityBadge" class="rarity-badge" data-grade="B">B</span></div><div class="preview-kind"><div class="kind" id="kind">声のタイプ</div></div><div class="preview-total" id="totalPower">TOTAL / 000</div><div class="metrics combatbars" id="battleMetrics"></div><div class="voice-role"><b id="voiceRoleName">声のタイプ</b><span id="voiceRoleDesc">声の特徴から特殊能力が生まれます。</span></div><details class="home-details" id="characterDetails"><summary><span class="drawer-copy"><b>詳しいステータス</b><small>声の解析・36項目の音響DNA</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="divider"></div><div class="paneltitle"><h2>声の解析結果</h2><span class="sub" id="voiceType">サンプル</span></div><div class="metrics" id="voiceMetrics"></div><div class="dna-card" id="dnaPanel" aria-live="polite"><div class="dna-head"><strong>音響DNA・36項目解析</strong><span id="dnaQuality">体験キャラ</span></div><p id="dnaSummary">声を録音すると、音の変化・倍音・リズムから能力と潜在特性が決まります。</p><div id="dnaFeatures" class="dna-features"></div><details class="dna-all" id="dnaAllDetails"><summary>解析36項目をすべて表示</summary><div id="dnaAllFeatures" class="dna-features"></div></details><div id="dnaTraits" class="dna-traits"></div><small id="dnaGrowth">録音した声の組み合わせで、レベルアップ後の強さも変化します。</small></div></div></details></section></div><div class="nametag character-footer"><div class="character-nameblock"><div class="creaturename" id="creatureName">---</div><span class="element" id="element">---</span></div><section class="evolution-card inline-evolution" aria-label="進化"><span id="evolutionInfo" class="evo-unlock-hint" aria-live="polite">Lv.10で解放</span><button class="btn primary" id="evolveBtn" type="button" disabled>声を重ねて進化</button></section></div><div class="launchpad" aria-label="バトル開始と挑戦者受付"><div class="launch-actions" id="firstLoopLaunch"><p class="first-loop-note" id="firstLoopNote" role="status" hidden></p>
 <div class="party-console"><div class="party-grid"><label for="partyPlan">出撃前の作戦<select id="partyPlan"><option value="balance">おまかせ</option><option value="rush">先手で押す</option><option value="counter">待って返す</option></select></label><div><b>この素体の声クセ</b><small id="partyVoice">分析中…</small></div></div><p id="partyNext"></p></div>
@@ -222,6 +233,8 @@
 <div id="hauntSampleGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
 <style>#hauntSampleGrid figure{margin:0;text-align:center;border-radius:9px;background:#bed8e7;padding:3px}#hauntSampleGrid canvas{display:block;width:100%;height:auto;max-width:145px;margin:auto}#hauntSampleGrid figcaption{font-size:12px;font-weight:800;padding:2px 4px 5px;overflow-wrap:anywhere}</style>
 </details>
+<details id="bodyLooks" style="margin:12px 0;padding:10px;border:1px solid #bad1dd;border-radius:10px;background:#f3fbff;color:#23445d">
+<summary style="cursor:pointer;font-weight:800">8つの体格を見る</summary><p style="font-size:12px;margin:7px 0">色と装備をそろえて、形だけを比較できます。</p><div id="bodySampleGrid"></div></details>
 <div class="gacha-grade-panel" aria-label="声ガチャのレア度"><div class="gacha-grade-title"><b>声ガチャのレア度</b><div class="grade-stages"><span>B</span><span>A</span><span>S</span><span>S+</span></div></div><div id="rarityResearch" class="research-hint">音響DNAと録音した時間帯でレア度が変化します。</div><div id="rarityHistory" class="research-history" aria-live="polite">研究記録は、この端末にだけ保存します。</div></div><details class="home-details" id="extraModes" hidden aria-hidden="true"><summary><span class="drawer-copy"><b>別のゲームモード</b><small>日替わり対戦・サバイバル</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="challenge-box" id="dailyBox"><div class="challenge-head"><span>今日の対戦 <b id="dailyName">---</b></span><span class="challenge-tag" id="dailyFlag">未達成</span></div><div class="challenge-copy" id="dailyDesc">日替わりのライバルを倒して報酬を獲得</div><button class="btn challenge-btn" id="dailyBtn" type="button">今日の相手と対戦</button></div><div class="survival-home"><strong>サバイバル｜負けたら終了</strong><span id="survivalHomeStatus" aria-live="polite">最高記録：0 ポイント</span><div class="survival-history"><b>この端末の記録 TOP 5</b><ol id="survivalLocalTop5"><li>まだ記録がありません</li></ol></div><button class="btn primary" id="survivalBtn" type="button">▶ おまかせでスタート</button><small>自動で連戦。途中で手動操作に切り替えられます。ポイントはこの端末の記録で、オンラインランキングには反映されません。</small></div>
 </div></details><details class="home-details" id="collectionDetails"><summary><span class="drawer-copy"><b>キャラ図鑑</b><small>発見した種類を確認</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div class="collection-box"><b>声魂図鑑</b><span id="codexCounter">発見した種族 0 / 12</span><div class="codex-grid" id="codexGrid" aria-label="発見した種族"></div></div></div></details><details class="home-details" id="helpDetails"><summary><span class="drawer-copy"><b>ヘルプ・データ管理</b><small>遊び方・録音の注意・バックアップ</small></span><span class="drawer-chevron" aria-hidden="true"></span></summary><div class="drawer-body"><div id="playGuide"><h3>遊び方 / 3ステップ</h3><div class="guideflow">① 声を録ってキャラを作る → ② 戦いを観て育てる → ③ Lv.10〜90の10レベルごとに声を追加して進化</div></div><div class="statfoot">音量だけでは最強になりません。高さ・息の混ざり方・リズム・安定感の組み合わせで、得意な戦い方が変化します。</div><div class="save-tools"><button class="btn small ghost" type="button" id="exportSaveBtn">進行データを書き出す</button><label class="btn small ghost" for="importSaveFile">進行データを読み込む<input id="importSaveFile" type="file" accept=".json,application/json" hidden></label></div><div class="tiny" id="saveNotice" role="status">音声録音そのものはバックアップに含まれません。</div></div></details></section></main>
 <footer class="footer">声魂（こえだま） · 追加モードの要望は <a href="https://himanekoblog.hatenablog.com/" target="_blank" rel="noopener noreferrer">ブログのコメント</a> で募集します。対戦時の録音声共有は双方の同意が必要です。</footer></div>
@@ -1056,6 +1069,18 @@ function drawGhostBody(c,cr,t,opts={}){
  for(let i=0;i<3;i++){const u=t*1.4+i*1.8;c.beginPath();c.ellipse(91+Math.cos(u)*22,55+Math.sin(u)*26,3+i*1.8,3+i,0,0,TAU);c.fillStyle='#cbefffbb';c.fill()}
  c.restore();
 }
+// Eight new outlines, all using the same face anchors so brows, hair and ears remain compatible.
+const BODY_SHAPES=Object.freeze([
+ {name:'ゴリ肩逆三角',outline:'M-70 -92 Q0 -123 70 -92 Q82 -64 82 -48 Q138 -27 114 12 L62 34 L38 91 Q0 116 -38 91 L-62 34 L-114 12 Q-138 -27 -82 -48 Q-83 -68 -70 -92Z'},
+ {name:'ひょろ長スリム',outline:'M-52 -105 Q0 -123 52 -105 Q72 -89 64 -50 L57 -18 Q78 1 63 20 L34 36 Q25 71 39 110 Q0 126 -39 110 Q-25 71 -34 36 L-63 20 Q-78 1 -57 -18 L-64 -50 Q-72 -89 -52 -105Z'},
+ {name:'どっしり釣鐘',outline:'M-63 -91 Q0 -126 63 -91 Q84 -53 68 -21 Q117 35 111 73 Q97 107 0 112 Q-97 107 -111 73 Q-117 35 -68 -21 Q-84 -53 -63 -91Z'},
+ {name:'角ばり冷蔵庫',outline:'M-64 -105 H64 L83 -87 V-24 L94 -8 V91 L80 110 H-77 L-95 94 V-9 L-83 -25 V-87Z'},
+ {name:'真ん丸マシュマロ',outline:'M-71 -79 C-50 -121 53 -120 78 -72 C90 -52 100 -28 110 -3 C139 50 86 108 26 108 C-42 125 -115 95 -116 34 C-125 -15 -99 -55 -71 -79Z'},
+ {name:'くびれランタン',outline:'M-63 -101 Q0 -118 63 -101 L87 -69 L93 -23 L61 21 L37 47 L69 75 L57 114 H-57 L-69 75 L-37 47 L-61 21 L-93 -23 L-87 -69Z'},
+ {name:'片肩の岩ごつごつ',outline:'M-68 -93 L-12 -117 L62 -100 L76 -70 L108 -76 L129 -34 L112 20 L85 32 L65 89 L22 115 L-17 100 L-77 112 L-94 60 L-82 24 L-106 1 L-83 -30Z'},
+ {name:'とんがり雫',outline:'M-21 -124 C-7 -104 21 -102 55 -91 Q84 -79 77 -45 Q101 -15 81 15 Q69 41 65 54 L58 86 Q51 113 3 122 Q-30 128 -72 103 Q-100 77 -96 42 L-90 -11 Q-80 -63 -52 -82 Q-32 -97 -21 -124Z'}
+]);
+function bodyShapeFor(cr){return hash((cr.seed>>>0)^0x36c1af0d)&7;}
 function drawCreature(c,cr,x,y,s=1,t=0,opts={}){
 const p=specimenAppearance(cr),pal=PALETTES[p.color],rng=getRand(cr.seed),breathe=Math.sin(t*1.75+cr.seed)*3,bonk=opts.bonk||0,mirror=opts.mirror?-1:1;
 const visual=cr.visualVoice?voiceLookContext(cr):cr;
@@ -1093,7 +1118,7 @@ function arm(side,index){c.save();c.translate(side*73,-12);c.rotate(side*(.18+Ma
  // ear design 20 varieties (4 families, 5 lengths)
  if(!kit)for(const side of [-1,1]){c.save();c.translate(side*66,-66);let family=p.ears%4,h=22+Math.floor(p.ears/4)*8;c.strokeStyle='#071725';c.lineWidth=5;c.fillStyle=pal[0];c.beginPath();if(family===0){c.moveTo(0,18);c.quadraticCurveTo(side*10,-h,side*(17+h*.4),-h);c.quadraticCurveTo(side*(25+h*.25),14,0,18)}if(family===1){c.ellipse(side*15,-9,14,h/2,side*.35,0,TAU)}if(family===2){c.moveTo(0,15);c.lineTo(side*(18+h*.27),-h);c.lineTo(side*33,-4);c.lineTo(side*27,22);c.closePath()}if(family===3){c.moveTo(0,15);c.bezierCurveTo(side*25,-h,side*38,h*.22,side*(21+h*.3),-h*.65);c.lineTo(side*36,20);c.closePath()}c.fill();c.stroke();c.fillStyle=pal[1];c.globalAlpha=.45;c.beginPath();c.ellipse(side*17,-9,6,10,side*.2,0,TAU);c.fill();c.restore()}
  // body contour 5 kinds
- c.save();c.fillStyle=pal[0];c.strokeStyle='#071929';c.lineWidth=8;c.shadowColor=col(pal[0],.38);c.shadowBlur=17;c.beginPath();if(p.body===0){c.ellipse(0,0,82,104,0,0,TAU)}else if(p.body===1){c.moveTo(0,-106);c.bezierCurveTo(57,-112,96,-65,79,8);c.lineTo(64,80);c.quadraticCurveTo(0,122,-61,78);c.lineTo(-86,8);c.bezierCurveTo(-104,-60,-54,-106,0,-106)}else if(p.body===2){c.roundRect(-78,-101,156,206,34)}else if(p.body===3){c.ellipse(0,0,64,116,0,0,TAU)}else{c.moveTo(-48,-96);c.lineTo(-12,-112);c.lineTo(23,-104);c.lineTo(74,-80);c.lineTo(70,-38);c.lineTo(99,-12);c.lineTo(77,30);c.lineTo(72,89);c.lineTo(17,111);c.lineTo(-54,99);c.lineTo(-81,54);c.lineTo(-94,11);c.lineTo(-69,-31);c.closePath()}c.fill();c.stroke();c.shadowBlur=0;c.save();c.clip();let g=c.createLinearGradient(-70,-105,86,90);g.addColorStop(0,col(pal[1],.85));g.addColorStop(.35,col(pal[0],.25));g.addColorStop(1,col(pal[2],.8));c.fillStyle=g;c.fillRect(-120,-140,250,300);c.fillStyle=col(pal[1],.16);c.beginPath();c.ellipse(-23,-30,41,75,-.3,0,TAU);c.fill();c.restore();c.restore();
+ c.save();c.fillStyle=pal[0];c.strokeStyle='#071929';c.lineWidth=8;c.shadowColor=col(pal[0],.38);c.shadowBlur=17;const customBody=kit?new Path2D(BODY_SHAPES[(opts.bodySample??bodyShapeFor(cr))&7].outline):null;c.beginPath();if(!customBody&&p.body===0){c.ellipse(0,0,82,104,0,0,TAU)}else if(p.body===1){c.moveTo(0,-106);c.bezierCurveTo(57,-112,96,-65,79,8);c.lineTo(64,80);c.quadraticCurveTo(0,122,-61,78);c.lineTo(-86,8);c.bezierCurveTo(-104,-60,-54,-106,0,-106)}else if(p.body===2){c.roundRect(-78,-101,156,206,34)}else if(p.body===3){c.ellipse(0,0,64,116,0,0,TAU)}else{c.moveTo(-48,-96);c.lineTo(-12,-112);c.lineTo(23,-104);c.lineTo(74,-80);c.lineTo(70,-38);c.lineTo(99,-12);c.lineTo(77,30);c.lineTo(72,89);c.lineTo(17,111);c.lineTo(-54,99);c.lineTo(-81,54);c.lineTo(-94,11);c.lineTo(-69,-31);c.closePath()}if(customBody){c.fill(customBody);c.stroke(customBody)}else{c.fill();c.stroke()}c.shadowBlur=0;c.save();if(customBody)c.clip(customBody);else c.clip();let g=c.createLinearGradient(-106,-116,111,103);g.addColorStop(0,col(pal[1],.85));g.addColorStop(.35,col(pal[0],.25));g.addColorStop(1,col(pal[2],.8));c.fillStyle=g;c.fillRect(-120,-140,250,300);c.fillStyle=col(pal[1],.16);c.beginPath();c.ellipse(-23,-30,41,75,-.3,0,TAU);c.fill();c.restore();c.restore();
  drawSpeciesDetail(c,p,pal,t);
 // forehead crest varying with body/seed
  c.fillStyle=pal[2];c.strokeStyle='#0a1b2b';c.lineWidth=3;for(let n=0;n<3;n++){let yy=-86+n*7;c.beginPath();c.ellipse(-8+n*8,yy,3+n%2,2,0,0,TAU);c.fill()}
@@ -1235,6 +1260,18 @@ function paintHauntSamples(){
   drawCreature(ctx,cr,72,63,.38,0);
   cap.textContent=name;fig.append(canvas,cap);box.append(fig);
  });
+}
+function paintBodySamples(){
+ const box=document.getElementById('bodySampleGrid');if(!box||box.childElementCount)return;
+ for(let slot=0;slot<BODY_SHAPES.length;slot++){
+  const descriptor=BODY_SHAPES[slot];
+  const cr={...gen(9671),oddKit:{version:1,hair:5,arms:1,feet:3,ears:3,wing:5}};
+  const fig=document.createElement('figure'),cv=document.createElement('canvas'),cap=document.createElement('figcaption');
+  cv.width=150;cv.height=132;cv.setAttribute('role','img');cv.setAttribute('aria-label',descriptor.name);
+  const ctx=cv.getContext('2d');if(!ctx)return;
+  drawCreature(ctx,cr,75,63,.39,0,{bodySample:slot});
+  cap.textContent=descriptor.name;fig.append(cv,cap);box.append(fig);
+ }
 }
 function cancelBirthReveal(){
  const pending=birthStockCallback;
@@ -1408,7 +1445,7 @@ function renderRoster(){
 }
 let hc=$('heroCanvas').getContext('2d'),wc=$('waveCanvas').getContext('2d');
 function heroLoop(ms){if(document.hidden||$('battleModal').classList.contains('open')){animFrame=requestAnimationFrame(heroLoop);return}
- let t=ms/1000;const w=700,h=570,cx=280;
+ let t=ms/1000;const w=700,h=570,cx=350;
  hc.clearRect(0,0,w,h);
  const pal=PALETTES[cur.parts.color],halo=hc.createRadialGradient(cx,285,18,cx,285,320);
  halo.addColorStop(0,col(pal[0],.26));halo.addColorStop(1,'#14243b00');
@@ -1417,8 +1454,8 @@ function heroLoop(ms){if(document.hidden||$('battleModal').classList.contains('o
  for(let i=0;i<12;i++){const yy=114+i*36;hc.beginPath();hc.moveTo(0,yy);hc.lineTo(w,yy);hc.stroke()}
  hc.save();hc.translate(cx,315);hc.strokeStyle=col(pal[0],.29);hc.lineWidth=2;
  for(let j=0;j<3;j++){hc.beginPath();hc.ellipse(0,178,(158+j*24)*(1+.01*Math.sin(t)),25+j*8,0,0,TAU);hc.stroke()}hc.restore();
- // Reframe the large sprite so the mouth and chin fit above the status footer.
- hc.save();hc.translate(-18,-44);drawCreature(hc,cur,cx,288,1.63,t);hc.restore();
+ // Center the complete silhouette in its own frame, with room for long ears and feet.
+ drawCreature(hc,cur,cx,279,1.53,t);
  animFrame=requestAnimationFrame(heroLoop)
 }
 function wavePaint(values,active=false){wc.clearRect(0,0,600,80);wc.strokeStyle='#bdd6e5';wc.lineWidth=1;wc.beginPath();wc.moveTo(0,40);wc.lineTo(600,40);wc.stroke();wc.strokeStyle=active?'#e96a7e':'#389dcd';wc.lineWidth=2.8;wc.beginPath();for(let i=0;i<120;i++){let v=values&&values.length?values[Math.floor(i*values.length/120)]:(Math.sin(i*.43)*.25+Math.cos(i*.18)*.12+Math.sin(i*.91)*.15)*(.6+.3*Math.sin(Date.now()/1000+i/18));let x=i/119*600,y=40-v*32;if(i===0)wc.moveTo(x,y);else wc.lineTo(x,y)}wc.stroke()}
@@ -4237,7 +4274,8 @@ $('receiveVoice').onchange=()=>{if(!$('receiveVoice').checked)forgetRemoteVoice(
 $('muteOpponentVoice').onchange=()=>{if($('muteOpponentVoice').checked){stopAttackVoices()}else if($('receiveVoice').checked)sendVoiceConsent();};
 $('applyServer').onclick=()=>{let b=serverBase();if(!b){roomMessage('HTTPSのURLを入力してください（ローカル開発ではlocalhostも可）');return}try{localStorage.setItem('otodama.server',b)}catch(e){}roomMessage('接続先を保存しました。部屋を作成・参加できます')};$('createRoom').onclick=()=>{let chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',v='';let bytes=crypto.getRandomValues(new Uint8Array(6));for(let b of bytes)v+=chars[b%chars.length];joinRoom(v)};$('joinRoom').onclick=()=>joinRoom($('roomCode').value.toUpperCase().trim());$('readyBtn').onclick=()=>{unlockBattleAudio();if(ws&&ws.readyState===1){ws.send(JSON.stringify({type:'ready',autoOnly:true}));$('readyBtn').disabled=true;$('readyBtn').textContent='準備済み'}};$('leaveBtn').onclick=leaveRoom;
 setCurrent(cur);renderCodex();showMicNotice();showSurvivalStatus();
-document.getElementById('hauntLooks')?.addEventListener('toggle',e=>{if(e.currentTarget.open)paintHauntSamples()});setConnectionUI(false);heroLoop(0);setInterval(()=>{if(!recording)wavePaint(null,false)},90);const fromUrl=new URLSearchParams(location.search).get('room');if(fromUrl){$('roomCode').value=fromUrl.toUpperCase().slice(0,6);roomMessage('招待された部屋：'+$('roomCode').value+'（接続先を設定して「参加」）')}
+document.getElementById('hauntLooks')?.addEventListener('toggle',e=>{if(e.currentTarget.open)paintHauntSamples()});
+document.getElementById('bodyLooks')?.addEventListener('toggle',e=>{if(e.currentTarget.open)paintBodySamples()});setConnectionUI(false);heroLoop(0);setInterval(()=>{if(!recording)wavePaint(null,false)},90);const fromUrl=new URLSearchParams(location.search).get('room');if(fromUrl){$('roomCode').value=fromUrl.toUpperCase().slice(0,6);roomMessage('招待された部屋：'+$('roomCode').value+'（接続先を設定して「参加」）')}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){abortCaptureForBackground();if(evolutionDialogSeed!==null)cancelEvolutionDialog();}
  if(document.hidden&&birthRevealActive)cancelBirthReveal();
