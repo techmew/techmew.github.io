@@ -841,9 +841,73 @@ function drawFunnyBrow(c,kind,face,ink){
   c.restore();
  }
 }
+function drawFunnyEyes(c,kind,face,t){
+ const ink='#171a2d',gloss='#fff7db';
+ const shapes=['M-15 0 Q-13 -14 1 -15 Q14 -13 15 0 Q14 15 0 16 Q-14 14 -15 0Z'];
+ const contour=(p)=>{c.fillStyle=gloss;c.fill(p);c.strokeStyle=ink;c.lineWidth=3.7;c.stroke(p)};
+ const oval=(x,y,rx,ry,color)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=color;c.fill()};
+ const mark=(d,w=4.8,color=ink)=>{c.strokeStyle=color;c.lineWidth=w;c.stroke(new Path2D(d))};
+ const pupil=(x,y,rx=4,ry=7)=>{oval(x,y,rx,ry,ink);oval(x-1,y-2,1.45,1.4,'#fff')};
+ const blink=face==='bonk'?-.10*Math.abs(Math.sin(t*12)):0;
+ if(kind===5){ // monocle/cyclops
+  c.save();c.translate(0,-29);c.scale(1,1+blink);
+  contour(new Path2D('M-26 1 Q0 -26 26 1 Q19 20 0 19 Q-19 20 -26 1Z'));
+  oval(0,1,10,10,'#f59561');pupil(0,1,5,8);c.restore();return;
+ }
+ for(const side of [-1,1]){
+  c.save();c.translate(side*(kind===10?29:24),-32+(kind===7&&side===1?4:0));c.scale(side,1+blink);
+  switch(kind){
+   case 0: contour(new Path2D(shapes[0]));pupil(-3,1);break; // bubble eyes
+   case 1: contour(new Path2D('M-17 -2 Q-1 -13 18 -9 Q14 1 5 5 Q-5 8 -17 -2Z'));pupil(-4,-1,3,4.2);break; // bored slit
+   case 2: contour(new Path2D('M-14 -14 H10 L15 -9 V12 L9 16 H-13Z'));oval(4,4,4,4,ink);break; // square button
+   case 3: contour(new Path2D('M-16 7 Q-13 -5 -9 -17 L16 3 Q6 15 -16 7Z'));pupil(-4,2,3.5,5);break; // hawk triangles
+   case 4: mark('M-14 2 Q0 -17 14 2 M-13 1 l-4 -5 M12 0 l4 -6');break; // happy closed lashes
+   case 6: contour(new Path2D('M-17 0 L-7 -3 L0 -15 L6 -5 L16 0 L6 5 L0 15 L-6 5Z'));oval(0,0,3,3,ink);break; // sparkle
+   case 7: if(side<0){contour(new Path2D(shapes[0]));pupil(4,0,6,9)}else mark('M-14 -5 Q0 9 15 -5');break; // wink
+   case 8: oval(0,1,11,13,ink);oval(-3,-4,3.3,4,gloss);break; // black bead
+   case 9: contour(new Path2D('M-15 -11 Q0 -20 15 -11 L13 5 Q0 17 -13 5Z'));mark('M-7 -2 C-7 -12 11 -9 9 0 C7 8 -5 5 -3 -2 Q-1 -5 3 -1',2.8);break; // dizzy spiral
+   case 10: mark('M-14 -7 L15 1 L-12 9',5.2);break; // squint
+   case 11: contour(new Path2D('M-9 -14 Q-2 -18 4 -13 Q13 -7 11 2 Q7 12 3 18 Q-13 12 -13 0 Q-13 -6 -9 -14Z'));pupil(-2,3,3,6);break; // drop-shaped
+   case 12: contour(new Path2D('M-15 3 C-24 -8 -11 -19 -2 -10 C6 -23 23 -11 15 1 L0 14Z'));mark('M-5 -2 L7 -2 M1 -7 L1 4',2.8);break; // heart-shaped
+   case 13: mark('M-10 -10 L10 10 M10 -10 L-10 10',5.4);break; // X
+   case 14: contour(new Path2D('M-18 3 Q-15 -14 0 -12 Q15 -14 18 3 Q4 10 -18 3Z'));mark('M-5 0 L1 2 L8 -3',4.1);break; // suspicious
+   case 15: contour(new Path2D('M-14 -11 H14 Q18 -5 14 10 Q0 18 -14 10 Q-18 0 -14 -11Z'));oval(-5,1,3,3,ink);oval(5,1,3,3,ink);break; // two pupils per eye
+  }
+  c.restore();
+ }
+}
+function drawFunnyMouth(c,kind,teeth,face,t){
+ const ink='#171a2d',milk='#fff1cd',pink='#f47d8a';
+ const outline=(d,color=ink,width=4)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(d))};
+ const enclosed=(d,color=ink,width=4)=>{const p=new Path2D(d);c.strokeStyle=color===ink?pink:ink;c.lineWidth=width;c.stroke(p);c.fillStyle=color;c.fill(p)};
+ const tongue=(x,y,rx,ry)=>{c.beginPath();c.ellipse(x,y,rx,ry,-.13,0,TAU);c.fillStyle='#e86c86';c.fill()};
+ const tooth=(x,y,w,h,tilt=0)=>{c.save();c.translate(x,y);c.rotate(tilt);pathRound(c,-w/2,0,w,h,2.5);c.fillStyle=milk;c.fill();c.strokeStyle='#884e4e';c.lineWidth=1.25;c.stroke();c.restore()};
+ c.save();c.translate(0,32+(face==='dud'?3:0));c.scale(1,face==='rage'?1.12:face==='dud'?1.07:1);
+ if(face==='smug')c.rotate(-.11);
+ if(face==='bonk')c.translate(0,Math.sin(t*13)*2);
+ switch(kind){
+  case 0: enclosed('M-30 -8 Q0 5 30 -8 Q22 23 0 24 Q-22 23 -30 -8Z');tooth(-7,0,11,13+(teeth&4?3:0),-.08);tooth(6,0,12,16,.07);break; // bucktooth grin
+  case 1: outline('M-19 0 H19',ink,4.5);break; // stoic dash
+  case 2: enclosed('M-12 5 C-12 -13 13 -13 13 5 C13 23 -12 23 -12 5Z');break; // whistle
+  case 3: enclosed('M-28 -5 Q-7 -21 28 0 Q17 12 -1 12 Q-19 12 -28 -5Z',milk);outline('M-7 -10 L-9 10 M5 -10 L3 11',ink,2);break; // sideways grimace
+  case 4: enclosed('M-29 14 Q-15 -12 1 -12 Q16 -9 28 15 Q0 4 -29 14Z');tooth(-4,-6,13,12,.10);break; // crying frown
+  case 5: outline('M-21 -2 Q-15 14 0 3 Q15 14 21 -2',ink,5);break; // cat W
+  case 6: enclosed('M-21 -5 Q-4 2 24 -7 Q21 15 4 13 Q-15 11 -21 -5Z');tongue(8,15,10,12);outline('M8 8 L8 20','#a53853',1.9);break; // tongue out
+  case 7: enclosed('M-30 3 L27 -8 Q30 8 16 12 Q-3 16 -30 3Z');tooth(18,-4,8,13,.15);break; // side fang
+  case 8: outline('M-24 4 L-14 -5 L-5 5 L5 -5 L14 5 L24 -3',ink,5);break; // nervous zigzag
+  case 9: outline('M-25 -5 Q-5 21 25 -5',ink,5);break; // small smile
+  case 10: enclosed('M-28 -7 H28 L21 15 H-21Z',milk);outline('M-20 4 H21 M-10 -5 V14 M4 -5 V14 M17 -5 V12',ink,2.35);break; // gritted square teeth
+  case 11: enclosed('M-12 -4 Q-6 -5 0 -1 Q6 -5 12 -4 Q10 10 0 11 Q-10 10 -12 -4Z','#b74167');break; // pout
+  case 12: enclosed('M-23 2 Q-18 -13 -1 -12 Q17 -12 24 2 Q14 25 0 26 Q-14 25 -23 2Z');tongue(0,18,11,5);for(let j=-1;j<=1;j++)tooth(j*11,-7,7,7+(j===0&&teeth&4?4:0),j*.1);break; // open shout
+  case 13: outline('M-24 9 Q0 -15 24 9 M-24 9 l-4 -3 M24 9 l4 -3',ink,5);break; // sulk
+  case 14: enclosed('M-24 5 L-12 -9 H14 L23 3 L8 13 H-10Z');tooth(-12,-6,8,12,.19);tooth(12,-6,8,12,-.19);tooth(-1,4,8,8);break; // monster fangs
+  case 15: outline('M-24 -5 Q-7 18 10 1 L22 -10 M10 1 Q17 9 24 4',ink,5);break; // smirk
+ }
+ c.restore();
+}
 function drawFunnyFace(c,seed,t=0,opts={}){
  const [brow,eyes,nose,mouth,teeth,cheek,chin]=funnyFaceParts(seed);
- const ink='#171a2d',gloss='#fff7db',red='#a53853',lip='#f47d8a';
+ const ink='#171a2d',gloss='#fff7db',red='#a53853';
  const blob=(x,y,rx,ry,tilt=0)=>{c.beginPath();c.ellipse(x,y,rx,ry,tilt,0,TAU)};
  const stroke=(color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke()};
  const fill=color=>{c.fillStyle=color;c.fill()};
@@ -860,19 +924,7 @@ function drawFunnyFace(c,seed,t=0,opts={}){
   if((cheek&3)===2){for(let i=0;i<(many?3:2);i++){line(x+(i-1)*6,y+4,x+(i-1)*6+3,y-4);stroke(red,3)}}
   if((cheek&3)===3){for(let j=0;j<(many?2:1);j++){const xx=x+side*j*7,yy=y+j*6;c.beginPath();c.moveTo(xx,yy-5);c.lineTo(xx+5,yy);c.lineTo(xx,yy+5);c.lineTo(xx-5,yy);c.closePath();fill('#fff1b7');stroke(red,1.6)}}
  }
- for(const side of [-1,1]){
-  const ex=side*(eyes&8?28:23),ey=-32+(eyes&8&&side===1?3:0);
-  c.save();c.translate(ex,ey);c.rotate(side*(eyes&2?.06:-.08));
-  c.beginPath();const shape=eyes&3;
-  if(shape===0)c.ellipse(0,0,15,17,0,0,TAU);
-  if(shape===1){c.moveTo(-16,-7);c.quadraticCurveTo(0,2,16,-7);c.quadraticCurveTo(13,16,-2,13);c.quadraticCurveTo(-13,11,-16,-7);c.closePath()}
-  if(shape===2)c.roundRect(-15,-15,30,28,6);
-  if(shape===3){c.moveTo(-17,4);c.quadraticCurveTo(-11,-14,4,-13);c.lineTo(16,-3);c.quadraticCurveTo(9,13,-9,11);c.closePath()}
-  fill(gloss);stroke(ink,3.7);
-  const px=side*(eyes&4?6:-6),py=shape===1?5:0;
-  blob(px,py,shape===2?4.8:4.1,shape===1?5:8);fill(ink);
-  blob(px-1.4,py-2,1.6,1.65);fill('#fff');c.restore();
- }
+ drawFunnyEyes(c,eyes,face,t);
  drawFunnyBrow(c,brow,face,ink);
  // Two-tone bulb, pug snout, bent arrow or a triangular nose.
  {
@@ -884,25 +936,7 @@ function drawFunnyFace(c,seed,t=0,opts={}){
   if((nose&3)===3){c.beginPath();c.moveTo(-r,-2);c.lineTo(r,-3);c.lineTo(1,r-1);c.closePath();fill('#f89e90');stroke(ink,2.8)}
   c.restore();
  }
- {
-  const w=(mouth&4?31:25)+(face==='dud'||face==='rage'?7:0), m=face==='dud'?1:face==='rage'?2:mouth&3;
-  c.save();c.translate(mouth&8?5:-3,30);c.rotate(mouth&8?.12:-.09);
-  c.beginPath();
-  if(m===0){c.moveTo(-w,-10);c.quadraticCurveTo(1,0,w,-11);c.quadraticCurveTo(w*.6,31,0,29);c.quadraticCurveTo(-w*.7,28,-w,-10);c.closePath()}
-  if(m===1){c.roundRect(-w,-9,w*2,32,12)}
-  if(m===2){c.ellipse(0,5,w-2,21,-.09,0,TAU)}
-  if(m===3){c.moveTo(-w,5);c.quadraticCurveTo(-w*.6,-20,3,-16);c.quadraticCurveTo(w*.67,-13,w,2);c.quadraticCurveTo(w*.55,31,-3,26);c.quadraticCurveTo(-w*.8,22,-w,5);c.closePath()}
-  stroke(ink,m===2?8:6);stroke(lip,m===2?5:3);fill(ink);
-  blob(m===3?5:2,18,w*.36,m===1?4:5);fill('#e86c86');
-  const spread=teeth&4?2.4:.8, len=(teeth&8?15:11)+(face==='dud'?4:0);
-  const tooth=(x,y,tw,th,angle=0)=>{c.save();c.translate(x,y);c.rotate(angle);pathRound(c,-tw/2,0,tw,th,Math.min(3,th/3));fill('#fff2c8');stroke('#884e4e',1.2);c.restore()};
-  const top=m===0?-1:-6;
-  if((teeth&3)===0){tooth(-6-spread,top,11,len,-.08);tooth(6+spread,top+.6,12,len+3,.06)} // the big buck-tooth grin
-  if((teeth&3)===1){tooth(-13-spread,top,8,len-.5,.18);tooth(13+spread,top,8,len-.5,-.18)}
-  if((teeth&3)===2){tooth(spread,top,13,len+3,.22);tooth(-8-spread,18,6,teeth&8?9:6,-.14)}
-  if((teeth&3)===3){for(let j=-1;j<=1;j++)tooth(j*(10+spread),top+(j===1?2:0),8,len-(j===1?5:2),j*.13)}
-  c.restore();
- }
+ drawFunnyMouth(c,mouth,teeth,face,t);
  // Eight silhouette/detail treatments below the mouth.
  c.save();c.translate(0,68);
  if(chin===1){c.beginPath();c.moveTo(-8,0);c.quadraticCurveTo(0,11,8,0);stroke(ink,3)}
