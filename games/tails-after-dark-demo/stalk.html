@@ -4826,7 +4826,14 @@ function sync(){
   $('searchSafe').hidden=true;
   $('endTitle').textContent=lost?'夜に呑まれた。':fullClear?'体験版クリア。':'子猫を連れて帰った。';
   $('endDesc').textContent=lost?((!$('soft').checked&&!lowered&&w.captureVariant?.end)||(w.weatherDeath?w.weatherDeath.kind==='bolt'?'黄色い稲妻マークの水たまりから離れよう。':'足元に影が落ちたら、その場から離れよう。':w.pitDeath?'黒ずんだひびの床は、次に踏むとくずれる。':w.steelDeath?'鉄球にぶつかった。':w.lostByJet?'火柱が消えてから渡ろう。':'怪異に捕まった。')):(w.number>F.MAIN_NIGHTS?extraRescueLine(w,progress,nextNumber):((w.stage.label||('第'+w.number+'章'))+'クリア。'+(w.number===F.MAIN_NIGHTS?'本編完走。':advance?'次は '+F.STAGES[nextNumber-1].place+'。':w.number===F.CHALLENGE_LAST?'第十二夜まで到達。おつかれさま。':'子猫を助け出した。')))+' · '+$('clock').textContent;
-  if(!lost&&w.number===F.MAIN_NIGHTS){const en=extraLang()==='en';$('endTitle').textContent=en?'Demo complete':'体験版クリア。';$('endDesc').textContent=en?'Thanks for playing all five chapters!':'第5章まで遊んでくれてありがとう！';}
+  if(extraLang()==='en'){
+   $('endTitle').textContent=lost?'Caught in the dark.':fullClear?'All 24 stages cleared.':'Kitten brought home.';
+   const detail=lost?(w.weatherDeath?(w.weatherDeath.kind==='bolt'?'Step away from puddles marked with yellow lightning.':'Move as soon as a shadow appears under your paws.'):w.pitDeath?'A dark crack means the floor will give way on the next step.':w.steelDeath?'Watch for the rolling iron ball.':w.lostByJet?'Wait until the flames die down before crossing.':'A creature caught you.')
+    :w.number>F.MAIN_NIGHTS?extraRescueLine(w,progress,nextNumber)
+    :'Chapter '+w.number+' cleared. '+(advance?'Next: Chapter '+nextNumber+'.':'Kitten brought home.');
+   $('endDesc').textContent=detail+' · '+$('clock').textContent;
+  }
+  if(!lost&&w.number===F.MAIN_NIGHTS){const en=extraLang()==='en';$('endTitle').textContent=en?'Demo complete':'体験版クリア。';$('endDesc').textContent=en?'Five kittens are home safe. Thanks for playing the demo!':'5ひきの子猫が無事に帰りました。体験版を遊んでくれてありがとう！';}
   // Optional demo feedback is deliberately confined to a normal chapter-five clear.
   {
    const feedback=$('demoFeedbackEnd');
