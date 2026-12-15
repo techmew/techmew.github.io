@@ -62,7 +62,7 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
 <script src="/assets/indie-game-metrics.js?v=1" data-game="tails"></script>
 <script src="./soft-preference.js" defer></script>
 <script src="./gamepad.js"></script>
-</head>
+<style>.enemy-gallery>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}.enemy-gallery figure{margin:0;background:#171520;border:1px solid #3d3244;padding:7px;border-radius:8px}.enemy-gallery img{display:block;width:100%;height:auto;image-rendering:pixelated}.enemy-gallery figcaption{margin-top:6px;font-size:.85rem;line-height:1.45}</style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs>
 <symbol id="ico-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
@@ -86,7 +86,7 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
  <p class="stage-count">無料体験版｜第1〜5章</p></div>
 </header>
 <p class="locale"><a lang="en" href="./en.html">English ›</a></p>
-<a class="play" data-pad-primary href="./stalk.html?from=title&amp;lang=ja&amp;v=223f"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>第1〜5章をプレイ</a><p style="margin:.65rem 0;text-align:center"><a style="color:#edd1a6" href="./stalk.html?from=prologue&amp;lang=ja&amp;v=223f">はじめの物語を見る</a></p><a class="ranked-entry" href="./ranked.html?lang=ja&amp;v=rank1" style="display:block;text-align:center;margin:.55rem auto 0;color:#f3d099;font-weight:650;min-height:42px;padding:.45rem .7rem">🏆 体験版ランキングに挑戦</a>
+<a class="play" data-pad-primary href="./stalk.html?from=title&amp;lang=ja&amp;v=257demo"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>第1〜5章をプレイ</a><p style="margin:.65rem 0;text-align:center"><a style="color:#edd1a6" href="./stalk.html?from=prologue&amp;lang=ja&amp;v=257demo">はじめの物語を見る</a></p><a class="ranked-entry" href="./ranked.html?lang=ja&amp;v=rank1" style="display:block;text-align:center;margin:.55rem auto 0;color:#f3d099;font-weight:650;min-height:42px;padding:.45rem .7rem">🏆 体験版ランキングに挑戦</a>
 <p style="margin:.5rem 0 1rem;text-align:center"><a id="demoFeedbackTitle" href="https://docs.google.com/forms/d/e/1FAIpQLScXXWj1BmNIzm7_cz2PdaAeTrv_hJvcLACHRKzJnqM-BShi2Q/viewform?hl=ja" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:.5rem .65rem;color:#edd1a6;text-underline-offset:.22em">体験版の感想を送る（匿名・任意）</a></p>
 <section class="gore" aria-label="表現について"><p><svg class="i" aria-hidden="true"><use href="#ico-alert"/></svg><span><strong>グロ注意：</strong>怪異による猫の捕食・流血表現があります。</span></p><label><input type="checkbox" id="landing-soft">捕食演出を控えめにする</label></section>
 <section class="controls" aria-label="遊び方">
@@ -108,6 +108,7 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
  <p class="goal trap-note"><svg class="i" aria-hidden="true"><use href="#ico-trap"/></svg><span>怪異が罠を踏むと3秒止まる。止まっている間は罠を使えない。怪異が動き出すと再び使える。</span></p>
  <p class="lede">PC：矢印キー／WASDで移動、Spaceで行動。パッド：左スティックで移動、A／×で行動（長押しで走る）、メニューは十字キーとA／×。</p>
 </section>
+<section class="trailer enemy-gallery"><h2>街にいる怪異</h2><p>体験版の第1〜5章で出会う4種類。</p><div><figure><img src="./enemy-0.png" alt="泥嘴" loading="lazy" width="228" height="148"><figcaption><strong>泥嘴</strong> · 第1章から<br>大きなくちばしで地面をこすりながら進む。</figcaption></figure><figure><img src="./enemy-1.png" alt="三ツ眼" loading="lazy" width="228" height="148"><figcaption><strong>三ツ眼</strong> · 第1章から<br>赤い三つの目が暗がりから浮かぶ。</figcaption></figure><figure><img src="./enemy-2.png" alt="角嘴" loading="lazy" width="228" height="148"><figcaption><strong>角嘴</strong> · 第2章から<br>折れた角と長い下あごが目印。</figcaption></figure><figure><img src="./enemy-3.png" alt="壁這い" loading="lazy" width="228" height="148"><figcaption><strong>壁這い</strong> · 第4章から<br>細く長い手足で壁際を這い、間合いを詰める。</figcaption></figure></div></section>
 <section class="trailer" aria-labelledby="trailer-title">
  <h2 id="trailer-title">プレイ動画</h2>
  <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/AA3KBawI-hU" title="月夜のしっぽのプレイ動画（閲覧注意）" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>

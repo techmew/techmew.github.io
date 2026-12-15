@@ -62,7 +62,7 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
 <script src="/assets/indie-game-metrics.js?v=1" data-game="tails"></script>
 <script src="./soft-preference.js" defer></script>
 <script src="./gamepad.js"></script>
-</head>
+<style>.enemy-gallery>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}.enemy-gallery figure{margin:0;background:#171520;border:1px solid #3d3244;padding:7px;border-radius:8px}.enemy-gallery img{display:block;width:100%;height:auto;image-rendering:pixelated}.enemy-gallery figcaption{margin-top:6px;font-size:.85rem;line-height:1.45}</style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs>
 <symbol id="ico-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
@@ -86,7 +86,7 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
  <p class="stage-count">FREE DEMO · CHAPTERS 1–5</p></div>
 </header>
 <p class="locale"><a lang="ja" href="./">日本語 ›</a></p>
-<a class="play" data-pad-primary href="./stalk.html?from=title&amp;lang=en&amp;v=223f"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>Play Chapters 1–5</a><p style="margin:.65rem 0;text-align:center"><a style="color:#edd1a6" href="./stalk.html?from=prologue&amp;lang=en&amp;v=223f">Watch the illustrated prologue</a></p><a class="ranked-entry" href="./ranked.html?lang=en&amp;v=rank1" style="display:block;text-align:center;margin:.55rem auto 0;color:#f3d099;font-weight:650;min-height:42px;padding:.45rem .7rem">🏆 Try the demo leaderboard</a>
+<a class="play" data-pad-primary href="./stalk.html?from=title&amp;lang=en&amp;v=257demo"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>Play Chapters 1–5</a><p style="margin:.65rem 0;text-align:center"><a style="color:#edd1a6" href="./stalk.html?from=prologue&amp;lang=en&amp;v=257demo">Watch the illustrated prologue</a></p><a class="ranked-entry" href="./ranked.html?lang=en&amp;v=rank1" style="display:block;text-align:center;margin:.55rem auto 0;color:#f3d099;font-weight:650;min-height:42px;padding:.45rem .7rem">🏆 Try the demo leaderboard</a>
 <p style="margin:.5rem 0 1rem;text-align:center"><a id="demoFeedbackTitle" href="https://docs.google.com/forms/d/e/1FAIpQLScz7aixy5fp3dBkIYGcmWqkXqTixLMyr4ehRnqsuAnQIAuyyA/viewform?hl=en" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:.5rem .65rem;color:#edd1a6;text-underline-offset:.22em">Share demo feedback (anonymous, optional)</a></p>
 <section class="gore" aria-label="Content warning"><p><svg class="i" aria-hidden="true"><use href="#ico-alert"/></svg><span><strong>Content warning: </strong>Contains monster attacks on cats and depictions of blood.</span></p><label><input type="checkbox" id="landing-soft">Tone down capture scenes</label></section>
 <section class="controls" aria-label="How to play">
@@ -108,6 +108,7 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
  <p class="goal trap-note"><svg class="i" aria-hidden="true"><use href="#ico-trap"/></svg><span>A trap holds a monster for 3 seconds. It rearms when the monster moves again.</span></p>
  <p class="lede">Keyboard: arrows or WASD to move, Space to act. Controller: left stick to move, A / Cross to act (hold to sprint), D-pad and A / Cross for menus.</p>
 </section>
+<section class="trailer enemy-gallery"><h2>Creatures in the town</h2><p>Four creatures you can meet in Chapters 1–5 of the demo.</p><div><figure><img src="./enemy-0.png" alt="Mudbeak" loading="lazy" width="228" height="148"><figcaption><strong>Mudbeak</strong> · From Chapter 1<br>Its hooked beak scrapes the ground as it moves.</figcaption></figure><figure><img src="./enemy-1.png" alt="Three-Eyes" loading="lazy" width="228" height="148"><figcaption><strong>Three-Eyes</strong> · From Chapter 1<br>Three red eyes surface in the dark.</figcaption></figure><figure><img src="./enemy-2.png" alt="Hornbeak" loading="lazy" width="228" height="148"><figcaption><strong>Hornbeak</strong> · From Chapter 2<br>Look for the snapped horn and long lower jaw.</figcaption></figure><figure><img src="./enemy-3.png" alt="Wall-Clinger" loading="lazy" width="228" height="148"><figcaption><strong>Wall-Clinger</strong> · From Chapter 4<br>Long, slender limbs carry it along the walls.</figcaption></figure></div></section>
 <section class="trailer" aria-labelledby="trailer-title">
  <h2 id="trailer-title">Gameplay video</h2>
  <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/AA3KBawI-hU" title="Tails After Dark gameplay video (content warning)" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
