@@ -13,8 +13,8 @@ const win={localStorage,WildMountain:{height:()=>0}};
 new Function("window",east)(win);new Function("window",arsenal)(win);
 const E=win.WildEastExpedition,A=win.WildArsenal;
 const source=part("function spawnWeaponScrap(","function scrapLivingGuardian(")+
- part("function eastSalvageObjective(){","function getObjective(){");
-const env={window:win,elapsed:300,mode:"play",debugTutorialSession:null,scoreRunId:"east-test",
+ part("function salvageUpgradeStats(","function getObjective(){");
+const env={salvageReturnUpgrade:null,window:win,elapsed:300,mode:"play",debugTutorialSession:null,scoreRunId:"east-test",
  P:{type:"cat",x:8400,y:1680,hp:100,maxHp:100,level:10},WORLD:{w:13600,h:6000},
  weaponScraps:[],weaponScrapSerial:0,weaponScrapClock:0,weaponGuardianClock:0,
  mobs:[],carcasses:[],denSites:[],species:{cat:{name:"猫"}},TWO:Math.PI*2,

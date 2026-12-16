@@ -188,6 +188,7 @@ let strongRolls={},strongTrophies={},strongRegionCurrent=-1;
 // New-world scrap positions are in SAVE_SCHEMA2's optional world fields;
 // identified weapons stay durably in an independent, all-species vault.
 let weaponScraps=[],weaponScrapSerial=0,weaponScrapClock=0,weaponGuardianClock=0;
+let salvageReturnUpgrade=null;
 let vw=1,vh=1,dpr=1,cam={x:0,y:0},mode="menu",choice="fox",P=null,mobs=[],carcasses=[],plants=[],debris=[],buildings=[],lamps=[],particles=[],popups=[],birdFlocks=[],streetProps=[];
 let deathSharePending=false;
 let elapsed=0,day=1,kills=0,meals=0,hiddenHold=0,tutorialHuntBase=0,tutorialStashBase=0,expedition=1,freeStep=0,freeTarget=0,questReady=false,mission=0,missionComplete=false,totalScore=0,best=0,weather="CLEAR",scoreTimer=0,spawnTimer=0,uiTimer=0,shake=0,flash=0,toastTime=0,toastMessage="",last=performance.now(),rain=[],worldMade=false;
@@ -1990,6 +1991,7 @@ function syncWorldEndTerrain(force=false){
  streetProps=endOriginalProps.filter(o=>!eaten.has(api.foodKey(o,false)));
 }
 function generateWorld(){
+ salvageReturnUpgrade=null;
  if(worldMade)return;worldMade=true;
  const xs=[80,755,1640,2570,3485],ys=[90,705,1410,2050];
  let k=0;
@@ -2565,7 +2567,7 @@ function restoreSnapshot(snapshot){
  const cleanWorld=sanitizeSavedWorld(snapshot);
  mobs=cleanWorld.mobs;carcasses=cleanWorld.carcasses;
  weaponScrapSerial=Math.max(0,Math.min(1000000,Math.floor(Number(snapshot.weaponScrapSerial)||0)));
- weaponScrapClock=0;weaponGuardianClock=0;
+ weaponScrapClock=0;weaponGuardianClock=0;salvageReturnUpgrade=null;
  const seenScraps=new Set();
  weaponScraps=(Array.isArray(snapshot.weaponScraps)?snapshot.weaponScraps:[]).slice(0,18).filter(d=>
   d&&typeof d.id==="string"&&/^scrap:[a-zA-Z0-9._:-]{1,132}$/.test(d.id)&&
@@ -5974,6 +5976,10 @@ function pickWeaponScrap(){
  }
  if(alerted>0)notify("ガラクタの物音で野生の敵"+alerted+"体が接近！",3);
  const grade=armory.gradeOf(outcome.item),owned=outcome.item.owner===P.type;
+ const currentlyEquipped=owned?armory.equippedFor(P):null;
+ if(!outcome.duplicate&&currentlyEquipped&&salvageUpgradeStats(outcome.item,currentlyEquipped,armory)){
+  salvageReturnUpgrade={id:outcome.item.id,actor:armory.actorKey(P),until:elapsed+75};
+ }
  // A failed world autosave never rolls back the independently verified vault:
  // old snapshots filter claimed scrap IDs when reloaded.
  let bonus=null;
@@ -6027,11 +6033,13 @@ function renderWeaponVault(){
  const stored=armory.read();slot.replaceChildren();
  if(!stored.ok){status.textContent="保管庫を読み込めません。既存データは上書きしません";return;}
  const all=stored.vault.items,active=armory.equippedFor(P),eligible=all.filter(i=>i.owner===P.type);
+ const upgrade=salvageHomeUpgrade(armory,stored);
  status.textContent="全巣共通 "+all.length+"/"+armory.MAX+"本｜現在の動物："+P.base?.name+
   "｜使用可能 "+eligible.length+"本｜装備 "+(active?.name||"なし")+
   "。死亡時に失うのは装備中の武器だけです。";
  const rank=Object.fromEntries(armory.grades.map((g,i)=>[g.id,i]));
- const sorted=[...all].sort((a,b)=>Number(b.owner===P.type)-Number(a.owner===P.type)||
+ const sorted=[...all].sort((a,b)=>Number(b.id===upgrade?.item.id)-Number(a.id===upgrade?.item.id)||
+  Number(b.owner===P.type)-Number(a.owner===P.type)||
   (rank[b.rarity]||0)-(rank[a.rarity]||0));
  if(active?.id==="first-gear-v1:"+P.type&&armory.tuneStarter){
   const row=document.createElement("div");row.className="weapon-vault-row";
@@ -6067,6 +6075,12 @@ function renderWeaponVault(){
    const da=diff(attack,stat(held,"attack")),db=diff(boss,stat(held,"boss"));
    comparison.textContent=starterText("今の装備との差：通常 "+da+"・ボス "+db+"ポイント","Vs current: Normal "+da+" / Boss "+db+" points");
    text.append(document.createElement("br"),comparison);
+  }
+  if(item.id===upgrade?.item.id){
+   const recent=document.createElement("small");
+   recent.dataset.newSalvageUpgrade="";
+   recent.textContent=starterText("東部で発見した新しい武器","New weapon from the eastern ruins");
+   text.append(document.createElement("br"),recent);
   }
   if(handoff){
    const warning=document.createElement("small");
@@ -7633,6 +7647,34 @@ function objectiveShortLabel(){
 // P3: one continuous sortie, not an endless nearest-crate loop.
 // Live combat takes precedence immediately; then existing loot already owned
 // leads to real den equipment and a live boss, before looking for more junk.
+function salvageUpgradeStats(found,equipped,armory){
+ const n=armory.gradeOf(found),o=armory.gradeOf(equipped);
+ if(!n)return null;
+ const attack=Math.round((n.attack-(o?.attack||1))*100),boss=Math.round((n.boss-(o?.boss||1))*100);
+ return attack>=0&&boss>=0&&(attack>0||boss>0)?{attack,boss}:null;
+}
+function salvageHomeUpgrade(armory,record){
+ const q=salvageReturnUpgrade;
+ if(!q||!P||record?.ok!==true||q.actor!==armory.actorKey(P)||elapsed>=q.until||
+    !["play","inventory"].includes(mode)||P.hp<=0)return null;
+ const item=record.vault.items.find(i=>i.id===q.id&&i.owner===P.type);
+ if(!item||Object.values(record.vault.equipped).includes(item.id))return null;
+ const stats=salvageUpgradeStats(item,armory.equippedFor(P),armory);
+ return stats?{item,...stats}:null;
+}
+function salvageUpgradeHomeGoal(armory,record){
+ if(!P||mode!=="play"||P.type==="carp"||P.flying||P.groundZ>18||P.hunger<25||!armory)return null;
+ const q=salvageHomeUpgrade(armory,record);
+ if(!q)return null;
+ const here=atDen(),den=here?denAtActor():closestDen(P,true);
+ if(!den||!Number.isFinite(den.x)||!Number.isFinite(den.y))return null;
+ const guide=!here&&window.WildEastExpedition?.groundGuide?.(P,den,lineBlocked);
+ const label=here?starterText("武器保管庫で新しい武器に替える","Equip the upgrade in the vault"):
+  starterText("新しい武器を発見｜巣で交換（通常 +"+q.attack+"・ボス +"+q.boss+"）",
+   "New weapon · Swap at den (normal +"+q.attack+" / boss +"+q.boss+")");
+ return {x:guide?.x??den.x,y:guide?.y??den.y,targetX:den.x,targetY:den.y,label,
+  eastTrail:true,salvagePhase:"upgrade",gearReturn:true};
+}
 function eastSalvageObjective(){
  if(!P||P.hp<=0||P.type==="carp"||P.x<7600)return null;
  const armory=window.WildArsenal;
@@ -7664,6 +7706,8 @@ function eastSalvageObjective(){
  const earned=nearby.find(q=>q.guardState==="cleared"&&q.guardianAwake&&dist(q,P)<=300&&!scrapLivingGuardian(q));
  if(earned)return makeGoal(earned,"番人撃破：○でガラクタを鑑定","pickup",earned.id);
  const record=armory.read?.();
+ const upgrade=salvageUpgradeHomeGoal(armory,record);
+ if(upgrade)return upgrade;
  if(record?.ok){
   const equipped=armory.equippedFor?.(P);
   const eligible=record.vault.items.some(item=>item.owner===P.type);
@@ -7747,6 +7791,10 @@ function getObjective(){
  }
  const retreat=!practice?.active&&firstBearRetreatGoal();if(retreat)return retreat;
  const starter=!practice?.active&&firstGearGoal();if(starter)return starter;
+ if(!practice?.active&&P.x<8360&&salvageReturnUpgrade){
+  const a=window.WildArsenal,upgrade=salvageUpgradeHomeGoal(a,a?.read?.());
+  if(upgrade)return upgrade;
+ }
  // Eastern random starts need the real live P3 objective before tutorial
  // completion; keep the original western tutorial and title untouched.
  if(P.type==="carp"){
@@ -10840,7 +10888,7 @@ function syncHUD(hour){
  $("mission-title").textContent=info.title;
  const objective=getObjective();
  const eastLive=mode==="play"&&(P.type==="carp"||P.x>=8360);
- const visibleGoal=$("survival-goal"),starterLive=!!objective?.starter,retreatLive=!!objective?.retreat;
+ const visibleGoal=$("survival-goal"),starterLive=!!(objective?.starter||objective?.gearReturn),retreatLive=!!objective?.retreat;
  visibleGoal.classList.toggle("hidden",(!starterLive&&!retreatLive&&mission<7&&!eastLive)||mode!=="play");
  // On the first expedition the actual nearest objective outranks an eastern
  // progression counter. It still yields to urgent food/practice in getObjective.

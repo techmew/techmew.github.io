@@ -13,12 +13,12 @@ new Function("window",east)(win);new Function("window",arsenal)(win);
 const E=win.WildEastExpedition,A=win.WildArsenal;
 eq(E.stops.length,8,"existing eight expedition stops");
 eq(A.owners.length,35,"existing 35 owners");eq(A.MAX,240,"existing 240 vault");
-const begin=game.indexOf("function eastSalvageObjective(){"),end=game.indexOf("function getObjective(){",begin);
+const begin=game.indexOf("function salvageUpgradeStats("),end=game.indexOf("function getObjective(){",begin);
 ok(begin>0&&end>begin,"live source objective code present");
 const P={type:"cat",hp:100,x:10740,y:2590,base:{name:"猫"},squadIndividualId:"p3-unit"};
 const den={x:9320,y:1877},drop={id:"supply:near",x:10760,y:2600,guardState:"cleared"};
 const boss={type:"wolf",hp:1500,maxHp:1500,x:10960,y:3280,strongBoss:true};
-const env={P,window:win,weaponScraps:[drop],mobs:[boss],denSites:[den],species:{cat:{name:"猫"},wolf:{name:"狼"}},
+const env={mode:"play",salvageReturnUpgrade:null,P,window:win,weaponScraps:[drop],mobs:[boss],denSites:[den],species:{cat:{name:"猫"},wolf:{name:"狼"}},
  lineBlocked:()=>true,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)};
 const objective=new Function("env","with(env){"+game.slice(begin,end)+"return eastSalvageObjective;}")(env);
 eq(objective()?.salvagePhase,"pickup","unarmed player sees real cache");

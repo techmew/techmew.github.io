@@ -1,0 +1,31 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const game=fs.readFileSync(path.join(__dirname,"game.js"),"utf8");
+const a=game.indexOf("function salvageUpgradeStats("),b=game.indexOf("function eastSalvageObjective(",a);
+assert.ok(a>=0&&b>a);
+const weak={id:"starter",owner:"cat",rarity:"worn"},strong={id:"east",owner:"cat",rarity:"rare"};
+const record={ok:true,vault:{items:[weak,strong],equipped:{actor:"starter"}}};
+const G={worn:{attack:1.05,boss:1.09},rare:{attack:1.25,boss:1.39}};
+const armory={gradeOf:i=>G[i?.rarity],actorKey:p=>p.id,equippedFor:p=>record.vault.items.find(i=>i.id===record.vault.equipped[p.id])};
+const den={x:8600,y:1700};let here=false;
+const env={P:{id:"actor",x:8910,y:1710,hp:40,hunger:90,groundZ:0,type:"cat"},mode:"play",
+ elapsed:8,salvageReturnUpgrade:{id:"east",actor:"actor",until:75},window:{WildEastExpedition:{groundGuide:(_p,d)=>({x:d.x+110,y:d.y+4})}},
+ atDen:()=>here,denAtActor:()=>den,closestDen:()=>den,lineBlocked:()=>false,starterText:(ja,en)=>en};
+const api=new Function("env","with(env){"+game.slice(a,b)+"return{salvageUpgradeStats,salvageHomeUpgrade,salvageUpgradeHomeGoal}}")(env);
+const goal=()=>api.salvageUpgradeHomeGoal(armory,record);
+assert.deepEqual(api.salvageUpgradeStats(strong,weak,armory),{attack:20,boss:30});
+assert.equal(api.salvageUpgradeStats(strong,strong,armory),null);
+assert.equal(api.salvageUpgradeStats(weak,strong,armory),null);
+assert.equal(goal().salvagePhase,"upgrade");assert.equal(goal().targetX,8600);assert.equal(goal().x,8710);
+assert.match(goal().label, /normal \+20 .* boss \+30/);
+here=true;assert.equal(goal().x,8600);assert.match(goal().label,/vault/);here=false;
+env.P.hunger=24;assert.equal(goal(),null);env.P.hunger=90;
+env.P.flying=true;assert.equal(goal(),null);env.P.flying=false;
+env.P.id="other";assert.equal(goal(),null);env.P.id="actor";
+record.vault.equipped.other="east";assert.equal(goal(),null);delete record.vault.equipped.other;
+record.vault.equipped.actor="east";assert.equal(goal(),null);record.vault.equipped.actor="starter";
+env.elapsed=75;assert.equal(goal(),null);env.elapsed=0;
+env.mode="inventory";assert.equal(goal(),null);assert.equal(api.salvageHomeUpgrade(armory,record).item.id,"east");
+env.mode="play";record.vault.items.pop();assert.equal(goal(),null);
+assert.ok(game.indexOf('if(fighting)return makeGoal')<game.indexOf('const upgrade=salvageUpgradeHomeGoal(armory,record)'));
+console.log("PASS: east upgrade conditions, smart den waypoint, active-combat priority, no stale transfer or duplicate equip");
