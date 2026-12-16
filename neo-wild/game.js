@@ -2925,6 +2925,26 @@ function applyBossSignatureEffect(m,s){
  // different telegraph shape and exchanges impact for a brief stamina hit.
  if(m.signatureUse%2===0)stamina(4);
 }
+// The old bear already alternates a radial slam and a targeted diagonal
+// dodge. Only a clean existing signature miss exposes either counter.
+const oldBearWindows=new WeakMap();
+function bearStyle(){
+ const w=equippedWeapon();
+ return w?.id==="first-gear-v1:"+P?.type?w.bearCounter||null:null;
+}
+function bearCounter(m,style){
+ const w=oldBearWindows.get(m);
+ return w&&w.actor===P&&w.style===style&&w.until>elapsed&&w.hits>0&&m.hp>0?w:null;
+}
+function openBearCounter(m,active){
+ if(m.type!=="oldBear"||m.apexHunter||m.companion||m.releasedIndividualId||m.salvageCacheId)return;
+ const route=bearStyle();
+ if((route==="reach"&&active.shape!=="ground")||(route==="quick"&&active.shape!=="cross")||!route)return;
+ oldBearWindows.set(m,{actor:P,style:route,until:elapsed+(route==="reach"?1.23:1.12),hits:route==="reach"?1:2});
+ label(m.x,m.y-m.r-42,route==="reach"?
+  starterText("遠間の反撃！ △／Jで一撃","Reach counter! Strike from outside.") :
+  starterText("近間の反撃！ △／Jを2回","Quick counter! Two close strikes."),"#baf4d5");
+}
 function updateBossSignature(m,dt,d){
  if(!m?.strongBoss||!P||!BOSS_PATTERNS)return false;
  m.signatureCooldown=Math.max(0,(m.signatureCooldown||0)-dt);
@@ -2956,6 +2976,7 @@ function updateBossSignature(m,dt,d){
   }else if(d<active.range+90){
    m.stun=Math.max(m.stun,.33);
    label(m.x,m.y-m.r-28,"見切った！","#b6f7dc");
+   if(!cover&&!jumping&&!inStrike&&d<=190)openBearCounter(m,active);
   }
   return true;
  }
@@ -2966,6 +2987,7 @@ function updateBossSignature(m,dt,d){
  const attack=BOSS_PATTERNS.target(m,P,descriptor);
  if(!attack)return false;
  if(m.hp<m.maxHp*.45){attack.total*=.88;attack.time=attack.total;}
+ oldBearWindows.delete(m);
  m.signature=attack;m.signatureUse=n+1;
  if(window.WildDodgeCounter?.featured?.(m))window.WildDodgeCounter.begin(P,m,elapsed,attack.range);
  m.signatureCooldown=descriptor.cooldown*(m.hp<m.maxHp*.45?.49:.66)+(m.hp<m.maxHp*.45?0:.45);
@@ -2973,6 +2995,13 @@ function updateBossSignature(m,dt,d){
  m.windup=0;m.chargeTime=0;m.aquaticStrike=false;m.vx=0;m.vy=0;
  m.dir=attack.dir;
  label(m.x,m.y-m.r-37,"強敵技："+descriptor.name,"#ffae90");
+ if(m.type==="oldBear"&&!m.apexHunter&&!m.salvageCacheId){
+  const plan=bearStyle();
+  if(plan==="reach"&&attack.shape==="ground")
+   notify(starterText("長柄：円の外で待ち、叩き終わりを遠くから一撃。","Reach build: Wait just outside the circle, then strike."),2.8);
+  if(plan==="quick"&&attack.shape==="cross")
+   notify(starterText("速手：斜めへかわし、近づいて二連撃。","Quick build: Dodge diagonally, then land two close strikes."),2.8);
+ }
  playEffect("snarl",{volume:.10,rate:.74});
  return true;
 }
@@ -5533,8 +5562,15 @@ function putDownFood(){
 // commits the result BEFORE world scrap removal, so failed autosaves cannot
 // duplicate a drop on reload or erase a weapon already collected.
 function equippedWeapon(){return window.WildArsenal?.equippedFor?.(P)||null}
-function weaponHitDamage(enemy,amount){
+function weaponHitDamage(enemy,amount,normalContact=false){
  const equippedDamage=window.WildArsenal?.damage?.(P,enemy,amount)??amount;
+ const counter=normalContact&&enemy?.type==="oldBear"&&!P.flying&&!P.jumpDive&&bearCounter(enemy,bearStyle());
+ if(counter&&equippedDamage>0){
+  counter.hits--;
+  window.WildDodgeCounter?.strike(P,enemy,elapsed);
+  label(enemy.x,enemy.y-enemy.r-33,counter.style==="reach"?starterText("長柄の反撃","Reach counter"):starterText("速手の反撃","Quick counter"),"#baf4d5");
+  return Math.round(equippedDamage*(counter.style==="reach"?1.48:1.16));
+ }
  if(enemy?.salvageCacheId&&enemy.salvageOpeningUntil>elapsed&&equippedDamage>0){
   enemy.salvageOpeningUntil=0;
   window.WildDodgeCounter?.strike(P,enemy,elapsed);
@@ -5944,6 +5980,23 @@ function renderWeaponVault(){
  const rank=Object.fromEntries(armory.grades.map((g,i)=>[g.id,i]));
  const sorted=[...all].sort((a,b)=>Number(b.owner===P.type)-Number(a.owner===P.type)||
   (rank[b.rarity]||0)-(rank[a.rarity]||0));
+ if(active?.id==="first-gear-v1:"+P.type&&armory.tuneStarter){
+  const row=document.createElement("div");row.className="weapon-vault-row";
+  const cue=document.createElement("span");cue.textContent=starterText(
+   "初装備の調整（老熊戦）：長柄は地割れの円外から一撃。速手は十字爪を斜めに避けて近距離で2回。",
+   "Tune starter weapon for the Old Bear: Reach counters after the slam; Quick follows a diagonal dodge with two close strikes.");
+  row.append(cue);
+  for(const [style,ja,en] of [["reach","長柄","Reach"],["quick","速手","Quick"]]){
+   const b=document.createElement("button");b.type="button";b.dataset.bearCounter=style;
+   b.textContent=starterText(ja,en);b.disabled=!atDen()||active.bearCounter===style;
+   b.addEventListener("click",()=>{
+    if(mode!=="inventory"||!atDen())return;
+    if(!armory.tuneStarter(P,style)){notify(starterText("調整を保存できませんでした","Couldn't save weapon tuning."));return;}
+    renderWeaponVault();syncHUD();
+   });row.append(b);
+  }
+  slot.append(row);
+ }
  if(!sorted.length){const note=document.createElement("p");note.textContent="右側のエリアでガラクタを探し、○で拾うと武器が鑑定されます。";slot.append(note);}
  for(const item of sorted){
   const grade=armory.gradeOf(item),row=document.createElement("div");
@@ -6269,6 +6322,11 @@ function attack(){
  animalVoice(P,"attack",1);P.rushActiveStep=step;P.rushQueued=false;
   P.atk=(P.type==="penguin"?.26:P.rate)*(step===5?1.15:step===4?1.08:1);P.rushWindow=P.atk+.45;
  P.windup=Math.min(step===5?.20:.15,P.rate*(step===5?.46:.38));P.pendingStrike=true;
+ if(!P.flying&&!P.jumpTime&&bearStyle()==="quick"){
+  const target=mobs.find(m=>m.type==="oldBear"&&bearCounter(m,"quick")&&
+   dist(P,m)<=P.r+m.r+38&&!lineBlocked(P,m));
+  if(target){P.atk=Math.min(P.atk,.17);P.windup=Math.min(P.windup,.048);P.rushWindow=P.atk+.45;}
+ }
  // Shoebill's pre-aimed bill strike is fast only after waiting without moving.
  P.beakStrike=P.type==="shoebill"&&(P.stillTime||0)>=1.15;
  if(P.beakStrike){P.windup=.055;P.beakVisual=.32;}
@@ -6356,7 +6414,8 @@ function meleeContacts(aerialContact,motion){
  for(const m of mobs){
   if(m.hp<=0||m.companion)continue;
   const d=dist(P,m);
-  if(d>=P.r+m.r+reach)continue;
+  const extra=m.type==="oldBear"&&!P.flying&&!P.jumpDive&&bearStyle()==="reach"&&bearCounter(m,"reach")?57:0;
+  if(d>=P.r+m.r+reach+extra)continue;
   const theta=d>.001?Math.atan2(m.y-P.y,m.x-P.x):facing;
   const angle=Math.atan2(Math.sin(theta-facing),Math.cos(theta-facing));
   const overlap=hitboxesOverlap(P,m,d);
@@ -6397,7 +6456,7 @@ function resolveAttack(aerialContact=null){
    const quillGuard=m.type==="hedgehog"&&(m.quillUntil||0)>elapsed&&!dive&&!silentHit;
    const armored=m.type==="rhino"&&!silentHit&&!dive&&!wolfCharge&&Math.cos(theta-(m.dir||0))<-.2;
    const bossHide=(m.strongBoss&&!silentHit&&!dive&&!wolfCharge)?0.84:1;
-   const damage=weaponHitDamage(m,Math.max(1,Math.round(rawDamage*(armored?.48:1)*(shellGuard?.36:1)*(quillGuard?.52:1)*bossHide*(COMBAT_LEVELS?.outgoing(m.type,P.level)||1))));
+   const damage=weaponHitDamage(m,Math.max(1,Math.round(rawDamage*(armored?.48:1)*(shellGuard?.36:1)*(quillGuard?.52:1)*bossHide*(COMBAT_LEVELS?.outgoing(m.type,P.level)||1))),true);
    m.hp-=damage;hurtVoice(m,damage);if(P.type==="penguin"&&m.hp>0)queuePenguinBeak(m,.17,4);
    if(armored)label(m.x,m.y-m.r-44,"正面の厚い皮で軽減","#dfd6c5");
    if(shellGuard)label(m.x,m.y-m.r-40,"丸まって防御！","#d9c7a5");

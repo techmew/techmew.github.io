@@ -36,7 +36,8 @@ function valid(v){
  for(const i of v.items){
   if(!i||typeof i.id!=="string"||i.id.length>140||(ids.has(i.id)||lost.has(i.id))||
      !ownById.has(i.owner)||!grades.some(g=>g.id===i.rarity)||
-     typeof i.name!=="string"||i.name.length>110)return false;
+     typeof i.name!=="string"||i.name.length>110||
+     (i.bearCounter!==undefined&&!["reach","quick"].includes(i.bearCounter)))return false;
   ids.add(i.id);
  }
  const bindings=Object.entries(v.equipped);
@@ -99,6 +100,14 @@ function depositStarter(type){
  if(!write({...state.vault,items:[...state.vault.items,item]}))return {ok:false,error:"save_failed"};
  return {ok:true,duplicate:false,item};
 }
+// Retrofit the same starter weapon, not a second item or an alternate save.
+function tuneStarter(actor,style){
+ if(!["reach","quick"].includes(style)||!actor||!["cat","dog","boar"].includes(actor.type))return false;
+ const state=read(),held=equippedFor(actor);
+ if(!state.ok||held?.id!=="first-gear-v1:"+actor.type)return false;
+ if(held.bearCounter===style)return true;
+ return write({...state.vault,items:state.vault.items.map(i=>i.id===held.id?{...i,bearCounter:style}:i)});
+}
 function actorKey(actor){
  const id=actor?.squadIndividualId||actor?.bossIndividualId;
  return typeof actor?.type==="string"?(id?"individual:"+String(id):"species:"+actor.type):null;
@@ -154,6 +163,6 @@ function enemyBuff(m,species){
  m.speedScale=Math.max(1,Number(m.speedScale)||1)*(1+.024*tier);
  return m;
 }
-window.WildArsenal=Object.freeze({KEY,MAX,owners,grades,seedRng,derive,valid,read,write,open,depositStarter,
+window.WildArsenal=Object.freeze({KEY,MAX,owners,grades,seedRng,derive,valid,read,write,open,depositStarter,tuneStarter,
  alreadyClaimed,actorKey,equippedFor,equip,loseEquipped,gradeOf,damage,dangerTier,enemyBuff,isEast:x=>Number(x)>=8400});
 })(window);
