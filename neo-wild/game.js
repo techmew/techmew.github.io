@@ -5606,7 +5606,13 @@ function weaponHitDamage(enemy,amount,normalContact=false){
   counter.hits--;
   window.WildDodgeCounter?.strike(P,enemy,elapsed);
   label(enemy.x,enemy.y-enemy.r-33,counter.style==="reach"?starterText("長柄の反撃","Reach counter"):starterText("速手の反撃","Quick counter"),"#baf4d5");
-  return Math.round(equippedDamage*(counter.style==="reach"?1.48:1.16));
+  const boosted=Math.round(equippedDamage*(counter.style==="reach"?1.48:1.16));
+  // This is the first-gear duel: one clean opening is worth roughly the
+  // same at long or short range. Only the confirmed counters get this floor;
+  // ordinary hits, higher-level fights and all other bosses keep their damage.
+  const firstDuel=P.level<6&&enemy.strongBoss&&Number.isFinite(enemy.maxHp)&&enemy.maxHp>0;
+  const opening=counter.style==="reach"?.14:.07;
+  return firstDuel?Math.max(boosted,Math.round(enemy.maxHp*opening)):boosted;
  }
  if(enemy?.salvageCacheId&&enemy.salvageOpeningUntil>elapsed&&equippedDamage>0){
   enemy.salvageOpeningUntil=0;
