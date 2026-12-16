@@ -1,14 +1,14 @@
 (() => {
 "use strict";
 const X=2570,Y=705, YEAR=120, EASE=95;
-const inventory=new WeakMap();
+const inventory=new WeakMap(), rattles=new WeakMap();
 const movers=new Set(["cat","dog","wolf","fox","raccoon","tanuki","badger","deer","boar","serow","blackBear","macaque","otter","tibetanFox","cheetah","leopard","snowLeopard","jaguar"]);
 function local(p,t,o){return !!(p&&p.hp>0&&t>=YEAR&&!o.closed&&movers.has(p.type)&&Math.abs(p.x-2750)<470&&Math.abs(p.y-Y)<370);}
 function location(buildings){
  const b=buildings?.find(b=>b.interior&&b.x===X&&b.y===Y);
  if(!b)return null;
  const x=b.x+b.w*.5;
- return {x,door:{x,y:b.y-45},crate:{x,y:b.y+b.h*.71},parcel:{x:x-47,y:b.y+63},stash:{x:x-66,y:b.y+b.h*.52},safe:{x,y:b.y-150},bench:{x:x-141,y:b.y-118},corner:{x:x-73,y:b.y-104},from:b.y+32,to:b.y+b.h*.58};
+ return {x,door:{x,y:b.y-45},crate:{x,y:b.y+b.h*.71},parcel:{x:x-47,y:b.y+63},stash:{x:x-66,y:b.y+b.h*.52},safe:{x,y:b.y-150},rattle:{x:x-84,y:b.y-56},bench:{x:x-141,y:b.y-118},corner:{x:x-73,y:b.y-104},from:b.y+32,to:b.y+b.h*.58};
 }
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const ground=p=>!p.flying&&!(p.jumpTime>0||p.pounceTime>0||p.fallTime>0||p.groundZ>14);
@@ -17,6 +17,13 @@ function interact(p,t,o){
  const site=location(o.buildings);
  if(!site||!local(p,t,o)||!ground(p))return false;
  let s=inventory.get(p);
+ if((s?.phase==="return"||s?.phase==="stashed")&&gap(p,site.rattle)<=28&&o.visible(p,site.rattle)&&o.clear?.(site.rattle,p)){
+  const r=rattles.get(p);
+  if(r&&t<r.ready)return true;
+  rattles.set(p,{fire:t+1.4,ready:t+16,ring:0});
+  o.signal("rattleSet",site.rattle);
+  return true;
+ }
  // The recess is optional: leave the load, lead a threat away, then retrieve it.
  if((s?.phase==="return"||s?.phase==="stashed")&&gap(p,site.stash)<=32&&o.visible(p,site.stash)&&o.clear?.(site.stash,p)){
   if(s.phase==="stashed"&&p.carry){o.signal("busy",site.stash);return true;}
@@ -43,11 +50,17 @@ function tick(p,t,o){
  const s=p&&inventory.get(p),site=location(o.buildings);
  if(!site||!p)return;
  if(!local(p,t,o)){
+  const r=rattles.get(p);if(r)r.fire=0;
   if(s?.phase==="return"||s?.phase==="stashed"){
    s.phase="leave";s.noisy=false;
    if(!o.closed&&p.hp>0)o.signal("lost",p);
   }
   return;
+ }
+ const r=rattles.get(p);
+ if(r?.fire&&r.fire<=t){
+  r.fire=0;
+  if(o.clear?.(site.rattle,p)){r.ring=t+2.2;o.signal("rattle",site.rattle);}
  }
  if(!ground(p))return;
  const step=s||{phase:"seek",until:0,noisy:false,lastCreak:-Infinity};
@@ -130,6 +143,20 @@ function draw(c,p,t,o){
    }
   }
  }
+ if((s?.phase==="return"||s?.phase==="stashed")&&o.clear?.(site.rattle,p)){
+  const v=o.project(site.rattle.x,site.rattle.y,9),r=rattles.get(p);
+  if(v&&v.x>=0&&v.x<=o.width&&v.y>=0&&v.y<=o.height){
+   c.fillStyle="#84664e";c.strokeStyle="#f5c77d";c.lineWidth=2;
+   c.fillRect(v.x-8,v.y-5,16,11);c.strokeRect(v.x-8,v.y-5,16,11);
+   c.beginPath();c.moveTo(v.x-7,v.y-4);c.lineTo(v.x+8,v.y+6);c.stroke();
+   if(r?.ring>t){const w=1-(r.ring-t)/2.2;c.globalAlpha=1-w;c.beginPath();c.ellipse(v.x,v.y,8+32*w,4+14*w,0,0,6.3);c.stroke();c.globalAlpha=1;}
+   if(gap(p,site.rattle)<63&&(!r||r.fire>t||r.ready<=t)){
+    const msg=r?.fire>t?(o.en?"Run now!":"今のうちに離れろ！"):(o.en?"Hold: set a noisy crate":"長押し：木箱の音で誘導");
+    c.textAlign="center";c.font="bold 12px sans-serif";c.lineWidth=4;c.strokeStyle="#1b1914";c.fillStyle="#ffe0a5";c.strokeText(msg,v.x,v.y-18);c.fillText(msg,v.x,v.y-18);
+   }
+  }
+ }
+ c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=2;
  if(goal!==site.stash&&q.x>=0&&q.x<=o.width&&q.y>=0&&q.y<=o.height){
   c.beginPath();c.ellipse(q.x,q.y,13,6,0,0,6.29);c.stroke();
   const take=goal===site.crate;

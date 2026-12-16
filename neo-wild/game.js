@@ -8927,7 +8927,7 @@ function ruinSupplyOptions(speed=0){
   !!P?._ufoAbducted||!!window.WildTornado?.captured(P)||waterDepth(P.x,P.y)>.12,
   visible:(a,b)=>!lineBlocked(a,b),clear:(q,p)=>!collides(q.x,q.y,p.r,p)&&waterDepth(q.x,q.y)<.045,save:()=>saveAuto()===true,signal:(type,q,reward)=>{
    const en=window.WildI18n?.locale==="en";
-   const line=type==="stash"?(en?"Bag stashed. You can move freely again.":"荷物を預けた。身軽になった。"):type==="retrieve"?(en?"You picked up your bag again.":"預けた荷物を取り出した。"):type==="stashWaiting"?(en?"Your bag is in the recess.":"荷物は青い置き場にある。"):type==="corner"?(en?"Blue markings lead to first aid":"青い印の先に手当て台"):type==="take"?(en?"Supplies picked up. Back to the alley.":"物資を回収。路地に戻る。"):type==="creak"?(en?"The boards creak!":"床がきしんだ！"):
+   const line=type==="rattleSet"?(en?"Crate is about to fall. Move away!":"木箱が落ちる。今のうちに離れろ！"):type==="rattle"?(en?"Crash!":"ガタン！"):type==="stash"?(en?"Bag stashed. You can move freely again.":"荷物を預けた。身軽になった。"):type==="retrieve"?(en?"You picked up your bag again.":"預けた荷物を取り出した。"):type==="stashWaiting"?(en?"Your bag is in the recess.":"荷物は青い置き場にある。"):type==="corner"?(en?"Blue markings lead to first aid":"青い印の先に手当て台"):type==="take"?(en?"Supplies picked up. Back to the alley.":"物資を回収。路地に戻る。"):type==="creak"?(en?"The boards creak!":"床がきしんだ！"):
     type==="finish"?(reward.aid?(en?"Patched up · HP +"+Math.round(reward.hp)+" / food +"+Math.round(reward.food):"手当て完了：体力 +"+Math.round(reward.hp)+"・満腹 +"+Math.round(reward.food)):(en?"Supplies delivered · food +"+Math.round(reward.food)+" / stamina +"+Math.round(reward.sp):"備蓄を回収：満腹 +"+Math.round(reward.food)+"・持久 +"+Math.round(reward.sp))):
     type==="saveError"?(en?"Could not save. The sack is still with you":"保存に失敗。物資袋は手元に残した"):
     type==="lost"?(en?"Supply run interrupted":"物資運びを中断しました"):
@@ -8935,13 +8935,17 @@ function ruinSupplyOptions(speed=0){
     type==="restock"?(en?"The shop is still empty":"まだ物資が補充されていない"):
     (en?"The sack is already with you":"すでに物資袋を運んでいる");
    label(q.x,q.y-37,line,type==="creak"?"#ffc183":"#a7e7bc");
-   if(type==="creak"){
-    playEffect("land",{volume:.21,rate:.72});
+   if(type==="creak"||type==="rattle"){
+    const decoy=type==="rattle",source=decoy?q:P;
+    playEffect("land",{volume:decoy?.36:.21,rate:decoy?.58:.72});
     let count=0;
     for(const m of mobs){
      if(count>=2)break;
-     if(!m||m.hp<=0||m.companion||m.strongBoss||m.releasedIndividualId||m.squadIndividualId||m.bossIndividualId||m._ufoAbducted||!species[m.type]||species[m.type].prey||dist(m,P)>310||lineBlocked(m,P))continue;
-     m.alert=Math.max(m.alert||0,2.3);m.search=Math.max(m.search||0,2.15);m.lastX=P.x;m.lastY=P.y;count++;
+     if(!m||m.hp<=0||m.companion||m.strongBoss||m.releasedIndividualId||m.squadIndividualId||m.bossIndividualId||m._ufoAbducted||!species[m.type]||species[m.type].prey||dist(m,source)>(decoy?225:310)||
+      lineBlocked(m,source)||(decoy&&(m.sealGuardian||m.windup>0||m.chargeTime>0||
+       (dist(m,P)<75&&!lineBlocked(m,P)))))continue;
+     if(decoy){m.decoyX=q.x;m.decoyY=q.y;m.decoyUntil=elapsed+3.4;m.navPath=null;m.wander=0;}
+     m.alert=Math.max(m.alert||0,decoy?3.4:2.3);m.search=decoy?0:Math.max(m.search||0,2.15);m.lastX=source.x;m.lastY=source.y;count++;
     }
    }
    if(type==="stash"||type==="retrieve")playEffect("collect",{volume:.13,rate:type==="stash"?.78:1.2});

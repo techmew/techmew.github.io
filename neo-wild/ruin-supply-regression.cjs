@@ -1,4 +1,4 @@
-// Navigate the real generated highland ford, with the same movement and collision as play.
+// Navigate the real generated ruined shop, with the same movement and collision as play.
 const fs=require("node:fs"), path=require("node:path"), vm=require("node:vm"), assert=require("node:assert/strict");
 const read=file=>fs.readFileSync(path.join(__dirname,file),"utf8");
 function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
@@ -72,6 +72,21 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
   }
   miss.push(walk(q.crate));probe();contextAction(false);contextAction(true);
   const burden=service.burden(P);probe();
+  if(scenario==="decoy"){
+   miss.push(walk({x:q.x-35,y:q.to+12}));miss.push(walk({x:q.x-35,y:q.from-12}));miss.push(walk(q.door));miss.push(walk(q.rattle,1,16));
+   probe();contextAction(false);const armedByTap=events.some(e=>e[0]==="rattleSet");
+   contextAction(true);contextAction(true);const before=events.some(e=>e[0]==="rattle");
+   miss.push(walk(q.door));step(44);
+   const hits=events.filter(e=>e[0]==="rattle");
+   const decal={type:"wolf",hp:30,x:q.rattle.x-44,y:q.rattle.y-30,r:16,alert:0,search:0};
+   const excluded={...decal,strongBoss:true};
+   const busy={...decal,windup:.3};
+   P.x=q.safe.x;P.y=q.safe.y;mobs.push(decal,excluded,busy);
+   ruinSupplyOptions().signal("rattle",q.rattle);
+   mobs.length=0;
+   miss.push(walk(q.safe));step(2);
+   return {miss,events,labels,armedByTap,before,hits,decal,excluded,busy,gains,save:!!getAutoSnapshot(),rattle:q.rattle};
+  }
   if(scenario!=="noise"){
    miss.push(walk({x:q.x-35,y:q.to+12}));
    miss.push(walk({x:q.x-35,y:q.from-12}));
@@ -134,3 +149,13 @@ for(const year of [1,12,99])for(const type of ["cat","dog","deer"]){
 const medicFail=traverse("dog",false,12,"CLEAR","medic-fail");
 assert(medicFail.events.some(e=>e[0]==="saveError"));assert.equal(medicFail.hp,0);assert(medicFail.burden<1);
 console.log("First aid: nine actual alternate deliveries, healing vs supplies, route feedback, and HP rollback.");
+
+for(const year of [1,12,99])for(const type of ["cat","dog","deer"]){
+ const r=traverse(type,false,year,"CLEAR","decoy");
+ try{assert(r.miss.every(d=>d<35));assert(!r.armedByTap&&!r.before);
+ assert.equal(r.events.filter(e=>e[0]==="rattleSet").length,1);assert.equal(r.hits.length,1);
+ assert(r.labels.some(s=>s.includes("木箱の音")));assert.equal(r.decal.decoyX,r.rattle.x);assert.equal(r.decal.decoyY,r.rattle.y);
+ assert(!r.excluded.decoyUntil&&!r.busy.decoyUntil);assert(r.save&&Math.round(r.gains[0]?.[0])===23);}
+ catch(e){console.error({type,year,r});throw e;}
+}
+console.log("Shop crate diversion: nine real movement hunts; action, delay, cooldown, AI target, attack/boss exceptions and ordinary reward.");
