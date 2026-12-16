@@ -5652,16 +5652,26 @@ function firstGearGoal(){
   const room=buildings.find(b=>b.interior&&den.x>b.x&&den.x<b.x+b.w&&den.y>b.y&&den.y<b.y+b.h);
   const entry=room?shelterEntrance(room):null;
   const point=entry&&!insideShelter(P)&&lineBlocked(P,den)&&dist(P,entry)>40?entry:den;
-  return {...point,starter:true,label:starterText("巣に帰還｜○／Eで装備を預ける","Return to a den · Store kit with ○ / E")};
+  return {...point,starter:true,label:starterText("巣に帰還｜○／Eで装備を預ける","Return to den · Store kit (○ / E)")};
+ }
+ // After returning, keep the next real action legible until the player
+ // equips. Never prompt an heir to take a weapon already bound to another.
+ if(starterGrounded()&&atDen()&&!equippedWeapon()){
+  const vault=window.WildArsenal?.read?.();
+  const id=starterId(P.type);
+  if(vault?.ok&&vault.vault.items.some(q=>q.id===id&&q.owner===P.type)&&
+     !Object.values(vault.vault.equipped).includes(id)){
+   return {...denAtActor(),starter:true,label:starterText("初装備｜武器保管庫で装備","First weapon · Equip at vault")};
+  }
  }
  if(P.x<850||P.x>2900||P.y<530||P.y>2050)return null;
  const kit=firstGearDrop();if(!kit)return null;
  const scent=P.type==="dog"&&P.x<2010&&P.y>980&&P.y<1350?{x:2050,y:1170}:null;
  const point=scent||(kit.entry&&!insideShelter(P)&&lineBlocked(P,kit)&&dist(P,kit.entry)>40?kit.entry:kit);
- const label=P.type==="cat"?starterText("猫の初装備｜廃屋の入口から奥へ","Cat's first weapon · Search inside the shelter"):
-  P.type==="dog"?starterText("犬の初装備｜においをたどって路地へ","Dog's first weapon · Follow the scent along the alley"):
-  P.starterCrateBroken===true?starterText("猪の初装備｜○／Eで回収","Boar's first weapon · Pick up with ○ / E"):
-  starterText("猪の初装備｜交差点の木箱を△／Jで壊す","Boar's first weapon · Smash the crossing crate with △ / J");
+ const label=P.type==="cat"?starterText("猫の初装備｜廃屋の入口から奥へ","Cat's first weapon · Enter the shelter"):
+  P.type==="dog"?starterText("犬の初装備｜においをたどって路地へ","Dog's first weapon · Follow the scent"):
+  P.starterCrateBroken===true?starterText("猪の初装備｜○／Eで回収","Boar's first weapon · Pick up (○ / E)"):
+  starterText("猪の初装備｜交差点の木箱を△／Jで壊す","Boar's first weapon · Smash crate (△ / J)");
  return {...point,label,starter:true};
 }
 function renderableWeaponScraps(){
@@ -10728,8 +10738,12 @@ function syncHUD(hour){
  $("mission-title").textContent=info.title;
  const objective=getObjective();
  const eastLive=mode==="play"&&(P.type==="carp"||P.x>=8360);
- $("survival-goal").classList.toggle("hidden",(mission<7&&!eastLive)||mode!=="play");
- if(mission>=7||eastLive){
+ const visibleGoal=$("survival-goal"),starterLive=!!objective?.starter;
+ visibleGoal.classList.toggle("hidden",(!starterLive&&mission<7&&!eastLive)||mode!=="play");
+ // On the first expedition the actual nearest objective outranks an eastern
+ // progression counter. It still yields to urgent food/practice in getObjective.
+ if(starterLive)visibleGoal.textContent=objective.label;
+ else if(mission>=7||eastLive){
   const east=window.WildEastExpedition,aquatic=P.type==="carp";
   const visited=aquatic?eastWaterMask:eastTrailMask;
   const cleared=aquatic?(east?.waterStations||[]).filter(site=>east.waterVisited(visited,site.index)).length:
@@ -10737,7 +10751,7 @@ function syncHUD(hour){
   const status=east?.fieldStatus?.(P,visited,weather,Math.floor(elapsed/120));
   const prefix=mission>=7?fieldQuestInfo().summary:aquatic?"水中探索":"東部遠征";
   const progress=aquatic?"水中補給 "+cleared+"/4":"東部踏破 "+cleared+"/8";
-  $("survival-goal").textContent=prefix+"｜"+progress+
+  visibleGoal.textContent=prefix+"｜"+progress+
    ((objective?.eastTrail||objective?.food)?"｜"+objective.label:aquatic&&cleared===4?"｜全水域踏破・次の補給は"+(Math.min(...eastWaterSupplyYears)+3)+"年目":"")+
    (status?.dangerous?"｜"+status.message:"");
  }
