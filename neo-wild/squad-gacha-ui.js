@@ -242,6 +242,12 @@ const ready=()=>{
  }
  function updateHome(){
   roster.replaceChildren();const data=core.load();const members=data?.members||[];
+  roster.hidden=!members.length;
+  if(!members.length){
+   gacha.textContent="動物を1体選んで始める";gacha.hidden=false;
+   hint.textContent="猫・犬・イノシシから1体を選びます。ほかの種はトロフィーで解放できます。";
+   return;
+  }
   // Legacy saves can have missing or duplicate slotIndex values. Never hide living animals.
   // Keep valid positions where possible, then place remaining members into free positions.
   const displaySlots=Array(Math.max(MAX_OWNED,members.length)).fill(null);
@@ -479,17 +485,19 @@ const ready=()=>{
    message("動物の追加はタイトル画面か巣で行えます。");return;
   }
   draw=null;selected=null;chosen=[];activeConfirm=null;root.hidden=false;root.scrollTop=0;
-  info.textContent=members.length?"空き枠に迎える動物を選んでください。":"操作する動物を選んでください。";
+  const isFirst=members.length===0;
+  info.textContent=isFirst?"最初の動物を1体選ぶと、その動物で始まります。":"空き枠に迎える動物を選んでください。";
   close.hidden=true;body.replaceChildren();
   const details={cat:"身軽。狭い場所の探索向き。",dog:"走りやすく、探索と狩りの両方に向く。",boar:"重い体で押し込み、突進で戦う。",fox:"探索地点を2か所発見",deer:"探索地点を4か所発見",wolf:"狩猟を10回成功させる",shoebill:"探索地点を5か所発見",penguin:"雷雨の中で生存する"};
-  const group=el("div","squad-options");group.setAttribute("aria-label","選べる動物と解放条件");
+  const group=el("div","squad-options"+(isFirst?" squad-initial-grid":""));
+  group.setAttribute("role","group");group.setAttribute("aria-label","選べる動物と解放条件");
   for(const option of core.directChoices()){
    const name=option.speciesName;
    const card=makeBtn("",()=>{
     if(committing||root.hidden||!option.available)return;
     committing=true;
     try{
-     const result=core.adoptSpecies(option.species,index);
+     const result=core.adoptSpecies(option.species,isFirst?0:index,{onlyFirst:isFirst});
      if(!result.ok){info.textContent=result.reason;return;}
      root.hidden=true;close.hidden=false;updateHome();
      try{window.WildBestiary?.recordAcquired?.(option.species)}catch(_){}
@@ -501,12 +509,14 @@ const ready=()=>{
    card.append(preview(option,"squad-candidate-image"),el("strong",null,name),
     el("small",null,option.available?(details[option.species]&& !option.trophy?details[option.species]:"選択可能"):
      "未解放："+(details[option.species]||name+"との狩猟に勝つ")));
+   card.dataset.species=option.species;
    card.disabled=!option.available;group.append(card);
   }
   body.append(group);
  }
  function openSlot(index){
   const members=core.load()?.members||[];
+  if(!members.length){showDirect(0);return;}
   if(!Number.isInteger(index)||index<0||index>=MAX_OWNED||members.some(m=>m.slotIndex===index))return;
   showDirect(index);
  }
@@ -566,10 +576,30 @@ const ready=()=>{
  }
  // Gamepad/keyboard-friendly gacha: keep focus inside the modal and return it on close.
  let lastFocus=null;
- const oldBegin=begin;
+ function initialNeighbor(origin,dx,dy){
+  const grid=body.querySelector(".squad-initial-grid");
+  if(root.hidden||!grid)return {handled:false};
+  const cards=[...grid.querySelectorAll("button.squad-candidate")];
+  const index=cards.indexOf(origin);
+  if(index<0)return {handled:true,target:cards.find(c=>!c.disabled)};
+  const cols=3,x=index%cols,y=Math.floor(index/cols),rows=Math.ceil(cards.length/cols);
+  for(let col=x+dx,row=y+dy;col>=0&&col<cols&&row>=0&&row<rows;col+=dx,row+=dy){
+   const candidate=cards[row*cols+col];if(candidate&&!candidate.disabled)return {handled:true,target:candidate};
+  }
+  return {handled:true};
+ }
+ const arrowDelta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
  root.addEventListener("keydown",event=>{
   if(root.hidden)return;
   if(event.key==="Escape"){event.preventDefault();cancel.click();return;}
+  if(arrowDelta[event.key]){
+   const turn=initialNeighbor(document.activeElement,...arrowDelta[event.key]);
+   if(turn.handled){
+    event.preventDefault();event.stopPropagation();
+    turn.target?.focus({preventScroll:true});turn.target?.scrollIntoView({block:"nearest",inline:"nearest"});
+   }
+   return;
+  }
   if(event.key!=="Tab")return;
   const controls=[...root.querySelectorAll("button:not([disabled]),input:not([disabled])")].filter(node=>node.getClientRects().length);
   if(!controls.length)return;
@@ -594,7 +624,7 @@ const ready=()=>{
   const observer=new MutationObserver(()=>{if(!menu.classList.contains("hidden"))updateHome()});
   observer.observe(menu,{attributes:true,attributeFilter:["class"]});
  }
- window.WildSquadGachaUI={open:begin,openSlot,confirmReset,refresh:updateHome};home.dataset.initialized="true";
+ window.WildSquadGachaUI={open:begin,openSlot,confirmReset,refresh:updateHome,initialNeighbor};home.dataset.initialized="true";
  updateHome();
 };
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();

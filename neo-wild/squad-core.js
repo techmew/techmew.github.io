@@ -217,7 +217,7 @@ function prepareChild(parentId){
   return {ok:true,roster:saved,member};
  }catch(error){return {ok:false,reason:String(error?.message||"世代を保存できません")}}
 }
-function adoptSpecies(species,index){
+function adoptSpecies(species,index,{onlyFirst=false}={}){
  try{
   const choice=directChoices().find(o=>o.species===species);
   if(!choice?.available)throw Error("この種はまだ解放されていません");
@@ -225,6 +225,7 @@ function adoptSpecies(species,index){
   if(raw!==null&&(!prior||!Array.isArray(JSON.parse(raw)?.members)))
    throw Error("編成データを読み込めません。上書きしません");
   const members=prior?.members||[],refill=members.length>0;
+  if(onlyFirst&&refill)throw Error("すでに最初の動物が選ばれています。「続きからプレイ」を使ってください");
   const chronicle=localStorage.getItem("wild-reclaim-world-chronicle-v1");
   if(!refill&&localStorage.getItem("wild-reclaim-autosave-v2")!==null)
    throw Error("既存のセーブを保護しました。タイトルの「続きからプレイ」を使ってください");

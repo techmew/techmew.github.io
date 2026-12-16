@@ -16,6 +16,9 @@ for(const o of core.directChoices())if(o.trophy)assert.ok(catalog.has(o.trophy),
 assert.equal(core.adoptSpecies("fox",0).ok,false);
 let a=core.adoptSpecies("boar",0);assert.ok(a.ok);assert.equal(a.member.species,"boar");assert.equal(a.roster.pendingStart,true);assert.equal(a.roster.newWorldOnStart,true);
 assert.equal(a.roster.gachaTickets,0);assert.equal(a.roster.initialGachaUsed,0);assert.equal(core.adoptSpecies("dog",0).ok,false);
+const firstBytes=raw.get(core.KEY);
+assert.ok(!core.adoptSpecies("dog",1,{onlyFirst:true}).ok,"a stale first picker cannot adopt a reserve");
+assert.equal(raw.get(core.KEY),firstBytes,"first-picker race must not modify roster");
 core.markStarted();
 w.WildTrophies.record("explore",{sites:2});
 a=core.adoptSpecies("fox",1);assert.ok(a.ok);assert.equal(a.roster.leaderId,a.roster.members[0].id);assert.equal(a.roster.gachaTickets,0);

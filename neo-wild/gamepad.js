@@ -107,11 +107,20 @@ function back(mode){
  const id={guide:"tutorial-close",inventory:"den-inventory-close",map:"map-close"}[mode];
  if(id)document.getElementById(id)?.click?.();
 }
+function navigateInitial(mode,dx,dy){
+ if(mode!=="gacha")return false;
+ const result=window.WildSquadGachaUI?.initialNeighbor?.(focused||document.activeElement,dx,dy);
+ if(!result?.handled)return false;
+ if(result.target)focusElement(result.target);
+ return true;
+}
 function navigate(mode,dir){
+ if(navigateInitial(mode,0,dir))return;
  if(selectEditing&&focused?.tagName==="SELECT"){changeSelect(focused,dir);return}
  focus(mode,dir);
 }
 function navigateHorizontal(mode,dir){
+ if(navigateInitial(mode,dir,0))return;
  if(mode==="menu"){
   if(!items(mode).includes(focused))focus(mode);
   if(focused?.tagName==="SELECT"){changeSelect(focused,dir);return}

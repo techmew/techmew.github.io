@@ -1854,3 +1854,21 @@
 #pause .music-credit{font-size:11px;color:#c9dcca}
 #pause .music-credit a{color:#ffdf95}
 #menu #squad-menu-extras .squad-collection-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:calc(66.6667% - 2.6667px);}
+
+/* First character: twelve maintained cards, three columns, one window scrollbar. */
+#menu #squad-roster[hidden]{display:none!important}
+#squad-gacha:has(.squad-initial-grid){overflow-x:hidden!important;padding-bottom:max(9px,env(safe-area-inset-bottom))!important}
+#squad-gacha .squad-initial-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:clamp(6px,1.8vw,11px);overflow:visible;scroll-snap-type:none;padding:4px 3px 6px;
+}
+#squad-gacha .squad-initial-grid .squad-candidate{
+ width:100%;min-width:0;min-height:0;flex:none;scroll-snap-align:none;
+ padding:6px 4px 8px;gap:4px;overflow-wrap:anywhere;
+ touch-action:pan-y!important;
+}
+#squad-gacha .squad-initial-grid .squad-candidate-image{height:clamp(56px,17vw,88px)}
+#squad-gacha .squad-initial-grid .squad-candidate strong{font-size:clamp(11px,3.1vw,15px)}
+#squad-gacha .squad-initial-grid .squad-candidate small{font-size:clamp(10px,2.7vw,13px);line-height:1.35}
+#squad-gacha .squad-initial-grid .squad-candidate:disabled{opacity:.65}
+#squad-gacha .squad-initial-grid .squad-candidate.gamepad-focused{outline:3px solid #ffc977;outline-offset:1px}
