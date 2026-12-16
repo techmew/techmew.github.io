@@ -1872,3 +1872,10 @@
 #squad-gacha .squad-initial-grid .squad-candidate small{font-size:clamp(10px,2.7vw,13px);line-height:1.35}
 #squad-gacha .squad-initial-grid .squad-candidate:disabled{opacity:.65}
 #squad-gacha .squad-initial-grid .squad-candidate.gamepad-focused{outline:3px solid #ffc977;outline-offset:1px}
+
+/* Chapter 100: readable cues, and a den-side record after the existing boss dies. */
+#world-finale-hud:not([hidden]){display:block;margin:.24rem auto 0;max-width:min(30rem,53vw);padding:.24rem .45rem;border:1px solid #b9916f;border-radius:.4rem;background:#1b1512ee;color:#ffdfaa;font-size:clamp(.64rem,2.45vw,.8rem);line-height:1.35;pointer-events:none}
+#world-finale-hud[data-phase="victory"]:not([hidden]),#world-finale-record:not([hidden]){border-color:#8eb99d;color:#dcf3df;background:#14221bee}
+#world-finale-record:not([hidden]){display:block;line-height:1.45;border:1px solid #8eb99d;border-radius:.5rem;font-size:.87rem;padding:.5rem .7rem;margin:.45rem 0}
+
+#hud #world-finale-open:not([hidden]){display:inline-flex;align-items:center;justify-content:center;pointer-events:auto;min-height:32px;max-width:min(28rem,52vw);margin:.16rem auto;padding:.2rem .45rem;border:1px solid #8eb99d;border-radius:.43rem;background:#233d32;color:#ecfff4;font-size:clamp(.66rem,2.55vw,.83rem);line-height:1.25}

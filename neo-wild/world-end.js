@@ -216,6 +216,15 @@ function defeat(m,year){
  if(current.stage!=="active")return false;
  return persist({...current,stage:"defeated",hp:0,defeatedYear:year,updatedAt:Date.now()});
 }
+function chapter(state,year){
+ if(!state||!Number.isFinite(year)||year<SPAWN_YEAR-1)return null;
+ if(state.stage==="dormant"&&year===SPAWN_YEAR-1)return {kind:"omen"};
+ if(state.stage==="active"&&year>=SPAWN_YEAR)return {kind:"hunt"};
+ if(state.stage!=="defeated"||year<SPAWN_YEAR)return null;
+ const fallen=diet(state);
+ return {kind:"victory",year:Math.max(SPAWN_YEAR,Math.floor(Number(state.defeatedYear)||Number(state.year)||SPAWN_YEAR)),
+  buildings:fallen.filter(k=>k.startsWith("b:")).length,props:fallen.filter(k=>k.startsWith("p:")).length};
+}
 function reset(){try{localStorage.removeItem(KEY);return localStorage.getItem(KEY)===null}catch(_){return false}}
 function drawWarnings(ctx,mobs,elapsed){
  const feeding=mobs.find(m=>m?.worldEndFeeding&&m.hp>0);
@@ -261,5 +270,5 @@ function drawWarnings(ctx,mobs,elapsed){
  }
  ctx.restore();
 }
-window.WildWorldEnd=Object.freeze({KEY,TYPE,SPAWN_YEAR,RADIUS,read,persist,tick,defeat,reset,drawWarnings,makeMob,planStrikes,growth,diet,foodKey,selectFood});
+window.WildWorldEnd=Object.freeze({KEY,TYPE,SPAWN_YEAR,RADIUS,read,persist,tick,defeat,chapter,reset,drawWarnings,makeMob,planStrikes,growth,diet,foodKey,selectFood});
 })();

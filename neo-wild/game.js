@@ -6663,6 +6663,7 @@ function kill(m){
  recordSealGuardianDefeat(m);
  if(m.worldEndBoss&&m.type==="worldEnd"){
   if(window.WildWorldEnd?.defeat?.(m,Math.floor(elapsed/120))){
+   finaleStateCache={stamp:-Infinity,data:null};
    worldEventJournal.push({year:Math.floor(elapsed/120),at:Date.now(),kind:"world-end-defeated",
     label:"この世の終わりを討伐。100年間の生存世界を守り抜いた"});
    worldEventJournal=worldEventJournal.slice(-40);persistWorldChronicle();
@@ -7157,7 +7158,48 @@ function recruitCompanion(){
  label(ally.x,ally.y-ally.r-26,"仲間になった！","#9eeadf");playEffect("collect");
  return true;
 }
+let finaleStateCache={stamp:-Infinity,data:null};
+function worldFinaleRead(force=false){
+ const t=performance.now(),year=Math.floor(elapsed/120);
+ if(year<99||debugTutorialSession||window.WildDebugSandbox?.active===true)return null;
+ const api=window.WildWorldEnd;
+ if(force||t-finaleStateCache.stamp>=650||finaleStateCache.year!==year){
+  finaleStateCache={year,stamp:t,data:api?.chapter?.(api.read(),year)||null};
+ }
+ return finaleStateCache.data;
+}
+function syncWorldFinaleHUD(){
+ const node=$("world-finale-hud"),report=$("world-finale-open");
+ if(!node)return;
+ const s=mode==="play"?worldFinaleRead():null,en=window.WildI18n?.locale==="en";
+ if(node.hidden===!!s)node.hidden=!s;
+ const home=s?.kind==="victory"&&atDen();
+ if(report){
+  if(report.hidden===home)report.hidden=!home;
+  const label=en?"Read survival record":"生存の記録を読む";
+  if(home&&report.textContent!==label)report.textContent=label;
+ }
+ const text=s?.kind==="omen"?(en?"Year 99 · Something stirs beneath the city. Check your weapon and food at the den.":"99年｜街の下で何かがうごめく。巣で武器と食料を確かめよう。"):
+  s?.kind==="hunt"?(en?"The city is being eaten. Strike while it feeds to stop it growing.":"街が喰われていく。捕食中に攻撃して成長を止めよう。"):
+  s?.kind==="victory"?(home?(en?"The den survived. Read the record in the pantry.":"巣は残った。食料庫で生存の記録を読める。"):(en?"The city survived. Return to the den to read the record.":"街は持ちこたえた。巣に帰って、生存の記録を読もう。")):"";
+ const phase=s?.kind||"";if(node.dataset.phase!==phase)node.dataset.phase=phase;
+ if(node.textContent!==text)node.textContent=text;
+}
+function syncWorldFinaleRecord(){
+ const record=$("world-finale-record");
+ if(!record)return;
+ const s=worldFinaleRead(true),en=window.WildI18n?.locale==="en";
+ const open=s?.kind==="victory"&&atDen();
+ record.hidden=!open;
+ if(!open){record.textContent="";return;}
+ const lineage=window.WildSquad?.lineageState?.(P.squadIndividualId);
+ const next=lineage?.child?(en?"Your young is safe at the den.":"子も無事、巣にいる。"):"";
+ const gen=lineage?.parent?(en?" · Generation "+lineage.generation:"・第"+lineage.generation+"世代"):"";
+ record.textContent=en?"Year "+s.year+gen+" · The city survived. Buildings lost: "+s.buildings+"; street objects lost: "+s.props+". Your den and stores remain. "+next:
+  s.year+"年"+gen+"｜街は持ちこたえた。失われた建物 "+s.buildings+"棟、街の物 "+s.props+"点。巣と備蓄は残った。"+next;
+}
 function renderDenInventory(){
+ syncWorldFinaleRecord();
  if(!P)return;
  $("den-inventory-total").textContent="全巣共通 "+denStash+" / "+denCapacity()+"pt";
  // This row extends the requested pantry controls without rearranging HUD or title.
@@ -10630,6 +10672,7 @@ function syncHUD(hour){
   boneLabel.dataset.holding=String(!!P?.heldBone);boneLabel.textContent=P?.heldBone?"骨を投げる":"連続攻撃";
  }
  if(!P)return;
+ syncWorldFinaleHUD();
  syncSquadHud();
  const setBar=(name,v)=>$(name).style.width=clamp(v,0,100)+"%";
  setBar("hp-bar",P.hp/P.maxHp*100);setBar("food-bar",P.hunger);setBar("sp-bar",P.sp);
@@ -12967,7 +13010,7 @@ function resetWorldHistoryForNewGame(){
  localStorage.removeItem(window.WildBossRoster?.PENDING||"wild-reclaim-boss-pending-v1");
  caveSealTickClock=0;caveSealNoticeAt=-100;
  window.WildDisaster?.resetWorld?.();
- window.WildWorldEnd?.reset?.();syncWorldEndTerrain(true);
+ window.WildWorldEnd?.reset?.();finaleStateCache={stamp:-Infinity,data:null};syncWorldEndTerrain(true);
  window.WildApparitions?.resetWorld?.();
  window.WildUFO?.resetWorld?.();
  lightningHistory=[];worldChronicleSaveClock=0;
@@ -13503,6 +13546,7 @@ for(let i=0;i<3;i++)$("checkpoint-slot-"+i).addEventListener("click",()=>{
 });
 $("checkpoint-save-btn").addEventListener("click",recordCheckpoint);
 $("den-inventory-btn").addEventListener("click",openDenInventory);
+$("world-finale-open")?.addEventListener("click",()=>{if(atDen()&&worldFinaleRead(true)?.kind==="victory")openDenInventory();});
 $("den-inventory-close").addEventListener("click",closeDenInventory);
 $("den-lineage-btn")?.addEventListener("click",prepareLineageAtDen);
 document.querySelectorAll("[data-strong-trait]").forEach(b=>b.addEventListener("click",()=>inheritStrongTrait(b.dataset.strongTrait)));
