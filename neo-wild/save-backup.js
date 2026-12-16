@@ -72,9 +72,10 @@ function parsedWeaponVault(raw){
 function mergeWeaponVault(merged,older){
  const incoming=parsedWeaponVault(merged[WEAPON_VAULT_KEY]),current=parsedWeaponVault(older[WEAPON_VAULT_KEY]);
  if(!incoming&&!current)return;
+ const lostIds=[...new Set([...(incoming?.lostIds||[]),...(current?.lostIds||[])])],lost=new Set(lostIds);
  const items=new Map();
- for(const item of incoming?.items||[])items.set(item.id,item);
- for(const item of current?.items||[])items.set(item.id,item);
+ for(const item of incoming?.items||[])if(!lost.has(item.id))items.set(item.id,item);
+ for(const item of current?.items||[])if(!lost.has(item.id))items.set(item.id,item);
  if(items.size>(window.WildArsenal?.MAX||240))
   throw Error("武器保管庫の上限超過。武器を削除せずインポートを中止しました");
  // Imported and local saves can bind the same physical item to different
@@ -90,7 +91,7 @@ function mergeWeaponVault(merged,older){
    equipped[key]=id;bound.add(id);
   }
  }
- const state={version:1,items:[...items.values()],equipped};
+ const state={version:1,items:[...items.values()],equipped,...(lostIds.length?{lostIds}:{})};
  if(!window.WildArsenal?.valid?.(state))throw Error("武器保管庫の統合に失敗しました");
  merged[WEAPON_VAULT_KEY]=JSON.stringify(state);
 }

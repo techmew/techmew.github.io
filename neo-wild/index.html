@@ -65,6 +65,7 @@
   <span><b>旧機能は廃止</b><small id="den-companion-status">動物はタイトルや巣で選べます。操作中1体＋ストック2体、合計3体まで。</small></span>
   <button id="den-companion-btn" type="button" disabled hidden style="display:none!important">仲間を迎える（肉24pt）</button>
  </div>
+ <div class="den-food-row hidden" id="den-lineage" role="group" aria-label="世代交代"><span><b>世代交代</b><small id="den-lineage-status">巣LV2で、この個体の子を育てられます。</small></span><button id="den-lineage-btn" type="button" disabled>子を育てる</button></div>
  <div id="strong-inheritance" class="strong-inheritance" role="group" aria-label="希少素材の能力継承">
  <h3>希少素材の能力継承</h3><p id="strong-inheritance-summary">巣LV2で解放。強敵を倒して素材を集める。</p>
  <button type="button" data-strong-trait="alpha" disabled>追跡の脚力（移動速度 +8%）</button>
@@ -209,7 +210,7 @@
  <small id="pause-bgm-status" role="status" aria-live="polite">ポーズ中に試聴できます。選択は保存されます。</small>
 </div><button id="resume-btn" class="big-btn">生存を再開する →</button><button id="checkpoint-save-btn" class="save-choice" type="button">チェックポイントを記録</button><p id="checkpoint-save-status" role="status" class="checkpoint-status"></p><button id="quit-btn" class="flat-btn">タイトルに戻る（自動保存）</button><button id="rotate-btn" type="button">縦画面に戻す</button><p id="rotate-help" role="status"></p></div></div>
 <div id="upgrade" class="overlay hidden"><div class="modal wide"><small>ADAPTATION AVAILABLE</small><h2>進化の時</h2><p>本能が変異する。ひとつ選べ。</p><div class="upgrades"><button data-upgrade="fang"><span>⚔</span><b>鋭利な牙</b><small>攻撃力 +25%</small></button><button data-upgrade="fleet"><span>➤</span><b>野生の脚</b><small>移動速度 +15%</small></button><button data-upgrade="life"><span>♥</span><b>強靭な肉体</b><small>最大生命 +30 / 回復</small></button></div></div></div>
-<div id="result" class="overlay hidden"><div class="modal result-box"><small id="result-kicker">SURVIVAL REPORT</small><h2 id="result-title">死んでしまった</h2><p id="result-reason"></p><p id="result-highscore" class="result-highscore hidden" role="status" aria-live="polite">ハイスコア！</p><div class="result-score"><label>FINAL SCORE</label><strong id="result-score">000000</strong></div><div class="result-stats" id="result-stats"></div><section id="death-share-panel" hidden aria-label="死亡スクショとX共有" style="width:100%;max-width:100%;margin:12px auto;text-align:center"><img id="death-share-preview" alt="死亡スクショ" style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border:1px solid #587768;border-radius:8px;background:#14201c"><div style="display:flex;gap:8px;margin:9px 0"><button id="death-share-download" class="flat-btn" type="button" disabled style="flex:1;min-width:0">画像を保存</button><button id="death-share-x" class="big-btn" type="button" disabled style="flex:1;min-width:0">Xで共有</button></div><p id="death-share-status" role="status" aria-live="polite" style="font-size:11px;line-height:1.5;color:#d2e5d6;margin:7px 0"></p></section><section class="result-top5" aria-label="保存された上位5件の記録"><h3>歴代TOP5 <small>この端末</small></h3><ol id="result-top5-list"></ol><p id="result-top5-status" role="status"></p></section><div id="squad-death-choice" class="squad-death-choice hidden" role="group" aria-label="残った仲間からリーダーを選ぶ"></div><button id="retry-btn" class="big-btn">リトライ</button><button id="menu-btn" class="flat-btn">最初から（動物を選ぶ）</button><button id="death-title-btn" type="button" class="flat-btn">タイトルに戻る</button></div></div>
+<div id="result" class="overlay hidden"><div class="modal result-box"><small id="result-kicker">SURVIVAL REPORT</small><h2 id="result-title">死んでしまった</h2><p id="result-reason"></p><p id="death-lineage-status" class="hidden" aria-live="polite"></p><p id="result-highscore" class="result-highscore hidden" role="status" aria-live="polite">ハイスコア！</p><div class="result-score"><label>FINAL SCORE</label><strong id="result-score">000000</strong></div><div class="result-stats" id="result-stats"></div><section id="death-share-panel" hidden aria-label="死亡スクショとX共有" style="width:100%;max-width:100%;margin:12px auto;text-align:center"><img id="death-share-preview" alt="死亡スクショ" style="display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border:1px solid #587768;border-radius:8px;background:#14201c"><div style="display:flex;gap:8px;margin:9px 0"><button id="death-share-download" class="flat-btn" type="button" disabled style="flex:1;min-width:0">画像を保存</button><button id="death-share-x" class="big-btn" type="button" disabled style="flex:1;min-width:0">Xで共有</button></div><p id="death-share-status" role="status" aria-live="polite" style="font-size:11px;line-height:1.5;color:#d2e5d6;margin:7px 0"></p></section><section class="result-top5" aria-label="保存された上位5件の記録"><h3>歴代TOP5 <small>この端末</small></h3><ol id="result-top5-list"></ol><p id="result-top5-status" role="status"></p></section><div id="squad-death-choice" class="squad-death-choice hidden" role="group" aria-label="残った仲間からリーダーを選ぶ"></div><button id="retry-btn" class="big-btn">リトライ</button><button id="menu-btn" class="flat-btn">最初から（動物を選ぶ）</button><button id="death-title-btn" type="button" class="flat-btn">タイトルに戻る</button></div></div>
 <div id="trophy-view" class="trophy-overlay hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="trophy-view-title">
  <section class="trophy-shell"><header class="trophy-head"><div><h2 id="trophy-view-title">トロフィー</h2><p id="trophy-count" aria-live="polite">獲得 0</p></div><button id="trophies-close" type="button">閉じる</button></header>
  <p class="trophy-legend"><span class="legend-bronze">ブロンズ</span><span class="legend-silver">シルバー</span><span class="legend-gold">ゴールド</span></p>
@@ -280,15 +281,15 @@
 <script src="./boss-patterns.js?rev=13c249919b11-bones1" defer></script>
 <script src="./pack-tactics.js?rev=47d3c8af1992" defer></script> <script src="./companions.js?rev=ce6ae1d6e652" defer></script> <script src="./ufo-events.js?rev=possession-seven-1-voice-feedback2-bone-homing2" defer></script> <script src="./disaster-world.js?rev=waterline-20261123-quake3-rupture1-cull1" defer></script>
 <script src="./apparitions.js?rev=possession-seven-1" defer></script>
-<script src="./trophy-records.js?rev=365eb8e1f970" defer></script> <script src="./squad-core.js?rev=direct-species1" defer></script>
+<script src="./trophy-records.js?rev=365eb8e1f970" defer></script> <script src="./squad-core.js?rev=lineage1" defer></script>
 <script src="./boss-roster.js?rev=c9ab5d311eb1" defer></script>
 <script src="./world-end.js?rev=end-growth1" defer></script>
 <script src="./i18n-phrases.js?rev=compact-hud-1-mixer-en-complete1-en-audit2" defer></script>
-<script src="./i18n.js?rev=trail-frame-20261123-en-complete1-en-audit2" defer></script>
+<script src="./i18n.js?rev=lineage1" defer></script>
 <script src="./squad-gacha-ui.js?rev=direct-species1" defer></script>
 <script src="./death-share.js?rev=33ba6425ed9d-en-audit2" defer></script>
 <script src="./flood-rescue.js?rev=2d01afce7161" defer></script>
-<script src="./wild-arsenal.js?rev=a26bdae0a37b" defer></script>
+<script src="./wild-arsenal.js?rev=lineage1" defer></script>
 <script src="./first-steps.js?rev=field-practice-2" defer></script>
 <script src="./storm-cover.js?rev=possession-seven-1" defer></script>
 <script src="./dodge-counter.js?rev=counter-flare-3-storm1-audio2-surface2-bones1-duel1" defer></script>
@@ -330,9 +331,9 @@
 <script src="./foothill-herd.js?rev=herd-dust1" defer></script>
 <script src="./snow-gap.js?rev=whitepeak-tracks1" defer></script>
 <script src="./forest-roost.js?rev=forest-roost1" defer></script>
-<script src="./game.js?rev=end-polish2-direct-species1" defer></script>
+<script src="./game.js?rev=lineage1" defer></script>
 <script src="./world-history.js?rev=3c285da9bcd8-zoom-yearbook1" defer></script>
-<script src="./save-backup.js?rev=51e57500c1ce-en-audit2" defer></script>
+<script src="./save-backup.js?rev=lineage1" defer></script>
 <script src="./trophy-view.js?rev=d6fa96931ff5" defer></script>
 <script src="./gamepad.js?rev=d586884101c5-opening1" defer></script>
 <script src="./season-clouds.js?rev=inactive-overlay-1-cloudgrid1" defer></script>

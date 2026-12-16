@@ -27,11 +27,14 @@ function derive(scrap){
 }
 const empty=()=>({version:1,items:[],equipped:{}});
 function valid(v){
+ if(v?.lostIds!==undefined&&(!Array.isArray(v.lostIds)||v.lostIds.length>10000||
+  new Set(v.lostIds).size!==v.lostIds.length||v.lostIds.some(id=>typeof id!=="string"||id.length>140)))return false;
+ const lost=new Set(v?.lostIds||[]);
  if(!v||v.version!==1||!Array.isArray(v.items)||v.items.length>MAX||
  !v.equipped||typeof v.equipped!=="object"||Array.isArray(v.equipped))return false;
  const ids=new Set();
  for(const i of v.items){
-  if(!i||typeof i.id!=="string"||i.id.length>140||ids.has(i.id)||
+  if(!i||typeof i.id!=="string"||i.id.length>140||(ids.has(i.id)||lost.has(i.id))||
      !ownById.has(i.owner)||!grades.some(g=>g.id===i.rarity)||
      typeof i.name!=="string"||i.name.length>110)return false;
   ids.add(i.id);
@@ -69,15 +72,16 @@ function write(next){
   cacheRaw=encoded;cacheVault=next;return true;
  }catch(_){return false}
 }
-function alreadyClaimed(id){const state=read();return !!state.ok&&state.vault.items.some(i=>i.id===id)}
+function alreadyClaimed(id){const state=read();return !!state.ok&&(state.vault.lostIds?.includes(id)||state.vault.items.some(i=>i.id===id))}
 function open(scrap){
  if(!scrap||scrap.x<8400)return {ok:false,error:"only_east"};
  const state=read();if(!state.ok)return {ok:false,error:state.error};
+ if(state.vault.lostIds?.includes(scrap.id))return {ok:true,duplicate:true,lost:true,item:null};
  const found=state.vault.items.find(i=>i.id===scrap.id);
  if(found)return {ok:true,duplicate:true,item:found};
  if(state.vault.items.length>=MAX)return {ok:false,error:"vault_full"};
  const item=derive(scrap);if(!item)return {ok:false,error:"invalid_scrap"};
- if(!write({version:1,items:[...state.vault.items,item],equipped:{...state.vault.equipped}}))
+ if(!write({...state.vault,items:[...state.vault.items,item]}))
   return {ok:false,error:"save_failed"};
  return {ok:true,duplicate:false,item};
 }
@@ -103,8 +107,21 @@ function equip(actor,id){
   }
   bindings[key]=id;
  }
- if(!write({version:1,items:state.vault.items,equipped:bindings}))return {ok:false,error:"save_failed"};
+ if(!write({...state.vault,equipped:bindings}))return {ok:false,error:"save_failed"};
  return {ok:true,item:weapon};
+}
+function loseEquipped(actor){
+ const key=actorKey(actor),state=read();
+ if(!key||!state.ok)return {ok:false,error:state.error||"unavailable"};
+ const id=state.vault.equipped[key];
+ if(!id)return {ok:true,item:null};
+ const item=state.vault.items.find(i=>i.id===id);
+ if(!item||item.owner!==actor.type)return {ok:false,error:"wrong_species"};
+ const equipped={...state.vault.equipped};delete equipped[key];
+ const lostIds=[...new Set([...(state.vault.lostIds||[]),id])];
+ if(!write({...state.vault,items:state.vault.items.filter(i=>i.id!==id),equipped,lostIds}))
+   return {ok:false,error:"save_failed"};
+ return {ok:true,item};
 }
 const gradeOf=item=>grades.find(g=>g.id===item?.rarity)||null;
 function damage(actor,target,base){
@@ -124,5 +141,5 @@ function enemyBuff(m,species){
  return m;
 }
 window.WildArsenal=Object.freeze({KEY,MAX,owners,grades,seedRng,derive,valid,read,write,open,
- alreadyClaimed,actorKey,equippedFor,equip,gradeOf,damage,dangerTier,enemyBuff,isEast:x=>Number(x)>=8400});
+ alreadyClaimed,actorKey,equippedFor,equip,loseEquipped,gradeOf,damage,dangerTier,enemyBuff,isEast:x=>Number(x)>=8400});
 })(window);

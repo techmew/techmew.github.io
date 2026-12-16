@@ -82,7 +82,11 @@ function save(roster,explicitLeaderSelection=false,explicitGachaAdoption=false){
  // Stale autosaves must not silently discard living legacy 4/5-member owners.
  // Death and release tombstones remain authoritative, so genuine departures stay permanent.
  const prior=read(KEY,null),protectedLiving=prior?.version===1&&Array.isArray(prior.members)?prior.members.filter(m=>m?.id&&!d.has(m.id)&&m.alive!==false):[];
- const combined=requested.slice();
+ const combined=requested.map(m=>{
+  const lineage=protectedLiving.find(old=>old.id===m?.id);
+  return lineage?.childId?{...m,childId:lineage.childId,parentId:lineage.parentId??m.parentId,generation:lineage.generation??m.generation}:
+   lineage?.parentId?{...m,parentId:lineage.parentId,generation:lineage.generation}:m;
+ });
  for(const member of protectedLiving)if(!combined.some(m=>m?.id===member.id))combined.push(member);
  const members=assignSlots(combined.filter(x=>{if(!x?.id||d.has(x.id)||x.alive===false||seen.has(x.id))return false;seen.add(x.id);return true}).slice(0,5));
  // Older autosaves must not undo a newer, explicitly selected leader.
@@ -119,6 +123,12 @@ function kill(id){
  if(!id)return load();
  // A death tombstone is committed first. Even if saving the roster fails,
  // load() will filter the deceased ID from every older snapshot.
+ const raw=localStorage.getItem(DEAD);
+ if(raw!==null){
+  const saved=JSON.parse(raw);
+  if(!Array.isArray(saved)||saved.some(entry=>typeof entry!=="string"||!entry||entry.length>240))
+   throw Error("永久記録を読み込めません。元のデータを保護しました");
+ }
  const d=dead();d.add(id);saveDead(d);
  // A silently ignored storage write must not be treated as permanent death.
  if(!dead().has(id))throw Error("死亡個体の永久保存に失敗しました。端末の保存容量を確認してください");
@@ -173,6 +183,39 @@ function directChoices(){
   const earned=id=>trophies?.has?.(id)===true;
   return {species,speciesName:names[species],trophy,available:!trophy||earned(trophy)||earned("lead-"+species)};
  });
+}
+// Children become real reserve individuals at the den, not random pulls.
+function lineageState(parentId,r=load()){
+ const parent=r?.members?.find(m=>m.id===parentId&&m.alive!==false);
+ const child=parent?.childId?r.members.find(m=>m.id===parent.childId&&m.parentId===parentId):null;
+ const generation=Number.isSafeInteger(parent?.generation)&&parent.generation>0?parent.generation:1;
+ return {parent,child,generation,already:!!parent?.childId,space:!!r&&r.members.length<MAX_OWNED};
+}
+function findHeir(parentId,r=load()){
+ if(!r||!parentId)return null;
+ const parent=r.members.find(m=>m.id===parentId);
+ return r.members.find(m=>m.alive!==false&&m.id!==parentId&&m.parentId===parentId&&playable.has(m.species)&&
+   (!parent||parent.species===m.species)&&(!parent?.childId||parent.childId===m.id))||null;
+}
+function prepareChild(parentId){
+ try{
+  const raw=localStorage.getItem(KEY),r=load(),s=lineageState(parentId,r);
+  if(raw===null||!r||!Array.isArray(JSON.parse(raw)?.members)||!s.parent||r.leaderId!==parentId||!playable.has(s.parent.species))
+   return {ok:false,reason:"現役の個体を読み込めません"};
+  if(s.already)return {ok:false,reason:"この個体の子はすでに育てています"};
+  if(!s.space)return {ok:false,reason:"子を育てるにはストックの空きが必要です"};
+  const slot=targetSlot(null,r.members);
+  if(slot===null)return {ok:false,reason:"ストックに空きがありません"};
+  const id=globalThis.crypto?.randomUUID?.()||"wr-child-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+  const species=s.parent.species,generation=s.generation+1;
+  const member={id,species,speciesName:names[species],name:names[species],rarity:rarity(species),
+    sex:"不明",age:"若い",personality:"標準",iv:{hp:1,attack:1,speed:1,stamina:1},growthType:"標準",growthRate:1,
+    grade:"B",abilities:[],level:1,xp:0,hpRatio:1,alive:true,slotIndex:slot,parentId,generation};
+  const next={...r,members:[...r.members.map(m=>m.id===parentId?{...m,childId:id,generation:s.generation}:m),member]};
+  const saved=saveVerified(next,next.members.map(m=>m.id));
+  if(findHeir(parentId,saved)?.id!==id)throw Error("世代の記録を保存できません");
+  return {ok:true,roster:saved,member};
+ }catch(error){return {ok:false,reason:String(error?.message||"世代を保存できません")}}
 }
 function adoptSpecies(species,index){
  try{
@@ -376,5 +419,5 @@ function drawSlot(year,explored,poorStreak=0){
   get options(){return options.slice()}
  };
 }
-window.WildSquad={japan,world,names,NAME_POOL,randomName,playable,gachaReady,canLead:s=>playable.has(s),rollSpecies,generate,drawSlot,load,save,kill,selectActive,newSquad,directChoices,adoptSpecies,addXp,grantTickets,fillVacancy,addInitialSlot,markStarted,release,resetForNewGame,livingCount,rarity,MAX_OWNED,LEGACY_OWNED,KEY,DEAD,RELEASED};
+window.WildSquad={japan,world,names,NAME_POOL,randomName,playable,gachaReady,canLead:s=>playable.has(s),rollSpecies,generate,drawSlot,load,save,kill,selectActive,newSquad,directChoices,adoptSpecies,addXp,grantTickets,fillVacancy,addInitialSlot,markStarted,release,resetForNewGame,livingCount,lineageState,findHeir,prepareChild,rarity,MAX_OWNED,LEGACY_OWNED,KEY,DEAD,RELEASED};
 })();

@@ -2264,6 +2264,31 @@ function getAutoSnapshot(){
 function getCheckpoints(){
  try{const list=JSON.parse(localStorage.getItem(CHECKPOINTS_KEY)||"[]");return Array.isArray(list)?list.filter(squadSnapshotAlive).slice(0,3):[]}catch(_){return []}
 }
+function canPersistDeath(actor){
+ if(debugTutorialSession)return false;
+ try{
+  const chronicle=localStorage.getItem(WORLD_CHRONICLE_KEY);
+  if(chronicle!==null){
+   const world=JSON.parse(chronicle);
+   if(world?.version!==1||!Number.isFinite(world.elapsed)||world.elapsed<0)return false;
+  }
+  const raw=localStorage.getItem(AUTOSAVE_KEY);
+  if(raw===null)return true;
+  const snapshot=JSON.parse(raw);
+  if(!isValidSnapshot(snapshot))return false;
+  if(snapshot.saveSessionId&&snapshot.saveSessionId!==SAVE_TAB_ID&&snapshot.savedAt!==approvedForeignSaveAt)return false;
+  return actor.squadIndividualId?snapshot.player.squadIndividualId===actor.squadIndividualId:
+   actor.bossIndividualId?snapshot.player.bossIndividualId===actor.bossIndividualId:
+   snapshot.player.type===actor.type&&!snapshot.player.squadIndividualId&&!snapshot.player.bossIndividualId;
+ }catch(_){return false}
+}
+function clearDefeatedAutoSave(actor){
+ if(!canPersistDeath(actor))return false;
+ try{
+  localStorage.removeItem(AUTOSAVE_KEY);
+  return localStorage.getItem(AUTOSAVE_KEY)===null;
+ }catch(_){return false}
+}
 function clearAutoSave(){
  if(debugTutorialSession)return;
  try{localStorage.removeItem(AUTOSAVE_KEY)}catch(_){}
@@ -5757,6 +5782,7 @@ function pickWeaponScrap(){
   return true;
  }
  weaponScraps=weaponScraps.filter(q=>q.id!==drop.id);
+ if(outcome.lost){saveAuto();notify("前の世代が失った武器です");return true;}
  // A claimed cache must never spawn a new guardian after its loot is granted.
  // Nearby eastern predators investigate the pickup noise, using existing
  // AI line-of-sight, attacks and boss damage; never turn prey aggressive.
@@ -5827,7 +5853,7 @@ function renderWeaponVault(){
  const all=stored.vault.items,active=armory.equippedFor(P),eligible=all.filter(i=>i.owner===P.type);
  status.textContent="全巣共通 "+all.length+"/"+armory.MAX+"本｜現在の動物："+P.base?.name+
   "｜使用可能 "+eligible.length+"本｜装備 "+(active?.name||"なし")+
-  "。別の動物用も保管。武器は失われません。";
+  "。死亡時に失うのは装備中の武器だけです。";
  const rank=Object.fromEntries(armory.grades.map((g,i)=>[g.id,i]));
  const sorted=[...all].sort((a,b)=>Number(b.owner===P.type)-Number(a.owner===P.type)||
   (rank[b.rarity]||0)-(rank[a.rarity]||0));
@@ -7017,7 +7043,26 @@ function renderDenInventory(){
   $("den-qty-"+key).textContent=denStores[key]+"pt";
   $("den-eat-"+key).disabled=!canEat||denStores[key]<=0;
  }
+ const lineage=window.WildSquad?.lineageState?.(P.squadIndividualId),group=$("den-lineage"),status=$("den-lineage-status"),button=$("den-lineage-btn");
+ if(group)group.classList.toggle("hidden",!lineage?.parent);
+ if(status&&button){
+  status.textContent=lineage?.child?"子が巣にいます。親が死ぬと世界と保管品を継げます。":
+   lineage?.already?"この個体はすでに子を育てています。":
+   denLevel<2?"巣LV2で、この個体の子を育てられます。":
+   !atDen()?"巣に戻ると子を育てられます。":
+   !lineage?.space?"ストックに空きが必要です。":
+   "1枠を使って子を育てます。食料は消費しません。";
+  button.disabled=!lineage?.parent||lineage.already||!lineage.space||denLevel<2||!atDen()||debugTutorialSession;
+ }
  renderWeaponVault();
+}
+function prepareLineageAtDen(){
+ if(mode!=="inventory"||!P?.squadIndividualId||!atDen()||denLevel<2||debugTutorialSession)return false;
+ if(!saveAuto()){notify("セーブを確認できないため、子はまだ育てられません");return false;}
+ const result=window.WildSquad?.prepareChild?.(P.squadIndividualId);
+ if(!result?.ok){notify(result?.reason||"子を育てられません");return false;}
+ notify("子を巣に迎えました。死亡したら同じ世界を継げます");
+ renderDenInventory();return true;
 }
 function openDenInventory(){
  if(mode!=="play"||!P)return false;
@@ -7497,21 +7542,43 @@ function createDeathShareRecord(){
   area:districts[regionAt(P.x,P.y)]||"未確認",cause
  });}catch(err){deathSharePending=false;console.warn("Death share setup failed",err)}
 }
+let eligibleDeathHeirId=null,deathWeaponLoss=null,deathSavedWorld=true;
 function beginDeath(){
  if(!P||mode!=="play"||P.hp>0)return false;
  createDeathShareRecord();
- persistSquadVitals();
- if(P.bossIndividualId&&!window.WildBossRoster?.kill?.(P.bossIndividualId))
-  notify("ボス永久死亡IDの保存失敗。バックアップを確認してください");
- if(P.squadIndividualId&&window.WildSquad){
-  const next=window.WildSquad.kill(P.squadIndividualId);
-  window.__wildSquadPendingLeader=!!next?.members?.length;
+ eligibleDeathHeirId=null;deathWeaponLoss=null;deathSavedWorld=canPersistDeath(P);
+ if(deathSavedWorld)try{persistSquadVitals();}catch(_){/* Death is still recorded if its journal fits. */}
+ let permanentDeath=false;
+ if(deathSavedWorld&&P.bossIndividualId){
+  try{permanentDeath=window.WildBossRoster?.kill?.(P.bossIndividualId)===true;deathSavedWorld=permanentDeath;}
+  catch(_){deathSavedWorld=false;}
+  if(!deathSavedWorld)notify("ボス永久死亡IDの保存失敗。バックアップを確認してください");
+ }
+ if(deathSavedWorld&&P.squadIndividualId&&window.WildSquad){
+  try{
+   const next=window.WildSquad.kill(P.squadIndividualId);
+   permanentDeath=true;
+   const heir=window.WildSquad.findHeir?.(P.squadIndividualId,next);
+   if(heir){
+    eligibleDeathHeirId=heir.id;
+    window.WildSquad.selectActive(heir.id);
+   }
+   window.__wildSquadPendingLeader=!!next?.members?.length;
+  }catch(error){
+   deathSavedWorld=false;notify(String(error?.message||"個体セーブを保護しています"));
+  }
+ }
+ if(permanentDeath){
+  deathWeaponLoss=window.WildArsenal?.loseEquipped?.(P)||null;
+  if(deathWeaponLoss?.ok===false)notify("武器の喪失を保存できません。保管庫の元データを保護しました");
  }
  P.hp=0;deathSequenceTime=0;mode="dying";
  window.WildTrophies?.record?.("death",{reason:P.deathReason||"unknown"},notify);
  // Discard the dead run immediately, not after the shortened death fade; checkpoints stay intact.
- persistWorldChronicle();
- clearAutoSave();
+ if(!debugTutorialSession&&deathSavedWorld){
+  deathSavedWorld=persistWorldChronicle()&&clearDefeatedAutoSave(P);
+  if(!deathSavedWorld)notify("世界の保存を確認できません。別のセーブは上書きしません");
+ }
  resetControls();P.deathPose=0;P.hidden=false;P.vx=0;P.vy=0;
  // A lethal hit cancels every attack/dash pose; the body must not keep striking or sprinting while falling.
  P.dash=0;P.dashTime=0;P.swing=0;P.atk=0;P.windup=0;P.rushActiveStep=0;
@@ -7554,7 +7621,16 @@ function finish(won=false){if(won&&!window.WildDebugSandbox?.active)window.Himan
  $("result-title").style.color=won?"#a1edbe":"#f5ede0";
  $("result-reason").textContent=won?"生存記録を残しました。":survivalReport(P.deathReason);
  const partySurvivors=P.squadIndividualId?window.WildSquad?.load?.():null;
- $("retry-btn").textContent=partySurvivors?(partySurvivors.members.length?"仲間から新リーダーを選択":"別の動物を選んで再出発"):(getCheckpoints().some(s=>s.player.type===P.type)?"リトライ（同じ動物のチェックポイント）":"リトライ（同じ動物）");
+ const heir=partySurvivors?.members?.find(m=>m.id===eligibleDeathHeirId&&m.alive!==false);
+ const descent=$("death-lineage-status");
+ if(descent){
+  descent.classList.toggle("hidden",won||(!P.squadIndividualId&&!P.bossIndividualId));
+  descent.textContent=!deathSavedWorld?"セーブを保護しました。再開する前にバックアップを確認してください。":
+    [heir?"子が、同じ年・巣・預けた装備を継ぎます。":"世界の年数・巣・預けた装備は残ります。",
+      deathWeaponLoss?.item?"装備中だった武器を失いました："+deathWeaponLoss.item.name:"",
+      deathWeaponLoss?.ok===false?"武器の喪失は保存できませんでした。":""].filter(Boolean).join(" ");
+ }
+ $("retry-btn").textContent=(!won&&heir)?"子に継いで再開":partySurvivors?(partySurvivors.members.length?"仲間から新リーダーを選択":"別の動物を選んで再出発"):(getCheckpoints().some(s=>s.player.type===P.type)?"リトライ（同じ動物のチェックポイント）":"リトライ（同じ動物）");
  $("result-score").textContent=String(totalScore).padStart(6,"0");
  $("result-stats").innerHTML="<span>YEAR "+String(Math.floor(elapsed/120)).padStart(3,"0")+"</span><span>HUNT "+String(kills).padStart(2,"0")+"</span><span>LEVEL "+String(P.level).padStart(2,"0")+"</span>";
  renderTopScores(scoreRecord);
@@ -12875,7 +12951,7 @@ function switchSquadLeader(id,death=false){
  const member=roster?.members?.find(m=>m.id===id&&m.alive!==false);
  if(!member||!animals[member.species]||!P)return false;
  if(!death&&(mode!=="play"||partyCombat())){notify("戦闘中は交代できません");return false;}
- if(death&&mode!=="over")return false;
+ if(death&&(mode!=="over"||!deathSavedWorld))return false;
  // Keep the previous durable selection so a failed habitat switch cannot
  // leave a saved leader different from the animal still being controlled.
  const priorLeaderId=roster?.leaderId||P.squadIndividualId||null;
@@ -12896,14 +12972,15 @@ function switchSquadLeader(id,death=false){
  }
  // The dead animal is already tombstoned. Begin the living successor at
  // a real safe den (or water habitat for fish) in the SAME world and year.
- const oldMode=mode;mode="play";
+ const oldMode=mode,oldActor={...P},oldChoice=choice;mode="play";
+ const abort=message=>{P=oldActor;choice=oldChoice;mode=oldMode;show("result");notify(message);return false;};
  // Determine the successor's real habitat BEFORE applying the selected
  // species: the dead player may have fallen in a remote cliff/wall or water.
- const spawn=member.species==="carp"?START_LOCATIONS.river:START_LOCATIONS.home;
+ const spawn=member.species==="carp"?START_LOCATIONS.river:(closestDen(P,true)||START_LOCATIONS.home);
  P.x=spawn.x;P.y=spawn.y;
  P.groundZ=0;P.jumpHeight=0;P.flying=false;P.flightAltitude=0;
  if(!applySquadLeader(false)){
-  mode=oldMode;show("result");notify("後継個体を復旧できません");return false;
+  return abort("後継個体を復旧できません");
  }
  P.groundZ=0;P.jumpHeight=0;P.flying=false;P.flightAltitude=0;
  P.flightLanding=false;P.flightLandingWarned=false;
@@ -12911,17 +12988,18 @@ function switchSquadLeader(id,death=false){
  P.pendingStrike=false;P.windup=0;P.stun=0;P.poisonTime=0;
  P.strongWound=0;P.deathPose=0;P.deathReason=null;P.fissureFall=null;P.logVault=null;
  P.vx=0;P.vy=0;P.hidden=false;P.carry=null;
+ P.inheritedTraits={};P.bornAtWorldSeconds=elapsed;
  P.hunger=Math.max(70,Number.isFinite(P.hunger)?P.hunger:0);
  P.sp=Math.min(P.maxSp||100,Math.max(50,P.sp||0));
  P.lastCombatAt=elapsed-100;
  if(!ensureOwnedAnimalHabitat()){
-  mode=oldMode;show("result");notify("後継個体の安全な開始地点がありません");return false;
+  return abort("後継個体の安全な開始地点がありません");
  }
  resetControls();syncSquadFollowers();
  // Do not advance the year, wipe wildlife, reset trophies or change the
  // three-slot ownership ledger when selecting a successor.
  if(!saveAuto()){
-  mode=oldMode;show("result");notify("後継個体のセーブに失敗しました。データを保護してください");return false;
+  return abort("後継個体のセーブに失敗しました。データを保護してください");
  }
  deathSequenceTime=0;$("hud").style.opacity="";show("");
  window.WildAudio?.resetDeathFade?.();
@@ -12933,9 +13011,13 @@ function switchSquadLeader(id,death=false){
 function showSquadDeathPicker(roster){
  const panel=$("squad-death-choice");if(!panel)return;
  panel.classList.remove("hidden");panel.replaceChildren();
+ if(!deathSavedWorld){panel.classList.add("hidden");return;}
  const label=document.createElement("strong");label.textContent="残った仲間からリーダーを選択";panel.append(label);
- for(const m of roster.members){const b=document.createElement("button");b.type="button";
-  b.textContent=(m.name||m.speciesName)+"　"+(m.grade||"")+"評価";
+ const heir=roster.members.find(m=>m.id===eligibleDeathHeirId);
+ const ordered=heir?[heir,...roster.members.filter(m=>m.id!==heir.id)]:roster.members;
+ for(const m of ordered){const b=document.createElement("button");b.type="button";
+  b.dataset.successorId=m.id;
+  b.textContent=(m.name||m.speciesName)+(m===heir?"（子・第"+m.generation+"世代）":"　"+(m.grade||"")+"評価");
   b.addEventListener("click",()=>switchSquadLeader(m.id,true));panel.append(b);
  }
 }
@@ -13264,6 +13346,7 @@ for(let i=0;i<3;i++)$("checkpoint-slot-"+i).addEventListener("click",()=>{
 $("checkpoint-save-btn").addEventListener("click",recordCheckpoint);
 $("den-inventory-btn").addEventListener("click",openDenInventory);
 $("den-inventory-close").addEventListener("click",closeDenInventory);
+$("den-lineage-btn")?.addEventListener("click",prepareLineageAtDen);
 document.querySelectorAll("[data-strong-trait]").forEach(b=>b.addEventListener("click",()=>inheritStrongTrait(b.dataset.strongTrait)));
 $("den-companion-btn").addEventListener("click",recruitCompanion);
 for(const key of ["meat","berries","legacy"])$("den-eat-"+key).addEventListener("click",()=>eatFromDen(key));
@@ -13316,7 +13399,10 @@ $("retry-btn").addEventListener("click",()=>{
  if(mode!=="over"&&mode!=="clear")return; // Ignore queued double taps after resuming.
  if(P?.bossIndividualId){returnToTitleFromDeath();return}
  if(P?.squadIndividualId){
+  if(!deathSavedWorld){notify("セーブを保護しました。再読み込みして続きから確認してください");return;}
   const r=window.WildSquad?.load?.();
+  const heir=r?.members?.find(m=>m.id===eligibleDeathHeirId&&m.alive!==false);
+  if(mode==="over"&&heir){switchSquadLeader(heir.id,true);return;}
   if(r?.members?.length){showSquadDeathPicker(r);return;}
   returnToTitleFromDeath();window.WildSquadGachaUI?.open?.();return;
  }
