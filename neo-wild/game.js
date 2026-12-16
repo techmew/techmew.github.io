@@ -2126,7 +2126,7 @@ function start(newWorld=false){
  window.WildFirstSteps?.reset?.();window.WildForestEcho?.reset();window.WildRoofWind?.reset();window.WildTideLine?.restore(null,elapsed);scoreTimer=0;spawnTimer=0;lastPackSpawnAt=-WILDLIFE.packCooldown;lastPopulatedRegion=-1;ecology=initialEcology();ecologyClock=0;ecologyNews="生態系は変化し続けている";worldEventJournal=newWorld?[]:loadWorldChronicle().worldEventJournal;trophySurveyClock=0;discoveredSites=newWorld?[]:[...new Set([...loadWorldChronicle().discoveredSites,...loadWorldChronicle().earnedDiscoveries])].filter(id=>EXPLORE_SITES.some(site=>site.id===id));earnedDiscoveries=[];window.WildWreckSalvage?.restore(null);window.WildShoreRescue?.restore(null);window.WildCoastalTrials?.restore(null);window.WildTidePassage?.restore(null);window.WildSeaRefuge?.restore(null,elapsed);window.WildShoreWindbreak?.restore(null);window.WildPortCrossing?.restore(null);window.WildCoastalTyphoon?.restore(null);window.WildSunkenStation?.restore(null);window.WildReturnSurf?.restore(null);eastTrailMask=0;eastTrailSupplyYears=Array(8).fill(-99);eastWaterMask=0;eastWaterSupplyYears=Array(4).fill(-99);eastTrailClock=0;eastTrailHazardNoticeAt=-100;debugWeatherOverride=null;weather=tokyoWeatherAt(elapsed);weatherTimer=85-(elapsed%85);nextWeather=null;thunderFlash=0;thunderTimer=10;lightningStrike=null;window.WildStormCover?.restore([]);lightningHistory=newWorld?[]:loadWorldChronicle().lightningHistory;windDirection=rnd(0,TWO);shake=0;flash=0;particles=[];popups=[];mobs=[];carcasses=[];weaponScraps=[];weaponScrapSerial=0;weaponScrapClock=0;weaponGuardianClock=0;strongRolls={};strongTrophies={};strongRegionCurrent=-1;resetControls();guideCache=null;huntTarget=null;
  objectiveBannerTime=0;$("objective-banner").classList.remove("visible");tutorialSeen.clear();for(const stage of tutorialLessonsSeenEver)tutorialSeen.add(stage);guideNeedsFrame=false;milestoneUntil=0;$("mission-milestone").classList.add("hidden");$("mission-milestone").classList.remove("show");$("app").classList.remove("tutorial-paused");$("tutorial-dialog").classList.add("hidden");$("den-inventory").classList.add("hidden");ambushTarget=null;huntSlowUntil=0;pounceStreaks.length=0;$("hunt-cinematic").classList.remove("show");
  const origin=restoringSavedWorld?(choice==="carp"?START_LOCATIONS.river:(START_LOCATIONS[$("start-region")?.value]||START_LOCATIONS.home)):
-  randomizedStart(choice);
+  (newWorld&&!debugTutorialSession&&starterAvailable(choice)?START_LOCATIONS.home:randomizedStart(choice));
  ensureDenCover();
  denLevel=newWorld?1:loadDenLevel(choice);denStores=newWorld?normalizeDenStores(null,0):loadDenStores(choice);syncDenStash();if(!newWorld)restoreSharedDen();else denMeatLots=[];territoryClaims=newWorld?[false,false,false]:loadTerritoryClaims(choice);territoryLastSupply=[day,day,day];
   const a=animals[choice];P={x:origin.x,y:origin.y,dir:0,type:choice,base:a,r:a.r,hp:a.hp,maxHp:a.hp,hunger:100,sp:100,speed:a.speed,damage:a.damage,rate:a.rate,atk:0,dash:0,dashTime:0,dx:1,dy:0,inv:0,level:1,xp:0,nextXp:5,combo:0,comboTimer:0,steps:0,blood:0,eatCD:0,vx:0,vy:0,noise:0,noiseBurst:0,hidden:false,windup:0,pendingStrike:false,ambushStrike:false,revealTimer:0,abilityTime:0,instinctCD:0,pounceTime:0,pounceRemaining:0,pounceDir:0,jumpTime:0,jumpDuration:0,jumpHeight:0,jumpRemaining:0,jumpSpeed:0,jumpDir:0,jumpCD:0,jumpDive:false,jumpAmbush:false,groundZ:0,pounceDuration:0,fallTime:0,fallFromZ:0,carry:null,lastCombatAt:-100,rushStep:0,rushActiveStep:0,rushWindow:0,rushQueued:false,wallKicks:0,wallKickLast:-1,wallKickLock:0,wallKickTime:0,wallKickDir:0,jumpFromHeight:0,jumpPower:0,chargeStrike:false,strongWound:0,poisonTime:0,inheritedTraits:{}};
@@ -2479,6 +2479,8 @@ function restoreSnapshot(snapshot){
  scoreRunId=scoreRunIdFromSnapshot(snapshot);
  const p=snapshot.player;
  P={...P,...p,base:animals[choice],type:choice};
+ P.starterCargo=Object.hasOwn(FIRST_GEAR,choice)&&p.starterCargo===true&&!window.WildArsenal?.alreadyClaimed(starterId(choice));
+ P.starterCrateBroken=choice==="boar"&&p.starterCrateBroken===true;
  P.stillTime=clamp(Number(P.stillTime)||0,0,2.5);P.beakStrike=false;P.beakVisual=0;P.attackAction=0;P.specialPending=null;P.specialWindup=0;P.specialVisual=0;P.shoebillSwingTime=0;
  Object.assign(P,normalizeSavedPlayerStats(p,animals[choice]));
  // Apply revised frog balance exactly once to legacy saves; preserve earned upgrades and HP ratio.
@@ -5544,6 +5546,91 @@ function weaponHitDamage(enemy,amount){
  }
  return enemy?.worldEndBoss&&enemy.worldEndOpening>0?Math.round(equippedDamage*1.35):equippedDamage;
 }
+// First expedition uses an ordinary junk model and the existing den vault.
+const FIRST_GEAR={
+ cat:{name:"廃屋の奥",en:"Inside the abandoned shelter"},
+ dog:{x:2210,y:1180,name:"路地のにおい跡",en:"Scent trail in the alley"},
+ boar:{x:1360,y:1160,name:"交差点の木箱",en:"Crate at the crossing"}
+};
+const starterId=type=>"first-gear-v1:"+type;
+function starterAvailable(type){
+ if(!Object.hasOwn(FIRST_GEAR,type)||!window.WildArsenal)return false;
+ const state=window.WildArsenal.read();
+ return !!state.ok&&!state.vault.items.some(q=>q.owner===type)&&!state.vault.lostIds?.includes(starterId(type));
+}
+function firstGearDrop(){
+ if(!P||P.hp<=0||debugTutorialSession||P.x>3900||P.starterCargo===true||!starterAvailable(P.type))return null;
+ const config=FIRST_GEAR[P.type];
+ if(P.type==="cat"){
+  const room=buildings.find(b=>b.interior&&b.x===1640&&b.y===1410);
+  if(!room)return null;
+  return {starter:true,...shelterInteriorPoint(room),entry:shelterEntrance(room),r:12,seed:11,guardState:"cleared",...config};
+ }
+ return {starter:true,closedCrate:P.type==="boar"&&P.starterCrateBroken!==true,...config,r:12,seed:11,guardState:"cleared"};
+}
+function starterGrounded(){return P&&!P.flying&&!(P.groundZ>0||P.jumpTime>0||P.pounceTime>0||P.fallTime>0);}
+function starterText(ja,en){return window.WildI18n?.locale==="en"?en:ja;}
+function starterDepositReady(){return starterGrounded()&&P.starterCargo===true&&atDen();}
+function inspectFirstGear(longPress){
+ if(!starterGrounded())return false;
+ if(starterDepositReady()&&!longPress){
+  // Verify the existing snapshot before changing the independently persisted vault.
+  if(saveAuto()!==true){notify(starterText("保存できないため、荷物は預けていません","Couldn't save; kit not stored."));return true;}
+  const result=window.WildArsenal?.depositStarter?.(P.type);
+  if(!result?.ok){notify(starterText("武器保管庫に預けられません。荷物は手元にあります","Could not store the kit. You are still carrying it."));return true;}
+  P.starterCargo=false;saveAuto();
+  if(result.item)notify(starterText(result.item.name+"を保管。巣の武器保管庫で装備できます。","Weapon stored. Equip it in the den's weapon vault."),5);
+  openDenInventory();return true;
+ }
+ if(longPress)return false;
+ const kit=firstGearDrop();
+ if(!kit||dist(P,kit)>62||lineBlocked(P,kit))return false;
+ if(P.type==="boar"&&P.starterCrateBroken!==true){
+  notify(starterText("木箱の方を向いて△／Jで壊す","Face the crate and attack (△ / J)."));return true;
+ }
+ P.starterCargo=true;
+ if(saveAuto()!==true){P.starterCargo=false;notify(starterText("保存できないため、荷物はそのままです","Couldn't save; kit left in place."));return true;}
+ if(P.type==="dog"){
+  // Searching by scent avoided a noisy break; this pickup never alerts wildlife.
+  playEffect("collect",{volume:.14});
+ }
+ notify(starterText("装備の材料を回収。巣へ戻って○／Eで預けよう。","Kit recovered. Return to a den and store it with ○ / E."),4);
+ syncHUD();return true;
+}
+function breakFirstGearCrate(){
+ if(P.type!=="boar"||P.starterCrateBroken===true||!starterGrounded())return false;
+ const kit=firstGearDrop();
+ if(!kit||dist(P,kit)>P.r+58||lineBlocked(P,kit)||Math.cos(Math.atan2(kit.y-P.y,kit.x-P.x)-P.dir)<.55)return false;
+ P.starterCrateBroken=true;P.noiseBurst=Math.max(P.noiseBurst||0,1);
+ for(const m of mobs){
+  if(m.hp<=0||m.companion||m.releasedIndividualId||m.strongBoss||species[m.type]?.prey||dist(m,kit)>260)continue;
+  m.alert=Math.max(m.alert||0,3);m.search=Math.max(m.search||0,3);m.lastX=kit.x;m.lastY=kit.y;
+ }
+ label(kit.x,kit.y-28,starterText("木箱を破壊","Crate smashed"),"#efd39a");
+ return true;
+}
+function firstGearGoal(){
+ if(!P||P.hp<=0||!Object.hasOwn(FIRST_GEAR,P.type))return null;
+ if(P.starterCargo===true){
+  const den=closestDen(P,true);
+  const room=buildings.find(b=>b.interior&&den.x>b.x&&den.x<b.x+b.w&&den.y>b.y&&den.y<b.y+b.h);
+  const entry=room?shelterEntrance(room):null;
+  const point=entry&&!insideShelter(P)&&lineBlocked(P,den)&&dist(P,entry)>40?entry:den;
+  return {...point,starter:true,label:starterText("巣に帰還｜○／Eで装備を預ける","Return to a den · Store kit with ○ / E")};
+ }
+ if(P.x<850||P.x>2900||P.y<530||P.y>2050)return null;
+ const kit=firstGearDrop();if(!kit)return null;
+ const scent=P.type==="dog"&&P.x<2010&&P.y>980&&P.y<1350?{x:2050,y:1170}:null;
+ const point=scent||(kit.entry&&!insideShelter(P)&&lineBlocked(P,kit)&&dist(P,kit.entry)>40?kit.entry:kit);
+ const label=P.type==="cat"?starterText("猫の初装備｜廃屋の入口から奥へ","Cat's first weapon · Search inside the shelter"):
+  P.type==="dog"?starterText("犬の初装備｜においをたどって路地へ","Dog's first weapon · Follow the scent along the alley"):
+  P.starterCrateBroken===true?starterText("猪の初装備｜○／Eで回収","Boar's first weapon · Pick up with ○ / E"):
+  starterText("猪の初装備｜交差点の木箱を△／Jで壊す","Boar's first weapon · Smash the crossing crate with △ / J");
+ return {...point,label,starter:true};
+}
+function renderableWeaponScraps(){
+ const kit=firstGearDrop();return kit?[kit,...weaponScraps]:weaponScraps;
+}
 function nearestWeaponScrap(range=95){
  if(!P||P.hp<=0||P.x<8340||!window.WildArsenal)return null;
  return weaponScraps.filter(q=>q.x>=8400&&Math.hypot(q.x-P.x,q.y-P.y)<=range&&
@@ -5875,10 +5962,11 @@ function renderWeaponVault(){
 }
 // Close-range world-space label: reveals only "ガラクタ", NEVER rarity or species.
 function drawWeaponScrapLabels(){
- if(!P||mode!=="play"||!weaponScraps.length)return;
+ if(!P||mode!=="play")return;
+ const drops=renderableWeaponScraps();if(!drops.length)return;
  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign="center";
  ctx.textBaseline="middle";ctx.font="bold 12px sans-serif";let count=0;
- for(const drop of weaponScraps){
+ for(const drop of drops){
   if(Math.hypot(drop.x-P.x,drop.y-P.y)>230||lineBlocked(P,drop))continue;
   const pos=projectGroundLabel(drop.x,drop.y,28);
   if(pos.x<42||pos.x>vw-42||pos.y<60||pos.y>vh-35)continue;
@@ -5901,7 +5989,7 @@ function drawWeaponScrapLabels(){
    ctx.fillStyle="#8df1d2";
    ctx.fillRect(pos.x-44,pos.y,88*Math.min(1,(sentry.salvageOpeningUntil-elapsed)/1.6),2);
   }
-  const caption=open?"○ 今だ・奪取":guarded?"！番人 残り"+Math.max(living,salvageRemaining(drop))+"体":
+  const caption=drop.starter?(drop.closedCrate?starterText("△ 木箱を壊す","△ Smash the crate"):starterText("○ 装備の材料","○ Recover kit")):open?"○ 今だ・奪取":guarded?"！番人 残り"+Math.max(living,salvageRemaining(drop))+"体":
    locked?"！番人 残り"+salvageRemaining(drop)+"体":"？ ガラクタ";
   localizedCanvasText(ctx,"strokeText",caption,pos.x,pos.y-11);localizedCanvasText(ctx,"fillText",caption,pos.x,pos.y-11);
   if(++count>=5)break;
@@ -5943,6 +6031,12 @@ function drawWeaponScrap2D(scrap){
  ctx.strokeStyle=signal;ctx.lineWidth=2;
  ctx.beginPath();ctx.ellipse(0,5,27,17,0,0,TWO);ctx.stroke();
  ctx.fillStyle="#14251fc9";ctx.beginPath();ctx.ellipse(0,7,21,11,0,0,TWO);ctx.fill();
+ if(scrap.closedCrate){
+  ctx.fillStyle="#866749";ctx.fillRect(-17,-12,34,23);
+  ctx.strokeStyle="#b3a07c";ctx.lineWidth=2.4;ctx.strokeRect(-17,-12,34,23);
+  for(let x=-9;x<15;x+=8){ctx.fillStyle="#573f2a";ctx.fillRect(x,-10,1.5,19);}
+  ctx.restore();return;
+ }
  ctx.rotate(.18);ctx.fillStyle="#67665c";ctx.fillRect(-14,-8,28*pulse,17);
  ctx.strokeStyle="#d0bd9a";ctx.lineWidth=3;ctx.strokeRect(-14,-8,28*pulse,17);
  ctx.strokeStyle="#9cbba6";ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(7,9);ctx.stroke();
@@ -5975,6 +6069,7 @@ function contextAction(longPress=false){
  if(!longPress&&lesson?.active&&["hunt","meal"].includes(lesson.kind)&&nearbyFood()&&P.eatCD<=0){
   P.eatCD=.34;eat();return;
  }
+ if(inspectFirstGear(longPress))return;
  if(!longPress&&pickWeaponScrap())return;
  // The existing action button doubles as rescue without changing its UI position.
  if(!longPress&&window.WildFloodRescue?.tryBegin?.({
@@ -6281,6 +6376,7 @@ function resolveAttack(aerialContact=null){
  const step=P.rushActiveStep||1,motion=combatMotion(P.type,step);
  const wolfCharge=P.type==="wolf"&&P.chargeStrike;
  emitCombatFX("normal",P.type,P.jumpDive&&motion==="hind"?"aerial":"melee",P.x,P.y,P.dir,step===5?1.3:1,step,P.r);
+ breakFirstGearCrate();
  for(const {m,theta,crowPreyDive} of meleeContacts(aerialContact,motion)){
    const foxBurst=P.type==="fox"&&P.abilityTime>0;
    const dive=P.jumpDive;
@@ -7428,6 +7524,7 @@ function getObjective(){
   }
   if(nearest)return {x:nearest.x,y:nearest.y,food:true,practice:!!training,label:foodName(nearest)+(limit<65?"｜○で食べる":"｜近づいて食べる")};
  }
+ const starter=!practice?.active&&firstGearGoal();if(starter)return starter;
  // Eastern random starts need the real live P3 objective before tutorial
  // completion; keep the original western tutorial and title untouched.
  if(P.type==="carp"){
@@ -10543,7 +10640,7 @@ function syncHUD(hour){
  window.WildFirstSteps?.pointToFood?.(!!(objective?.practice&&objective.food));
  const waypoint=objective&&guidancePoint(objective);
  guideWisp=waypoint&&!waypoint.blocked?{x:waypoint.x,y:waypoint.y}:null;
- guideGoal=objective&&Number.isFinite(objective.x)&&Number.isFinite(objective.y)?{x:objective.x,y:objective.y,label:objective.label||objectiveShortLabel(),eastTrail:!!objective.eastTrail,practice:!!objective.practice}:null;
+ guideGoal=objective&&Number.isFinite(objective.x)&&Number.isFinite(objective.y)?{x:objective.x,y:objective.y,label:objective.label||objectiveShortLabel(),eastTrail:!!objective.eastTrail,practice:!!objective.practice,starter:!!objective.starter}:null;
  $("nav-distance").textContent=waypoint&&!waypoint.blocked?"目的地まで約"+Math.round(dist(P,objective))+"m":"目的地を探索中";
  const speciesSkill=$("species-skill-status");
  if(speciesSkill){
@@ -10561,11 +10658,13 @@ function syncHUD(hour){
   const eastSupply=P?.type==="carp"?
    window.WildEastExpedition?.waterReplenishable?.(P,eastWaterMask,eastWaterSupplyYears,Math.floor(elapsed/120)):
    window.WildEastExpedition?.replenishable?.(P,eastTrailMask,eastTrailSupplyYears,Math.floor(elapsed/120));
+  const kit=firstGearDrop();const starterAction=starterDepositReady()?starterText("装備を預ける","Store kit"):
+   kit&&dist(P,kit)<62&&!lineBlocked(P,kit)&&(P.type!=="boar"||P.starterCrateBroken===true)?starterText("装備を拾う","Take kit"):null;
   const cache=nearestWeaponScrap(95);
   const cacheAction=cache?.guardState==="engaged"?(scrapOpening(cache,scrapLivingGuardian(cache))?"今だ・奪取":cache.siegeTotal===1?"空振りを誘う":"番人を倒す"):
    cache?.guardState==="pending"?"番人を誘い出す":cache?"ガラクタを拾う":null;
   const growthBone=nearestGrowthBone();
-  contextLabel.textContent=growthBone?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(growthBone)])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearTideFood()?(window.WildI18n?.locale==="en"?"Forage":"磯の食料"):nearestTerritoryPost()?"縄張り":"行動";}
+  contextLabel.textContent=starterAction|| (growthBone?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(growthBone)])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearTideFood()?(window.WildI18n?.locale==="en"?"Forage":"磯の食料"):nearestTerritoryPost()?"縄張り":"行動");}
   $("kill-line").textContent="HUNT "+String(kills).padStart(2,"0");
  $("score-line").textContent="SCORE "+String(Math.floor(elapsed*4+kills*88+(P.level-1)*110+totalScore)).padStart(6,"0");
  $("combo-line").textContent=P.comboTimer>0&&P.combo>1?"COMBO ×"+P.combo:"";
@@ -12009,7 +12108,7 @@ function drawOccludedSilhouettes(entities){
 }
 // Route-aware mission navigation: two discreet direction chevrons, never a large floating HUD.
 function drawMissionChevrons(){
- if(!P||mode!=="play"||(mission>=7&&!guideGoal?.eastTrail&&!guideGoal?.practice)||!guideWisp||!guideGoal)return;
+ if(!P||mode!=="play"||(mission>=7&&!guideGoal?.eastTrail&&!guideGoal?.practice&&!guideGoal?.starter)||!guideWisp||!guideGoal)return;
  const dx=guideWisp.x-P.x,dy=guideWisp.y-P.y,waypointDistance=Math.hypot(dx,dy);
  const goalDistance=Math.hypot(guideGoal.x-P.x,guideGoal.y-P.y);
  if(!Number.isFinite(waypointDistance)||!Number.isFinite(goalDistance)||waypointDistance<12||goalDistance<42)return;
@@ -12338,7 +12437,7 @@ function drawScene(){
  $("vignette").classList.toggle("boss-close",mode==="play"&&P&&activeStrongBosses().some(m=>dist(P,m)<370));
  const x=cam.x+quakeOffset.x+(mode==="dying"?0:shake?rnd(-shake,shake):0),y=cam.y+quakeOffset.y+(mode==="dying"?0:shake?rnd(-shake,shake):0);
  let use3D=false;
- if(window.Wild3D?.available&&debugRendererPreference!=="2d")use3D=window.Wild3D.render({vw,vh,dpr:coarseDisplay?Math.min(dpr,1.25):dpr,cam,quakeOffset,VIEW,cameraZoom,buildings,plants,mobs,P,yeti:window.WildSnowYeti?.get(P),elapsed,weather,snowpack:currentSnowpack(),WORLD,species,carcasses,weaponScraps,equippedWeapon:equippedWeapon(),streetProps,birdFlocks,scenicProps,disasterEvents:window.WildDisaster?.events?.()||[],standingFallTrees:window.WildDisaster?.standingTrees?.()||[],roadsX,roadsY,landmarks:[...EXPLORE_SITES,...(window.WildEastExpedition?.stops||[]),...(window.WildEastExpedition?.waterStations||[])],cityWater,cityBridges,waterAt:waterDepth,lightProfile:dayLightProfile(elapsed),nightVision:P?nightVisionProfile():null,dens:denSites.map(site=>({x:site.x,y:site.y,z:site.z,kind:site.kind,level:denLevel,stash:denStash,meatLots:denMeatLots,type:choice}))});
+ if(window.Wild3D?.available&&debugRendererPreference!=="2d")use3D=window.Wild3D.render({vw,vh,dpr:coarseDisplay?Math.min(dpr,1.25):dpr,cam,quakeOffset,VIEW,cameraZoom,buildings,plants,mobs,P,yeti:window.WildSnowYeti?.get(P),elapsed,weather,snowpack:currentSnowpack(),WORLD,species,carcasses,weaponScraps:renderableWeaponScraps(),equippedWeapon:equippedWeapon(),streetProps,birdFlocks,scenicProps,disasterEvents:window.WildDisaster?.events?.()||[],standingFallTrees:window.WildDisaster?.standingTrees?.()||[],roadsX,roadsY,landmarks:[...EXPLORE_SITES,...(window.WildEastExpedition?.stops||[]),...(window.WildEastExpedition?.waterStations||[])],cityWater,cityBridges,waterAt:waterDepth,lightProfile:dayLightProfile(elapsed),nightVision:P?nightVisionProfile():null,dens:denSites.map(site=>({x:site.x,y:site.y,z:site.z,kind:site.kind,level:denLevel,stash:denStash,meatLots:denMeatLots,type:choice}))});
  // All screen overlays and effects now use the very same world-camera offset as the renderer.
  renderedSceneCamera=use3D?{x:cam.x+quakeOffset.x,y:cam.y+quakeOffset.y}:{x,y};
  // Keep Canvas2D shadows fixed to world coordinates and actual paused game time.
@@ -12390,7 +12489,7 @@ function drawScene(){
   ctx.ellipse(e.x,e.y,Math.max(11,e.r*1.35),Math.max(5,e.r*.64),0,0,TWO);ctx.stroke();ctx.restore();
  }
  for(const site of [...EXPLORE_SITES,...(window.WildEastExpedition?.stops||[]),...(window.WildEastExpedition?.waterStations||[])])if(visible(site.x,site.y,500))drawLandmark2D(site);
- for(const scrap of weaponScraps)if(visible(scrap.x,scrap.y,90))drawWeaponScrap2D(scrap);
+ for(const scrap of renderableWeaponScraps())if(visible(scrap.x,scrap.y,90))drawWeaponScrap2D(scrap);
  for(const d of debris){if(!visible(d.x,d.y,16))continue;ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);ctx.fillStyle=d.kind===0?"#b5a47a45":d.kind===1?"#314945":"#66756b75";ctx.fillRect(-d.r*.5,-d.r*.2,d.r*1.8,d.r*.7);ctx.restore()}
  const {layers,covers}=plantDrawLayers(plants,entities);
  for(const b of buildings)if(visible(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)+140))

@@ -85,6 +85,20 @@ function open(scrap){
   return {ok:false,error:"save_failed"};
  return {ok:true,duplicate:false,item};
 }
+// Deterministic basic weapon, only through the game's guarded den deposit.
+function depositStarter(type){
+ if(!["cat","dog","boar"].includes(type))return {ok:false,error:"invalid_species"};
+ const id="first-gear-v1:"+type,state=read();
+ if(!state.ok)return state;
+ if(state.vault.lostIds?.includes(id))return {ok:true,duplicate:true,lost:true,item:null};
+ const found=state.vault.items.find(i=>i.id===id);
+ if(found)return {ok:true,duplicate:true,item:found};
+ if(state.vault.items.length>=MAX)return {ok:false,error:"vault_full"};
+ const owner=ownById.get(type);
+ const item={id,owner:type,rarity:"worn",name:"旧式・"+owner.name+"の"+owner.kind,obtainedAt:Date.now()};
+ if(!write({...state.vault,items:[...state.vault.items,item]}))return {ok:false,error:"save_failed"};
+ return {ok:true,duplicate:false,item};
+}
 function actorKey(actor){
  const id=actor?.squadIndividualId||actor?.bossIndividualId;
  return typeof actor?.type==="string"?(id?"individual:"+String(id):"species:"+actor.type):null;
@@ -140,6 +154,6 @@ function enemyBuff(m,species){
  m.speedScale=Math.max(1,Number(m.speedScale)||1)*(1+.024*tier);
  return m;
 }
-window.WildArsenal=Object.freeze({KEY,MAX,owners,grades,seedRng,derive,valid,read,write,open,
+window.WildArsenal=Object.freeze({KEY,MAX,owners,grades,seedRng,derive,valid,read,write,open,depositStarter,
  alreadyClaimed,actorKey,equippedFor,equip,loseEquipped,gradeOf,damage,dangerTier,enemyBuff,isEast:x=>Number(x)>=8400});
 })(window);

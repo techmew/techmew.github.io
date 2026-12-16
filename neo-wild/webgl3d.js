@@ -3473,7 +3473,7 @@ function render(o){
   // Unknown right-side scrap: deliberately uncoloured by rarity until pickup.
   // All mesh positions use the same actual Mountain world Z as the 2D marker.
   for(const scrap of o.weaponScraps||[]){
-   if(!scrap||scrap.x<8400||!isVisible(scrap.x,scrap.y,95))continue;
+   if(!scrap||(!scrap.starter&&scrap.x<8400)||!isVisible(scrap.x,scrap.y,95))continue;
    animalLift=window.WildMountain?.height?.(scrap.x,scrap.y)||0;
    const theta=Number(scrap.pulse)||0,cs=Math.cos(theta),sn=Math.sin(theta);
    // World-height matched encounter signal; ownership and rarity stay secret.
@@ -3481,6 +3481,12 @@ function render(o){
     scrap.guardState==="pending"?"#e4bd73":"#9ad6a8";
    ellipsoid(scrap.x,scrap.y,1.1,27,18,1.1,signal,0,11,3);
    ellipsoid(scrap.x,scrap.y,1.4,20,13,2.1,"#29382f",0,9,3);
+   if(scrap.closedCrate){
+    box(scrap.x-17,scrap.y-14,3.2,34,28,23,"#836548");
+    for(let i=0;i<4;i++)box(scrap.x-16+i*8,scrap.y-14,12,1.2,.8,14,"#473628");
+    box(scrap.x-17,scrap.y-14,19,34,1.5,3.4,"#b3a07c");
+    continue;
+   }
    box(scrap.x-13+cs*2,scrap.y-10+sn*2,3.2,25,20,11,"#786f5e");
    box(scrap.x-9,scrap.y-7,14.3,17,14,2.2,"#b6b29a");
    for(let i=0;i<3;i++)box(scrap.x-11+i*9,scrap.y+6,6.5,3,4,3.3,"#4b524d");
