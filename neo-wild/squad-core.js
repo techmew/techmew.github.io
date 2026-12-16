@@ -163,6 +163,46 @@ function newSquad(members,leaderId){
   gachaPoorStreak:members.reduce((n,m)=>adoptedPoorStreak(n,m),load()?.gachaPoorStreak??read(STREAK_KEY,0)),
   pendingStart:true,newWorldOnStart:localStorage.getItem(RESET_NEW_WORLD)==="1"||!read("wild-reclaim-world-chronicle-v1",null)},members.map(m=>m.id),true);
 }
+// Species access is independent of individual IDs and gacha counters.
+const speciesRequirements=Object.freeze({fox:"site-2",deer:"site-4",wolf:"hunt-10",manul:"defeat-manul",tibetanFox:"defeat-tibetanFox",shoebill:"site-5",penguin:"weather-THUNDER",giantTreeFrog:"defeat-giantTreeFrog",pacmanFrog:"defeat-pacmanFrog"});
+const starterIds=["cat","dog","boar"];
+function directChoices(){
+ const trophies=window.WildTrophies;
+ return [...starterIds,...Object.keys(speciesRequirements)].filter(id=>playable.has(id)&&gachaReady.has(id)).map(species=>{
+  const trophy=speciesRequirements[species]||null;
+  const earned=id=>trophies?.has?.(id)===true;
+  return {species,speciesName:names[species],trophy,available:!trophy||earned(trophy)||earned("lead-"+species)};
+ });
+}
+function adoptSpecies(species,index){
+ try{
+  const choice=directChoices().find(o=>o.species===species);
+  if(!choice?.available)throw Error("この種はまだ解放されていません");
+  const prior=load(),raw=localStorage.getItem(KEY);
+  if(raw!==null&&(!prior||!Array.isArray(JSON.parse(raw)?.members)))
+   throw Error("編成データを読み込めません。上書きしません");
+  const members=prior?.members||[],refill=members.length>0;
+  const chronicle=localStorage.getItem("wild-reclaim-world-chronicle-v1");
+  if(!refill&&localStorage.getItem("wild-reclaim-autosave-v2")!==null)
+   throw Error("既存のセーブを保護しました。タイトルの「続きからプレイ」を使ってください");
+  if(!refill&&chronicle!==null&&localStorage.getItem(RESET_NEW_WORLD)!=="1"){
+   const world=JSON.parse(chronicle);
+   if(!world||world.version!==1||!Number.isFinite(world.elapsed)||world.elapsed<0)
+    throw Error("世界の記録を読み込めません。上書きしません");
+  }
+  if(members.length>=MAX_OWNED)throw Error("空き枠がありません");
+  const slot=targetSlot({slotIndex:index},members);
+  if(slot===null)throw Error("その枠は使用済みです");
+  const id=globalThis.crypto?.randomUUID?.()||"wr-direct-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+  const member={id,species,speciesName:names[species],name:names[species],rarity:rarity(species),
+   sex:"不明",age:"成体",personality:"標準",iv:{hp:1,attack:1,speed:1,stamina:1},
+   growthType:"標準",growthRate:1,grade:"B",abilities:[],level:1,xp:0,hpRatio:1,alive:true,slotIndex:slot};
+  const roster=refill?{...prior,members:[...members,member]}:{...prior,members:[member],leaderId:id,sharedXp:0,
+   initialGachaUsed:prior?.initialGachaUsed||0,gachaTickets:prior?.gachaTickets||0,pendingStart:true,
+   newWorldOnStart:localStorage.getItem(RESET_NEW_WORLD)==="1"||(!prior&&chronicle===null)};
+  return {ok:true,roster:saveVerified(roster,[...members.map(m=>m.id),id]),member,refill};
+ }catch(error){return {ok:false,reason:String(error?.message||"個体を保存できません")}}
+}
 function addXp(amount){
  const r=load();if(!r)return null;
  const earned=Number.isFinite(amount)?Math.max(0,Math.min(1000000,amount)):0;
@@ -336,5 +376,5 @@ function drawSlot(year,explored,poorStreak=0){
   get options(){return options.slice()}
  };
 }
-window.WildSquad={japan,world,names,NAME_POOL,randomName,playable,gachaReady,canLead:s=>playable.has(s),rollSpecies,generate,drawSlot,load,save,kill,selectActive,newSquad,addXp,grantTickets,fillVacancy,addInitialSlot,markStarted,release,resetForNewGame,livingCount,rarity,MAX_OWNED,LEGACY_OWNED,KEY,DEAD,RELEASED};
+window.WildSquad={japan,world,names,NAME_POOL,randomName,playable,gachaReady,canLead:s=>playable.has(s),rollSpecies,generate,drawSlot,load,save,kill,selectActive,newSquad,directChoices,adoptSpecies,addXp,grantTickets,fillVacancy,addInitialSlot,markStarted,release,resetForNewGame,livingCount,rarity,MAX_OWNED,LEGACY_OWNED,KEY,DEAD,RELEASED};
 })();

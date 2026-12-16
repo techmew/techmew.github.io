@@ -8,7 +8,7 @@ new Function(src);
 const begin=src.indexOf(" function finish(){");
 const end=src.indexOf(" function showLivingSquad(){",begin);
 const head=src.indexOf(' const close=makeBtn("この個体で決定",()=>{');
-const headEnd=src.indexOf(' const cancel=makeBtn("ガチャ結果をキャンセル"',head);
+const headEnd=src.indexOf(' const cancel=makeBtn("キャンセル"',head);
 assert.ok(begin>0&&end>begin&&head>0&&headEnd>head);
 let checks=0;function ok(value,message){assert.ok(value,message);checks++}
 function element(tag,cl,value){return{tag,className:cl||"",textContent:value||"",children:[],

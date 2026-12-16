@@ -2408,7 +2408,7 @@ function refreshSaveMenu(){
  $("resume-cta-label").textContent=debugMode?"デバッグモードで開始":"続きからプレイ";
  const resetButton=$("start-btn");
  if(resetButton)resetButton.textContent=debugMode?"デバッグモードで新規開始":"ゲームをリセットして新規で開始する";
- $("resume-cta-help").textContent=safeBossRoster()?.activeId?"ボス専用枠の選択個体で再開":aliveSquad?(window.WildSquad?.load?.()?.pendingStart?"動物をタップして操作個体を選び、開始":"動物をタップして操作個体を選び、再開"):hasSave?"保存した"+(animals[primary?.player?.type]?.name||"動物")+"で再開":"ガチャで動物を獲得してください";
+ $("resume-cta-help").textContent=safeBossRoster()?.activeId?"ボス専用枠の選択個体で再開":aliveSquad?(window.WildSquad?.load?.()?.pendingStart?"動物をタップして操作個体を選び、開始":"動物をタップして操作個体を選び、再開"):hasSave?"保存した"+(animals[primary?.player?.type]?.name||"動物")+"で再開":"先に操作する動物を選んでください";
  $("continue-btn").disabled=!hasSave&&!debugMode;
  $("continue-detail").textContent=primary?checkpointLabel(primary):"";
  $("checkpoint-menu-btn").classList.toggle("hidden",!points.length);
@@ -3612,7 +3612,7 @@ function recordSealGuardianDefeat(m){
  P.sp=Math.min(100,P.sp+30);
  awardGameplayGachaTicket("cave","seal-guardian-defeated");
  label(m.x,m.y-70,"洞窟制覇 +600","#e6d6a6");
- notify("封印の巨獣を討伐：食料"+delivered+"個・生命回復・ガチャ報酬",4);
+ notify("封印の巨獣を討伐：食料"+delivered+"個・生命回復",4);
  saveAuto();
 }
 // Three actual cave traversal caches. Persistent ledger is committed before
@@ -3666,7 +3666,7 @@ function caveRouteTick(dt){
   label(P.x,P.y-P.r-36,stop.name+" 発見","#d8f3bf");
   if(next.found.length===3){
    awardGameplayGachaTicket("cave","route-complete");
-   notify("洞窟探検達成：食料・得点・ガチャ権を獲得",4);
+   notify("洞窟探検達成：食料・得点を獲得",4);
   }else notify(stop.name+"を発見。食料を回収し奥へ進め",3);
   saveAuto();
   return;
@@ -6922,7 +6922,7 @@ function inheritStrongTrait(type){
 // Explicit recruitment: den meat is spent only after pressing the pantry button.
 function companionOfPlayer(){return P?mobs.find(m=>window.WildCompanions?.isAlly?.(m,P.type)):null;}
 function recruitCompanion(){
- if(P?.squadIndividualId){notify('編成仲間はガチャで決定します');return false;}
+ if(P?.squadIndividualId){notify('編成仲間は巣の空き枠から選べます');return false;}
  if(mode!=="inventory"||!P||!atDen())return false;
  const helper=window.WildCompanions;
  if(!helper||denLevel<2){notify("巣LV2で仲間を迎えられます");return false;}
@@ -7554,7 +7554,7 @@ function finish(won=false){if(won&&!window.WildDebugSandbox?.active)window.Himan
  $("result-title").style.color=won?"#a1edbe":"#f5ede0";
  $("result-reason").textContent=won?"生存記録を残しました。":survivalReport(P.deathReason);
  const partySurvivors=P.squadIndividualId?window.WildSquad?.load?.():null;
- $("retry-btn").textContent=partySurvivors?(partySurvivors.members.length?"仲間から新リーダーを選択":"新しいガチャ編成"):(getCheckpoints().some(s=>s.player.type===P.type)?"リトライ（同じ動物のチェックポイント）":"リトライ（同じ動物）");
+ $("retry-btn").textContent=partySurvivors?(partySurvivors.members.length?"仲間から新リーダーを選択":"別の動物を選んで再出発"):(getCheckpoints().some(s=>s.player.type===P.type)?"リトライ（同じ動物のチェックポイント）":"リトライ（同じ動物）");
  $("result-score").textContent=String(totalScore).padStart(6,"0");
  $("result-stats").innerHTML="<span>YEAR "+String(Math.floor(elapsed/120)).padStart(3,"0")+"</span><span>HUNT "+String(kills).padStart(2,"0")+"</span><span>LEVEL "+String(P.level).padStart(2,"0")+"</span>";
  renderTopScores(scoreRecord);
@@ -10625,7 +10625,7 @@ function drawWorldMap(){
  "｜"+ecologyNews+(obj?.eastTrail?"｜"+obj.label:"");
  $("map-perks").textContent="探索能力 "+earnedDiscoveries.length+"/"+Object.keys(DISCOVERY_PERKS).length+"：" +
  (earnedDiscoveries.length?earnedDiscoveries.map(id=>DISCOVERY_PERKS[id]?.name||id).join("・"):"未解放。未踏地点を訪れると成長します")+
- "｜東部地図の1〜8を踏破：得点・食料、2か所ごとにガチャ権。各地点は3年後に○長押しで再補給";
+ "｜東部地図の1〜8を踏破：得点・食料。各地点は3年後に○長押しで再補給";
 }
 function toggleWorldMap(){
  if(mode==="play"){

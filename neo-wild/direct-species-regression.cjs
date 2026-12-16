@@ -1,0 +1,37 @@
+"use strict";
+const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
+const raw=new Map();
+let drop=null,nextId=0;
+const localStorage={getItem:k=>raw.get(k)??null,setItem:(k,v)=>{if(drop!==k)raw.set(k,v)},removeItem:k=>raw.delete(k)};
+function boot(){
+ const ctx=vm.createContext({window:{},localStorage,crypto:{randomUUID:()=>String(++nextId)}});
+ for(const name of ["trophy-records.js","squad-core.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,name),"utf8"),ctx);
+ return ctx.window;
+}
+let w=boot(),core=w.WildSquad;
+const enabled=()=>JSON.stringify(core.directChoices().filter(x=>x.available).map(x=>x.species));
+assert.equal(enabled(),'["cat","dog","boar"]');
+const catalog=new Set(w.WildTrophies.catalog().map(t=>t.id));
+for(const o of core.directChoices())if(o.trophy)assert.ok(catalog.has(o.trophy),o.trophy);
+assert.equal(core.adoptSpecies("fox",0).ok,false);
+let a=core.adoptSpecies("boar",0);assert.ok(a.ok);assert.equal(a.member.species,"boar");assert.equal(a.roster.pendingStart,true);assert.equal(a.roster.newWorldOnStart,true);
+assert.equal(a.roster.gachaTickets,0);assert.equal(a.roster.initialGachaUsed,0);assert.equal(core.adoptSpecies("dog",0).ok,false);
+core.markStarted();
+w.WildTrophies.record("explore",{sites:2});
+a=core.adoptSpecies("fox",1);assert.ok(a.ok);assert.equal(a.roster.leaderId,a.roster.members[0].id);assert.equal(a.roster.gachaTickets,0);
+assert.ok(core.adoptSpecies("cat",2).ok);assert.ok(!core.adoptSpecies("dog",3).ok);
+const priorIds=core.load().members.map(m=>m.id);
+for(const id of priorIds)core.kill(id);
+const world="wild-reclaim-world-chronicle-v1";
+raw.set(world,JSON.stringify({version:1,elapsed:960,denStored:{wood:3}}));const worldBytes=raw.get(world);
+w=boot();core=w.WildSquad;assert.ok(enabled().includes("fox"));
+const a2=core.adoptSpecies("fox",0);assert.ok(a2.ok);assert.ok(!priorIds.includes(a2.member.id));assert.equal(a2.roster.newWorldOnStart,false);assert.equal(raw.get(world),worldBytes);
+const old=a2.roster;
+core.kill(a2.member.id);
+const key="wild-reclaim-autosave-v2";
+raw.set(key,"not json");assert.ok(!core.adoptSpecies("cat",0).ok);assert.equal(raw.get(key),"not json");raw.delete(key);
+const bytes=raw.get(core.KEY);drop=core.KEY;assert.ok(!core.adoptSpecies("cat",0).ok);assert.equal(raw.get(core.KEY),bytes);drop=null;
+raw.set(core.KEY,"bad");assert.ok(!core.adoptSpecies("dog",0).ok);assert.equal(raw.get(core.KEY),"bad");
+raw.set(core.KEY,bytes);
+assert.ok(core.resetForNewGame());assert.ok(core.adoptSpecies("dog",0).roster.newWorldOnStart);
+console.log("DIRECT SPECIES PASS: 12 options/real trophy IDs, starter choice, earned unlock, verified roster, same-world restart, corrupt/failed storage, explicit reset");

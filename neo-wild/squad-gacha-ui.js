@@ -66,7 +66,7 @@ const ready=()=>{
  const ratesLink=$("squad-gacha-rates-link")||el("a","squad-gacha-rates-link","ガチャ排出確率一覧");
  ratesLink.id="squad-gacha-rates-link";ratesLink.href="./gacha-rates.html";
  ratesLink.style.cssText="display:block;width:max-content;margin:7px auto;color:#b9ead0;font-size:13px;text-decoration:underline";
- if(!ratesLink.isConnected)roster.insertAdjacentElement("afterend",ratesLink);
+ ratesLink.remove();
  // Keep all settings visible, with three equal collection tiles.
  const extras=$("squad-menu-extras")||el("section","squad-menu-extras");extras.id="squad-menu-extras";
  const collections=extras.querySelector(".squad-collection-tiles")||el("div","squad-collection-tiles");
@@ -74,9 +74,9 @@ const ready=()=>{
  for(const id of moveIds){const item=$(id);if(!item)continue;if(id==="new-game-options"){extras.append(item);continue;}item.textContent=({"bestiary-open":"図鑑","world-history-open":"年表","trophies-open":"トロフィー"})[id];collections.append(item);}
  if(!collections.isConnected)extras.prepend(collections);
  if(!extras.isConnected)home.insertAdjacentElement("afterend",extras);
- const root=el("section","squad-gacha");root.id="squad-gacha";root.hidden=true;root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","編成ガチャ");
+ const root=el("section","squad-gacha");root.id="squad-gacha";root.hidden=true;root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","動物の選択");
  const wrap=el("div","squad-gacha-wrap"),head=el("header","squad-gacha-head");
- const cancelGacha=()=>{draw=null;selected=null;chosen=[];refill=false;size=0;slot=0;slotTarget=0;streak=0;leader=null;activeConfirm=null;root.hidden=true;updateHome();};
+ const cancelGacha=()=>{close.hidden=false;draw=null;selected=null;chosen=[];refill=false;size=0;slot=0;slotTarget=0;streak=0;leader=null;activeConfirm=null;root.hidden=true;updateHome();};
  const close=makeBtn("この個体で決定",()=>{
   // The top action must invoke the same real adoption/commit operation as the
   // bottom button, or show an explanation. Silent no-ops are never acceptable.
@@ -86,22 +86,21 @@ const ready=()=>{
   if(finalizing&&typeof activeConfirm==="function"){activeConfirm();return;}
   if(selecting&&action&&!action.disabled){
    try{action.click()}catch(err){info.textContent=err?.message||"個体の採用に失敗しました。やり直してください"}
-  }else info.textContent="先にガチャ結果から個体を選択してください";
+  }else info.textContent="先に動物を選択してください";
  },"squad-adopt",true);
- const cancel=makeBtn("ガチャ結果をキャンセル",cancelGacha,"squad-close");
- head.append(el("h2",null,"編成ガチャ"),close,cancel);
+ const cancel=makeBtn("キャンセル",cancelGacha,"squad-close");
+ head.append(el("h2",null,"動物の選択"),close,cancel);
  const info=el("p","squad-gacha-info","編成数を選択");info.id="squad-info";
  const body=el("div","squad-gacha-body");body.id="squad-body";
  wrap.append(head,info,body);root.append(wrap);document.body.append(root);
  let size=0,slot=0,slotTarget=0,draw=null,chosen=[],selected=null,streak=0,leader=null,refill=false,activeConfirm=null,committing=false;
  const denPanel=$("den-inventory");
- const canRefill=()=>{const r=core.load();return !!r?.members?.length&&r.members.length<MAX_OWNED&&((r.initialGachaUsed||0)<3||(r.gachaTickets||0)>0);};
+ const canRefill=()=>{const r=core.load();return !!r?.members?.length&&r.members.length<MAX_OWNED;};
  const openRefill=(fromTitle=false)=>{
   const r=core.load();
   if(!r?.members?.length||r.members.length>=MAX_OWNED){info.textContent="補充できる空き枠がありません。";return;}
-  if((r.initialGachaUsed||0)>=3&&(r.gachaTickets||0)<1){info.textContent="ガチャ権がありません。1体を野生に放つと1枚補充されます。";return;}
   if(!fromTitle&&!window.__wildSquadAtDen){info.textContent="巣の近くで補充してください。";return;}
-  refill=true;size=1;slotTarget=Array.from({length:MAX_OWNED},(_,i)=>i).find(i=>!r.members.some(m=>m.slotIndex===i))??0;chosen=[];streak=0;leader=null;root.hidden=false;nextSlot();
+  showDirect(Array.from({length:MAX_OWNED},(_,i)=>i).find(i=>!r.members.some(m=>m.slotIndex===i))??0);
  };
  const refillButton=makeBtn("空き枠に仲間を迎える",()=>{
   openRefill(false);
@@ -113,8 +112,7 @@ const ready=()=>{
   const refreshDen=()=>{
    const r=core.load(),n=r?.members?.length||0;
    refillButton.hidden=!window.__wildSquadAtDen||n===0||n>=MAX_OWNED;
-   refillButton.disabled=!((r?.initialGachaUsed||0)<3||r?.gachaTickets>0);
-   refillButton.textContent="空き枠ガチャ（初期残り"+Math.max(0,3-(r?.initialGachaUsed||0))+"・放流券"+(r?.gachaTickets||0)+"）";
+   refillButton.disabled=false;
   };
   if(typeof MutationObserver==="function")new MutationObserver(refreshDen).observe(denPanel,{attributes:true,attributeFilter:["class"]});
   refillButton.addEventListener("focus",refreshDen);
@@ -259,7 +257,7 @@ const ready=()=>{
   }
   for(let i=0;i<displaySlots.length;i++){
    const m=displaySlots[i],card=el("article","squad-roster-slot"+(data?.leaderId===m?.id?" is-leader":""));
-   if(!m){if(i<MAX_OWNED&&members.length<MAX_OWNED){const add=makeBtn("＋",()=>openSlot(i),"squad-roster-empty squad-slot-add");add.setAttribute("aria-label",(i+1)+"枠目のガチャを引く");card.append(add,el("small",null,(i+1)+"枠目・空き"));}else card.append(el("small",null,"追加不可"));}
+   if(!m){if(i<MAX_OWNED&&members.length<MAX_OWNED){const add=makeBtn("＋",()=>openSlot(i),"squad-roster-empty squad-slot-add");add.setAttribute("aria-label",(i+1)+"枠目の動物を選ぶ");card.append(add,el("small",null,(i+1)+"枠目・空き"));}else card.append(el("small",null,"追加不可"));}
    else{
     const thumb=preview(m,"squad-roster-preview");card.append(thumb);
     // Show the identity and progression of each saved individual, not only its IV.
@@ -308,12 +306,9 @@ const ready=()=>{
    // Stock slots only become active through their explicit button.
    roster.append(card);
   }
-  const tickets=data?.gachaTickets||0;
-  hint.textContent=!members.length?(window.WildBossRoster?.load?.()?.members?.length?"通常動物がゼロでも、下のボス専用枠から選んで出撃できます。":(Math.max(0,3-(data?.initialGachaUsed||0))+(data?.gachaTickets||0)>0?"＋か「ガチャで動物を選ぶ」を押して仲間を迎える。":"動物がいません。無料枠は使用済みです。上のボタンから新世界の開始を確認してください。")):data.pendingStart?"出発前は空き枠を無料で追加できます。":"所有 "+members.length+"/"+MAX_OWNED+"体｜ガチャ権 "+tickets+"枚。狩り8回・共有経験値600・探索2地点・ミッション完了で獲得。"+(members.length>MAX_OWNED?"旧セーブの4〜5体は保護中。削除せず、3体未満になるまでガチャ補充できません。":members.length===MAX_OWNED?"上限に達しています。死亡・野生への放流で枠が空くまで追加できません。":"");
-  // Remain accessible after a party wipe or exhausted free draws. A reset
-  // must still be an explicit and confirmed user action.
-  const available=Math.max(0,3-(data?.initialGachaUsed||0))+tickets;
-  gacha.textContent=members.length?"動物を選択・ガチャ":available?"ガチャで動物を選ぶ":"ガチャ券なし・新世界の開始を確認";
+  hint.textContent=!members.length?"最初は猫・犬・イノシシから選べます。ほかの種はトロフィーで解放できます。":
+    "所有 "+members.length+"/"+MAX_OWNED+"体。空き枠から解放済みの種を選べます。";
+  gacha.textContent=members.length?"動物の編成を確認":"動物を選んで始める";
   gacha.hidden=false;
  }
  function showSize(){
@@ -440,8 +435,9 @@ const ready=()=>{
   actions.append(confirm);body.append(actions);
  }
  function showLivingSquad(){
+  close.hidden=true;
   const current=core.load(),members=current?.members||[];
-  if(!members.length){showSize();return;}
+  if(!members.length){showDirect(0);return;}
   info.textContent="所有動物 "+members.length+"/"+MAX_OWNED+"体。操作中1体、ほかはストックです。死亡すると永久に消えます。";
   body.replaceChildren();
   const rosterGrid=el("div","squad-living-grid");
@@ -466,37 +462,53 @@ const ready=()=>{
    rosterGrid.append(card);
   }
   body.append(rosterGrid);
-  body.append(el("p","squad-small-note","ガチャ権："+(current.gachaTickets||0)+"枚。生存中は編成を上書きしません。"));
+  body.append(el("p","squad-small-note","生存中の個体はそのまま残ります。"));
   const actions=el("footer","squad-gacha-actions");
-  if(members.length<MAX_OWNED){const b=makeBtn("空き枠ガチャ（残り"+(current.gachaTickets||0)+"権）",()=>openRefill(true),"squad-refill-button");b.disabled=!canRefill();actions.append(b);if(!canRefill())body.append(el("p","squad-small-note","補充にはガチャ権が必要です。探索・狩り・ミッションで獲得できます。"));}
+  if(canRefill())actions.append(makeBtn("空き枠に動物を迎える",()=>openRefill(true),"squad-refill-button"));
   actions.append(makeBtn(window.WildDebugSandbox?.active?"デバッグモードで開始":"選択中の個体で出発",()=>{const current=core.load();if(!current?.members?.some(m=>m.id===current.leaderId)){message("操作する個体を所有一覧から選択してください。");return;}root.hidden=true;updateHome();$("continue-btn")?.click();},"squad-adopt"));
   actions.append(makeBtn("閉じる",()=>{root.hidden=true;updateHome();},"squad-close"));
   body.append(actions);
  }
  function message(text){
-  root.hidden=false;body.replaceChildren();info.textContent=text;
+  close.hidden=true;root.hidden=false;body.replaceChildren();info.textContent=text;
   body.append(makeBtn("閉じる",()=>{root.hidden=true;updateHome()},"squad-close"));
  }
+ function showDirect(index){
+  const data=core.load(),members=data?.members||[];
+  if(members.length&&menu.classList.contains("hidden")&&!window.__wildSquadAtDen){
+   message("動物の追加はタイトル画面か巣で行えます。");return;
+  }
+  draw=null;selected=null;chosen=[];activeConfirm=null;root.hidden=false;root.scrollTop=0;
+  info.textContent=members.length?"空き枠に迎える動物を選んでください。":"操作する動物を選んでください。";
+  close.hidden=true;body.replaceChildren();
+  const details={cat:"身軽。狭い場所の探索向き。",dog:"走りやすく、探索と狩りの両方に向く。",boar:"重い体で押し込み、突進で戦う。",fox:"探索地点を2か所発見",deer:"探索地点を4か所発見",wolf:"狩猟を10回成功させる",shoebill:"探索地点を5か所発見",penguin:"雷雨の中で生存する"};
+  const group=el("div","squad-options");group.setAttribute("aria-label","選べる動物と解放条件");
+  for(const option of core.directChoices()){
+   const name=option.speciesName;
+   const card=makeBtn("",()=>{
+    if(committing||root.hidden||!option.available)return;
+    committing=true;
+    try{
+     const result=core.adoptSpecies(option.species,index);
+     if(!result.ok){info.textContent=result.reason;return;}
+     root.hidden=true;close.hidden=false;updateHome();
+     try{window.WildBestiary?.recordAcquired?.(option.species)}catch(_){}
+     if(result.refill)window.dispatchEvent(new CustomEvent("wild-squad-refilled",{detail:{memberId:result.member.id}}));
+     window.dispatchEvent(new Event("wild-squad-updated"));
+     if(!result.refill)$("continue-btn")?.click();
+    }finally{committing=false;}
+   },"squad-candidate",true);
+   card.append(preview(option,"squad-candidate-image"),el("strong",null,name),
+    el("small",null,option.available?(details[option.species]&& !option.trophy?details[option.species]:"選択可能"):
+     "未解放："+(details[option.species]||name+"との狩猟に勝つ")));
+   card.disabled=!option.available;group.append(card);
+  }
+  body.append(group);
+ }
  function openSlot(index){
-  const current=core.load(),members=current?.members||[];
+  const members=core.load()?.members||[];
   if(!Number.isInteger(index)||index<0||index>=MAX_OWNED||members.some(m=>m.slotIndex===index))return;
-  if(!members.length&&Math.max(0,3-(current?.initialGachaUsed||0))+(current?.gachaTickets||0)===0){
-   // Clicking an empty card must reach the explicit choice instead of a dead end.
-   // Nothing is erased merely by opening this dialog.
-   root.hidden=false;showSize();root.scrollTop=0;return;
-  }
-  // Reject field gacha before drawing: only the title screen or an actual den may replenish stock.
-  if(members.length&&!current?.pendingStart&&$("menu")?.classList.contains("hidden")&&!window.__wildSquadAtDen){
-   message("追加ガチャはタイトル画面か巣でのみ利用できます。巣に戻るかタイトルへ移動してください。");
-   return;
-  }
-  if(members.length&&!current.pendingStart&&(current.initialGachaUsed||0)>=3&&(current.gachaTickets||0)<1){
-   message("ガチャ権が0枚です。最初の3体分が無料。追加分は野生に1体放つと1枚補充されます。死亡では補充されません。");
-   const play=makeBtn(window.WildDebugSandbox?.active?"デバッグモードで開始":"続きからプレイ",()=>{root.hidden=true;updateHome();$("continue-btn")?.click();},"squad-adopt");
-   body.prepend(play);return;
-  }
-  refill=members.length>0;slotTarget=index;size=1;chosen=[];draw=null;selected=null;streak=0;
-  leader=null;root.hidden=false;nextSlot();root.scrollTop=0;
+  showDirect(index);
  }
  function confirmRelease(member){
   const latest=core.load();
@@ -509,7 +521,7 @@ const ready=()=>{
   root.hidden=false;
   root.scrollTop=0;
   const name=member.name||member.speciesName||"動物";
-  message(name+"を野生に放ちますか？ この個体は所有に戻せません。ガチャ券を1枚補充します。野生では強化個体として再登場します。"+(latest.members.length===1?" 最後の個体なので次はガチャから再出発します。":""));
+  message(name+"を野生に放ちますか？ この個体は所有に戻せません。ガチャ券を1枚補充します。野生では強化個体として再登場します。"+(latest.members.length===1?" 最後の個体なので次は別の動物を選んで再出発します。":""));
   body.replaceChildren();
   const actions=el("footer","squad-gacha-actions");
   const cancel=()=>{if(wasHidden){root.hidden=true;updateHome();}else{showLivingSquad();}};
@@ -550,7 +562,7 @@ const ready=()=>{
  function begin(){
   if((core.load()?.members||[]).length){refill=false;root.hidden=false;showLivingSquad();root.scrollTop=0;return;}
   refill=false;size=0;slot=0;chosen=[];draw=null;selected=null;streak=0;leader=null;
-  root.hidden=false;showSize();root.scrollTop=0;
+  showDirect(0);
  }
  // Gamepad/keyboard-friendly gacha: keep focus inside the modal and return it on close.
  let lastFocus=null;
@@ -565,7 +577,7 @@ const ready=()=>{
   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
  });
- const focusGacha=()=>{if(root.hidden)return;lastFocus=document.activeElement;requestAnimationFrame(()=>close.focus());};
+ const focusGacha=()=>{if(root.hidden)return;lastFocus=document.activeElement;requestAnimationFrame(()=>(close.hidden?(body.querySelector("button:not([disabled])")||cancel):close).focus());};
  const restoreGachaFocus=()=>{if(lastFocus?.isConnected)requestAnimationFrame(()=>lastFocus.focus());};
  new MutationObserver(()=>{
   if(root.hidden)restoreGachaFocus();
