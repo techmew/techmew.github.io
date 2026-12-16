@@ -6423,8 +6423,17 @@ function meleeContacts(aerialContact,motion){
   const crowPreyDive=P.type==="crow"&&P.flying&&P.flightAltitude<=48&&["rat","rabbit"].includes(m.type)&&!m.strongBoss&&Math.abs((P.groundZ||0)-(m.groundZ||0))<22;
   const diveContact=aerialContact===m&&P.jumpTime>0&&P.jumpDive&&Math.abs((P.groundZ||0)-(m.groundZ||0))<22;
   if(!diveContact&&!crowPreyDive&&Math.abs((P.jumpHeight||0)-(m.groundZ||0))>=22)continue;
-  if(!(overlap&&P.groundZ>0&&P.groundZ===m.groundZ)&&lineBlocked(P,m))continue;
-  contacts.push({m,theta,crowPreyDive,gap:Math.max(0,d-m.r)});
+  // A city-sized target can reach around a building without its center being
+  // visible. Test cover only up to the actual near edge of its melee hitbox.
+  // A minimum local segment still rejects attacking through an adjacent wall
+  // when standing within the boss radius, while ordinary animal rules stay put.
+  let touch=null;
+  if(m.worldEndBoss&&m.type==="worldEnd"){
+   const strike=Math.min(d,Math.max(P.r+3,d-m.r+5));
+   touch={x:P.x+Math.cos(theta)*strike,y:P.y+Math.sin(theta)*strike};
+   if(lineBlocked(P,touch))continue;
+  }else if(!(overlap&&P.groundZ>0&&P.groundZ===m.groundZ)&&lineBlocked(P,m))continue;
+  contacts.push({m,theta,crowPreyDive,gap:Math.max(0,d-m.r),touch});
  }
  if(!precise||contacts.length<2)return contacts;
  return [contacts.find(c=>c.m===aerialContact)||contacts.reduce((a,b)=>a.gap<=b.gap?a:b)];
@@ -6436,7 +6445,7 @@ function resolveAttack(aerialContact=null){
  const wolfCharge=P.type==="wolf"&&P.chargeStrike;
  emitCombatFX("normal",P.type,P.jumpDive&&motion==="hind"?"aerial":"melee",P.x,P.y,P.dir,step===5?1.3:1,step,P.r);
  breakFirstGearCrate();
- for(const {m,theta,crowPreyDive} of meleeContacts(aerialContact,motion)){
+ for(const {m,theta,crowPreyDive,touch} of meleeContacts(aerialContact,motion)){
    const foxBurst=P.type==="fox"&&P.abilityTime>0;
    const dive=P.jumpDive;
     const silentHit=stealthHit&&ambushTarget===m;
@@ -6513,7 +6522,7 @@ function resolveAttack(aerialContact=null){
     }
     hit++;
     const guarded=armored||shellGuard||quillGuard;
-    const contactX=m.x-Math.cos(theta)*m.r*.58,contactY=m.y-Math.sin(theta)*m.r*.58;
+    const contactX=touch?.x??(m.x-Math.cos(theta)*m.r*.58),contactY=touch?.y??(m.y-Math.sin(theta)*m.r*.58);
     emitCombatFX("hit",P.type,guarded?"guard":"melee",contactX,contactY,theta,heavy?1.25:.86,step,m.r,m.groundZ||0);
     m.hitBearing=theta;m.hitRecoilUntil=elapsed+.16;
    
