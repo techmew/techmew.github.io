@@ -7657,6 +7657,33 @@ function eastSalvageObjective(){
   return makeGoal(live,"未鑑定ガラクタ：残り"+salvageRemaining(live)+"体の番人を討伐","guard",live.id);
  return makeGoal(live,"番人撃破済み：ガラクタを回収（○）","pickup",live.id);
 }
+// A route home is an alternative to committing to the first bear duel.
+let bearRetreatGuide=null;
+function firstBearRetreatGoal(){
+ if(!P||mode!=="play"||P.level>=6||!bearStyle()||P.hp<=0||P.hp>P.maxHp*.48||
+    P.hunger<25||P.flying||P.type==="carp"||P.groundZ>18||atDen()){
+  bearRetreatGuide=null;
+  return null;
+ }
+ if(bearRetreatGuide?.actor!==P)bearRetreatGuide=null;
+ const threat=mobs.find(m=>m.type==="oldBear"&&m.strongBoss&&m.hp>0&&!m.apexHunter&&
+  !m.companion&&!m.releasedIndividualId&&!m.salvageCacheId&&
+  dist(P,m)<325&&!lineBlocked(P,m)&&elapsed-P.lastCombatAt<3);
+ if(threat){
+  if(bearRetreatGuide?.threat!==threat){
+   const den=closestDen(P,true);
+   if(!den||dist(P,den)>1650)return null;
+   bearRetreatGuide={actor:P,threat,den,until:0};
+  }
+  bearRetreatGuide.until=elapsed+18;
+ }
+ if(!bearRetreatGuide||bearRetreatGuide.threat.hp<=0||elapsed>bearRetreatGuide.until||!mobs.includes(bearRetreatGuide.threat)){
+  bearRetreatGuide=null;
+  return null;
+ }
+ const {den}=bearRetreatGuide;
+ return {x:den.x,y:den.y,retreat:true,label:starterText("老熊から離れ、巣に帰る","Break from the bear · Return to den")};
+}
 function getObjective(){
  if(!P||mode==="menu"||mode==="over"||mode==="clear")return null;
  // During practice or critical hunger, point to food the animal can actually reach.
@@ -7687,6 +7714,7 @@ function getObjective(){
   }
   if(nearest)return {x:nearest.x,y:nearest.y,food:true,practice:!!training,label:foodName(nearest)+(limit<65?"｜○で食べる":"｜近づいて食べる")};
  }
+ const retreat=!practice?.active&&firstBearRetreatGoal();if(retreat)return retreat;
  const starter=!practice?.active&&firstGearGoal();if(starter)return starter;
  // Eastern random starts need the real live P3 objective before tutorial
  // completion; keep the original western tutorial and title untouched.
@@ -10781,11 +10809,11 @@ function syncHUD(hour){
  $("mission-title").textContent=info.title;
  const objective=getObjective();
  const eastLive=mode==="play"&&(P.type==="carp"||P.x>=8360);
- const visibleGoal=$("survival-goal"),starterLive=!!objective?.starter;
- visibleGoal.classList.toggle("hidden",(!starterLive&&mission<7&&!eastLive)||mode!=="play");
+ const visibleGoal=$("survival-goal"),starterLive=!!objective?.starter,retreatLive=!!objective?.retreat;
+ visibleGoal.classList.toggle("hidden",(!starterLive&&!retreatLive&&mission<7&&!eastLive)||mode!=="play");
  // On the first expedition the actual nearest objective outranks an eastern
  // progression counter. It still yields to urgent food/practice in getObjective.
- if(starterLive)visibleGoal.textContent=objective.label;
+ if(retreatLive||starterLive)visibleGoal.textContent=objective.label;
  else if(mission>=7||eastLive){
   const east=window.WildEastExpedition,aquatic=P.type==="carp";
   const visited=aquatic?eastWaterMask:eastTrailMask;
@@ -10808,7 +10836,7 @@ function syncHUD(hour){
  window.WildFirstSteps?.pointToFood?.(!!(objective?.practice&&objective.food));
  const waypoint=objective&&guidancePoint(objective);
  guideWisp=waypoint&&!waypoint.blocked?{x:waypoint.x,y:waypoint.y}:null;
- guideGoal=objective&&Number.isFinite(objective.x)&&Number.isFinite(objective.y)?{x:objective.x,y:objective.y,label:objective.label||objectiveShortLabel(),eastTrail:!!objective.eastTrail,practice:!!objective.practice,starter:!!objective.starter}:null;
+ guideGoal=objective&&Number.isFinite(objective.x)&&Number.isFinite(objective.y)?{x:objective.x,y:objective.y,label:objective.label||objectiveShortLabel(),eastTrail:!!objective.eastTrail,practice:!!objective.practice,starter:!!objective.starter,retreat:!!objective.retreat}:null;
  $("nav-distance").textContent=waypoint&&!waypoint.blocked?"目的地まで約"+Math.round(dist(P,objective))+"m":"目的地を探索中";
  const speciesSkill=$("species-skill-status");
  if(speciesSkill){
@@ -12276,7 +12304,7 @@ function drawOccludedSilhouettes(entities){
 }
 // Route-aware mission navigation: two discreet direction chevrons, never a large floating HUD.
 function drawMissionChevrons(){
- if(!P||mode!=="play"||(mission>=7&&!guideGoal?.eastTrail&&!guideGoal?.practice&&!guideGoal?.starter)||!guideWisp||!guideGoal)return;
+ if(!P||mode!=="play"||(mission>=7&&!guideGoal?.eastTrail&&!guideGoal?.practice&&!guideGoal?.starter&&!guideGoal?.retreat)||!guideWisp||!guideGoal)return;
  const dx=guideWisp.x-P.x,dy=guideWisp.y-P.y,waypointDistance=Math.hypot(dx,dy);
  const goalDistance=Math.hypot(guideGoal.x-P.x,guideGoal.y-P.y);
  if(!Number.isFinite(waypointDistance)||!Number.isFinite(goalDistance)||waypointDistance<12||goalDistance<42)return;
