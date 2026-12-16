@@ -1933,15 +1933,14 @@ function drawPlayableBird3D(m,clock){
  return true;
 }
 
-// ORIGINAL 100-year apex model: a single charcoal giant with exactly one eye.
-// Twelve low-poly lobes and eight slow tentacles, no textures or GPU allocations
-// beyond the existing dynamic buffer. Rendered at elephant radius x5.
+// 100-year apex: black sea urchin through six persistent forms.
 function worldEndMesh(m,clock){
  animalLift=0;
  const plain=(...args)=>{const prev=actorDetail;if(prev)actorDetail={...prev,id:-1};try{return ellipsoid(...args)}finally{actorDetail=prev;}};
- const x=m.x,y=m.y,r=Math.max(80,Math.min(345,Number(m.r)||345));
+ const form=clamp(Math.floor(Number(m.worldEndForm)||0),0,5),feed=m.worldEndFeeding;
+ const x=m.x,y=m.y,r=Math.max(80,Math.min(345,Number(m.r)||345))*(1+form*.057);
  const dir=m.dir||0,cz=window.WildMountain?.height(x,y)||0;
- const exposed=m.worldEndOpening>0,bodyZ=cz+r*(exposed?.54:.68),attack=Number(m.worldEndCharge)||0;
+ const exposed=m.worldEndOpening>0||!!feed,bodyZ=cz+r*((exposed?.54:.67)+form*.03+Math.sin(clock*1.8)*.024),attack=Number(m.worldEndCharge)||0;
  const strikeProgress=attack>0?clamp(1-attack/2.2,0,1):0;
  const strikePulse=attack>0?Math.sin(Math.PI*strikeProgress):0;
  const attackPhase=Math.max(0,Math.floor(Number(m.worldEndAttackPhase)||0))%3;
@@ -1950,21 +1949,60 @@ function worldEndMesh(m,clock){
  plain(x,y,cz+2,r*1.16,r*.95,2.2,"#04060b",dir,12,3);
  ellipsoid(x,y,bodyZ,r*.95,r*.79,r*.64,"#09090e",dir,14,8);
  ellipsoid(x-r*.13,y+r*.02,bodyZ+r*.18,r*.70,r*.66,r*.49,"#11101a",dir,12,7);
- // A single enormous pale eye on the facing side. No mouth or second eye.
+ // Serrated silhouette stays recognizable from above and on mobile.
+ const spike=(a,reach,elev,len,i)=>{
+  const u=Math.cos(a),v=Math.sin(a),px=x+u*r*reach,py=y+v*r*reach,pz=bodyZ+r*elev;
+  const tip=[px+u*r*.28,py+v*r*.28,pz+r*len],w=r*(.09+(i%3)*.011);
+  const base=[[px-u*w,py-v*w,pz],[px-v*w,py+u*w,pz],[px+u*w,py+v*w,pz],[px+v*w,py-u*w,pz]];
+  for(let j=0;j<4;j++)triangle(base[j],base[(j+1)%4],tip,color(j%2?"#473446":"#241c30"));
+ };
+ for(let i=0;i<20;i++)spike(dir+i*TAU/20,.54+(i%3)*.12,.31+.05*(i%4),.31+(i%5)*.12+form*.03,i);
+ // The original, brightest eye is retained through all six silhouettes.
  const fx=Math.cos(dir),fy=Math.sin(dir);
  const eyeX=x+fx*r*.70,eyeY=y+fy*r*.70,eyeZ=bodyZ+r*.42;
  plain(eyeX,eyeY,eyeZ,r*(exposed?.26:.21),r*.17,r*(exposed?.25:.20),exposed?"#ffb55d":"#f2eadf",dir,10,6);
  plain(eyeX+fx*r*.065,eyeY+fy*r*.065,eyeZ-r*.005,r*.105,r*.09,r*.105,"#39303d",dir,9,6);
  plain(eyeX+fx*r*.106,eyeY+fy*r*.106,eyeZ+r*.015,r*.053,r*.049,r*.056,"#080710",dir,8,5);
- // Eight tentacles now aim and wind up toward the actual warned impact zones.
- for(let i=0;i<8;i++){
-  const a=dir+i*Math.PI/4,ca=Math.cos(a),sa=Math.sin(a);
-  const wave=Math.sin(clock*.45+i*1.31),reach=r*(1.18+.17*wave);
-  const target=attack>0&&warningTargets.length?warningTargets[i%warningTargets.length]:null;
+ const local=(f,side,z)=>[x+(fx*f-fy*side)*r,y+(fy*f+fx*side)*r,bodyZ+z*r];
+ for(let i=0;i<form*2;i++){
+  const side=(i%2?1:-1)*(.29+.11*Math.floor(i/2)),e=local(.66-Math.abs(side)*.24,side,.33+(i%3)*.14);
+  plain(...e,r*.077,r*.06,r*.056,i%3?"#937681":"#c9aabb",dir,6,4);
+  plain(e[0]+fx*r*.053,e[1]+fy*r*.053,e[2],r*.029,r*.035,r*.031,"#150f1b",dir,5,3);
+ }
+ const jaws=form<2?[]:form===5?[[0,1],[-.47,.48],[.49,.46]]:[[0,1]];
+ for(const [side,size] of jaws){
+  const mouth=local(.85,side,.13),q=size*(.56+form*.08),open=feed?1.24:1+.16*Math.sin(clock*3);
+  plain(...mouth,r*.18*q,r*.4*q,r*.26*q*open,"#1c0717",dir,10,5);
+  for(let j=-3;j<=3;j++){
+   const w=j*.093*q,z=.26*q*open;
+   for(const sign of [-1,1]){
+    const a=local(.99,side+w-.031*q,.13+sign*z);
+    const b=local(1.01,side+w+.031*q,.13+sign*z);
+    const tip=local(1.07,side+w+.012*q,.13+sign*z*.35);
+    triangle(a,b,tip,color(j%2?"#cab79e":"#9d8c85"));
+    triangle(b,a,tip,color("#d9c4ab"));
+   }
+  }
+ }
+ if(form>=4)for(const side of [-1,1])for(const arm of [true,false]){
+  const wag=Math.sin(clock*1.7+side+(arm?0:2))*.09;
+  for(let j=0;j<4;j++){
+   const u=j/3,v=local((arm?.2:-.36)+(arm?.91:-.53)*u,side*(.45+.61*u+wag),-.13-u*.40+Math.sin(u*Math.PI)*.3);
+   plain(...v,r*(.21-.026*j),r*(.14-.012*j),r*(.14-.019*j),"#332339",dir+side*(arm?.48:-.32),7,4);
+  }
+  for(let j=-1;j<=1;j++){const c=local(arm?1.21:-.97,side*(1.04+wag)+j*.09,-.50);
+   plain(...c,r*.11,r*.041,r*.05,"#514050",dir,5,3);}
+ }
+ // Keep tentacle wind-up tied to real targets, including the feeding prop.
+ for(let i=0,n=10+form;i<n;i++){
+  const a=dir+i*TAU/n,ca=Math.cos(a),sa=Math.sin(a);
+  const wave=Math.sin(clock*1.65+i*1.31)+.22*Math.sin(clock*3.3+i);
+  const reach=r*(1.12+.18*wave+form*.031);
+  const target=feed&&i<3?feed:attack>0&&warningTargets.length?warningTargets[i%warningTargets.length]:null;
   const aim=target?Math.atan2(target.y-y,target.x-x):a;
-  const direction=a+Math.atan2(Math.sin(aim-a),Math.cos(aim-a))*(target?strikeProgress*.88:0);
+  const direction=a+Math.atan2(Math.sin(aim-a),Math.cos(aim-a))*(target?(feed?.75:strikeProgress*.88):0);
   const dx=Math.cos(direction),dy=Math.sin(direction);
-  const reachBoost=target?strikePulse*r*(attackPhase===2?.48:.33):0;
+  const reachBoost=target?(feed?Math.min(r*2.6,Math.max(0,Math.hypot(feed.x-x,feed.y-y)-reach-r*.66)):strikePulse*(attackPhase===2?.48:.33)*r):0;
   for(let j=0;j<3;j++){
    const f=(j+.55)/3,z=cz+r*(exposed?.42-.37*f:.53+.16*Math.sin(i*.93+j*.86+clock*.31));
    const px=x+dx*(r*.63+(reach+reachBoost)*f)-dy*r*.075*wave*f;

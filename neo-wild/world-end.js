@@ -1,9 +1,26 @@
 /* WILD RECLAIM | the end of the world: mandatory encounter at YEAR 100.
- * Purely original dark one-eyed giant; no sprites, no UI or save-schema changes.
+ * Six-stage urban predator. Existing world-state key remains backward compatible.
  */
 (()=>{"use strict";
 const KEY="wild-reclaim-world-end-v1",TYPE="worldEnd",SPAWN_YEAR=100,RADIUS=345;
 let warningAt=-1000;
+const en=()=>window.WildI18n?.locale==="en";
+const GATES=[0,1,3,6,10,15],NAMES=["単眼のウニ","車を喰う","廃屋を裂く","街喰い","腕脚の発生","コノヨノオワリ"];
+function diet(s){
+ const raw=Array.isArray(s?.eaten)?s.eaten:[];
+ return [...new Set(raw.filter(k=>typeof k==="string"&&/^(?:b|p):\d{1,5}:[-\d]+:[-\d]+$/.test(k)))].slice(0,16);
+}
+function growth(s){const score=diet(s).reduce((n,k)=>n+(k[0]==="b"?3:1),0);return GATES.reduce((n,t,i)=>score>=t?i:n,0)}
+function foodKey(o,building){
+ if(!Number.isInteger(o?.seed)||!Number.isFinite(o.x)||!Number.isFinite(o.y))return "";
+ return (building?"b":"p")+":"+o.seed+":"+Math.round(o.x)+":"+Math.round(o.y);
+}
+function selectFood(m,items,used,phase){
+ return items.filter(f=>!used.has(f.key)&&(phase<2?f.kind!=="building":true)&&
+   Math.hypot(f.x-m.x,f.y-m.y)<(phase<2?1060:1290))
+  .map(f=>[f,Math.hypot(f.x-m.x,f.y-m.y)+(phase>=2&&f.kind!=="building"?420:0)])
+  .sort((a,b)=>a[1]-b[1]||a[0].key.localeCompare(b[0].key))[0]?.[0]||null;
+}
 const validPos=(x,y,w)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=RADIUS&&x<=w.w-RADIUS&&y>=RADIUS&&y<=w.h-RADIUS;
 function read(){
  try{
@@ -20,7 +37,8 @@ function persist(s){
  const raw=JSON.stringify(s);
  try{localStorage.setItem(KEY,raw);return localStorage.getItem(KEY)===raw}catch(_){return false}
 }
-function findSpawn(P,WORLD,blocked){
+function findSpawn(P,WORLD,blocked,food=[]){
+ let nearest=null,best=null,bestScore=-Infinity;
  const preferred=Math.atan2(P.y-WORLD.h*.50,P.x-WORLD.w*.52);
  // Search the existing connected world, not a new level or a teleport map.
  for(const radius of [850,1100,1450,1900]){
@@ -28,9 +46,18 @@ function findSpawn(P,WORLD,blocked){
    const a=preferred+i*Math.PI/8,x=Math.max(RADIUS+40,Math.min(WORLD.w-RADIUS-40,P.x+Math.cos(a)*radius));
    const y=Math.max(RADIUS+40,Math.min(WORLD.h-RADIUS-40,P.y+Math.sin(a)*radius));
    if(Math.hypot(x-P.x,y-P.y)<520||blocked?.(x,y,75))continue;
-   return {x,y};
+   if(!food.length)return {x,y};
+   nearest??={x,y};
+   let street=0,structures=0;
+   for(const f of food){const dist=Math.hypot(x-f.x,y-f.y);
+    if(f.kind!=="building"&&dist<1060)street++;
+    else if(f.kind==="building"&&dist<1290)structures++;
+   }
+   const score=4*Math.min(street,3)+2*Math.min(structures,5)-radius*.001;
+   if(score>bestScore){best={x,y};bestScore=score;}
   }
  }
+ if(best||nearest)return best||nearest;
  return {x:Math.max(RADIUS+40,Math.min(WORLD.w-RADIUS-40,P.x+800)),y:Math.max(RADIUS+40,Math.min(WORLD.h-RADIUS-40,P.y+480))};
 }
 // Three readable, avoidable attack layouts. Pure runtime state: no save schema changes.
@@ -46,7 +73,8 @@ function planStrikes(mob,player,WORLD){
    y:Math.max(margin,Math.min(WORLD.h-margin,baseY+sideY*offset)),radius};
  };
  const offsets=phase===0?[[0,190]]:phase===1?[[0,148],[320,148]]:[[0,122],[-270,122],[270,122]];
- const baseDamage=Math.max(28,Math.min(64,32+Math.floor(Number(mob.worldEndStrikeCount)||0)*2));
+ const form=Math.min(5,Math.max(0,Number(mob.worldEndForm)||0));
+ const baseDamage=Math.max(28,Math.min(64,32+form*3+Math.floor(Number(mob.worldEndStrikeCount)||0)*2));
  return {phase,threats:offsets.map(([offset,radius])=>({...point(offset,radius),damage:phase===0?baseDamage:Math.round(baseDamage*.9)}))};
 }
 function makeMob(state){
@@ -57,10 +85,10 @@ function makeMob(state){
   flee:0,fleeEnergy:1,evadeTime:0,evadeCooldown:0,escapeTimer:0,
   strongBoss:true,worldEndBoss:true,worldEndCooldown:3.5,worldEndCharge:0,
   worldEndTargetX:null,worldEndTargetY:null,worldEndStrikeCount:0,
-  worldEndAttackPhase:0,worldEndThreats:[],
+  worldEndAttackPhase:0,worldEndThreats:[],worldEndForm:growth(state),worldEndFeedDelay:7,worldEndFeeding:null,
   bossBalanceVersion:2,poise:0,poiseLastAt:0,guardBreakUntil:0};
 }
-function tick({P,mobs,year,elapsed,dt=0,WORLD,collides,notify,onSpawn,onImpact,paused=false}){
+function tick({P,mobs,year,elapsed,dt=0,WORLD,collides,notify,onSpawn,onImpact,onConsume,food=[],paused=false}){
  if(paused||!P||year<SPAWN_YEAR)return false;
  let state=read();
  if(state.stage==="corrupt"){
@@ -69,7 +97,7 @@ function tick({P,mobs,year,elapsed,dt=0,WORLD,collides,notify,onSpawn,onImpact,p
  }
  if(state.stage==="defeated")return false;
  if(state.stage==="dormant"){
-  const site=findSpawn(P,WORLD,collides);
+  const site=findSpawn(P,WORLD,collides,food);
   state={version:1,stage:"active",year:SPAWN_YEAR,x:site.x,y:site.y,hp:3600,updatedAt:Date.now()};
   // Irreversible event is stored before any NPC enters the live simulation.
   if(!persist(state)){
@@ -118,6 +146,31 @@ function tick({P,mobs,year,elapsed,dt=0,WORLD,collides,notify,onSpawn,onImpact,p
    mob.vx=delta>0?(x-mob.x)/delta:0;mob.vy=delta>0?(y-mob.y)/delta:0;mob.x=x;mob.y=y;
   }else{mob.vx=0;mob.vy=0}
  }else{mob.vx=0;mob.vy=0}
+ const eaten=diet(state),form=growth(state);
+ mob.worldEndForm=form;
+ mob.worldEndFeedDelay=Math.max(0,(mob.worldEndFeedDelay??7)-delta);
+ if(mob.worldEndFeeding){
+  const f=mob.worldEndFeeding;
+  f.left=Math.max(0,f.left-delta);
+  if(mob.hp<=f.hp-Math.max(12,Math.round(mob.maxHp*.004))){
+   mob.worldEndFeeding=null;mob.worldEndFeedDelay=8;mob.worldEndOpening=2.4;
+   notify?.(en()?"Feeding interrupted! The central eye is open.":"吸収を止めた！ 単眼が開いた",2.4);
+  }else if(f.left===0){
+   const next={...state,hp:mob.hp,x:mob.x,y:mob.y,eaten:[...eaten,f.key],updatedAt:Date.now()};
+   if(persist(next)){
+    state=next;mob.worldEndForm=growth(next);onConsume?.(f,next);
+    if(mob.worldEndForm!==form)notify?.(en()?"WORLD END · FORM "+(mob.worldEndForm+1):"第"+(mob.worldEndForm+1)+"形態："+NAMES[mob.worldEndForm],3.4);
+   }
+   mob.worldEndFeeding=null;mob.worldEndFeedDelay=7;
+  }
+  return true;
+ }
+ if(food.length&&form<5&&eaten.length<16&&distance<1320&&mob.worldEndFeedDelay===0&&
+    mob.worldEndCharge===0&&mob.worldEndOpening===0&&mob.worldEndCooldown>0){
+  const f=selectFood(mob,food,new Set(eaten),form);
+  if(f){mob.worldEndFeeding={...f,left:3,total:3,hp:mob.hp};
+   notify?.(en()?"Feeding! Strike before it grows.":f.kind==="building"?"建物を吸収している！ 今のうちに攻撃":"路上の物を吸収している！ 今のうちに攻撃",3);return true;}
+ }
  if(mob.worldEndCharge>0){
   mob.worldEndCharge=Math.max(0,mob.worldEndCharge-delta);
   if(mob.worldEndCharge===0){
@@ -165,6 +218,19 @@ function defeat(m,year){
 }
 function reset(){try{localStorage.removeItem(KEY);return localStorage.getItem(KEY)===null}catch(_){return false}}
 function drawWarnings(ctx,mobs,elapsed){
+ const feeding=mobs.find(m=>m?.worldEndFeeding&&m.hp>0);
+ if(feeding){
+  const f=feeding.worldEndFeeding,t=Math.max(0,Math.min(1,1-f.left/f.total));
+  ctx.save();ctx.lineCap="round";
+  for(let i=0;i<3;i++){
+   const bend=Math.sin(elapsed*5+i*2)*36,dx=f.x-feeding.x,dy=f.y-feeding.y;
+   ctx.beginPath();
+   ctx.moveTo(feeding.x,feeding.y);ctx.quadraticCurveTo(feeding.x+dx*.54+bend,feeding.y+dy*.46-bend,f.x,f.y);
+   ctx.strokeStyle=i%2?"#986481":"#36263f";ctx.lineWidth=8-i;ctx.stroke();
+  }
+  ctx.beginPath();ctx.arc(f.x,f.y,38+24*t,-Math.PI/2,-Math.PI/2+Math.PI*2*t);
+  ctx.strokeStyle="#ffe3a8";ctx.lineWidth=5;ctx.stroke();ctx.restore();
+ }
  const mob=mobs.find(m=>m?.worldEndBoss&&m.hp>0&&m.worldEndCharge>0);
  if(!mob)return;
  const threats=Array.isArray(mob.worldEndThreats)&&mob.worldEndThreats.length?
@@ -195,5 +261,5 @@ function drawWarnings(ctx,mobs,elapsed){
  }
  ctx.restore();
 }
-window.WildWorldEnd=Object.freeze({KEY,TYPE,SPAWN_YEAR,RADIUS,read,persist,tick,defeat,reset,drawWarnings,makeMob,planStrikes});
+window.WildWorldEnd=Object.freeze({KEY,TYPE,SPAWN_YEAR,RADIUS,read,persist,tick,defeat,reset,drawWarnings,makeMob,planStrikes,growth,diet,foodKey,selectFood});
 })();

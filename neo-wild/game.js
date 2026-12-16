@@ -1979,6 +1979,16 @@ function waterSoundAt(x,y){
  return {waterKind:coast>Math.max(river,canal)?"ocean":river>=canal?"river":"canal",waterNear:Math.max(river,canal,coast)};
 }
 
+let endOriginalBuildings=null,endOriginalProps=null,endFood=[],endMapSignature="";
+function syncWorldEndTerrain(force=false){
+ const api=window.WildWorldEnd;
+ if(!api||!endOriginalBuildings)return;
+ const used=api.diet(api.read()),sig=used.join(",");
+ if(!force&&sig===endMapSignature)return;
+ endMapSignature=sig;const eaten=new Set(used);
+ buildings=endOriginalBuildings.filter(b=>!eaten.has(api.foodKey(b,true)));
+ streetProps=endOriginalProps.filter(o=>!eaten.has(api.foodKey(o,false)));
+}
 function generateWorld(){
  if(worldMade)return;worldMade=true;
  const xs=[80,755,1640,2570,3485],ys=[90,705,1410,2050];
@@ -2066,6 +2076,18 @@ function generateWorld(){
  for(let i=0;i<28;i++)birdFlocks.push({x:180+(i*941)%(WORLD.w-400),y:220+(i*677)%(Math.min(6000,WORLD.h)-410),z:55+(i%4)*23,
   dir:i%2?3.0:.13,speed:56+i%4*19,wing:i*1.7,fright:0,type:i%3===0?"crow":"pigeon"});
  for(let i=0;i<85;i++)rain.push({x:rnd(0,2000),y:rnd(0,1200),s:rnd(320,730),z:rnd(9,21)});
+ endOriginalBuildings=buildings.slice();endOriginalProps=streetProps.slice();
+ const protectedArea=(x,y)=>Math.hypot(x-SAFE_DEN.x,y-SAFE_DEN.y)<450||
+  denSites.some(d=>Math.hypot(x-d.x,y-d.y)<430)||
+  EXPLORE_SITES.some(d=>Math.hypot(x-d.x,y-d.y)<360);
+ const api=window.WildWorldEnd;
+ if(api){
+  endFood=[
+   ...streetProps.filter(o=>!protectedArea(o.x,o.y)).map(o=>({key:api.foodKey(o,false),x:o.x,y:o.y,kind:o.type})),
+   ...buildings.filter(b=>!b.interior&&!b.roofZ&&!(b.seed>=91&&b.seed<=93)&&
+     !protectedArea(b.x+b.w*.5,b.y+b.h*.5)).map(b=>({key:api.foodKey(b,true),x:b.x+b.w*.5,y:b.y+b.h*.5,kind:"building"}))
+  ].filter(f=>f.key);syncWorldEndTerrain(true);
+ }
  buildScenicProps();
  window.WildStormCover?.index(MOUNTAIN,scenicProps);
 }
@@ -9112,6 +9134,8 @@ function update(dt){
   // An explicit QA summon uses the real 100-year boss combat, without
   // advancing the game clock or opening early summons in normal play.
   window.WildWorldEnd?.tick?.({P,mobs,year:Math.max(100,currentWorldYear),elapsed,dt,WORLD,collides,notify,
+   food:window.WildDebugSandbox?.active===true?[]:endFood,
+   onConsume:()=>{syncWorldEndTerrain(true);shake=Math.max(shake,4);playEffect("impact",{volume:.48});},
    onSpawn:()=>{
     worldEventJournal.push({year:currentWorldYear,at:Date.now(),kind:"world-end",
      label:"世界100年：この世の終わりが現れた"});
@@ -11453,12 +11477,13 @@ function drawWorldEnd2D(o){
  const r=Math.max(80,Math.min(345,Number(o.r)||345)),dir=Number(o.dir)||0,x=o.x,y=o.y;
  if(!Number.isFinite(x)||!Number.isFinite(y))return;
  const t=elapsed,cz=MOUNTAIN?.height(x,y)||0;
- ctx.save();ctx.translate(x,y);
+ const form=clamp(Number(o.worldEndForm)||0,0,5),feed=o.worldEndFeeding;
+ ctx.save();ctx.translate(x,y);ctx.scale(1+form*.055,1+form*.055);
  if(cz>0)ctx.translate(VIEW.c*cz*.93*cameraZoom/VIEW_DET,-VIEW.a*cz*.93*cameraZoom/VIEW_DET);
  ctx.fillStyle="#071011aa";ctx.beginPath();ctx.ellipse(0,r*.35,r*1.21,r*.73,0,0,TWO);ctx.fill();
- for(let i=0;i<8;i++){
-  const a=dir+i*Math.PI/4,ca=Math.cos(a),sa=Math.sin(a);
-  const wave=Math.sin(t*.45+i*1.31),length=r*(1.36+wave*.15);
+ for(let i=0,n=10+form;i<n;i++){
+  const a=dir+i*TWO/n,ca=Math.cos(a),sa=Math.sin(a);
+  const wave=Math.sin(t*1.5+i*1.31),length=r*(1.36+wave*.25+form*.035);
   ctx.strokeStyle=i%2?"#1a1421":"#0d1019";ctx.lineWidth=r*.19;
   ctx.lineCap="round";ctx.beginPath();ctx.moveTo(ca*r*.63,sa*r*.57);
   ctx.bezierCurveTo(ca*r*.91-sa*wave*r*.19,sa*r*.86+ca*wave*r*.19,
@@ -11467,10 +11492,33 @@ function drawWorldEnd2D(o){
   const tx=ca*(r*.66+length),ty=sa*(r*.66+length);
   ctx.fillStyle="#362634";ctx.beginPath();ctx.ellipse(tx,ty,r*.058,r*.063,a,0,TWO);ctx.fill();
  }
+ for(let i=0;i<20;i++){const a=i*TWO/20+t*.03,len=1.12+(i%4)*.105;
+  ctx.beginPath();ctx.moveTo(Math.cos(a-.10)*r*.7,Math.sin(a-.10)*r*.7);
+  ctx.lineTo(Math.cos(a)*r*len,Math.sin(a)*r*len);
+  ctx.lineTo(Math.cos(a+.10)*r*.7,Math.sin(a+.10)*r*.7);ctx.closePath();
+  ctx.fillStyle=i%2?"#3e293e":"#201b2d";ctx.fill();
+ }
  ctx.fillStyle="#030307";ctx.beginPath();ctx.ellipse(0,0,r*.99,r*.85,dir,0,TWO);ctx.fill();
+ if(form>=4)for(const side of [-1,1]){
+  ctx.save();ctx.rotate(dir+side*.45);
+  ctx.strokeStyle="#2f2236";ctx.lineWidth=r*.24;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(r*.25,side*r*.65);ctx.lineTo(r*.84,side*r*1.15);ctx.lineTo(r*1.4,side*r*1.16);ctx.stroke();
+  ctx.lineWidth=r*.19;ctx.beginPath();ctx.moveTo(-r*.4,side*r*.42);ctx.lineTo(-r*1.24,side*r*.92);ctx.stroke();
+  ctx.restore();
+ }
+ for(let i=0;i<form*2;i++){const a=dir+(i%2?1:-1)*(.54+Math.floor(i/2)*.25);
+  const ex=Math.cos(a)*r*.71,ey=Math.sin(a)*r*.66;
+  ctx.fillStyle="#9e7b87";ctx.beginPath();ctx.ellipse(ex,ey,r*.065,r*.044,a,0,TWO);ctx.fill();
+  ctx.fillStyle="#1a0e1c";ctx.beginPath();ctx.arc(ex,ey,r*.026,0,TWO);ctx.fill();
+ }
+ if(form>=2){ctx.save();ctx.rotate(dir);const q=r*(.11+form*.043);
+  ctx.fillStyle="#1d0819";ctx.beginPath();ctx.ellipse(r*.7,0,q*.88,q*1.37,0,0,TWO);ctx.fill();
+  for(let i=-3;i<=3;i++){const y=i*q*.29;ctx.fillStyle="#c5b39b";ctx.beginPath();ctx.moveTo(r*.7+q*.5,y-q*.11);ctx.lineTo(r*.7+q*.62,y+q*.1);ctx.lineTo(r*.7+q*.05,y);ctx.fill();}
+  ctx.restore();
+ }
  ctx.fillStyle="#100e16";ctx.beginPath();ctx.ellipse(-r*.15,r*.03,r*.7,r*.68,dir,0,TWO);ctx.fill();
  const eyeX=Math.cos(dir)*r*.66,eyeY=Math.sin(dir)*r*.66;
- ctx.fillStyle="#f1e7dc";ctx.beginPath();ctx.ellipse(eyeX,eyeY,r*.23,r*.20,dir,0,TWO);ctx.fill();
+ ctx.fillStyle=feed||o.worldEndOpening>0?"#ffcb87":"#f1e7dc";ctx.beginPath();ctx.ellipse(eyeX,eyeY,r*.23,r*.20,dir,0,TWO);ctx.fill();
  ctx.fillStyle="#453342";ctx.beginPath();ctx.arc(eyeX+Math.cos(dir)*r*.05,eyeY+Math.sin(dir)*r*.05,r*.103,0,TWO);ctx.fill();
  ctx.fillStyle="#080710";ctx.beginPath();ctx.arc(eyeX+Math.cos(dir)*r*.075,eyeY+Math.sin(dir)*r*.075,r*.05,0,TWO);ctx.fill();
  ctx.restore();
@@ -12674,7 +12722,7 @@ function resetWorldHistoryForNewGame(){
  localStorage.removeItem(window.WildBossRoster?.PENDING||"wild-reclaim-boss-pending-v1");
  caveSealTickClock=0;caveSealNoticeAt=-100;
  window.WildDisaster?.resetWorld?.();
- window.WildWorldEnd?.reset?.();
+ window.WildWorldEnd?.reset?.();syncWorldEndTerrain(true);
  window.WildApparitions?.resetWorld?.();
  window.WildUFO?.resetWorld?.();
  lightningHistory=[];worldChronicleSaveClock=0;
