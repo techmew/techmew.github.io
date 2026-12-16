@@ -6054,14 +6054,45 @@ function renderWeaponVault(){
  for(const item of sorted){
   const grade=armory.gradeOf(item),row=document.createElement("div");
   row.className="weapon-vault-row";
-  const text=document.createElement("span");
-  text.textContent=item.name+"｜"+(grade?.name||"")+
-   "｜通常+"+Math.round(((grade?.attack||1)-1)*100)+"%・ボス+"+
-   Math.round(((grade?.boss||1)-1)*100)+"%";
+  const text=document.createElement("span"),sameOwner=item.owner===P.type,current=active?.id===item.id;
+  const binding=Object.entries(stored.vault.equipped).find(([,id])=>id===item.id)?.[0];
+  const handoff=sameOwner&&!current&&binding&&binding!==armory.actorKey(P);
+  const stat=(g,key)=>Math.round(((g?.[key]||1)-1)*100);
+  const diff=(a,b)=>a===b?"±0":a>b?"+"+(a-b):"−"+(b-a);
+  const attack=stat(grade,"attack"),boss=stat(grade,"boss"),held=armory.gradeOf(active);
+  text.textContent=item.name+starterText("｜通常 +"+attack+"%・ボス +"+boss+"%"," · Normal +"+attack+"% / Boss +"+boss+"%");
+  let comparison=null;
+  if(sameOwner&&!current){
+   comparison=document.createElement("small");comparison.dataset.gearCompare="";
+   const da=diff(attack,stat(held,"attack")),db=diff(boss,stat(held,"boss"));
+   comparison.textContent=starterText("今の装備との差：通常 "+da+"・ボス "+db+"ポイント","Vs current: Normal "+da+" / Boss "+db+" points");
+   text.append(document.createElement("br"),comparison);
+  }
+  if(handoff){
+   const warning=document.createElement("small");
+   warning.textContent=starterText("別の個体が装備中","Equipped by another animal");
+   text.append(document.createElement("br"),warning);
+  }
   const btn=document.createElement("button");
-  btn.type="button";btn.textContent=active?.id===item.id?"装備中":item.owner!==P.type?"別キャラ専用":"装備する";
-  btn.disabled=!atDen()||item.owner!==P.type||active?.id===item.id;
-  btn.addEventListener("click",()=>equipWeaponAtDen(item.id));
+  btn.type="button";
+  btn.textContent=current?starterText("装備中","Equipped"):!sameOwner?starterText("別キャラ専用","Other species"):
+   handoff?starterText("受け取る","Transfer"):starterText("装備する","Equip");
+  btn.disabled=!atDen()||!sameOwner||current;
+  btn.addEventListener("click",()=>{
+   const live=armory.read();
+   if(!live.ok||mode!=="inventory"||!atDen())return;
+   const owner=Object.entries(live.vault.equipped).find(([,id])=>id===item.id)?.[0];
+   if(owner!==binding){renderWeaponVault();return;}
+   if(handoff&&btn.dataset.confirmTransfer!=="1"){
+    for(const other of slot.querySelectorAll("[data-confirm-transfer]")){
+     delete other.dataset.confirmTransfer;other.textContent=starterText("受け取る","Transfer");
+    }
+    btn.dataset.confirmTransfer="1";
+    btn.textContent=starterText("移して装備","Confirm transfer");
+    return;
+   }
+   equipWeaponAtDen(item.id);
+  });
   row.append(text,btn);slot.append(row);
  }
  const clear=$("weapon-unequip");if(clear){clear.disabled=!active||!atDen();}
