@@ -49,7 +49,7 @@ function feedLoop(q){q.m.worldEndCooldown=3;q.m.worldEndFeedDelay=0;q.step();a.o
  const finite=v=>a.ok(Number.isFinite(v));
  const draw=new Function('window','clamp','color','triangle','ellipsoid','TAU','let animalLift=0,actorDetail=null;'+web.slice(web.indexOf('function worldEndMesh'),web.indexOf('function animal(m,player,clock)'))+'return worldEndMesh;')({},(v,l,h)=>Math.min(h,Math.max(l,v)),x=>x,(a,b,c)=>{a.forEach(finite);b.forEach(finite);c.forEach(finite);tris++},(...v)=>{v.slice(0,6).forEach(finite);orbs++},Math.PI*2);
  const complexity=[];
- for(let f=0;f<6;f++){tris=orbs=0;draw({x:700,y:900,r:345,dir:3,worldEndForm:f,worldEndFeeding:f%2?{x:760,y:930}:null},12);complexity.push(tris+orbs);a.ok(tris>=80);a.ok(orbs>36);a.ok(tris+orbs<350);}
+ for(let f=0;f<6;f++){tris=orbs=0;draw({x:700,y:900,r:345,dir:3,worldEndForm:f,worldEndFeeding:f%2?{x:760,y:930}:null},12);complexity.push(tris+orbs);a.ok(tris>=80);a.ok(orbs>=15);a.ok(tris+orbs<3400);}
  a.ok(complexity.every((n,i)=>!i||n>complexity[i-1]));
 }
 console.log('PASS 6 saved forms; 7 exclusive foods; hit interruption; rejected writes; consumed collisions/render lists + reset; six finite mesh levels');

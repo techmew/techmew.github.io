@@ -11483,20 +11483,22 @@ function drawWorldEnd2D(o){
  ctx.fillStyle="#071011aa";ctx.beginPath();ctx.ellipse(0,r*.35,r*1.21,r*.73,0,0,TWO);ctx.fill();
  for(let i=0,n=10+form;i<n;i++){
   const a=dir+i*TWO/n,ca=Math.cos(a),sa=Math.sin(a);
-  const wave=Math.sin(t*1.5+i*1.31),length=r*(1.36+wave*.25+form*.035);
-  ctx.strokeStyle=i%2?"#1a1421":"#0d1019";ctx.lineWidth=r*.19;
-  ctx.lineCap="round";ctx.beginPath();ctx.moveTo(ca*r*.63,sa*r*.57);
-  ctx.bezierCurveTo(ca*r*.91-sa*wave*r*.19,sa*r*.86+ca*wave*r*.19,
-   ca*r*1.36+sa*wave*r*.23,sa*r*1.35-ca*wave*r*.23,
-   ca*(r*.66+length),sa*(r*.66+length));ctx.stroke();
-  const tx=ca*(r*.66+length),ty=sa*(r*.66+length);
-  ctx.fillStyle="#362634";ctx.beginPath();ctx.ellipse(tx,ty,r*.058,r*.063,a,0,TWO);ctx.fill();
+  const wave=Math.sin(t*(1.45+i%3*.22)+i*1.31),length=r*(1.36+wave*.25+form*.035);
+  const points=[];
+  for(let j=0;j<=8;j++){const f=j/8,reach=r*.57+length*f,side=r*Math.sin(t*(1.5+i%3*.23)+i-f*5.0)*.30*Math.sin(f*Math.PI);
+   points.push([ca*reach-sa*side,sa*reach+ca*side,r*(.009+(.10+(i%3)*.014)*Math.pow(1-f,1.09))]);}
+  const edge=(j,k)=>{const p=points[j],a=points[Math.max(0,j-1)],b=points[Math.min(8,j+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;
+   ctx.lineTo(p[0]-dy/d*p[2]*k,p[1]+dx/d*p[2]*k);};
+  ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let j=0;j<=8;j++)edge(j,1);for(let j=8;j>=0;j--)edge(j,-1);
+  ctx.closePath();ctx.fillStyle=i%2?"#291b30":"#1c1726";ctx.fill();
+  ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let j=1;j<=7;j++)edge(j,.47);
+  ctx.lineWidth=r*.012;ctx.strokeStyle=i%2?"#654765":"#513d59";ctx.stroke();
  }
- for(let i=0;i<20;i++){const a=i*TWO/20+t*.03,len=1.12+(i%4)*.105;
+ for(let i=0,n=28+form*2;i<n;i++){const a=i*TWO/n+dir+Math.sin(i*12.7)*.05,len=1.02+(i%5)*.116;
   ctx.beginPath();ctx.moveTo(Math.cos(a-.10)*r*.7,Math.sin(a-.10)*r*.7);
   ctx.lineTo(Math.cos(a)*r*len,Math.sin(a)*r*len);
   ctx.lineTo(Math.cos(a+.10)*r*.7,Math.sin(a+.10)*r*.7);ctx.closePath();
-  ctx.fillStyle=i%2?"#3e293e":"#201b2d";ctx.fill();
+  ctx.fillStyle=i%2?"#47344c":"#271d31";ctx.fill();ctx.strokeStyle=i%3?"#59435b":"#77617a";ctx.lineWidth=r*.008;ctx.stroke();
  }
  ctx.fillStyle="#030307";ctx.beginPath();ctx.ellipse(0,0,r*.99,r*.85,dir,0,TWO);ctx.fill();
  if(form>=4)for(const side of [-1,1]){
@@ -11516,11 +11518,20 @@ function drawWorldEnd2D(o){
   for(let i=-3;i<=3;i++){const y=i*q*.29;ctx.fillStyle="#c5b39b";ctx.beginPath();ctx.moveTo(r*.7+q*.5,y-q*.11);ctx.lineTo(r*.7+q*.62,y+q*.1);ctx.lineTo(r*.7+q*.05,y);ctx.fill();}
   ctx.restore();
  }
- ctx.fillStyle="#100e16";ctx.beginPath();ctx.ellipse(-r*.15,r*.03,r*.7,r*.68,dir,0,TWO);ctx.fill();
+ const hide=ctx.createRadialGradient(-r*.2,-r*.32,r*.10,0,0,r*.91);
+ hide.addColorStop(0,"#442e46");hide.addColorStop(.53,"#271b2d");hide.addColorStop(1,"#0f0c18");
+ ctx.fillStyle=hide;ctx.beginPath();ctx.ellipse(-r*.10,r*.02,r*.79,r*.69,dir,0,TWO);ctx.fill();
+ for(let i=0;i<9;i++){
+  const a=dir+i*TWO/9,ux=Math.cos(a),uy=Math.sin(a);
+  ctx.beginPath();ctx.moveTo(ux*r*.22,uy*r*.20);
+  ctx.quadraticCurveTo(ux*r*.60-uy*r*.14,uy*r*.54+ux*r*.15,ux*r*.78,uy*r*.67);
+  ctx.strokeStyle=i%2?"#544057":"#201522";ctx.lineWidth=r*.025;ctx.stroke();
+ }
  const eyeX=Math.cos(dir)*r*.66,eyeY=Math.sin(dir)*r*.66;
  ctx.fillStyle=feed||o.worldEndOpening>0?"#ffcb87":"#f1e7dc";ctx.beginPath();ctx.ellipse(eyeX,eyeY,r*.23,r*.20,dir,0,TWO);ctx.fill();
  ctx.fillStyle="#453342";ctx.beginPath();ctx.arc(eyeX+Math.cos(dir)*r*.05,eyeY+Math.sin(dir)*r*.05,r*.103,0,TWO);ctx.fill();
- ctx.fillStyle="#080710";ctx.beginPath();ctx.arc(eyeX+Math.cos(dir)*r*.075,eyeY+Math.sin(dir)*r*.075,r*.05,0,TWO);ctx.fill();
+ ctx.fillStyle="#080710";ctx.beginPath();ctx.ellipse(eyeX+Math.cos(dir)*r*.075,eyeY+Math.sin(dir)*r*.075,r*.045,r*.071,dir,0,TWO);ctx.fill();
+ ctx.fillStyle="#fff8eb";ctx.beginPath();ctx.arc(eyeX-r*.022,eyeY-r*.035,r*.024,0,TWO);ctx.fill();
  ctx.restore();
 }
 function drawCreature(o,isPlayer){

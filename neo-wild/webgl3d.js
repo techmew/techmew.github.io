@@ -1937,8 +1937,23 @@ function drawPlayableBird3D(m,clock){
 function worldEndMesh(m,clock){
  animalLift=0;
  const plain=(...args)=>{const prev=actorDetail;if(prev)actorDetail={...prev,id:-1};try{return ellipsoid(...args)}finally{actorDetail=prev;}};
+ // The glossy detail bands run along continuous geometry, not rows of spheres.
+ const tube=(pts,paint,sides=5)=>{
+  const rings=pts.map(([x,y,z,r],i)=>{
+   const prev=pts[Math.max(0,i-1)],next=pts[Math.min(pts.length-1,i+1)];
+   const dx=next[0]-prev[0],dy=next[1]-prev[1],len=Math.hypot(dx,dy)||1;
+   return Array.from({length:sides},(_,k)=>{const a=k*TAU/sides;
+    return [x-dy/len*Math.sin(a)*r,y+dx/len*Math.sin(a)*r,z+Math.cos(a)*r*.83];});
+  });
+  for(let i=0;i<rings.length-1;i++)for(let k=0;k<sides;k++){
+   const j=(k+1)%sides,a=rings[i][k],b=rings[i][j],c=rings[i+1][j],d=rings[i+1][k];
+   const col=color(paint[(i+k*2)%paint.length]);triangle(a,c,b,col);triangle(a,d,c,col);
+  }
+ };
+ const slime=["#39283b","#16121d","#221927","#110e18","#4d3650","#261c2e"];
+ const limb=["#382738","#1b1421","#4a3448","#211822","#322437"];
  const form=clamp(Math.floor(Number(m.worldEndForm)||0),0,5),feed=m.worldEndFeeding;
- const x=m.x,y=m.y,r=Math.max(80,Math.min(345,Number(m.r)||345))*(1+form*.057);
+ const x=m.x,y=m.y,r=Math.max(80,Math.min(345,Number(m.r)||345))*(1+form*.088);
  const dir=m.dir||0,cz=window.WildMountain?.height(x,y)||0;
  const exposed=m.worldEndOpening>0||!!feed,bodyZ=cz+r*((exposed?.54:.67)+form*.03+Math.sin(clock*1.8)*.024),attack=Number(m.worldEndCharge)||0;
  const strikeProgress=attack>0?clamp(1-attack/2.2,0,1):0;
@@ -1950,13 +1965,29 @@ function worldEndMesh(m,clock){
  ellipsoid(x,y,bodyZ,r*.95,r*.79,r*.64,"#09090e",dir,14,8);
  ellipsoid(x-r*.13,y+r*.02,bodyZ+r*.18,r*.70,r*.66,r*.49,"#11101a",dir,12,7);
  // Serrated silhouette stays recognizable from above and on mobile.
- const spike=(a,reach,elev,len,i)=>{
+
+ const shard=(a,reach,elev,len,i)=>{
   const u=Math.cos(a),v=Math.sin(a),px=x+u*r*reach,py=y+v*r*reach,pz=bodyZ+r*elev;
-  const tip=[px+u*r*.28,py+v*r*.28,pz+r*len],w=r*(.09+(i%3)*.011);
+  const lean=.20+(i%4)*.065,w=r*(.042+(i%5)*.019),curve=(i%2?1:-1)*.105;
+  const tip=[px+u*r*lean-v*r*curve,py+v*r*lean+u*r*curve,pz+r*len];
   const base=[[px-u*w,py-v*w,pz],[px-v*w,py+u*w,pz],[px+u*w,py+v*w,pz],[px+v*w,py-u*w,pz]];
-  for(let j=0;j<4;j++)triangle(base[j],base[(j+1)%4],tip,color(j%2?"#473446":"#241c30"));
+  const collar=base.map((b,j)=>[b[0]*.43+tip[0]*.57-v*r*curve*.17,b[1]*.43+tip[1]*.57+u*r*curve*.17,b[2]*.52+tip[2]*.48]);
+  for(let j=0;j<4;j++){const k=(j+1)%4,c=color(["#605066","#211929","#322437","#181320"][j]);
+   triangle(base[j],collar[k],base[k],c);triangle(base[j],collar[j],collar[k],c);triangle(collar[j],tip,collar[k],j===0?color("#7c687f"):c);
+  }
  };
- for(let i=0;i<20;i++)spike(dir+i*TAU/20,.54+(i%3)*.12,.31+.05*(i%4),.31+(i%5)*.12+form*.03,i);
+ for(let i=0,n=24+form*2;i<n;i++){
+  const a=dir+i*TAU/n+Math.sin(i*12.7)*.04;
+  // Leave a low frontal notch so mobile players can still see the main eye.
+  const forward=Math.cos(a-dir),lower=forward>.74?.11:.41;
+  shard(a,.53+(i%3)*.16,lower+.05*(i%4),.33+(i%5)*.13+form*.035,i);
+ }
+ // Ribs and folds on the crown keep a mottled wet silhouette instead of a smooth dome.
+ for(let i=0;i<11;i++){
+  const a=dir+i*TAU/11+.16,ox=Math.cos(a),oy=Math.sin(a);
+  plain(x+ox*r*.56,y+oy*r*.48,bodyZ+r*(.30+.048*(i%4)),r*.39,r*.095,r*.052,
+   i%3===0?"#3f2c43":"#211927",a,7,3);
+ }
  // The original, brightest eye is retained through all six silhouettes.
  const fx=Math.cos(dir),fy=Math.sin(dir);
  const eyeX=x+fx*r*.70,eyeY=y+fy*r*.70,eyeZ=bodyZ+r*.42;
@@ -1971,27 +2002,39 @@ function worldEndMesh(m,clock){
  }
  const jaws=form<2?[]:form===5?[[0,1],[-.47,.48],[.49,.46]]:[[0,1]];
  for(const [side,size] of jaws){
-  const mouth=local(.85,side,.13),q=size*(.56+form*.08),open=feed?1.24:1+.16*Math.sin(clock*3);
-  plain(...mouth,r*.18*q,r*.4*q,r*.26*q*open,"#1c0717",dir,10,5);
+  const mouth=local(.85,side,.09),q=size*(.52+form*.145),open=feed?1.24:1+.16*Math.sin(clock*3);
+  plain(...mouth,r*.23*q,r*.405*q,r*.27*q*open,"#260c23",dir,10,5);
+  for(const sign of [-1,1]){
+   const fold=[];
+   for(let j=-3;j<=3;j++){
+    const f=j/3,arc=Math.sqrt(1-f*f);
+    fold.push(local(.975-.07*Math.abs(f),side+f*.40*q,.09+sign*(.057+arc*.194)*q*open).concat(r*(.031+.012*arc)*q));
+   }
+   tube(fold,["#5c394b","#331b31","#382039","#62445b"],5);
+  }
   for(let j=-3;j<=3;j++){
-   const w=j*.093*q,z=.26*q*open;
+   const w=(j*.104+Math.sin(j*4.31)*.017)*q,z=(.10+.155*Math.sqrt(1-(j/3.5)**2))*q*open;
    for(const sign of [-1,1]){
-    const a=local(.99,side+w-.031*q,.13+sign*z);
-    const b=local(1.01,side+w+.031*q,.13+sign*z);
-    const tip=local(1.07,side+w+.012*q,.13+sign*z*.35);
+    const len=q*(j===-2||j===2?.16:.064+.056*Math.abs(Math.sin(j*1.91)));
+    const a=local(.99,side+w-.030*q,.09+sign*z);
+    const b=local(1.01,side+w+.029*q,.09+sign*z);
+    const tip=local(1.075,side+w+.013*q,.09+sign*(z-len));
     triangle(a,b,tip,color(j%2?"#cab79e":"#9d8c85"));
     triangle(b,a,tip,color("#d9c4ab"));
    }
   }
  }
  if(form>=4)for(const side of [-1,1])for(const arm of [true,false]){
-  const wag=Math.sin(clock*1.7+side+(arm?0:2))*.09;
-  for(let j=0;j<4;j++){
-   const u=j/3,v=local((arm?.2:-.36)+(arm?.91:-.53)*u,side*(.45+.61*u+wag),-.13-u*.40+Math.sin(u*Math.PI)*.3);
-   plain(...v,r*(.21-.026*j),r*(.14-.012*j),r*(.14-.019*j),"#332339",dir+side*(arm?.48:-.32),7,4);
+  const wag=Math.sin(clock*1.7+side+(arm?0:2))*.085;
+  const fore=arm?.23:-.46,foot=arm?1.46:-1.19;
+  const shoulder=local(fore,side*.51,.04);
+  const joint=local((fore+foot)*.54,side*(1.16+wag),arm?-.19:.04);
+  const wrist=local(foot*.94,side*((arm?.98:1.37)+wag),-.48);
+  tube([shoulder.concat(r*.16),joint.concat(r*.156),wrist.concat(r*.094)],limb,6);
+  for(let j=-1;j<=1;j++){
+   const c=local(foot*1.13,side*(1.02+wag)+j*.093,-.52);
+   tube([wrist.concat(r*.054),c.concat(r*.024),local(foot*1.21,side*(1.02+wag)+j*.111,-.545).concat(r*.005)],limb,4);
   }
-  for(let j=-1;j<=1;j++){const c=local(arm?1.21:-.97,side*(1.04+wag)+j*.09,-.50);
-   plain(...c,r*.11,r*.041,r*.05,"#514050",dir,5,3);}
  }
  // Keep tentacle wind-up tied to real targets, including the feeding prop.
  for(let i=0,n=10+form;i<n;i++){
@@ -2003,17 +2046,16 @@ function worldEndMesh(m,clock){
   const direction=a+Math.atan2(Math.sin(aim-a),Math.cos(aim-a))*(target?(feed?.75:strikeProgress*.88):0);
   const dx=Math.cos(direction),dy=Math.sin(direction);
   const reachBoost=target?(feed?Math.min(r*2.6,Math.max(0,Math.hypot(feed.x-x,feed.y-y)-reach-r*.66)):strikePulse*(attackPhase===2?.48:.33)*r):0;
-  for(let j=0;j<3;j++){
-   const f=(j+.55)/3,z=cz+r*(exposed?.42-.37*f:.53+.16*Math.sin(i*.93+j*.86+clock*.31));
-   const px=x+dx*(r*.63+(reach+reachBoost)*f)-dy*r*.075*wave*f;
-   const py=y+dy*(r*.63+(reach+reachBoost)*f)+dx*r*.075*wave*f;
-   const size=r*(.135-j*.031);
-   ellipsoid(px,py,z,size*1.44,size*.92,size,
-    j%2?"#15141f":"#0b0b15",a,7,4);
+  const pts=[];
+  for(let j=0;j<=8;j++){
+   const f=j/8,phase=clock*(1.55+i%3*.24)+i*.91-f*5.0;
+   const coil=(Math.sin(phase)*.24+Math.sin(phase*1.31)*.071)*Math.sin(f*Math.PI)*r;
+   const length=r*.56+(reach+reachBoost)*f;
+   const z=cz+r*((exposed?.32:.48)*(1-f)+.032+(.095+.066*Math.sin(phase))*Math.sin(f*Math.PI));
+   pts.push([x+dx*length-dy*coil,y+dy*length+dx*coil,z,
+    r*(.006+(i%3===0?.156:.114)*Math.pow(1-f,1.1))]);
   }
-  const tipX=x+dx*(r*.63+reach+reachBoost),tipY=y+dy*(r*.63+reach+reachBoost);
-  ellipsoid(tipX,tipY,cz+r*(.44+.16*strikePulse),r*.055,r*.056,r*.066,
-   target?"#a35358":"#342431",direction,6,4);
+  tube(pts,slime,6);
  }
  if(attack>0){
   // Eye and crown signal the last quarter of the existing 2.2s windup.
