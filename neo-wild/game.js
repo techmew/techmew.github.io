@@ -2928,6 +2928,34 @@ function applyBossSignatureEffect(m,s){
 // The old bear already alternates a radial slam and a targeted diagonal
 // dodge. Only a clean existing signature miss exposes either counter.
 const oldBearWindows=new WeakMap();
+const BEAR_COUNTER_SECONDS={reach:1.23,quick:1.12};
+function bearReadout(m,style){
+ if(m?.type!=="oldBear"||!m.strongBoss||m.hp<=0||m.apexHunter||m.companion||m.releasedIndividualId||m.salvageCacheId)return null;
+ const seconds=BEAR_COUNTER_SECONDS[style];
+ if(typeof seconds!=="number")return null;
+ const w=bearCounter(m,style);
+ if(w)return {kind:"counter",ratio:clamp((w.until-elapsed)/seconds,0,1),hits:w.hits,slots:style==="reach"?1:2};
+ const attack=m.signature;
+ if(attack&&attack.shape===(style==="reach"?"ground":"cross")&&attack.time>0&&attack.total>0)
+  return {kind:"windup",ratio:clamp(attack.time/attack.total,0,1),hits:0,slots:0};
+ return null;
+}
+function drawBearReadout(m,cue){
+ const p=projectGroundLabel(m.x,m.y,4);
+ const y=p.y+12;
+ if(p.x<42||p.x>vw-42||y<22||y>vh-26)return;
+ const width=64,x=p.x-width/2;
+ ctx.save();
+ ctx.fillStyle="#101819";ctx.fillRect(x-2,y-2,width+4,10);
+ ctx.strokeStyle="#fcf7e4";ctx.lineWidth=1;ctx.strokeRect(x-2,y-2,width+4,10);
+ ctx.fillStyle=cue.kind==="counter"?"#a8f4d0":"#ffb47f";ctx.fillRect(x,y,Math.ceil(width*cue.ratio),6);
+ for(let i=0;i<cue.slots;i++){
+  const cx=p.x+(i-(cue.slots-1)/2)*14,cy=y+17;
+  ctx.beginPath();ctx.moveTo(cx,cy-6);ctx.lineTo(cx+5,cy);ctx.lineTo(cx,cy+6);ctx.lineTo(cx-5,cy);ctx.closePath();
+  ctx.fillStyle=i<cue.hits?"#a8f4d0":"#243130";ctx.fill();ctx.stroke();
+ }
+ ctx.restore();
+}
 function bearStyle(){
  const w=equippedWeapon();
  return w?.id==="first-gear-v1:"+P?.type?w.bearCounter||null:null;
@@ -2940,7 +2968,7 @@ function openBearCounter(m,active){
  if(m.type!=="oldBear"||m.apexHunter||m.companion||m.releasedIndividualId||m.salvageCacheId)return;
  const route=bearStyle();
  if((route==="reach"&&active.shape!=="ground")||(route==="quick"&&active.shape!=="cross")||!route)return;
- oldBearWindows.set(m,{actor:P,style:route,until:elapsed+(route==="reach"?1.23:1.12),hits:route==="reach"?1:2});
+ oldBearWindows.set(m,{actor:P,style:route,until:elapsed+BEAR_COUNTER_SECONDS[route],hits:route==="reach"?1:2});
  label(m.x,m.y-m.r-42,route==="reach"?
   starterText("遠間の反撃！ △／Jで一撃","Reach counter! Strike from outside.") :
   starterText("近間の反撃！ △／Jを2回","Quick counter! Two close strikes."),"#baf4d5");
@@ -12704,6 +12732,16 @@ function drawScene(){
   if((m.strongBoss||m.type==="boar")&&m.type!=="oldBear"&&!m.salvageCacheId&&m.hp>0&&(m.windup>0||m.signature))window.WildDodgeCounter.drawPawDust(ctx,m,projectGroundLabel);
  }
  drawCombatFX(); // Canvas compositing after world view; equally visible on 2D and WebGL.
+ // Use the actual signature and counter state, not a separate display timer.
+ // A boss behind a wall or out of engagement never broadcasts a readout.
+ if(mode==="play"&&P){
+  const candidates=entities.filter(m=>m.strongBoss&&m.type==="oldBear"&&dist(P,m)<300);
+  const style=candidates.length?bearStyle():null;
+  if(style)for(const m of candidates){
+   const cue=bearReadout(m,style);
+   if(cue&&!lineBlocked(P,m)&&!insideShelter(P))drawBearReadout(m,cue);
+  }
+ }
  if(use3D)drawAligned3DActorStatus();
  if(!use3D)drawNightVision2D(nightAlpha);
  
