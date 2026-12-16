@@ -1,0 +1,24 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const s=fs.readFileSync(__dirname+"/game.js","utf8");
+const start=s.indexOf("function revealBossPresence(");
+const end=s.indexOf("function applyBossSignatureEffect(",start);
+const box={STRONG_NAMES:{oldBear:"老熊",alpha:"アルファウルフ"},P:{x:20,y:30},mode:"play",elapsed:450,lastBossPresenceAt:-100,shake:0,style:"reach",wall:true,language:"ja"};
+Object.assign(box,{visible:()=>true,playEffect:()=>{},lineBlocked:()=>box.wall,bearStyle:()=>box.style,
+ starterText:(ja,en)=>box.language==="en"?en:ja,$:key=>box.nodes[key]});
+box.nodes={"boss-presence":{classList:{add(){}}},"boss-presence-name":{},"boss-presence-sub":{}};
+vm.runInNewContext(s.slice(start,end),box);
+const reveal=(m,d=230)=>box.revealBossPresence(m,d);
+const m={type:"oldBear",strongBoss:true,x:88,y:55};
+assert.equal(reveal(m),false);
+assert.equal(m.bossPresenceShown,undefined);assert.equal(box.lastBossPresenceAt,-100);
+box.wall=false;
+assert.equal(reveal(m),true);assert.ok(box.nodes["boss-presence-sub"].textContent.includes("長柄"));
+assert.equal(reveal(m),false);
+box.elapsed+=15;box.language="en";box.style="quick";
+const n={...m,bossPresenceShown:false};assert.equal(reveal(n,600),false);assert.equal(reveal(n),true);
+assert.equal(box.nodes["boss-presence-name"].textContent,"Old Bear");
+assert.match(box.nodes["boss-presence-sub"].textContent,/strike twice/);
+box.wall=true;box.elapsed+=15;
+assert.equal(reveal({type:"alpha",strongBoss:true}),true,"unrelated boss warning unmodified");
+box.elapsed+=15;assert.equal(reveal({...m,bossPresenceShown:false,salvageCacheId:"old-cache"}),true,"salvage boss warning unchanged");
+console.log("PASS Old Bear direct sight and one-time tutorial, long range/cache counterpart untouched");

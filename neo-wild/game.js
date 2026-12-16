@@ -2879,12 +2879,21 @@ function scatterWildlifeAroundBoss(m,dt){
 }
 function revealBossPresence(m,d){
  if(!m?.strongBoss||!P||d>535||m.bossPresenceShown||!visible(m.x,m.y,95)||mode!=="play")return false;
+ // A screen-space hit is not a sighting: postpone the Old Bear's one-time
+ // warning until no obstacle stands between the animal and the bear.
+ const ordinaryBear=m.type==="oldBear"&&!m.apexHunter&&!m.companion&&!m.releasedIndividualId&&!m.salvageCacheId;
+ if(ordinaryBear&&lineBlocked(P,m))return false;
  if(elapsed-lastBossPresenceAt<14)return false;
  m.bossPresenceShown=true;lastBossPresenceAt=elapsed;bossPresenceUntil=elapsed+2.55;
  const panel=$("boss-presence");
  if(panel){
-  $("boss-presence-name").textContent=STRONG_NAMES[m.type]||"正体不明の強敵";
-  $("boss-presence-sub").textContent="危険な気配。攻撃範囲を見極めろ";
+  const style=ordinaryBear?bearStyle():null;
+  $("boss-presence-name").textContent=ordinaryBear?starterText("老熊","Old Bear"):(STRONG_NAMES[m.type]||"正体不明の強敵");
+  $("boss-presence-sub").textContent=style==="reach"?starterText(
+   "地割れの円から出て、長柄で反撃。","Step outside the slam, then use your reach."):
+   style==="quick"?starterText("十字爪を斜めに避け、速手で二連撃。","Dodge the cross diagonally, then strike twice."):
+   ordinaryBear?starterText("踏み込む前に、攻撃の予兆を見極めよう。","Watch the wind-up before closing in."):
+   "危険な気配。攻撃範囲を見極めろ";
   panel.classList.add("active");
  }
  shake=Math.max(shake,2.7);playEffect("howl",{volume:.13,rate:.69});
