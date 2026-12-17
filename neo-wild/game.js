@@ -7759,6 +7759,34 @@ function firstBearRetreatGoal(){
  const {den}=bearRetreatGuide;
  return {x:den.x,y:den.y,retreat:true,label:starterText("老熊から離れ、巣に帰る","Break from the bear · Return to den")};
 }
+// A previously explored supply post is still useful on the way home. Offer
+// only a real, refreshed post on this side of terrain, never during a fight.
+let eastRecoveryMemo;
+function eastRecoveryObjective(){
+ const route=window.WildEastExpedition;
+ if(!route?.stops||!P||mode!=="play"||P.hp<=0||P.hp>=P.maxHp*.48||
+    P.hunger<25||P.carry||P.flying||P.type==="carp"||P.groundZ>18||
+    elapsed-P.lastCombatAt<3)return null;
+ const year=Math.floor(elapsed/120);
+ const here=route.replenishable(P,eastTrailMask,eastTrailSupplyYears,year);
+ const hasThreat=site=>mobs.some(m=>m.hp>0&&!m.companion&&!m.releasedIndividualId&&!species[m.type]?.prey&&
+   (m.strongBoss||m.windup>0||m.alert>1)&&Math.min(dist(m,P),dist(m,site))<150&&!lineBlocked(m,site));
+ if(here&&!hasThreat(here))return {x:here.x,y:here.y,targetX:here.x,targetY:here.y,eastTrail:true,recovery:true,
+  label:starterText("体力が少ない｜○長押しで食料と体力を補給","Low health · Hold ○ for supplies and healing")};
+ let memo=eastRecoveryMemo;
+ const key=year+":"+eastTrailMask+":"+eastTrailSupplyYears.join();
+ if(!memo||memo.actor!==P||memo.key!==key||memo.until<elapsed||dist(P,memo)>32){
+  const site=route.stops.filter(s=>route.visited(eastTrailMask,s.index)&&
+    year-eastTrailSupplyYears[s.index]>=3&&dist(P,s)<880).sort((a,b)=>dist(a,P)-dist(b,P))
+    .find(s=>!hasThreat(s)&&routeClear(P,s,P.r));
+  memo=eastRecoveryMemo={actor:P,key,x:P.x,y:P.y,until:elapsed+.45,site};
+ }
+ const s=memo.site;
+ if(!s||hasThreat(s)||dist(P,s)<=115)return null;
+ const name=window.WildI18n?.translate?.(s.name)||s.name;
+ return {x:s.x,y:s.y,targetX:s.x,targetY:s.y,eastTrail:true,recovery:true,
+  label:starterText("体力が少ない｜補給に戻る："+s.name,"Low health · Resupply at "+name)};
+}
 function getObjective(){
  if(!P||mode==="menu"||mode==="over"||mode==="clear")return null;
  // During practice or critical hunger, point to food the animal can actually reach.
@@ -7811,6 +7839,8 @@ function getObjective(){
   const sortie=eastSalvageObjective();
   // A wounded animal can reach an unvisited recovery post before opening a new fight.
   // A distant unopened cache also yields to a closer unexplored habitat.
+  if(sortie&&["fight","pickup","upgrade"].includes(sortie.salvagePhase))return sortie;
+  const recovery=!practice?.active&&eastRecoveryObjective();if(recovery)return recovery;
   if(sortie&&sortie.salvagePhase!=="guard")return sortie;
   const nav=window.WildEastExpedition?.navigation?.(P,eastTrailMask,false);
   if(sortie){
