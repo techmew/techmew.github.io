@@ -5652,6 +5652,7 @@ function firstGearDrop(){
 function starterGrounded(){return P&&!P.flying&&!(P.groundZ>0||P.jumpTime>0||P.pounceTime>0||P.fallTime>0);}
 function starterText(ja,en){return window.WildI18n?.locale==="en"?en:ja;}
 function starterDepositReady(){return starterGrounded()&&P.starterCargo===true&&atDen();}
+function starterFoodFirst(){return starterDepositReady()&&!!P.carry&&denStash<denCapacity();}
 function inspectFirstGear(longPress){
  if(!starterGrounded())return false;
  if(starterDepositReady()&&!longPress){
@@ -5697,7 +5698,7 @@ function firstGearGoal(){
   const room=buildings.find(b=>b.interior&&den.x>b.x&&den.x<b.x+b.w&&den.y>b.y&&den.y<b.y+b.h);
   const entry=room?shelterEntrance(room):null;
   const point=entry&&!insideShelter(P)&&lineBlocked(P,den)&&dist(P,entry)>40?entry:den;
-  return {...point,starter:true,label:starterText("巣に帰還｜○／Eで装備を預ける","Return to den · Store kit (○ / E)")};
+  return {...point,starter:true,label:P.carry&&denStash<denCapacity()?starterText("巣に帰還｜食料、次に装備を預ける","Return · Store food, then kit"):starterText("巣に帰還｜○／Eで装備を預ける","Return to den · Store kit (○ / E)")};
  }
  // After returning, keep the next real action legible until the player
  // equips. Never prompt an heir to take a weapon already bound to another.
@@ -6215,6 +6216,9 @@ function drawEquippedWeapon2D(actor){
 
 function contextAction(longPress=false){
  if(mode!=="play"||!P||isControlBlocked())return;
+ // Return with both supplies: bank food before opening the weapon vault.
+ // A failed pantry/world write keeps both loads and does not fall through.
+ if(starterFoodFirst()){carryFood();return;}
  if(!longPress){const bone=nearestGrowthBone();if(bone&&claimBoneCollectionXp(bone)>0)return;}
  const lesson=window.WildFirstSteps?.status?.();
  if(!longPress&&lesson?.active&&["hunt","meal"].includes(lesson.kind)&&nearbyFood()&&P.eatCD<=0){
@@ -10963,7 +10967,7 @@ function syncHUD(hour){
   const eastSupply=P?.type==="carp"?
    window.WildEastExpedition?.waterReplenishable?.(P,eastWaterMask,eastWaterSupplyYears,Math.floor(elapsed/120)):
    window.WildEastExpedition?.replenishable?.(P,eastTrailMask,eastTrailSupplyYears,Math.floor(elapsed/120));
-  const kit=firstGearDrop();const starterAction=starterDepositReady()?starterText("装備を預ける","Store kit"):
+  const kit=firstGearDrop();const starterAction=starterFoodFirst()?starterText("食料を預ける","Store food"):starterDepositReady()?starterText("装備を預ける","Store kit"):
    kit&&dist(P,kit)<62&&!lineBlocked(P,kit)&&(P.type!=="boar"||P.starterCrateBroken===true)?starterText("装備を拾う","Take kit"):null;
   const cache=nearestWeaponScrap(95);
   const cacheAction=cache?.guardState==="engaged"?(scrapOpening(cache,scrapLivingGuardian(cache))?"今だ・奪取":cache.siegeTotal===1?"空振りを誘う":"番人を倒す"):
