@@ -5614,6 +5614,7 @@ function weaponHitDamage(enemy,amount,normalContact=false){
   // ordinary hits, higher-level fights and all other bosses keep their damage.
   const firstDuel=P.level<6&&enemy.strongBoss&&Number.isFinite(enemy.maxHp)&&enemy.maxHp>0;
   const opening=counter.style==="reach"?.14:.07;
+  if(!firstDuel&&P.level>=6)recoverLightBossCounter(enemy,normalContact);
   return firstDuel?Math.max(boosted,Math.round(enemy.maxHp*opening)):boosted;
  }
  if(enemy?.salvageCacheId&&enemy.salvageOpeningUntil>elapsed&&equippedDamage>0){
@@ -5623,9 +5624,28 @@ function weaponHitDamage(enemy,amount,normalContact=false){
   return Math.round(equippedDamage*1.30);
  }
  if(equippedDamage>0&&window.WildDodgeCounter?.strike(P,enemy,elapsed)){
+  if(normalContact&&P.level>=6)recoverLightBossCounter(enemy,true);
   playEffect("impact",{volume:.12,rate:1.22});return Math.round(equippedDamage*1.25);
  }
  return enemy?.worldEndBoss&&enemy.worldEndOpening>0?Math.round(equippedDamage*1.35):equippedDamage;
+}
+// An early weapon can still be worth keeping for a midgame duel: after
+// a real dodge counter, lighter gear recovers sooner; heavier grades preserve
+// their existing raw damage advantage. No extra effect on the first duel.
+function midgameGearLight(item){
+ const rank=item?.rarity;
+ return rank==="worn"||rank==="improved";
+}
+function recoverLightBossCounter(enemy,normalContact){
+ if(!P||!normalContact||P.level<6||P.flying||P.jumpTime>0||P.jumpDive||
+  !enemy?.strongBoss||!["oldBear","giantBoar"].includes(enemy.type)||
+  enemy.hp<=0||enemy.worldEndBoss||enemy.companion||enemy.releasedIndividualId||
+  enemy.apexHunter||enemy.salvageCacheId||!(P.atk>.09)||!midgameGearLight(equippedWeapon()))return false;
+ const before=P.atk;
+ P.atk=Math.max(.055,before-Math.min(.19,before*.37));
+ if(before-P.atk<.015){P.atk=before;return false;}
+ label(P.x,P.y-P.r-38,starterText("軽装の反撃｜次の攻撃が早い","Light counter · Recover faster"),"#aee6db");
+ return true;
 }
 // First expedition uses an ordinary junk model and the existing den vault.
 const FIRST_GEAR={
@@ -6095,6 +6115,13 @@ function renderWeaponVault(){
    const da=diff(attack,stat(held,"attack")),db=diff(boss,stat(held,"boss"));
    comparison.textContent=starterText("今の装備との差：通常 "+da+"・ボス "+db+"ポイント","Vs current: Normal "+da+" / Boss "+db+" points");
    text.append(document.createElement("br"),comparison);
+  }
+  if(sameOwner){
+   const role=document.createElement("small");role.dataset.bossGearRole=midgameGearLight(item)?"light":"power";
+   role.textContent=midgameGearLight(item)?
+    starterText("軽装：Lv6以上、老熊・大猪への地上反撃後の隙が短い","Light · Lv6+: faster recovery after grounded counters on Old Bear or Giant Boar"):
+    starterText("強打：一撃の威力を優先。反撃後の隙は通常","Power · higher damage, standard counter recovery");
+   text.append(document.createElement("br"),role);
   }
   if(item.id===upgrade?.item.id){
    const recent=document.createElement("small");
