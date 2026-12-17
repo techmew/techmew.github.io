@@ -13387,13 +13387,28 @@ function switchSquadLeader(id,death=false){
  // The dead animal is already tombstoned. Begin the living successor at
  // a real safe den (or water habitat for fish) in the SAME world and year.
  const oldMode=mode,oldActor={...P},oldChoice=choice;mode="play";
- const abort=message=>{P=oldActor;choice=oldChoice;mode=oldMode;show("result");notify(message);return false;};
+ const abort=message=>{
+  P=oldActor;choice=oldChoice;mode=oldMode;show("result");
+  // Save failure must not silently make a different animal the next Continue.
+  // Restore only our selection; a newer roster from another tab is protected.
+  if(priorLeaderId&&priorLeaderId!==id){
+   const current=window.WildSquad?.load?.();
+   const ours=current?.leaderId===id&&current.updatedAt===choiceResult.roster?.updatedAt;
+   if(current?.leaderId!==priorLeaderId&&(!ours||!window.WildSquad.selectActive(priorLeaderId)?.ok)){
+    deathSavedWorld=false;
+    showSquadDeathPicker(current||{members:[]});
+    notify("後継の保存を確認できません。再読み込みして「続きから」を確認してください");
+    return false;
+   }
+  }
+  notify(message);return false;
+ };
  // Determine the successor's real habitat BEFORE applying the selected
  // species: the dead player may have fallen in a remote cliff/wall or water.
  const spawn=member.species==="carp"?START_LOCATIONS.river:(closestDen(P,true)||START_LOCATIONS.home);
  P.x=spawn.x;P.y=spawn.y;
  P.groundZ=0;P.jumpHeight=0;P.flying=false;P.flightAltitude=0;
- if(!applySquadLeader(false)){
+ if(!applySquadLeader(false,false)){
   return abort("後継個体を復旧できません");
  }
  P.groundZ=0;P.jumpHeight=0;P.flying=false;P.flightAltitude=0;
@@ -13420,6 +13435,7 @@ function switchSquadLeader(id,death=false){
  cam.x=clamp(P.x-vw/2,0,Math.max(0,WORLD.w-vw));
  cam.y=clamp(P.y-vh/2,0,Math.max(0,WORLD.h-vh));
  $("squad-death-choice")?.classList.add("hidden");
+ if(!debugTutorialSession)window.WildTrophies?.record?.("species-lead",{type:choice},notify);
  syncHUD();notify((member.name||member.speciesName)+"で同じ世界を継続");return true;
 }
 function showSquadDeathPicker(roster){
@@ -13522,7 +13538,7 @@ function ensureOwnedAnimalHabitat(){
  return true;
 }
 // ガチャの所有個体を実際の移動・戦闘・セーブへ接続する。
-function applySquadLeader(writeSnapshot=true){
+function applySquadLeader(writeSnapshot=true,recordLead=true){
  const roster=window.WildSquad?.load?.();if(!P||!roster?.members?.length)return false;
  const member=roster.members.find(m=>m.id===roster.leaderId)||roster.members[0];
  if(!animals[member.species]){notify(member.speciesName+"の操作は準備中");return false;}
@@ -13569,7 +13585,7 @@ function applySquadLeader(writeSnapshot=true){
  }
  // Outgoing boss vitals were committed before mutating the player actor.
  syncSquadFollowers();syncSquadHud();if(writeSnapshot)saveAuto();
- if(!debugTutorialSession)window.WildTrophies?.record?.("species-lead",{type:choice},notify);
+ if(recordLead&&!debugTutorialSession)window.WildTrophies?.record?.("species-lead",{type:choice},notify);
  return true;
 }
 window.addEventListener("wild-squad-updated",()=>{if(mode==="menu")refreshSaveMenu();});
