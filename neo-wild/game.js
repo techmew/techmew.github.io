@@ -7795,10 +7795,18 @@ function firstBearRetreatGoal(){
  const {den}=bearRetreatGuide;
  return {x:den.x,y:den.y,retreat:true,label:starterText("老熊から離れ、巣に帰る","Break from the bear · Return to den")};
 }
+// A cache can remain engaged well after its guards lose sight of the
+// player. Only a nearby guard that can still reach/see the animal gets
+// priority over a useful resupply route; pickups never yield.
+function easternCacheStillPressing(sortie){
+ return mobs.some(m=>m.hp>0&&!m.companion&&!m.releasedIndividualId&&
+  m.salvageCacheId===sortie.scrapId&&
+  (dist(P,m)<140||(dist(P,m)<360&&!lineBlocked(P,m))));
+}
 // A previously explored supply post is still useful on the way home. Offer
 // only a real, refreshed post on this side of terrain, never during a fight.
 let eastRecoveryMemo;
-function eastRecoveryObjective(){
+function eastRecoveryObjective(escapedCache=false){
  const route=window.WildEastExpedition;
  if(!route?.stops||!P||mode!=="play"||P.hp<=0||P.hp>=P.maxHp*.48||
     P.hunger<25||P.carry||P.flying||P.type==="carp"||P.groundZ>18||
@@ -7821,7 +7829,9 @@ function eastRecoveryObjective(){
  if(!s||hasThreat(s)||dist(P,s)<=115)return null;
  const name=window.WildI18n?.translate?.(s.name)||s.name;
  return {x:s.x,y:s.y,targetX:s.x,targetY:s.y,eastTrail:true,recovery:true,
-  label:starterText("体力が少ない｜補給に戻る："+s.name,"Low health · Resupply at "+name)};
+  label:escapedCache?
+   starterText("番人から離れた｜補給へ："+s.name,"Left the guards · Resupply at "+name):
+   starterText("体力が少ない｜補給に戻る："+s.name,"Low health · Resupply at "+name)};
 }
 function getObjective(){
  if(!P||mode==="menu"||mode==="over"||mode==="clear")return null;
@@ -7875,8 +7885,10 @@ function getObjective(){
   const sortie=eastSalvageObjective();
   // A wounded animal can reach an unvisited recovery post before opening a new fight.
   // A distant unopened cache also yields to a closer unexplored habitat.
-  if(sortie&&["fight","pickup","upgrade"].includes(sortie.salvagePhase))return sortie;
-  const recovery=!practice?.active&&eastRecoveryObjective();if(recovery)return recovery;
+  const escapedCache=sortie?.salvagePhase==="fight"&&!easternCacheStillPressing(sortie);
+  if(sortie&&(["pickup","upgrade"].includes(sortie.salvagePhase)||
+     (sortie.salvagePhase==="fight"&&!escapedCache)))return sortie;
+  const recovery=!practice?.active&&eastRecoveryObjective(escapedCache);if(recovery)return recovery;
   if(sortie&&sortie.salvagePhase!=="guard")return sortie;
   const nav=window.WildEastExpedition?.navigation?.(P,eastTrailMask,false);
   if(sortie){
@@ -11006,7 +11018,8 @@ function syncHUD(hour){
    cache?.guardState==="pending"?"番人を誘い出す":cache?"ガラクタを拾う":null;
   const growthBone=nearestGrowthBone();
   const heirReady=home&&!P.carry&&denHeirHudOffer();
-  contextLabel.textContent=starterAction|| (growthBone?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(growthBone)])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":heirReady?starterText("巣・子育て","Den · Raise young"):eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearTideFood()?(window.WildI18n?.locale==="en"?"Forage":"磯の食料"):nearestTerritoryPost()?"縄張り":"行動");}
+  const guidedSupply=objective?.recovery&&eastSupply&&objective.targetX===eastSupply.x&&objective.targetY===eastSupply.y;
+  contextLabel.textContent=starterAction|| (guidedSupply?starterText("長押し補給","Hold to resupply"):growthBone?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(growthBone)])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":heirReady?starterText("巣・子育て","Den · Raise young"):eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearTideFood()?(window.WildI18n?.locale==="en"?"Forage":"磯の食料"):nearestTerritoryPost()?"縄張り":"行動");}
   $("kill-line").textContent="HUNT "+String(kills).padStart(2,"0");
  $("score-line").textContent="SCORE "+String(Math.floor(elapsed*4+kills*88+(P.level-1)*110+totalScore)).padStart(6,"0");
  $("combo-line").textContent=P.comboTimer>0&&P.combo>1?"COMBO ×"+P.combo:"";
