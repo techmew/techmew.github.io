@@ -417,12 +417,34 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea){
 #next:not([hidden]):before{content:"";width:16px;height:16px;flex:0 0 16px;background:currentColor;clip-path:polygon(45% 0,58% 0,63% 32%,98% 44%,98% 56%,63% 66%,55% 100%,43% 100%,35% 66%,2% 56%,2% 44%,36% 33%)}
 #next:not([hidden]):focus-visible{outline:2px solid #fff0b0;outline-offset:3px}
 #next:not([hidden]):active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #854b3338,0 1px 0 #87512e}
+</style><style>
+#controlsIntroReplay{min-height:38px;border-radius:6px;padding:.25rem .58rem;font-size:.78rem}
+#controlsIntroDialog{width:min(800px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;background:#121018;color:#fff1da;border:1px solid #97735b;border-radius:13px;box-shadow:0 15px 70px #000c}
+#controlsIntroDialog::backdrop{background:#0d0a13ed}
+#controlsIntroDialog header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+#controlsIntroTitle{font-size:clamp(1rem,4.3vw,1.5rem);margin:0;font-weight:850;letter-spacing:.02em}
+#controlsIntroDialog video{display:block;width:100%;aspect-ratio:720/554;max-height:53dvh;object-fit:contain;background:#060608}
+#controlsIntroDialog .controlsIntroLine{min-height:3rem;margin:0;padding:.55rem .8rem;text-align:center;background:#28202e;font-size:clamp(.92rem,3.45vw,1.15rem);font-weight:700;line-height:1.35;display:grid;place-items:center}
+#controlsIntroDialog .controlsIntroStatus{margin:0;padding:.35rem .8rem;color:#ffe1b3;font-size:.85rem}
+#controlsIntroDialog .controlsIntroActions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;padding:8px 12px}
+#controlsIntroDialog button{min-height:40px;color:#fff2da;background:#2a2332;border:1px solid #a38372;border-radius:7px;padding:.32rem .66rem;line-height:1.15}
+#controlsIntroDialog button[hidden]{display:none}
+#controlsIntroDialog #controlsIntroGo{color:#18111c;background:#f3c992;border-color:#f3c992;font-weight:bold}
+#controlsIntroDialog button:focus-visible{outline:2px solid #ffdb86;outline-offset:2px}
+@media(max-height:480px) and (orientation:landscape){
+ #controlsIntroDialog header,.controlsIntroActions{padding:4px 10px}
+ #controlsIntroDialog video{max-height:50dvh}
+ #controlsIntroDialog .controlsIntroLine{min-height:2rem;padding:.2rem .55rem}
+ #controlsIntroDialog button{min-height:34px}
+}
 </style>
+
 <script src="/assets/indie-game-metrics.js?v=1" data-game="tails"></script>
 <script src="./demo223/trophies.js?v=199"></script>
 <script src="./demo223/score.js?v=199"></script>
 <script src="./demo223/ui-lang.js?v=night-routes220"></script>
 <script src="./demo223/gamepad.js"></script>
+<script src="./tutorial-cues.js?v=1"></script>
 <script src="./demo223/story-scenes.js?v=5"></script>
 <script src="./demo223/story-swipe.js?v=199"></script>
 <main>
@@ -456,7 +478,7 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea){
 </div>
 </div>
 <p class="caption" id="cap" role="status"></p>
-<div id="storyLanguage"><button type="button" id="trophyOpen" hidden aria-haspopup="dialog">🏆 トロフィー</button><button type="button" id="storyReplay">はじめの物語を見る</button><label for="storyLang">言語 / Language</label><select id="storyLang"><option value="ja">日本語</option><option value="en">English</option></select></div>
+<div id="storyLanguage"><button type="button" id="trophyOpen" hidden aria-haspopup="dialog">🏆 トロフィー</button><button type="button" id="storyReplay">はじめの物語を見る</button><button type="button" id="controlsIntroReplay">操作動画を見る</button><label for="storyLang">言語 / Language</label><select id="storyLang"><option value="ja">日本語</option><option value="en">English</option></select></div>
 <div id="launchLanes" class="choose start-row">
  <p id="debugMenuNote" hidden>モードを選んで開始。デバッグプレイはセーブに反映されません。</p>
  <div id="debugEndingLane" hidden><button id="debugEnding" type="button">エンディングを見る（記録なし）</button>
@@ -469,6 +491,13 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea){
  <details id="extraMenu"><summary id="extraSummary">激ムズのステージ選択</summary><p class="hint">水たまりの向こうで、一晩に一ぴき。12夜かけて、こねこを連れて帰ろう。</p><div id="extraOptions" class="challenge-list" aria-label="第一夜から第十二夜"></div></details></div>
 </div>
 <div id="acoustic" class="hint" aria-live="off"></div><div id="end" class="block" hidden><h2 id="endTitle"></h2><p id="endDesc"></p><p id="progressSaveNote" role="status" hidden></p><div id="scoreResult" hidden><strong id="scorePoints"></strong><small id="scoreDetail"></small><small id="scoreTotal"></small></div><button type="button" id="trophyEnd" aria-haspopup="dialog" hidden>🏆 トロフィー</button><p id="debugUnlockNote" hidden></p><div class="choose"><button id="again" class="main">この面をやり直す</button><button id="next" class="main" type="button" data-no-translation hidden>次のステージへ</button><button id="shareResult" type="button" hidden>画像付きでXへ</button><button id="showExtraEnding" type="button" hidden>エクストラの結末を見る</button><button id="showEnding" type="button" hidden>エンディングを見る</button></div><a id="demoFeedbackEnd" data-no-translation hidden target="_blank" rel="noopener noreferrer" style="color:#edd1a6;text-decoration:underline;text-underline-offset:.22em;padding:.55rem .25rem"></a></div>
+<dialog id="controlsIntroDialog" class="controlsIntro" aria-labelledby="controlsIntroTitle">
+ <header><h2 id="controlsIntroTitle"></h2><button type="button" id="controlsIntroClose"></button></header>
+ <video id="controlsIntroVideo" controls playsinline muted preload="none" aria-describedby="controlsIntroLine" disablepictureinpicture></video>
+ <p id="controlsIntroLine" class="controlsIntroLine"></p>
+ <p id="controlsIntroStatus" class="controlsIntroStatus" hidden></p>
+ <div class="controlsIntroActions"><button type="button" id="controlsIntroPlay" hidden></button><button type="button" id="controlsIntroGo"></button></div>
+</dialog>
 <dialog id="storyDialog" aria-labelledby="storyTitle">
  <header class="ending-head"><span id="storyTitle">月夜のしっぽのはじまり</span><div class="story-head-actions"><button id="storyAudio" type="button" aria-label="雨音を再生" title="雨音を再生" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button><button id="storySkip" type="button">スキップ</button></div></header>
  <div aria-live="polite">
@@ -4200,6 +4229,75 @@ function autoOpeningFromTitle(isDebug){
  if(from!=='title'||firstChapterStarted()||typeof $('storyDialog')?.showModal!=='function')return false;
  openStoryDialog(false);return true;
 }
+const CONTROLS_INTRO_KEY='tails-demo-first-controls-video-v1';
+const controlsIntro=$('controlsIntroDialog'),introVideo=$('controlsIntroVideo');
+let introNext=null,introReplayFocus=null,introSeenHere=false,introAttempt=0,introLastCue=-2;
+function introEnglish(){return (story?.lang||new URLSearchParams(location.search).get('lang')||document.documentElement.lang)==='en';}
+const controlsIntroCopy={
+ ja:{title:'操作チュートリアル',guide:'操作動画を見る',skip:'スキップ',go:'第1章を始める',close:'閉じる',play:'動画を再生',wait:'読み込み中…',blocked:'自動再生できない場合は「動画を再生」を押してください。',unavailable:'動画を読み込めません。下の操作ヒントを見て開始できます。',summary:'左スティックで移動。右ボタンで行動、長押しでダッシュ。子猫をくわえたら黄色い出口へ。'},
+ en:{title:'Quick controls',guide:'Watch controls video',skip:'Skip',go:'Start Chapter 1',close:'Close',play:'Play tutorial',wait:'Loading…',blocked:'If the video does not start automatically, press Play tutorial.',unavailable:'The video could not load. Read the controls below and keep playing.',summary:'Move with the left stick. Tap the right button to act; hold it to sprint. Carry the kitten to the yellow exit.'}
+};
+function introCopy(){return controlsIntroCopy[introEnglish()?'en':'ja'];}
+function introSeen(){try{return introSeenHere||localStorage.getItem(CONTROLS_INTRO_KEY)==='1';}catch{return introSeenHere;}}
+function finishControlsIntro(){
+ const go=introNext,focus=introReplayFocus;introNext=null;introReplayFocus=null;++introAttempt;
+ introVideo.pause();if(controlsIntro.open)controlsIntro.close();
+ if(go){introSeenHere=true;try{localStorage.setItem(CONTROLS_INTRO_KEY,'1');}catch{}go();}
+ else if(focus?.isConnected)focus.focus({preventScroll:true});
+}
+function controlsIntroProgress(){
+ if(!controlsIntro.open)return;
+ const cues=window.TailsControlsCues?.[introEnglish()?'en':'ja']||[];
+ const idx=cues.findIndex(([a,b])=>introVideo.currentTime>=a&&introVideo.currentTime<b);
+ if(idx!==introLastCue){introLastCue=idx;$('controlsIntroLine').textContent=idx>=0?cues[idx][2]:introCopy().summary;}
+}
+function introShowError(){
+ if(!controlsIntro.open)return;
+ const copy=introCopy();
+ $('controlsIntroStatus').hidden=false;$('controlsIntroStatus').textContent=copy.unavailable;
+ $('controlsIntroPlay').hidden=true;
+ if(introNext)$('controlsIntroGo').focus({preventScroll:true});
+}
+function playControlsIntro(){
+ const task=++introAttempt,copy=introCopy(),message=$('controlsIntroStatus');
+ let p;try{p=introVideo.play();}catch{introShowError();return;}
+ if(p&&typeof p.catch==='function')p.catch(e=>{
+  if(!controlsIntro.open||task!==introAttempt)return;
+  if(e?.name==='NotSupportedError'||introVideo.error){introShowError();return;}
+  message.hidden=false;message.textContent=copy.blocked;
+  $('controlsIntroPlay').hidden=false;$('controlsIntroPlay').focus({preventScroll:true});
+ });
+}
+function openControlsIntro(go){
+ if(!controlsIntro||typeof controlsIntro.showModal!=='function')return false;
+ if(controlsIntro.open)return true;
+ if(typeof go!=='function')introReplayFocus=document.activeElement;
+ introNext=typeof go==='function'?go:null;
+ const copy=introCopy();controlsIntro.lang=introEnglish()?'en':'ja';
+ $('controlsIntroTitle').textContent=copy.title;$('controlsIntroClose').textContent=introNext?copy.skip:copy.close;
+ $('controlsIntroGo').textContent=introNext?copy.go:copy.close;$('controlsIntroPlay').textContent=copy.play;
+ $('controlsIntroPlay').hidden=true;
+ $('controlsIntroStatus').textContent=copy.wait;$('controlsIntroStatus').hidden=false;
+ introLastCue=-2;$('controlsIntroLine').textContent=copy.summary;
+ controlsIntro.showModal();
+ $('controlsIntroClose').focus({preventScroll:true});
+ introVideo.muted=true;introVideo.defaultMuted=true;
+ introVideo.src='./tutorial-controls.mp4';
+ playControlsIntro();
+ return true;
+}
+$('controlsIntroClose').onclick=$('controlsIntroGo').onclick=finishControlsIntro;
+$('controlsIntroPlay').onclick=playControlsIntro;
+introVideo.addEventListener('playing',()=>{if(!controlsIntro.open)return;$('controlsIntroStatus').hidden=true;$('controlsIntroPlay').hidden=true;controlsIntroProgress();});
+introVideo.addEventListener('timeupdate',controlsIntroProgress);introVideo.addEventListener('seeking',controlsIntroProgress);
+introVideo.addEventListener('error',introShowError);
+introVideo.addEventListener('ended',()=>{if(controlsIntro.open)finishControlsIntro();});
+controlsIntro.addEventListener('cancel',e=>{e.preventDefault();finishControlsIntro();});
+controlsIntro.addEventListener('keydown',e=>e.stopPropagation());
+$('controlsIntroReplay').onclick=()=>openControlsIntro(null);
+function localizeControlsIntroButton(){ $('controlsIntroReplay').textContent=introCopy().guide; }
+
+localizeControlsIntroButton();
 function openFirstNight(){
  if(!story||firstChapterStarted()){start(1);return;}
  if(typeof $('storyDialog')?.showModal!=='function'){start(1);return;}
@@ -4212,7 +4310,7 @@ function openStoryDialog(replayOnly){
 function finishOpening(){
  if(!storyLaunchPending)return;
  storyLaunchPending=false;
- haltSceneSound();$('storyDialog').close();if(!storyReplayOnly){start(1);if(world?.number===1&&!world.debug)world.openingTrail=true;}
+ haltSceneSound();$('storyDialog').close();if(!storyReplayOnly)start(1,null,{openingTrail:true});
 }
 $('storyPrev').onclick=()=>showOpeningPage(storyPage-1);
 $('storyNext').onclick=()=>storyPage===STORY_LAST?finishOpening():showOpeningPage(storyPage+1);
@@ -4226,7 +4324,7 @@ $('storyDialog').addEventListener('keydown',e=>{
   else showOpeningPage(storyPage+(e.key==='ArrowRight'?1:-1));
  }
 });
-$('storyLang').onchange=e=>{story?.select(e.target.value);updateStoryAudio();renderLauncher();};
+$('storyLang').onchange=e=>{story?.select(e.target.value);updateStoryAudio();renderLauncher();localizeControlsIntroButton();};
 story?.update();
 let endingDebugPreview=false;
 let endingPage=0,endingHeld=false,endingTimer=null;
@@ -4517,7 +4615,7 @@ function renderLauncher(){
  }
 }
 function resetProgressStorage(storage){
- const keys=[unlockKey,clearedKey,F.markKey,F.secretClearKey,extraVisitKey,extraStoryKey,'tails-scores-v1','tails-trophies-v1'];
+ const keys=[unlockKey,clearedKey,F.markKey,F.secretClearKey,extraVisitKey,extraStoryKey,'tails-scores-v1','tails-trophies-v1',CONTROLS_INTRO_KEY];
  for(let i=1;i<=F.STAGES.length;i++)keys.push('tails-last-enemies-v1-'+i);
  let before=[];
  try{
@@ -4537,7 +4635,7 @@ function confirmProgressReset(){
   const note=$('resetProgressStatus');note.textContent='このブラウザでは記録を消せませんでした。';note.hidden=false;return false;
  }
  for(const key of [unlockKey,clearedKey,F.markKey,F.secretClearKey,extraVisitKey,extraStoryKey])clearPendingProgress(key);
- d.close();$('replayMenu').open=false;$('extraMenu').open=false;renderLauncher();$('start').focus();
+ introSeenHere=false;d.close();$('replayMenu').open=false;$('extraMenu').open=false;renderLauncher();$('start').focus();
  return true;
 }
 $('resetProgress').onclick=()=>{
@@ -4600,6 +4698,9 @@ function chapterCardStep(dt){
 }
 function start(number=1,debug=null,entry={}){
  if(debug||!Number.isInteger(number)||number<1||number>5)return;
+ if(number===1&&phase==='lobby'&&!entry.retry&&!entry.controlsIntroDone&&!firstChapterStarted()&&!introSeen()){
+  if(openControlsIntro(()=>start(number,debug,{...entry,controlsIntroDone:true})))return;
+ }
  clearRescueExit();hideChapterCard();
  const past=world?.number===number?world.formation:NaN;
  let old=past;
@@ -4611,6 +4712,7 @@ function start(number=1,debug=null,entry={}){
   previousZone=localStorage.getItem('tails-last-kitten-zone-main-v1');}catch{}
   rescue={roll:Math.random(),previous,previousZone};}
  world=F.create(number,formation,debug?0:Math.floor(Math.random()*6),false,rescue);
+ if(entry.openingTrail&&!debug&&number===1)world.openingTrail=true;
  if(rescue){try{localStorage.setItem('tails-last-kitten-nook-v1-'+number,world.stage.kit.join(','));
   if(world.kittenZone)localStorage.setItem('tails-last-kitten-zone-main-v1',world.kittenZone);}catch{}}
  if(document.body){if(!debug?.whole)document.body.dataset.field='play';else delete document.body.dataset.field;}
@@ -5257,6 +5359,7 @@ function padFrame(s){
   if(!modal&&!pol&&world&&['caught','burned'].includes(world.phase))return;
   window.TailsPad.menu(document,s,{scope,preferred:paused?'#pause':!world?'#resume2,#start,#extraStart':world?.phase==='won'&&!$('next').hidden?'#next':'#again',back:d=>{
    if(d?.id==='storyDialog'){finishOpening();return true;}
+   if(d?.id==='controlsIntroDialog'){finishControlsIntro();return true;}
    if(pol&&!d){finishPoll();return true;}
    if(d){d.close();return true;}
    if(world&&['lost','won'].includes(world.phase)){$('gameHome').click();return true;}
