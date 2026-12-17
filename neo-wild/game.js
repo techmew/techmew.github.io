@@ -7066,7 +7066,9 @@ function upgradeDen(){
   syncHUD();return false;
  }
  saveDenLevel();
- notify("巣 LV"+denLevel+"！ 食料は消費せず残ります。上限 "+denCapacity()+"pt");
+ const heirReady=denLevel===2&&denHeirOffer(window.WildSquad?.lineageState?.(P.squadIndividualId),denLevel,true,debugTutorialSession);
+ if(heirReady)notify(starterText("巣LV2！ 子を育てられます。○で巣を開く。食料はそのまま。","Den Lv. 2! Open the den (○) to raise young. Food is kept."),5);
+ else notify("巣 LV"+denLevel+"！ 食料は消費せず残ります。上限 "+denCapacity()+"pt");
  checkMission();saveAuto();syncHUD();return true;
 }
 // Heavy meat slows travel and raises sprint fatigue until deposited or eaten.
@@ -7325,6 +7327,18 @@ function syncWorldFinaleRecord(){
  record.textContent=en?"Year "+s.year+gen+" · The city survived. Buildings lost: "+s.buildings+"; street objects lost: "+s.props+". Your den and stores remain. "+next:
   s.year+"年"+gen+"｜街は持ちこたえた。失われた建物 "+s.buildings+"棟、街の物 "+s.props+"点。巣と備蓄は残った。"+next;
 }
+let denHeirMemo=null;
+function denHeirHudOffer(){
+ const id=P?.squadIndividualId;
+ if(!id||debugTutorialSession||denLevel<2)return false;
+ if(!denHeirMemo||denHeirMemo.id!==id||elapsed<denHeirMemo.time||elapsed-denHeirMemo.time>=1){
+  denHeirMemo={id,time:elapsed,ready:denHeirOffer(window.WildSquad?.lineageState?.(id),denLevel,true,false)};
+ }
+ return denHeirMemo.ready;
+}
+function denHeirOffer(lineage,level,home,testing){
+ return !testing&&home&&level>=2&&!!lineage?.parent&&!lineage.already&&!!lineage.space;
+}
 function renderDenInventory(){
  syncWorldFinaleRecord();
  if(!P)return;
@@ -7370,13 +7384,14 @@ function renderDenInventory(){
  const lineage=window.WildSquad?.lineageState?.(P.squadIndividualId),group=$("den-lineage"),status=$("den-lineage-status"),button=$("den-lineage-btn");
  if(group)group.classList.toggle("hidden",!lineage?.parent);
  if(status&&button){
-  status.textContent=lineage?.child?"子が巣にいます。親が死ぬと世界と保管品を継げます。":
+  status.textContent=lineage?.child?starterText("子は巣で待っています。親が倒れても、年数・巣・備蓄・預けた武器を継ぎます。","Your young is safe here. On death, they inherit the world year, den, food and stored weapons."):
    lineage?.already?"この個体はすでに子を育てています。":
    denLevel<2?"巣LV2で、この個体の子を育てられます。":
    !atDen()?"巣に戻ると子を育てられます。":
    !lineage?.space?"ストックに空きが必要です。":
-   "1枠を使って子を育てます。食料は消費しません。";
-  button.disabled=!lineage?.parent||lineage.already||!lineage.space||denLevel<2||!atDen()||debugTutorialSession;
+   starterText("控え1枠を使います。食料は減りません。親が倒れたら子で続けられます。","Uses one reserve slot, no food. Continue as your young if the parent dies.");
+  button.textContent=starterText("子を育てる","Raise young");
+  button.disabled=!denHeirOffer(lineage,denLevel,atDen(),debugTutorialSession);
  }
  renderWeaponVault();
 }
@@ -7385,6 +7400,7 @@ function prepareLineageAtDen(){
  if(!saveAuto()){notify("セーブを確認できないため、子はまだ育てられません");return false;}
  const result=window.WildSquad?.prepareChild?.(P.squadIndividualId);
  if(!result?.ok){notify(result?.reason||"子を育てられません");return false;}
+ denHeirMemo=null;
  notify("子を巣に迎えました。死亡したら同じ世界を継げます");
  renderDenInventory();return true;
 }
@@ -10989,7 +11005,8 @@ function syncHUD(hour){
   const cacheAction=cache?.guardState==="engaged"?(scrapOpening(cache,scrapLivingGuardian(cache))?"今だ・奪取":cache.siegeTotal===1?"空振りを誘う":"番人を倒す"):
    cache?.guardState==="pending"?"番人を誘い出す":cache?"ガラクタを拾う":null;
   const growthBone=nearestGrowthBone();
-  contextLabel.textContent=starterAction|| (growthBone?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(growthBone)])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearTideFood()?(window.WildI18n?.locale==="en"?"Forage":"磯の食料"):nearestTerritoryPost()?"縄張り":"行動");}
+  const heirReady=home&&!P.carry&&denHeirHudOffer();
+  contextLabel.textContent=starterAction|| (growthBone?"DNA +"+Math.max(1,Math.round(P.nextXp*BONE_XP_RATE[bonePileTier(growthBone)])):cacheAction?cacheAction:home&&P.carry?"備蓄":home&&denLevel<DEN_MAX_LEVEL&&denStash>=DEN_COSTS[denLevel+1]?"長押し強化":heirReady?starterText("巣・子育て","Den · Raise young"):eastSupply?"長押し補給":home?"食料庫":rescuePossible?"救助":P.carry?"食べる/置く":nearbyFood()?(mission===4?"長押し運ぶ":"食べる"):nearTideFood()?(window.WildI18n?.locale==="en"?"Forage":"磯の食料"):nearestTerritoryPost()?"縄張り":"行動");}
   $("kill-line").textContent="HUNT "+String(kills).padStart(2,"0");
  $("score-line").textContent="SCORE "+String(Math.floor(elapsed*4+kills*88+(P.level-1)*110+totalScore)).padStart(6,"0");
  $("combo-line").textContent=P.comboTimer>0&&P.combo>1?"COMBO ×"+P.combo:"";

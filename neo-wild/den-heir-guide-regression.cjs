@@ -1,0 +1,15 @@
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const src=fs.readFileSync(__dirname+"/game.js","utf8");
+const start=src.indexOf("let denHeirMemo=null;"),end=src.indexOf("function renderDenInventory(){",start);
+assert(start>=0&&end>start);
+let calls=0,roster={parent:{},already:false,space:true};
+const state={window:{WildSquad:{lineageState:()=>{calls++;return roster;}}},P:{squadIndividualId:"dog-1"},denLevel:2,debugTutorialSession:false,elapsed:100};
+const {denHeirOffer,denHeirHudOffer}=vm.runInNewContext(src.slice(start,end)+"; ({denHeirOffer,denHeirHudOffer})",state);
+assert(denHeirOffer(roster,2,true,false));
+for(const [l,lv,home,test] of [[roster,1,true,false],[roster,2,false,false],[roster,3,true,true],[null,2,true,false],[{parent:{},already:true,space:true},2,true,false],[{parent:{},already:false,space:false},2,true,false]])assert.equal(denHeirOffer(l,lv,home,test),false);
+assert(denHeirHudOffer());assert(denHeirHudOffer());assert.equal(calls,1,"HUD does not reread storage several times per frame");
+roster={parent:{},already:true,space:true};state.elapsed=101.01;assert.equal(denHeirHudOffer(),false);assert.equal(calls,2);
+roster={parent:{},already:false,space:true};state.P.squadIndividualId="dog-2";assert(denHeirHudOffer());assert.equal(calls,3);
+state.debugTutorialSession=true;assert.equal(denHeirHudOffer(),false);assert.equal(calls,3);
+assert(/○で巣を開く/.test(src));
+console.log("PASS den lineage availability, blocked states and HUD cache invalidation");
