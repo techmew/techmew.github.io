@@ -5691,13 +5691,28 @@ function breakFirstGearCrate(){
  label(kit.x,kit.y-28,starterText("木箱を破壊","Crate smashed"),"#efd39a");
  return true;
 }
+// Center the animal in the physical shelter door, not merely the line of
+// sight. A den is usable before reaching its center, but not through a wall.
+function starterShelterGoal(actor,room,target){
+ const clearance=Math.max(24,actor.r*.8+8), door=shelterEntrance(room);
+ const inside=actor.x>room.x+15&&actor.x<room.x+room.w-15&&actor.y>room.y+22&&actor.y<room.y+room.h;
+ if(inside)return target;
+ if(actor.y>=room.y-20&&actor.y<=room.y+22&&Math.abs(actor.x-door.x)<=18)
+  return {x:door.x,y:room.y+32};
+ const side=actor.x<door.x?room.x-clearance:room.x+room.w+clearance;
+ if(actor.y>room.y+room.h&&actor.x>room.x-clearance&&actor.x<room.x+room.w+clearance)
+  return {x:side,y:room.y+room.h+clearance};
+ if(actor.y>door.y+20&&(actor.x<room.x||actor.x>room.x+room.w))
+  return {x:side,y:door.y};
+ if(Math.abs(actor.x-door.x)>18)return door;
+ return {x:door.x,y:room.y+32};
+}
 function firstGearGoal(){
  if(!P||P.hp<=0||!Object.hasOwn(FIRST_GEAR,P.type))return null;
  if(P.starterCargo===true){
   const den=closestDen(P,true);
   const room=buildings.find(b=>b.interior&&den.x>b.x&&den.x<b.x+b.w&&den.y>b.y&&den.y<b.y+b.h);
-  const entry=room?shelterEntrance(room):null;
-  const point=entry&&!insideShelter(P)&&lineBlocked(P,den)&&dist(P,entry)>40?entry:den;
+  const point=room?starterShelterGoal(P,room,den):den;
   return {...point,starter:true,label:P.carry&&denStash<denCapacity()?starterText("巣に帰還｜食料、次に装備を預ける","Return · Store food, then kit"):starterText("巣に帰還｜○／Eで装備を預ける","Return to den · Store kit (○ / E)")};
  }
  // After returning, keep the next real action legible until the player
@@ -5713,7 +5728,8 @@ function firstGearGoal(){
  if(P.x<850||P.x>2900||P.y<530||P.y>2050)return null;
  const kit=firstGearDrop();if(!kit)return null;
  const scent=P.type==="dog"&&P.x<2010&&P.y>980&&P.y<1350?{x:2050,y:1170}:null;
- const point=scent||(kit.entry&&!insideShelter(P)&&lineBlocked(P,kit)&&dist(P,kit.entry)>40?kit.entry:kit);
+ const room=kit.entry&&buildings.find(b=>b.interior&&b.x===1640&&b.y===1410);
+ const point=scent||(room?starterShelterGoal(P,room,kit):kit);
  const label=P.type==="cat"?starterText("猫の初装備｜廃屋の入口から奥へ","Cat's first weapon · Enter the shelter"):
   P.type==="dog"?starterText("犬の初装備｜においをたどって路地へ","Dog's first weapon · Follow the scent"):
   P.starterCrateBroken===true?starterText("猪の初装備｜○／Eで回収","Boar's first weapon · Pick up (○ / E)"):

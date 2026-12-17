@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),A=require('node:assert/strict');
+const s=fs.readFileSync(__dirname+"/game.js",'utf8');
+const start=s.indexOf('function starterShelterGoal('),end=s.indexOf('function firstGearGoal(',start);
+const f=vm.runInNewContext(s.slice(start,end)+'; starterShelterGoal',{shelterEntrance:b=>({x:b.x+b.w*.5,y:b.y-48})});
+const b={x:1640,y:1410,w:300,h:210},dest={x:1829.95,y:1515.13};
+const same=(p,x,y)=>A.equal(JSON.stringify(p),JSON.stringify({x,y}));
+same(f({x:1830.12,y:1397.31,r:24},b,dest),1790,1362);
+same(f({x:1794,y:1387,r:24},b,dest),1790,1442);
+same(f({x:1791,y:1421,r:24},b,dest),1790,1442);
+A.equal(f({x:1791,y:1441,r:24},b,dest),dest);
+same(f({x:1620,y:1490,r:24},b,dest),1612.8,1362);
+same(f({x:1820,y:1630,r:24},b,dest),1967.2,1647.2);
+console.log('PASS reproduced north obstruction, doorway progression, west/rear approaches');
