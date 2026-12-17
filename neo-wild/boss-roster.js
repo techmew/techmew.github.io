@@ -70,12 +70,14 @@ function queueOffer(info){
   return true;
  }catch(_){return false}
 }
-function recruit(info,replaceId=null){
+function recruit(info,replaceId=null,expectedRevision=null){
  if(!LABELS[info?.type]||!info?.sourceId||typeof info.sourceId!=="string"||info.sourceId.length>180)
   return {ok:false,reason:"ボスの討伐情報が不正です"};
  try{
   const claims=readIds(CLAIMED);if(claims.has(info.sourceId))return {ok:false,reason:"この討伐は判定済みです"};
   const r=load(),id="boss:"+info.sourceId;
+  if(expectedRevision!==null&&r.updatedAt!==expectedRevision)
+   return {ok:false,staleChoice:true,reason:"別タブでボス編成が変わりました。交代対象を選び直してください"};
   if(r.members.some(m=>m.id===id)||readIds(DEAD).has(id)||readIds(RETIRED).has(id))
    return {ok:false,reason:"このボスは登録済みです"};
   let members=r.members.slice(),previousRetired=null;
@@ -183,7 +185,9 @@ function renderTitle(){
  }
 }
 let offer=null;
-function showOffer(info){
+const offerText=(ja,en)=>window.WildI18n?.locale==="en"?en:ja;
+const offerName=type=>window.WildI18n?.translate?.(LABELS[type])||LABELS[type];
+function showOffer(info,feedback=""){
  if(!LABELS[info?.type]||!info?.sourceId)return false;
  // Even when storage is temporarily blocked, keep the defeated boss's
  // choice on screen so the player can retry without losing the offer.
@@ -194,49 +198,79 @@ function showOffer(info){
  offer=info;
  let root=document.getElementById("boss-recruit-offer");
  if(!root){root=document.createElement("div");root.id="boss-recruit-offer";root.setAttribute("role","dialog");
-  root.setAttribute("aria-modal","true");root.setAttribute("aria-label","討伐したボスの仲間選択");
+  root.setAttribute("aria-modal","true");root.setAttribute("aria-label",offerText("討伐したボスの仲間選択","Recruit defeated boss"));
   root.style.cssText="position:fixed;inset:0;z-index:15000;display:flex;align-items:center;justify-content:center;background:#000d;padding:18px";
   document.body.append(root);}
  root.replaceChildren();
- const box=document.createElement("div");box.style.cssText="max-width:430px;width:100%;background:#1a2c28;color:#f7f6ee;border:2px solid #bb9871;border-radius:14px;padding:22px;text-align:center";
- const h=document.createElement("h2");h.textContent="強ボスを討伐！";h.style.cssText="margin:0 0 8px;font-size:21px";box.append(h);
- const name=document.createElement("p");name.textContent=LABELS[info.type]+"を仲間にしますか？";box.append(name);
+ const box=document.createElement("div");box.style.cssText="max-width:430px;width:100%;max-height:calc(100dvh - 36px);overflow:auto;background:#1a2c28;color:#f7f6ee;border:2px solid #bb9871;border-radius:14px;padding:22px;text-align:center";
+ const h=document.createElement("h2");h.textContent=offerText("強ボスを討伐！","Boss defeated!");h.style.cssText="margin:0 0 8px;font-size:21px";box.append(h);
+ const name=document.createElement("p");name.textContent=offerText(offerName(info.type)+"を仲間にしますか？","Recruit "+offerName(info.type)+"?");box.append(name);
  let roster,rosterError=null;
  try{roster=load()}catch(error){rosterError=error.message||"所有情報の読込エラー";roster=null}
- let swap=null;
- if(roster?.members.length===MAX){
-  const label=document.createElement("label");label.textContent="ボス枠が満員です。入れ替える1体を選択";
-  const selectBox=document.createElement("select");selectBox.style.cssText="display:block;width:100%;padding:9px;margin:7px 0 13px";
-  roster.members.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=m.name;o.selected=swap===m.id;selectBox.append(o)});
-  swap=selectBox.value;selectBox.addEventListener("change",()=>{swap=selectBox.value;});
+ const full=roster?.members.length===MAX,ready=stored&&!!roster;
+ let swap=null,reviewing=false,selectBox=null;
+ if(full){
+  const label=document.createElement("label");label.textContent=offerText("3枠とも使用中です。交代させるボスを選んでください。","All 3 slots are in use. Choose a boss to replace.");
+  selectBox=document.createElement("select");selectBox.id="boss-replace-target";selectBox.style.cssText="display:block;width:100%;font-size:16px;padding:9px;margin:7px 0 13px";
+  const blank=document.createElement("option");blank.value="";blank.textContent=offerText("まだ選んでいない","No boss selected");selectBox.append(blank);
+  roster.members.forEach(m=>{
+   const o=document.createElement("option");o.value=m.id;
+   o.textContent=offerName(m.type)+(roster.activeId===m.id?offerText("（現在の操作対象）"," (currently selected)"):"");
+   selectBox.append(o);
+  });
+  selectBox.value="";selectBox.disabled=!ready;
   label.append(selectBox);box.append(label);
  }
- const message=document.createElement("p");message.style.cssText="min-height:1.3em;font-size:12px;color:#f8c1aa";message.setAttribute("role","alert");
+ const message=document.createElement("p");message.style.cssText="min-height:1.3em;font-size:13px;color:#f8c1aa";message.setAttribute("role","alert");
+ const warning=document.createElement("p");warning.hidden=true;warning.setAttribute("role","status");
+ warning.style.cssText="border:1px solid #98705f;background:#4c2c28;padding:10px;border-radius:7px;line-height:1.5;font-size:14px";
  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:10px;justify-content:center;flex-wrap:wrap";
- const accept=document.createElement("button");accept.type="button";accept.textContent="仲間にする";
- const declineBtn=document.createElement("button");declineBtn.type="button";declineBtn.textContent="見送る";
- for(const b of [accept,declineBtn])b.style.cssText="min-height:44px;padding:10px 17px;border:1px solid #c0ab90;border-radius:8px;background:#476151;color:white;font-size:14px";
- const ready=stored&&!!roster;
+ const accept=document.createElement("button");accept.type="button";
+ const declineBtn=document.createElement("button");declineBtn.type="button";declineBtn.textContent=offerText("見送る","Decline");
+ const back=document.createElement("button");back.type="button";back.textContent=offerText("選び直す","Back to selection");back.hidden=true;
+ for(const b of [accept,declineBtn,back])b.style.cssText="min-height:44px;padding:10px 17px;border:1px solid #c0ab90;border-radius:8px;background:#476151;color:white;font-size:14px";
+ const renderChoice=()=>{
+  const target=full?roster.members.find(m=>m.id===swap):null;
+  accept.disabled=!ready||full&&!target;
+  accept.textContent=!full?offerText("仲間にする","Recruit"):
+   reviewing?offerText("永久離脱させて交代","Retire and replace"):offerText("交代内容を確認","Review replacement");
+  declineBtn.hidden=reviewing;back.hidden=!reviewing;warning.hidden=!reviewing;
+  if(selectBox)selectBox.disabled=!ready||reviewing;
+  warning.textContent=reviewing&&target?offerText(
+   offerName(target.type)+"は永久に離脱し、古いセーブからも戻せません。空いた枠に"+offerName(info.type)+"を迎えます。",
+   offerName(target.type)+" will be permanently retired, even from older saves. "+offerName(info.type)+" will take that slot."):"";
+ };
+ if(selectBox)selectBox.addEventListener("change",()=>{swap=selectBox.value;message.textContent="";renderChoice()});
+ back.addEventListener("click",()=>{reviewing=false;message.textContent="";renderChoice();selectBox?.focus({preventScroll:true})});
  if(!ready){
   // Do not offer irreversible recruit/decline actions until both the pending
   // defeat and the roster can be read back from durable storage.
-  accept.disabled=true;declineBtn.disabled=true;
-  message.textContent=(rosterError?"ボス所有データ: "+rosterError+"。":"討伐結果の保存に失敗しました。")+
-   "ブラウザの保存領域を確認し、この画面を閉じずに再試行してください。";
-  const retry=document.createElement("button");retry.type="button";retry.textContent="保存を再試行";
+  declineBtn.disabled=true;
+  message.textContent=(rosterError?offerText("ボス所有データ: "+rosterError+"。","Roster data could not be read. "):
+   offerText("討伐結果の保存に失敗しました。","Could not save the defeat. "))+
+   offerText("ブラウザの保存領域を確認し、この画面を閉じずに再試行してください。","Check browser storage and retry without closing this screen.");
+  const retry=document.createElement("button");retry.type="button";retry.textContent=offerText("保存を再試行","Retry save");
   retry.style.cssText="min-height:44px;padding:10px 17px;border:1px solid #c0ab90;border-radius:8px;background:#805d38;color:white;font-size:14px";
   retry.addEventListener("click",()=>showOffer(info));actions.append(retry);
- }
+ }else if(feedback)message.textContent=feedback;
  const close=()=>{try{localStorage.removeItem(PENDING)}catch(_){}
   root.remove();offer=null;renderTitle();window.dispatchEvent(new CustomEvent("wild-boss-offer-closed"));};
  accept.addEventListener("click",()=>{
-  const result=recruit(info,swap);
+  if(!ready||accept.disabled)return;
+  if(full&&!reviewing){
+   // Selection and review never write to the owned/retired ledgers.
+   reviewing=true;renderChoice();back.focus({preventScroll:true});return;
+  }
+  const result=recruit(info,full?swap:null,roster.updatedAt);
+  if(result.staleChoice){showOffer(info,offerText(
+   "別タブでボス編成が変わりました。交代対象を選び直してください。",
+   "The boss roster changed in another tab. Review a new choice."));return}
   if(!result.ok){message.textContent=result.reason;return;}
   close();
  });
- declineBtn.addEventListener("click",()=>{if(!decline(info.sourceId)){message.textContent="辞退の保存に失敗しました";return}close();});
- actions.append(accept,declineBtn);box.append(actions,message);root.append(box);
- (ready?accept:actions.firstChild).focus({preventScroll:true});return true;
+ declineBtn.addEventListener("click",()=>{if(!ready||reviewing)return;if(!decline(info.sourceId)){message.textContent=offerText("辞退の保存に失敗しました","Could not save the decision to decline.");return}close();});
+ actions.append(accept,back,declineBtn);box.append(warning,actions,message);root.append(box);
+ renderChoice();(ready?(selectBox||accept):actions.firstChild)?.focus({preventScroll:true});return true;
 }
 window.addEventListener("wild-squad-selected",()=>{try{const r=load();if(r.activeId)select(null)}catch(_){}});
 window.addEventListener("wild-squad-updated",renderTitle);
