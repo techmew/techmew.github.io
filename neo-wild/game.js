@@ -5741,9 +5741,12 @@ function renderableWeaponScraps(){
 }
 function nearestWeaponScrap(range=95){
  if(!P||P.hp<=0||P.x<8340||!window.WildArsenal)return null;
- return weaponScraps.filter(q=>q.x>=8400&&Math.hypot(q.x-P.x,q.y-P.y)<=range&&
+ const candidates=weaponScraps.filter(q=>q.x>=8400&&Math.hypot(q.x-P.x,q.y-P.y)<=range&&
   !lineBlocked(P,q)&&Math.abs((MOUNTAIN?.height?.(q.x,q.y)||0)-(MOUNTAIN?.height?.(P.x,P.y)||0))<78)
-  .sort((a,b)=>dist(P,a)-dist(P,b))[0]||null;
+  .sort((a,b)=>dist(P,a)-dist(P,b));
+ // Nearby caches can overlap their action ranges. Don't spend a fleeting
+ // opening on an unrelated locked cache that happens to be a little closer.
+ return candidates.find(q=>scrapOpening(q,scrapLivingGuardian(q)))||candidates[0]||null;
 }
 function spawnWeaponScrap(nearPlayer=false,preferredStop=-1){
  const armory=window.WildArsenal,stops=window.WildEastExpedition?.stops;
@@ -7730,6 +7733,10 @@ function eastSalvageObjective(){
    label:guide?.via?"東部の道沿いに進む｜"+label:label,
    eastTrail:true,salvagePhase:phase,...(scrapId?{scrapId}:{})};
  };
+ // Use the same actionable target as the ○ button, including two overlapping caches.
+ const inReach=nearestWeaponScrap(95);
+ if(inReach&&scrapOpening(inReach,scrapLivingGuardian(inReach)))
+  return makeGoal(inReach,starterText("今だ・○で奪取","Now · ○ to snatch"),"pickup",inReach.id);
  // Never abandon a nearby ongoing encounter to point at a distant den/boss.
  const fighting=nearby.filter(q=>q.guardState==="engaged"&&dist(q,P)<650)
   .map(q=>({drop:q,guard:mobs.find(m=>m.hp>0&&m.salvageCacheId===q.id)}))

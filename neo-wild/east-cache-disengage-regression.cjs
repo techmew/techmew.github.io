@@ -17,9 +17,12 @@ const env={P:player,mode:"play",elapsed:480,mobs:[guard],mission:7,freeStep:0,we
  dist:(p,q)=>Math.hypot(p.x-q.x,p.y-q.y),routeClear:()=>route,
  scrapOpening:()=>guard.salvageOpeningUntil>env.elapsed,
  scrapLivingGuardian:()=>guard.hp>0?guard:null,salvageRemaining:()=>1};
+const nearestStart=src.indexOf("function nearestWeaponScrap("),nearestEnd=src.indexOf("function spawnWeaponScrap(",nearestStart);
+a.ok(nearestStart>0&&nearestEnd>nearestStart);
+env.MOUNTAIN=null;
 const cx=vm.createContext(env);
 vm.runInContext(west,cx);
-const {getObjective,eastRecoveryObjective}=vm.runInContext(src.slice(from,to)+"; ({getObjective,eastRecoveryObjective})",cx);
+const {getObjective,eastRecoveryObjective}=vm.runInContext(src.slice(nearestStart,nearestEnd)+src.slice(from,to)+"; ({getObjective,eastRecoveryObjective})",cx);
 const obj=()=>getObjective(),kind=()=>obj()?.salvagePhase;
 a.equal(eastRecoveryObjective()?.targetX,8700,"same valid resupply opportunity on candidate and old version");
 if(process.env.BASELINE){
