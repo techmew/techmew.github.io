@@ -76,7 +76,12 @@ void main(){
   // A neutral tile leaves the original appearance unchanged while an image loads.
   if(distance(material,vec3(.50196))>.012){
    vec3 light=max(vMaterialLight,vec3(.27,.29,.30));
-   if(id>=64.0){
+   if(id>=80.0){
+    // Restrained local albedo; physical wet patches and cracks are separate
+    // geometry and the rain tint still comes from the original lighting pass.
+    float weight=id==80.0?.58:(id==84.0?.47:.53);
+    shaded=mix(shaded,material*light,weight);
+   }else if(id>=64.0){
     float greenery=clamp((material.g-material.b)*3.0+(material.g-material.r)*2.0,0.0,1.0);
     shaded=mix(shaded,material*light,.65+greenery*.12);
    }else if(id<16.0){
@@ -97,6 +102,22 @@ void main(){
   shaded+=vec3(.035,.023,-.017)*material.r*meadow;
 
  }
+ // Tangled blocks of Kasumi feel wetter and more shaded than the surrounding
+ // city. This is material color only; no new light, world tile, or gameplay rule.
+ if(vDetail.z>.5){
+  float family=floor(vDetail.z-.5);
+  vec2 guard=min(vWorldXY-vec2(1050.0,880.0),vec2(2540.0,1580.0)-vWorldXY);
+  float ward=smoothstep(0.0,95.0,min(guard.x,guard.y));
+  if(ward>.0){
+   if(family==5.0||family==7.0||family==8.0){
+    vec3 fleck=texture2D(uSurface,vTile*.88).rgb;
+    float undergrowth=.69+.25*fleck.r;
+    shaded=mix(shaded,shaded*vec3(.70,.84,.67)*undergrowth+vec3(.016,.039,.016),ward*.89);
+   }
+   if((family==1.0||family==2.0)&&vGrassDetail>.9)shaded=mix(shaded,shaded*vec3(.70,.74,.78),ward*.72);
+   if(family==85.0)shaded=mix(shaded,shaded*vec3(.74,.81,.78),ward*.82);
+  }
+ }
  if(uNightVisionStrength>0.001){
   vec2 delta=vWorldXY-uNightVision.xy;
   float distanceToPlayer=length(delta);
@@ -115,7 +136,7 @@ function shader(type,src){const v=gl.createShader(type);gl.shaderSource(v,src);g
 let program,buffer,attrPos,attrNormal,attrColor,ucenter,usize,uview,uzoom,unight,utint,ualpha,unightVision,unightVisionStrength,uLandscape;
 let surfaceTexture,detailTexture,attrDetail,uDetailAtlas;
 const detailLoadState=Object.create(null);
-// Five independently verified, lightweight atlases. A neutral tile is used until loaded.
+// Lightweight authored material atlases. A neutral tile is used until loaded.
 function loadDetailAtlas(){
  const tex=gl.createTexture(),sheet=document.createElement('canvas');sheet.width=1024;sheet.height=512;
  const ctx=sheet.getContext('2d');if(!ctx)throw Error('texture atlas canvas unavailable');
@@ -129,13 +150,13 @@ function loadDetailAtlas(){
   }finally{gl.bindTexture(gl.TEXTURE_2D,old);gl.activeTexture(oldUnit);}
  };
  upload();
- ['environment','mammal','bird','reptile_aquatic','building_overgrowth'].forEach((name,i)=>{
+ ['environment','mammal','bird','reptile_aquatic','building_overgrowth','urban_patinas'].forEach((name,i)=>{
   const img=new Image(),hi=true;detailLoadState[name]="loading";
   img.onload=()=>{if(detailTexture!==tex||gl.isContextLost())return;try{
    ctx.drawImage(img,(i%4)*256,Math.floor(i/4)*256,256,256);upload();
    detailLoadState[name]=img.naturalWidth+"x"+img.naturalHeight;
   }catch(err){detailLoadState[name]="upload error";console.warn('Wild detail atlas '+name,err);}};
-  img.onerror=()=>{if(hi&&!img.src.includes('_atlas.jpg')){img.src='./textures/'+name+'_atlas.jpg?rev=1';return;}
+  img.onerror=()=>{if(hi&&name!=='urban_patinas'&&!img.src.includes('_atlas.jpg')){img.src='./textures/'+name+'_atlas.jpg?rev=1';return;}
    detailLoadState[name]="load error";console.warn('Wild detail atlas unavailable: '+name);};
   img.src='./textures/'+name+(hi?'_atlas_256.webp?rev=3':'_atlas.jpg?rev=1');
  });return tex;
@@ -269,7 +290,7 @@ function detailCoordinates(p,nx,ny,nz,t,out){
  }
  if(!detailScope&&forcedDetail<0)return setDetail(out,0,0,0);
  const id=forcedDetail>=0?forcedDetail:detailScope===2?15:terrainTile(t,nz);
- const scale=id===13?95:id===8?72:id===11?52:85;
+ const scale=id===80?111:id===81||id===82?68:id===83||id===84||id===86?28:id===85?39:id===87?34:id===88?62:id===89?58:id===13?95:id===8?72:id===11?52:85;
  const side=Math.abs(nz)<.55;
  return setDetail(out,(side&&Math.abs(nx)>Math.abs(ny)?p[1]:p[0])/scale,(side?-p[2]:p[1])/scale,id+1);
 }
@@ -2970,6 +2991,8 @@ function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges
 
 }
 let failed=false,frames=0;
+let urbanTriangles=0;
+const urbanArt=window.WildUrbanJungleArt?.makeArt({triangle,quad,color,withDetail,ellipsoid});
 let renderQuality=1,previousFrame=0,intervalTotal=0,intervalCount=0;
 function updateRenderQuality(now){
  const interval=now-previousFrame;
@@ -3128,7 +3151,7 @@ function render(o){
      else box(q.x-18,q.y-42,1,18,84,46,"#8b6849","#ce9d67");
     }
     const reveal=!!P&&Math.hypot(P.x-b.x-b.w*.5,P.y-b.y-b.h*.5)<Math.max(b.w,b.h)*.92;
-    if(!reveal)box(b.x,b.y,high,b.w,b.h,8,"#394b4a","#67766c");
+    if(!reveal){if(!urbanArt?.shelterRoof(b,high))box(b.x,b.y,high,b.w,b.h,8,"#394b4a","#67766c");}
     else{
      // Roof cutaway exposes animals and furniture after the player approaches.
      box(b.x,b.y,high,b.w*.15,b.h,7,"#455653","#7c8979");
@@ -3219,11 +3242,18 @@ function render(o){
      if(window.WildDisaster.openSections(e,year)===12)withDetail(10,()=>fissureMesh(e,12));
     }else if(e.kind==="fallen_tree")withDetail(11,()=>fallenTreeMesh(e,year));
    }
+   // One bounded art pilot. The current player's route, original scenery and
+   // existing vehicles remain authoritative; this feeds the static GPU buffer.
+   const urbanStart=meshLength;
+   urbanArt?.district(o,staticVisible);
+   urbanTriangles=(meshLength-urbanStart)/36;
    // Abandoned traffic has real 3D depth and matches the fallback drawings.
    for(const prop of o.streetProps||[]){
     if(!staticVisible(prop.x,prop.y,150))continue;
     const x=prop.x,y=prop.y;
     if(prop.type==="car"){
+     const start=meshLength;
+     if(urbanArt?.car(prop)){urbanTriangles+=(meshLength-start)/36;continue;}
      const horiz=Math.abs(prop.dir)<.5,w=horiz?70:38,h=horiz?38:70;
      materialBox(0,x-w/2,y-h/2,2,w,h,16,prop.seed%2?"#7d6b60":"#63726c","#88928b");
      materialBox(3,x-w*.24,y-h*.34,18,w*.48,h*.68,17,"#50646b","#6a8080");
@@ -3773,6 +3803,6 @@ function captureDeathFrame(){
 }
 window.Wild3D={available:true,render,captureDeathFrame,previewAnimal:bestiaryRender,get frames(){return frames},
  get textureStatus(){return {...detailLoadState}},
- get stats(){return {textureAtlases:{...detailLoadState},staticRebuilds,staticTriangles:staticCount/3,
+ get stats(){return {textureAtlases:{...detailLoadState},staticRebuilds,staticTriangles:staticCount/3,urbanTriangles,
   snowRebuilds,snowTriangles:snowCount/3,dynamicTriangles:dynamicCount/3}}};
 })();

@@ -1,0 +1,275 @@
+/* WILD RECLAIM: Kasumi pilot streetscape. Drawing only: no physics, save, or RNG.
+   All new ground/architecture detail is submitted to the existing static mesh. */
+((global)=>{
+"use strict";
+const PILOT={left:1050,top:880,right:2540,bottom:1580};
+function contains(x,y){return x>=PILOT.left&&x<=PILOT.right&&y>=PILOT.top&&y<=PILOT.bottom;}
+function mix(a,b,t){return a+(b-a)*t;}
+function rand(i){const q=Math.sin(i*83.37+.729)*28943.3769;return q-Math.floor(q);}
+const TAU=Math.PI*2;
+const M={road:80,moss:81,litter:82,rust:83,glass:84,leaf:85,enamel:86,bark:87,concrete:88,slates:89};
+const clip=(v,a,b)=>Math.min(b,Math.max(a,v));
+function makeArt({triangle,quad,color,withDetail,ellipsoid}){
+ let compact=false;
+ const T=(a,b,c,hex)=>triangle(a,b,c,color(hex));
+ const Q=(a,b,c,d,hex)=>quad(a,b,c,d,color(hex));
+ const mat=(id,f)=>withDetail(id,f);
+ function plane(x,y,z,w,h,c){
+  Q([x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z],c);
+ }
+ function polygon(cx,cy,z,rx,ry,seed,col,n=8){
+  const a=[];for(let i=0;i<n;i++){const v=TAU*i/n,s=.82+rand(seed+i*7)*.28;
+   a.push([cx+Math.cos(v)*rx*s,cy+Math.sin(v)*ry*s,z]);}
+  for(let i=0;i<n;i++)T([cx,cy,z],a[i],a[(i+1)%n],col);
+ }
+ function strip(a,b,s0,s1,col){
+  const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1,nx=-dy/m,ny=dx/m;
+  Q([a[0]-nx*s0,a[1]-ny*s0,a[2]],[b[0]-nx*s1,b[1]-ny*s1,b[2]],
+   [b[0]+nx*s1,b[1]+ny*s1,b[2]],[a[0]+nx*s0,a[1]+ny*s0,a[2]],col);
+ }
+ function tapered(a,b,r0,r1,hex,n=5){
+  const low=[],high=[];
+  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],k=Math.hypot(dx,dy,dz)||1;
+  const x=dx/k,y=dy/k,z=dz/k,m=Math.hypot(x,y);
+  const u=m>.001?[-y/m,x/m,0]:[1,0,0],v=[y*u[2]-z*u[1],z*u[0]-x*u[2],x*u[1]-y*u[0]];
+  for(let i=0;i<n;i++){
+   const t=TAU*i/n,c=Math.cos(t),s=Math.sin(t),d=u.map((q,j)=>q*c+v[j]*s);
+   low.push(a.map((q,j)=>q+d[j]*r0));high.push(b.map((q,j)=>q+d[j]*r1));
+  }
+  for(let i=0;i<n;i++)Q(low[i],low[(i+1)%n],high[(i+1)%n],high[i],hex);
+ }
+ function pavement(isVisible,roadsX,roadsY){
+  const main=roadsY.find(y=>Math.abs(y-1170)<18);if(main===undefined)return;
+  const L=PILOT.left,R=PILOT.right;
+  for(let x=L;x<R;x+=120){
+   if(!isVisible(x+58,main,116))continue;
+   const w=Math.min(120,R-x);
+   mat(M.road,()=>plane(x,main-80,1.245,w,160,rand(x)>.65?"#536162":"#485557"));
+   // Damp tire channels and soft reflective slate pockets belong below paint.
+   for(const side of [-1,1]){
+    const offset=side*(23+rand(x+36)*14);
+    polygon(x+24+rand(x+23)*66,main+offset,1.268,29+rand(x)*29,7+rand(x+1)*10,x+side,"#414f53",7);
+    const edge=main+side*(69+rand(x+12)*8);
+    mat(M.moss,()=>polygon(x+54,edge,1.291,55,9+rand(x+8)*6,x-side,"#526043",7));
+    if(rand(x+side)>.51)mat(M.litter,()=>polygon(x+15,edge-side*13,1.278,25,6,x+2,"#5b5545",6));
+   }
+   let c=[x+14+rand(x)*52,main-63+rand(x+4)*104,1.303];
+   if(rand(x+3)>.18)for(let j=0;j<5;j++){
+    const n=[c[0]+9+rand(x+j*12)*9,c[1]+(rand(x-j*15)-.42)*25,1.303];
+    strip(c,n,1.1,.86,"#30373a");
+    strip([c[0],c[1]+1.55,c[2]+.004],[n[0],n[1]+1.48,n[2]+.004],.75,.57,"#677268");
+    if(j===2)strip(n,[n[0]+12,n[1]-13,1.309],.95,.20,"#303937");
+    c=n;
+   }
+  }
+  // Caps stay slightly above the original slab at the meeting of painted crossings.
+  for(const cx of roadsX.filter(x=>x>L+20&&x<R-20)){
+   for(const side of [-1,1]){
+    const yy=main+side*88;
+    if(!isVisible(cx,yy,140))continue;
+    mat(M.concrete,()=>plane(cx-102,yy-4,2.05,18,8,"#8e8d77"));
+    mat(M.concrete,()=>plane(cx+88,yy-4,2.05,16,8,"#8e8d77"));
+   }
+  }
+ }
+ function leaf(a,b,w,c1,c2,twist=.14){
+  // Cambered leaf surfaces catch light differently from their rough midrib.
+  const d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d)||1,nx=-d[1]/l,ny=d[0]/l;
+  const m=[mix(a[0],b[0],.48),mix(a[1],b[1],.48),mix(a[2],b[2],.48)+Math.max(1,w*.23)];
+  const lo=[m[0]-nx*w,m[1]-ny*w,m[2]-w*twist],hi=[m[0]+nx*w,m[1]+ny*w,m[2]+w*twist];
+  if(compact&&w<6.5){T(a,lo,b,c2);T(a,b,hi,c1);}
+  else{T(a,lo,m,c2);T(m,lo,b,c2);T(a,m,hi,c1);T(m,b,hi,c1);}
+ }
+ function broadPlant(x,y,z,s,k){
+  for(let i=0;i<7;i++){
+   const a=i*2.39996+rand(k)*3,L=s*(18+rand(k+i*5)*21),xx=Math.cos(a),yy=Math.sin(a),
+    top=z+(8+rand(k+i)*21)*s,p=[x+xx*L*.27,y+yy*L*.27,top],q=[x+xx*L,y+yy*L,top-s*(4+rand(k+i)*7)];
+   strip([x,y,z+1],p,.75*s,.43*s,"#626b37");
+   leaf(p,q,s*(4+rand(k-i)*5),i%2?"#618044":"#7a9653","#3b5e35");
+  }
+ }
+ function fern(x,y,z,s,seed){
+  for(let j=0;j<4;j++){
+   const a=2.4*j+rand(seed)*1.7,dx=Math.cos(a),dy=Math.sin(a),rad=(31+rand(seed+j*9)*15)*s;
+   const pos=t=>[x+dx*rad*t,y+dy*rad*t,z+rad*(.93*t-.63*t*t)];
+   for(let k=1;k<=5;k++){
+    const t=.1+k*.145,p=pos(t),n=pos(t-.122);
+    strip(n,p,.66*s,.50*s,k%2?"#779640":"#9ba85f");
+    const len=rad*(.17*(1.05-t)+.038),w=rad*(.060*(1-t)+.017);
+    for(const d of [-1,1])
+     leaf(p,[p[0]+dx*len*.24-dy*len*d,p[1]+dy*len*.24+dx*len*d,p[2]+len*.22],w,
+      k%2?"#7a9a50":"#648a46",j%2?"#3f6237":"#466a3c");
+   }
+  }
+ }
+ function tree(x,y,z,i,s){
+  polygon(x+13*s,y+29*s,z+.095,54*s,29*s,i,"#28362c",8);
+  const trunk=[[x,y,z],[x-4*s,y+1*s,z+28*s],[x+1*s,y+4*s,z+63*s],[x+12*s,y+1*s,z+104*s]];
+  mat(M.bark,()=>{
+   for(let j=0;j<3;j++)tapered(trunk[j],trunk[j+1],(12-j*2.9)*s,(9-j*2.5)*s,j%2?"#686347":"#59533b",6);
+   for(let j=0;j<4;j++){const a=j*TAU/4+.7;
+    tapered([x+Math.cos(a)*22*s,y+Math.sin(a)*22*s,z+.7],[x,y,z+16*s],1.2*s,5*s,"#6c6448",5);}
+  });
+  for(let j=0;j<4;j++){
+   const a=j*2.39996+i*.18,xx=Math.cos(a),yy=Math.sin(a),m=[x+xx*27*s,y+yy*27*s,z+(94+j*6)*s];
+   mat(M.bark,()=>tapered(trunk[j<2?2:3],m,4.3*s,1.6*s,"#6b624a",5));
+   mat(M.leaf,()=>ellipsoid(...m,23*s,22*s,12*s,j%2?"#304a32":"#405934",a,7,3));
+   const t=[m[0]+xx*11*s,m[1]+yy*8*s,m[2]+8*s];
+   mat(M.leaf,()=>ellipsoid(...t,19*s,16*s,9*s,j%2?"#4b6636":"#526e3d",a,7,3));
+   mat(M.leaf,()=>{for(let k=0;k<10;k++){
+    const angle=k*2.39996+j+i*.8,L=(15+rand(i+j*19+k*7)*14)*s,ux=Math.cos(angle),uy=Math.sin(angle),
+     z2=m[2]+(3+rand(i*9+j+k*8)*11)*s;
+    const p=[m[0]+ux*L*.40,m[1]+uy*L*.33,z2],q=[m[0]+ux*L,m[1]+uy*L*.92,z2-(3+rand(i*k+j)*7)*s];
+    leaf(p,q,(3.6+(k%4)*.7)*s,k%3?"#5f7b45":"#789250",k%3?"#34533a":"#42633e");
+   }});
+
+  }
+  mat(M.leaf,()=>ellipsoid(x+10*s,y,z+127*s,30*s,24*s,10*s,"#557346",.6,8,3));
+ }
+ function vines(b){
+  const h=b.interior?76:(b.roofZ||135+b.kind%4*75),side=b.y+b.h+.14;
+  // Mature vines spill from the upper roof rather than studding the wall with triangles.
+  for(let i=0;i<4;i++){
+   const x=b.x+b.w*(.11+i*.24)+(rand(b.seed+i*33)-.5)*25;
+   const z=Math.max(11,h*(.17+rand(b.seed*31+i*6)*.30)),rise=h-z,curve=(rand(b.seed+i*43)-.5)*48;
+   const knot=t=>[x+Math.sin(t*5.2+i)*9+curve*t,side+2.7+Math.sin(t*4)*2,h-rise*t];
+   mat(M.bark,()=>{for(let j=0;j<6;j++)tapered(knot(j/6),knot((j+1)/6),2.6-j*.27,2.2-j*.27,"#494d30",4);});
+   for(let j=0;j<8;j++){
+    const t=.08+j*.117,p=knot(t),y=p[1]+2.3,r=9+rand(b.seed+i*28+j)*6,d=j%2?-1:1;
+    const top=[p[0]+d*3,y,p[2]+3],tip=[p[0]+d*r,y+2,p[2]-r*.8],wide=[p[0]+d*(r+3),y+3,p[2]+r*.12],rear=[p[0]+d*2,y+1,p[2]-r*.59];
+    T(top,rear,wide,j%3?"#4b753b":"#6c8c4e");T(rear,tip,wide,"#45643b");
+    if(i%2)T(top,wide,[p[0]+d*r*.7,y+3,p[2]+r*.62],"#749158");
+   }
+  }
+ }
+ function frontage(b){
+  // Raised stone footings and weathered 2.5D trim sit against the actual building.
+  // The decorative materials do not alter the existing roof height or doorway.
+  if(b.h<80)return;
+  const y=b.y+b.h,h=b.interior?83:(b.roofZ||135+b.kind%4*75);
+  const front=(p,c,id)=>mat(id,()=>Q(...p,c));
+  const lhs=b.x+11,rhs=b.x+b.w-12;
+  front([[lhs,y+.10,0],[rhs,y+.10,0],[rhs,y+.10,14],[lhs,y+.10,14]],"#777b6b",M.concrete);
+  front([[lhs,y+.13,14],[rhs,y+.13,14],[rhs,y+.13,17],[lhs,y+.13,17]],"#a3a18a",M.concrete);
+  for(let j=0;j<3;j++){
+   const x=b.x+b.w*(.20+j*.28),w=Math.min(26,b.w*.07),top=Math.min(h-4,48);
+   front([[x-w,y+.155,19],[x+w,y+.155,19],[x+w,y+.155,top],[x-w,y+.155,top]],"#4d594b",M.bark);
+   front([[x-w*.84,y+.19,21],[x+w*.84,y+.19,21],[x+w*.84,y+.19,top-2],[x-w*.84,y+.19,top-2]],"#3b4d50",M.glass);
+   for(const off of [-.53,.53])front([[x+off*w-1,y+.24,21],[x+off*w+1,y+.24,21],[x+off*w+1,y+.24,top-2],[x+off*w-1,y+.24,top-2]],"#77745e",M.bark);
+   const z=top-9;
+   if(z>24)front([[x-w*.84,y+.22,z],[x+w*.84,y+.22,z],[x+w*.84,y+.22,z+1.7],[x-w*.84,y+.22,z+1.7]],"#77785f",M.bark);
+  }
+  for(let j=1;j<8;j++){
+   const x=mix(lhs,rhs,j/8),z=Math.min(24,h*.72);
+   front([[x-.81,y+.15,17],[x+1.09,y+.15,17],[x+1.09,y+.15,z],[x-.81,y+.15,z]],"#605947",M.bark);
+  }
+ }
+ function groundGrowth(isVisible,buildings,roadsX){
+  const markers=[
+   [1495,1055,4],[1625,1050,1],[1695,1056,1],[1770,1038,2],[1885,1047,4],[1952,1080,1],[2025,1030,2],[2100,1028,2],
+   [2148,1063,3],[2243,1056,1],[2410,1020,3],[1515,1277,0],[1592,1281,1],[1651,1289,4],[1747,1272,1],
+   [1810,1287,0],[1889,1301,3],[2005,1272,1],[2065,1290,0],[2128,1306,4],[2196,1278,2],[2413,1281,1],
+   [1550,1350,3],[1594,1430,1],[2060,1415,2],[2175,1453,4],[2222,1407,1]
+  ];
+  const hard=(x,y,clearance)=>buildings.some(b=>x>b.x-clearance&&x<b.x+b.w+clearance&&y>b.y-clearance&&y<b.y+b.h+clearance);
+  for(const [i,[x,y,k]] of markers.entries()){
+   if(!isVisible(x,y,160)||hard(x,y,k===4?19:9)||roadsX.some(v=>Math.abs(x-v)<92))continue;
+   mat(M.litter,()=>polygon(x,y,.079,34+rand(i)*11,23+rand(i+5)*10,i,"#5c5942",8));
+   if(k===4){tree(x,y,.08,i,.82+rand(x)*.19);fern(x+14,y-17,.11,.68,i+104);}
+   else if(k===1){fern(x,y,.11,.79+rand(i)*.24,i+8);broadPlant(x+22,y+9,.10,.52,i+47);}
+   else if(k===3){tree(x,y,.09,i,.57+rand(i)*.13);broadPlant(x+11,y-25,.09,.61,i+19);}
+   else {broadPlant(x,y,.081,k===0?.57:.88,i+11);fern(x-13,y+9,.10,.51,i+62);}
+   if(i%4===2){
+    for(let j=0;j<5;j++){
+     const xx=x+(rand(i+j*10)-.46)*24,yy=y+(rand(i+j*12)-.43)*20,h=3+rand(i+j*6)*6;
+     tapered([xx,yy,.10],[xx+1.2,yy,h],.62,.45,"#6d7546",4);
+     T([xx+1,yy-1,h],[xx+4,yy+1,h+2],[xx-1,yy+3,h+.3],j%2?"#bb9c65":"#c2b17d");
+    }
+   }
+  }
+  for(const b of buildings){
+   if(!contains(b.x+b.w*.5,b.y+b.h*.5)||b.w<90||!isVisible(b.x+b.w*.5,b.y+b.h,200))continue;
+   frontage(b);vines(b);
+   for(let k=0;k<4;k++){
+    const px=b.x+(b.w-28)*(k+.5)/4+14,py=b.y+b.h+11+rand(b.seed*5+k)*12;
+    mat(M.moss,()=>polygon(px,py,.089,24+(k%2)*6,12,b.seed*7+k,"#5a6942",6));
+    if(k%2===0)fern(px,py+10,.11,.47,k+b.seed*13);
+   }
+  }
+ }
+ function car(prop){
+  const a=Number(prop.dir)||0,c=Math.cos(a),s=Math.sin(a),x=prop.x,y=prop.y,k=prop.seed||1;
+  const P=(u,v,z)=>[x+u*c-v*s,y+u*s+v*c,z+1.19];
+  const panel=(vertices,hex,m=-1)=>{const a=vertices.map(v=>P(...v));const g=()=>Q(a[0],a[1],a[2],a[3],hex);return m<0?g():mat(m,g)};
+  const tri=(vertices,hex)=>{const a=vertices.map(v=>P(...v));T(a[0],a[1],a[2],hex)};
+  const body=k%2?"#766d58":"#536966",light=k%2?"#9a8b72":"#83958a";
+  polygon(x+c*5,y+s*5,1.324,36,21,k,"#313a39",10);
+  const outer=[[-34,-13],[-26,-17],[24,-17],[34,-14],[34,14],[24,17],[-26,17],[-34,13]];
+  const low=outer.map(([u,v])=>[u,v,4+(u<0?1:0)]),high=outer.map(([u,v])=>[u*.986,v*.974,u>23?15:u< -25?16:17]);
+  for(let i=0;i<8;i++){
+   const j=(i+1)%8;panel([low[i],low[j],high[j],high[i]],body,i%3===0?M.rust:M.enamel);
+  }
+  const verts=[-34,-21,16,34];
+  for(let j=0;j<3;j++){const u=verts[j],v=verts[j+1],e=j===1?16:14,b=j===1?16:15;
+   panel([[u,-e,16],[v,-b,v===34?15:17],[v,b,v===34?15:17],[u,e,16]],j===1?body:light,M.enamel);
+  }
+  const roofA=-11,roofB=8,aL=11,aR=12,uA=-23,uB=19,f=13.5,rz=30;
+  panel([[uA,-f,17],[roofA,-aL,rz],[roofA,aL,rz],[uA,f,17]],"#536f76",M.glass);
+  panel([[roofB,-aR,rz],[uB,-f,17],[uB,f,17],[roofB,aR,rz]],"#536b6b",M.glass);
+  panel([[roofA,-aL,rz],[roofB,-aR,rz],[roofB,aR,rz],[roofA,aL,rz]],light,M.enamel);
+  for(const sign of [-1,1]){
+   panel([[uA,-f*sign,17],[uB,-f*sign,17],[roofB,-aR*sign,rz],[roofA,-aL*sign,rz]],body,M.enamel);
+   for(const [z0,z1,z2,z3] of [[-19,-3,-3,-10],[-1,15,7,-1]]){
+    panel([[z0,-f*sign-.06*sign,18.2],[z1,-f*sign-.06*sign,18.2],[z2,-aR*sign-.07*sign,rz-2],[z3,-aL*sign-.07*sign,rz-2]],"#345053",M.glass);
+   }
+   panel([[-23,-17.15*sign,6.7],[24,-17.15*sign,6.7],[24,-17.15*sign,8.3],[-23,-17.15*sign,8.3]],"#51524a",M.rust);
+   panel([[15,-17.13*sign,12],[22,-17.13*sign,12],[22,-17.13*sign,13.2],[15,-17.13*sign,13.2]],"#c0aa83");
+   for(const u of [-21,23]){
+    const center=u,half=8.6,v=sign*17.4;
+    for(let j=0;j<10;j++){
+     const theta=j*TAU/10,beta=(j+1)*TAU/10,at=(t,r,zz)=>[center+Math.cos(t)*r,v+zz,7.45+Math.sin(t)*r];
+     panel([at(theta,half,-sign*4.4),at(beta,half,-sign*4.4),at(beta,half,sign*4.0),at(theta,half,sign*4.0)],"#333934");
+     tri([[center,v+sign*4.02,7.45],at(theta,half,sign*4.02),at(beta,half,sign*4.02)],"#252c2a");
+     tri([[center,v+sign*4.04,7.45],at(theta,half*.52,sign*4.04),at(beta,half*.52,sign*4.04)],j%2?"#857e66":"#647066");
+    }
+   }
+  }
+  for(const sign of [-1,1]){
+   const u=sign*34.15,l=sign===1?"#c2b999":"#8e4435";
+   for(const off of [-1,1])panel([[u,off*9-3.4,11],[u,off*9+3.4,11],[u,off*9+3.4,14.9],[u,off*9-3.4,14.9]],l);
+   panel([[u,-13,4.8],[u,13,4.8],[u,13,7.5],[u,-13,7.5]],"#6f6452",M.rust);
+  }
+  panel([[34.24,-5.7,9.0],[34.24,5.7,9.0],[34.24,5.7,12.0],[34.24,-5.7,12.0]],"#3c423d");
+  for(const [u0,u1,v,w] of [[21,33,-8,-3],[-31,-22,0,10],[-6,2,-8,0]]){
+   tri([[u0,v,u0<1&&u0>-15?30.05:16.36],[u1,w,u0<1&&u0>-15?30.05:16.36],[u0+2,w+4,u0<1&&u0>-15?30.05:16.36]],"#765d47");
+  }
+  return true;
+ }
+ function shelterRoof(b,wall){
+  if(b.x!==1640||b.y!==1410||!b.interior)return false;
+  const x=b.x-3,r=b.x+b.w+3,top=b.y-3,bottom=b.y+b.h+3,mid=(top+bottom)/2,
+   base=wall+2.8,peak=base+21;
+  // A pitched roof sits on the nonwalkable shelter, but vanishes with the old
+  // cutaway before the player enters. Door, height test and contents stay reused.
+  T([x,bottom,base],[x,top,base],[x,mid,peak],"#4c5147");
+  T([r,top,base],[r,bottom,base],[r,mid,peak],"#605b4c");
+  mat(M.slates,()=>{
+   Q([x,top,base],[r,top,base],[r,mid,peak],[x,mid,peak],"#59616a");
+   Q([x,mid,peak],[r,mid,peak],[r,bottom,base],[x,bottom,base],"#49575b");
+   for(const s of [-1,1]){
+    const yy=mid+s*1.6;
+    Q([x,mid,peak+1.7],[r,mid,peak+1.7],[r,yy,peak+.61],[x,yy,peak+.61],"#6c6c60");
+   }
+  });
+  for(const edge of [top,bottom]){
+   mat(M.bark,()=>Q([x,edge,base-1.7],[r,edge,base-1.7],[r,edge,base+.52],[x,edge,base+.52],"#45493e"));
+   for(let j=1;j<6;j++){const u=mix(x,r,j/6),z=base+1;leaf([u,edge,z],[u+10,edge+(edge===top?8:-8),z+2],2.8,j%2?"#4f6337":"#647648","#475b38");}
+  }
+  return true;
+ }
+ return {shelterRoof,district(o,isVisible){compact=Number(o.vw)>0&&Number(o.vw)<620;
+   pavement(isVisible,o.roadsX||[],o.roadsY||[]);groundGrowth(isVisible,o.buildings||[],o.roadsX||[])},
+  car(prop){return contains(prop.x,prop.y)&&car(prop)}};
+}
+global.WildUrbanJungleArt=Object.freeze({contains,materials:M,makeArt});
+})(window);
