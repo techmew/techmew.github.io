@@ -3,7 +3,7 @@
  'use strict';
  const story={
   ja:{
-   openingTitle:'月夜のしっぽのはじまり', endingTitle:'月夜のしっぽ｜第12章のあと',
+   openingTitle:'月夜のしっぽのはじまり', endingTitle:'月夜のしっぽのおわり',
    start:'第1章を始める',viewOpening:'はじめの物語を見る',next:'次へ',prev:'戻る',skip:'スキップ',last:'最後へ',hold:'一時停止',resume:'自動再生',close:'閉じる',home:'タイトルへ',viewEnding:'エンディングを見る',credits:'制作・素材クレジット',
    opening:[
     ['からっぽの毛布','','あめのつよいよる、みゃあはいつもいっしょにいるこねこたちがいないことにきづきました。'],
@@ -14,7 +14,7 @@
    endingAlt:[]
   },
   en:{
-   openingTitle:'TAILS AFTER DARK · PROLOGUE',endingTitle:'TAILS AFTER DARK · AFTER CHAPTER 12',
+   openingTitle:'TAILS AFTER DARK · PROLOGUE',endingTitle:'TAILS AFTER DARK · EPILOGUE',
    start:'Begin Chapter 1',viewOpening:'Watch the prologue',next:'Next',prev:'Back',skip:'Skip',last:'To the end',hold:'Pause',resume:'Play',close:'Close',home:'Title screen',viewEnding:'Watch the ending',credits:'Credits',
    opening:[
     ['The Empty Blanket','','One night, as rain poured down, Myaa noticed that the kittens who were always with her were gone.'],
@@ -40,12 +40,12 @@
    const nodes=root.querySelectorAll('figure');nodes.forEach((node,i)=>{
     const row=d[group][i];if(!row)return;
     node.querySelector('.ending-chapter').textContent=String(i+1).padStart(2,'0')+'　'+row[0];
-    const line=node.querySelector('.ending-line');line.textContent=row[1];if(group==='opening')line.hidden=!row[1];
+    const line=node.querySelector('.ending-line');line.textContent=row[1];line.hidden=!row[1];
     node.querySelector('.ending-caption').textContent=row[2];
     node.querySelector('img').alt=d[group+'Alt'][i];
    });
   }
-  if($('endingCredits')){
+  if($('endingCredits')?.querySelector('summary')){
    const q=$('endingCredits');q.querySelector('summary').textContent=d.credits;
    q.querySelector('p').innerHTML=lang==='en'?'Game: himaneko<br>Cat recording: Dan Crosby (CC BY-SA 3.0)<br>Sound effects: OwlishMedia, qubodup, rubberduck (CC0)<br>Cutscene illustrations: generated with OpenAI and edited for this game.':'制作：himaneko<br>猫の鳴き声：Dan Crosby（CC BY-SA 3.0）<br>効果音：OwlishMedia、qubodup、rubberduck（CC0）<br>場面イラスト：OpenAIで生成し、ゲーム用に編集。';
   }

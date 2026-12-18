@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10141d">
 <title>Tails After Dark | Free Demo</title>
+<meta name="description" content="Find the kitten and make it home in this cat horror adventure. Play story Chapters 1–5 in the free browser demo, in English or Japanese.">
 <style>
 :root{color-scheme:dark;--bg:#0d1117;--paper:#f2ebe0;--sub:#b9c2ca;--gold:#e6bf88;--line:#2f3b48}
 *{box-sizing:border-box}
@@ -58,6 +59,10 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
 @media(min-width:690px){.actions{grid-template-columns:repeat(3,minmax(0,1fr))}.actions li{padding:11px 12px}.diagram{max-width:620px}.actions small{font-size:.81rem}}
 @media(max-width:355px){.actions li .i{width:18px;height:18px}.actions li{padding:7px;gap:5px}.actions small{font-size:.69rem}}
 .locale{text-align:right;margin-top:7px;font-size:.83rem}.locale a{color:#f0d4a6}.diagram img{object-fit:contain}.pad-nav :focus{outline:2px solid #fff0a0;outline-offset:3px}
+.demo-tutorial{display:block;text-align:center;margin:.52rem auto .65rem;min-height:44px;width:min(100%,28rem);padding:.56rem .9rem;border:1px solid #665946;border-radius:5px;color:#f0d3a9;text-underline-offset:.24em}
+.release-note{margin:.9rem auto 1.15rem;padding:.7rem .9rem;border-inline-start:2px solid #9f825c;background:#19212a;max-width:38rem;font-size:.92rem}
+.release-note h2{font:650 1.03rem/1.35 system-ui,sans-serif;color:#f5e1bf;margin:0 0 .2rem}
+.release-note p{margin:0;color:#c5cdd2}
 </style>
 <script src="/assets/indie-game-metrics.js?v=1" data-game="tails"></script>
 <script src="./soft-preference.js" defer></script>
@@ -86,8 +91,10 @@ h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-ra
  <p class="stage-count">FREE DEMO · CHAPTERS 1–5</p></div>
 </header>
 <p class="locale"><a lang="ja" href="./">日本語 ›</a></p>
-<a class="play" data-pad-primary href="./stalk.html?from=title&amp;lang=en&amp;v=259demo-tutorial1"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>Play Chapters 1–5</a><p style="margin:.65rem 0;text-align:center"><a style="color:#edd1a6" href="./stalk.html?from=prologue&amp;lang=en&amp;v=259demo-tutorial1">Watch the illustrated prologue</a></p><a class="ranked-entry" href="./ranked.html?lang=en&amp;v=rank1" style="display:block;text-align:center;margin:.55rem auto 0;color:#f3d099;font-weight:650;min-height:42px;padding:.45rem .7rem">🏆 Try the demo leaderboard</a>
+<a class="play" data-pad-primary href="./stalk.html?from=title&amp;lang=en&amp;v=313-demo1"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>Play Chapters 1–5</a>
+<a class="demo-tutorial" href="./stalk.html?guide=1&amp;lang=en&amp;v=313-demo1">Play tutorial</a><p style="margin:.65rem 0;text-align:center"><a style="color:#edd1a6" href="./stalk.html?from=prologue&amp;lang=en&amp;v=313-demo1">Watch the illustrated prologue</a></p><a class="ranked-entry" href="./ranked.html?lang=en&amp;v=rank1" style="display:block;text-align:center;margin:.55rem auto 0;color:#f3d099;font-weight:650;min-height:42px;padding:.45rem .7rem">🏆 Try the demo leaderboard</a>
 <p style="margin:.5rem 0 1rem;text-align:center"><a id="demoFeedbackTitle" href="https://docs.google.com/forms/d/e/1FAIpQLScz7aixy5fp3dBkIYGcmWqkXqTixLMyr4ehRnqsuAnQIAuyyA/viewform?hl=en" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:.5rem .65rem;color:#edd1a6;text-underline-offset:.22em">Share demo feedback (anonymous, optional)</a></p>
+<section class="release-note" aria-labelledby="release-note-title"><h2 id="release-note-title">The real test begins after Chapter 12.</h2><p>The full game has 12 story chapters and 12 Extra Nights unlocked after the story. Routes and hazards shift between runs. On some nights, the way home changes after you pick up the kitten. This free demo covers story Chapters 1–5.</p></section>
 <section class="gore" aria-label="Content warning"><p><svg class="i" aria-hidden="true"><use href="#ico-alert"/></svg><span><strong>Content warning: </strong>Contains monster attacks on cats and depictions of blood.</span></p><label><input type="checkbox" id="landing-soft">Tone down capture scenes</label></section>
 <section class="controls" aria-label="How to play">
  <h2 id="controls-title">Move. One button does the rest.</h2>

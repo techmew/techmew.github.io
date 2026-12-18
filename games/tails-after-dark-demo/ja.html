@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141d">
+<title>月夜のしっぽ | 無料体験版</title>
+<meta name="description" content="怪異のいる夜の街で子猫を探すホラーアクション。日本語・英語の無料ブラウザー体験版は本編の第1〜5章です。">
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--paper:#f2ebe0;--sub:#b9c2ca;--gold:#e6bf88;--line:#2f3b48}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;color:var(--paper);background:radial-gradient(ellipse at top,#19212c 0,transparent 55%),var(--bg);font:16px/1.5 system-ui,sans-serif}
+.landing{width:min(100%,854px);margin:auto;padding:clamp(10px,3.2vw,26px) clamp(10px,3.2vw,26px) max(24px,env(safe-area-inset-bottom))}
+.title-block{position:relative;display:grid;align-items:end;min-width:0;isolation:isolate;overflow:hidden;border:1px solid #39434e;border-bottom-color:#9d7855;background:#171b22}
+.cover,.title-area{margin:0;min-width:0}
+.cover img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center 58%}
+.title-block:after{content:none}
+.title-area{padding:clamp(11px,2.9vw,22px) clamp(12px,3.2vw,26px) clamp(13px,3vw,20px);background:radial-gradient(ellipse at 23% 0%,#2a2c36,transparent 73%),#171c25}
+h1,h2,p{margin:0}
+h1 button{appearance:none;display:block;width:min(100%,516px);border:0;border-radius:2px;background:none;color:inherit;padding:0;touch-action:manipulation;user-select:none;text-align:left}
+.title-wordmark{display:block;width:100%;height:auto;user-select:none}
+.kicker{display:flex;align-items:center;gap:.75em;font-size:clamp(.62rem,2.9vw,.77rem);font-family:Georgia,ui-serif,serif;font-weight:700;letter-spacing:.28em;color:#d7b48b;text-transform:uppercase;margin-bottom:1px}
+.kicker::before{content:"";width:18px;height:1px;background:currentColor;opacity:.65}
+.stage-count{display:inline-block;margin-top:.45rem;padding:.15rem .55rem;border:1px solid #8a6c50;color:#f3d7ad;font-size:.78rem;font-weight:640;letter-spacing:.09em;line-height:1.45;border-radius:2px;background:#191a21}
+
+.pitch{color:#f2e3d0;font-size:clamp(.78rem,3.4vw,1.02rem);margin-top:5px;text-shadow:0 1px 6px #090d12}
+.play{display:flex;align-items:center;justify-content:center;gap:.75em;min-height:53px;margin-top:10px;border:1px solid #f3d6a8;background:var(--gold);color:#261b15;text-decoration:none;font-weight:850;border-radius:3px}
+.play:hover{background:#f0cea1}.play .i{width:18px;height:18px}
+.gore{margin:10px 0 22px;padding:0 0 10px;border-bottom:1px solid var(--line);color:var(--sub);font-size:.78rem}
+.gore p,.gore label{display:flex;align-items:center;gap:.55em}.gore label{min-height:32px;color:#e7dfd3}
+.gore input{width:16px;height:16px;margin:0;accent-color:var(--gold);flex:none}
+.i{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none;vertical-align:-.18em}
+.controls{margin-bottom:17px}.controls h2{font-size:clamp(18px,5.3vw,32px);letter-spacing:.018em;line-height:1.16}
+.controls .lede{margin:.45em 0 .75em;color:var(--sub);font-size:.87rem}
+.diagram{margin:0;position:relative;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#11161e}
+.diagram img{width:100%;height:auto;aspect-ratio:1080/440;display:block}
+.diagram figcaption{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#3e4854;color:#e2e8ed}
+.diagram figcaption span{display:flex;align-items:center;justify-content:center;gap:.44em;min-height:35px;background:#171f2a;font-size:clamp(.72rem,3.6vw,.95rem);font-weight:750;text-align:center;padding:4px}
+.diagram figcaption span:last-child{background:#2b2422;color:#ffe5bc}.diagram figcaption span:first-child .i{color:#a4c8cd}
+.actions{margin:10px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.actions li{min-width:0;display:flex;align-items:flex-start;gap:8px;padding:9px;background:#141b24;border:1px solid #2c3846;border-radius:4px}
+.actions li .i{width:23px;height:23px;color:var(--tone,#dfb67f);margin-top:2px}
+.actions strong{display:block;font-size:clamp(.81rem,3.6vw,.96rem);line-height:1.3}
+.actions small{display:block;margin-top:3px;font-size:.73rem;color:var(--sub);line-height:1.45}
+.goal{display:flex;align-items:flex-start;gap:8px;font-size:.82rem;line-height:1.48;margin-top:9px;color:var(--sub)}
+.goal{padding:9px 10px;background:#1b2029;border-left:2px solid var(--gold);color:#e4d7c8}
+.goal .i{margin-top:2px;color:var(--gold)}
+.trap-note{margin-top:6px;border-left-color:#ac8bc7}.trap-note .i{color:#ccace9}
+.trailer{margin:22px 0 14px;border-top:1px solid var(--line);padding-top:14px}
+.trailer h2{font-size:clamp(18px,4.6vw,23px);margin:0 0 7px}
+.trailer iframe{width:100%;aspect-ratio:16/9;height:auto;display:block;border:1px solid var(--line);border-radius:5px;background:#0a0d12}
+.trailer .yt{color:#e8c797;font-size:.82rem;display:inline-flex;align-items:center;min-height:36px;text-underline-offset:3px}
+.aux{margin-top:17px;color:var(--sub);font-size:.76rem;overflow-wrap:anywhere}
+.aux details,.credits{border-top:1px solid var(--line);padding:5px 0}
+.aux summary{display:flex;align-items:center;gap:8px;min-height:35px;cursor:pointer;color:#ded5c8;font-weight:700}
+.aux details p,.credits p{margin:4px 0 8px}.credits{padding-top:10px}.credits strong{color:#ded5c8}
+.aux a{color:#e8c797;text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+@media(min-width:690px){.actions{grid-template-columns:repeat(3,minmax(0,1fr))}.actions li{padding:11px 12px}.diagram{max-width:620px}.actions small{font-size:.81rem}}
+@media(max-width:355px){.actions li .i{width:18px;height:18px}.actions li{padding:7px;gap:5px}.actions small{font-size:.69rem}}
+.locale{text-align:right;margin-top:7px;font-size:.83rem}.locale a{color:#f0d4a6}.diagram img{object-fit:contain}.pad-nav :focus{outline:2px solid #fff0a0;outline-offset:3px}
+.demo-tutorial{display:block;text-align:center;margin:.52rem auto .65rem;min-height:44px;width:min(100%,28rem);padding:.56rem .9rem;border:1px solid #665946;border-radius:5px;color:#f0d3a9;text-underline-offset:.24em}
+.release-note{margin:.9rem auto 1.15rem;padding:.7rem .9rem;border-inline-start:2px solid #9f825c;background:#19212a;max-width:38rem;font-size:.92rem}
+.release-note h2{font:650 1.03rem/1.35 system-ui,sans-serif;color:#f5e1bf;margin:0 0 .2rem}
+.release-note p{margin:0;color:#c5cdd2}
+</style>
+<script src="/assets/indie-game-metrics.js?v=1" data-game="tails"></script>
+<script src="./soft-preference.js" defer></script>
+<script src="./gamepad.js"></script>
+<style>.enemy-gallery>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}.enemy-gallery figure{margin:0;background:#171520;border:1px solid #3d3244;padding:7px;border-radius:8px}.enemy-gallery img{display:block;width:100%;height:auto;image-rendering:pixelated}.enemy-gallery figcaption{margin-top:6px;font-size:.85rem;line-height:1.45}</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs>
+<symbol id="ico-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+<symbol id="ico-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-9 3-3 3 3 3m9 3-3 3-3-3m9-9 3 3-3 3"/></symbol>
+<symbol id="ico-tap" viewBox="0 0 24 24"><path d="M8 11V5a1.5 1.5 0 0 1 3 0v6m0-2a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 0 1 3 0v3c0 4-2 6-4 7h-4c-2-1-3-3-4-4l-4-3a1.5 1.5 0 0 1 2-2l2 1"/></symbol>
+<symbol id="ico-hide" viewBox="0 0 24 24"><ellipse cx="14" cy="13" rx="7" ry="6"/><ellipse cx="14" cy="13" rx="3.5" ry="3"/><path d="M9 8 4 11v6l7 2"/></symbol>
+<symbol id="ico-grass" viewBox="0 0 24 24"><path d="M3 20h18M7 20c0-5-2-7-4-9 4 0 6 2 7 5 0-5 0-8 2-12 2 4 2 8 2 11 1-4 4-6 7-7-3 4-4 7-4 12"/></symbol>
+<symbol id="ico-jump" viewBox="0 0 24 24"><path d="M3 18h5m8 0h5M5 15c2-7 8-10 14-8m-4-3 5 3-3 4"/><path d="M9 17h.1m4-1h.1"/></symbol>
+<symbol id="ico-can" viewBox="0 0 24 24"><path d="M8 6h8l1 12-1 2H8l-1-2zm0-3h8m-7 8h6m-6 3h6M3 8l2 1M2 13h3m14-7 2-2"/></symbol>
+<symbol id="ico-trap" viewBox="0 0 24 24"><path d="M3 5h18v14H3zm5 0v14m8-14v14M3 10h18M3 14h18"/></symbol>
+<symbol id="ico-run" viewBox="0 0 24 24"><path d="M3 7h5m-6 5h7m-5 5h5m2 2 3-6-4-2 2-4 5 4h4m-7 2 4 3 1 4"/><circle cx="16" cy="5" r="2"/></symbol>
+<symbol id="ico-kit" viewBox="0 0 24 24"><path d="m5 5 5 3h4l5-3v11c-2 4-12 4-14 0zM9 13h.1m6 0h.1m-4 2 1 1 1-1"/></symbol>
+<symbol id="ico-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zm0 6v5m0 3h.1"/></symbol>
+<symbol id="ico-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
+</defs></svg>
+<main class="landing">
+<header class="title-block">
+ <figure class="cover"><img src="./demo223/cover-watercolor-omen.webp" alt="雨の路地の水彩画。薄茶トラが奥の子猫を見つめ、暗がりから怪異の長い手と紫のもやが伸びる。" width="1440" height="810" fetchpriority="high"></figure>
+ <div class="title-area"><p class="kicker">Tails After Dark</p><h1><img class="title-wordmark" src="./moon-title.svg" width="528" height="119" alt="月夜のしっぽ" draggable="false"></h1>
+ <p class="pitch">怪異はびこる街ではぐれた子猫を探すゲーム</p>
+ <p class="stage-count">無料体験版｜第1〜5章</p></div>
+</header>
+<p class="locale"><a lang="en" href="./en.html">English ›</a></p>
+<a class="play" data-pad-primary href="./stalk.html?from=title&amp;lang=ja&amp;v=313-demo1"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>第1〜5章をプレイ</a>
+<a class="demo-tutorial" href="./stalk.html?guide=1&amp;lang=ja&amp;v=313-demo1">プレイチュートリアル</a><p style="margin:.65rem 0;text-align:center"><a style="color:#edd1a6" href="./stalk.html?from=prologue&amp;lang=ja&amp;v=313-demo1">はじめの物語を見る</a></p><a class="ranked-entry" href="./ranked.html?lang=ja&amp;v=rank1" style="display:block;text-align:center;margin:.55rem auto 0;color:#f3d099;font-weight:650;min-height:42px;padding:.45rem .7rem">🏆 体験版ランキングに挑戦</a>
+<p style="margin:.5rem 0 1rem;text-align:center"><a id="demoFeedbackTitle" href="https://docs.google.com/forms/d/e/1FAIpQLScXXWj1BmNIzm7_cz2PdaAeTrv_hJvcLACHRKzJnqM-BShi2Q/viewform?hl=ja" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:.5rem .65rem;color:#edd1a6;text-underline-offset:.22em">体験版の感想を送る（匿名・任意）</a></p>
+<section class="release-note" aria-labelledby="release-note-title"><h2 id="release-note-title">本編12章をクリアしてからが、本番。</h2><p>製品版は本編12章と、クリア後のエクストラ12夜。挑戦ごとに道や危険な場所が変わり、子猫を救出してから道が変わる夜もあります。無料体験版は本編の第1〜5章です。</p></section>
+<section class="gore" aria-label="表現について"><p><svg class="i" aria-hidden="true"><use href="#ico-alert"/></svg><span><strong>グロ注意：</strong>怪異による猫の捕食・流血表現があります。</span></p><label><input type="checkbox" id="landing-soft">捕食演出を控えめにする</label></section>
+<section class="controls" aria-label="遊び方">
+ <h2 id="controls-title">移動 ＋ ボタンひとつ。</h2>
+ <p class="lede">場所や持ち物によって、右タップでできることが変わる。</p>
+ <figure class="diagram">
+  <img src="./demo223/action-controls-219.svg" alt="現在の操作画面。左は矢印つきの丸いスティック、右下は肉球マークのアクションボタン。" width="1080" height="440" loading="lazy">
+  <figcaption><span><svg class="i" aria-hidden="true"><use href="#ico-move"/></svg>左：スティックで移動</span><span><svg class="i" aria-hidden="true"><use href="#ico-tap"/></svg>右下全体：タップで行動</span></figcaption>
+ </figure>
+ <ul class="actions">
+  <li style="--tone:#a3c4b0"><svg class="i" aria-hidden="true"><use href="#ico-hide"/></svg><div><strong>隠れる</strong><small>土管・木箱の前でタップ</small></div></li>
+  <li style="--tone:#afca92"><svg class="i" aria-hidden="true"><use href="#ico-grass"/></svg><div><strong>草むらに入る</strong><small>歩いて入るだけで隠れる</small></div></li>
+  <li style="--tone:#ccb2f2"><svg class="i" aria-hidden="true"><use href="#ico-jump"/></svg><div><strong>飛び移る</strong><small>足場の端に寄って右タップ</small></div></li>
+  <li style="--tone:#e68f83"><svg class="i" aria-hidden="true"><use href="#ico-can"/></svg><div><strong>缶でおびき寄せる</strong><small>右タップで投げる。缶の音に反応するのは怪異だけ</small></div></li>
+  <li style="--tone:#f0c866"><svg class="i" aria-hidden="true"><use href="#ico-trap"/></svg><div><strong>罠を運ぶ</strong><small>第3章から。光る枠が出た場所で右タップして拾う・置く</small></div></li>
+  <li style="--tone:#b3cddf"><svg class="i" aria-hidden="true"><use href="#ico-run"/></svg><div><strong>走って逃げる</strong><small>移動しながら右を長押し</small></div></li>
+ </ul>
+ <p class="goal"><svg class="i" aria-hidden="true"><use href="#ico-kit"/></svg><span>子猫をくわえたら黄色い出口へ。鳴き声を聞いた怪異が近づいてくる。</span></p>
+ <p class="goal trap-note"><svg class="i" aria-hidden="true"><use href="#ico-trap"/></svg><span>怪異が罠を踏むと3秒止まる。止まっている間は罠を使えない。怪異が動き出すと再び使える。</span></p>
+ <p class="lede">PC：矢印キー／WASDで移動、Spaceで行動。パッド：左スティックで移動、A／×で行動（長押しで走る）、メニューは十字キーとA／×。</p>
+</section>
+<section class="trailer enemy-gallery"><h2>街にいる怪異</h2><p>体験版の第1〜5章で出会う4種類。</p><div><figure><img src="./enemy-0.png" alt="泥嘴" loading="lazy" width="228" height="148"><figcaption><strong>泥嘴</strong> · 第1章から<br>大きなくちばしで地面をこすりながら進む。</figcaption></figure><figure><img src="./enemy-1.png" alt="三ツ眼" loading="lazy" width="228" height="148"><figcaption><strong>三ツ眼</strong> · 第1章から<br>赤い三つの目が暗がりから浮かぶ。</figcaption></figure><figure><img src="./enemy-2.png" alt="角嘴" loading="lazy" width="228" height="148"><figcaption><strong>角嘴</strong> · 第2章から<br>折れた角と長い下あごが目印。</figcaption></figure><figure><img src="./enemy-3.png" alt="壁這い" loading="lazy" width="228" height="148"><figcaption><strong>壁這い</strong> · 第4章から<br>細く長い手足で壁際を這い、間合いを詰める。</figcaption></figure></div></section>
+<section class="trailer" aria-labelledby="trailer-title">
+ <h2 id="trailer-title">プレイ動画</h2>
+ <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/AA3KBawI-hU" title="月夜のしっぽのプレイ動画（閲覧注意）" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+ <a class="yt" href="https://www.youtube.com/watch?v=AA3KBawI-hU" target="_blank" rel="noopener noreferrer">再生できない場合はYouTubeで見る ↗</a>
+</section>
+<div class="aux">
+<details class="howto"><summary><svg class="i" aria-hidden="true"><use href="#ico-sound"/></svg>配信・音の設定</summary><p>プレイ中の音アイコンから音量・模擬投票を設定。わんコメ用のOBSテンプレートURLには <code>?obs=1</code> を付け、配信概要欄に「配信者のためのコメントアプリ『わんコメ』」を記載してください。隠れて右を長押しするとコメント1／2で投票できます。</p><p><a href="./stalk.html" download="tsukiyo-stalk.html">配信用HTML</a></p></details>
+<footer class="credits" aria-label="クレジット"><strong>クレジット</strong><p>制作：himaneko</p><p>猫の実録音：<a href="https://commons.wikimedia.org/wiki/File:Meow.ogg">Dan Crosby / CC BY-SA 3.0</a>（原音）。効果音素材：<a href="https://opengameart.org/content/sound-effects-pack">OwlishMedia</a>、<a href="https://opengameart.org/content/ghost-monster-voice-moaning-growling">qubodup</a>、<a href="https://opengameart.org/content/100-cc0-sfx-2">rubberduck</a>（CC0、加工あり）。</p></footer>
+</div>
+<p class="lede" style="font-size:.75rem">プレイの開始やクリアを匿名で集計します。 <a href="?metrics=off" style="color:#f0d4a6">計測を停止</a></p>
+</main><script>
+if(window.TailsPad){
+ const scan=TailsPad.connect(navigator,s=>{
+  if(!s.nav&&!s.aDown&&!s.pauseDown&&!s.backDown)return;
+  document.body.classList.add('pad-nav');
+  TailsPad.menu(document,s,{scope:document.querySelector('main')});
+ },document);
+ document.addEventListener('pointerdown',()=>document.body.classList.remove('pad-nav'));
+ const loop=n=>{scan(n);requestAnimationFrame(loop);};requestAnimationFrame(loop);
+}
+</script></body></html>
