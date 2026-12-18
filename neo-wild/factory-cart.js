@@ -7,13 +7,16 @@
  const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
  const ready=(p,t,o)=>near(p)&&p.hp>0&&t>=120&&p.type!=="carp"&&!o.closed;
  function route(o,lane){for(let x=origin-40;x<=end(lane)+8;x+=12)if(!o.clear(point(x,lane)))return false;return o.clear(point(end(lane),lane));}
+ const grounded=p=>!p.flying&&!(p.jumpHeight>12)&&!(p.fallTime>0);
+ const forkReady=(p,s)=>s?.phase==="run"&&Math.abs(s.x-fork)<=65&&s.x<=fork+6&&Math.abs(s.v)<=24&&dist(p,point(fork))<=132;
+ const forkLane=p=>p.y>=laneY+22?"ramp":"short";
  function activate(p,t,o){
-  if(!ready(p,t,o)||p.flying||p.jumpHeight>12||p.fallTime>0)return false;
+  if(!ready(p,t,o)||!grounded(p))return false;
   let s=states.get(p);
   if(s?.phase==="done"&&t<s.until)return false;
   if(s?.phase==="run"){
-   if(Math.abs(s.x-fork)>65||s.x>fork+6||Math.abs(s.v)>24||dist(p,point(fork))>132)return false;
-   const lane=p.y>=laneY+22?"ramp":"short";
+   if(!forkReady(p,s))return false;
+   const lane=forkLane(p);
    if(!route(o,lane)){o.signal("blocked",point(fork,lane));return true;}
    s.lane=lane;
    if(lane==="ramp")s.warning=false;
@@ -79,6 +82,23 @@
   c.save();rail([origin-4,fork],"short","#686559",2);
   if(s.lanes.includes("short")){rail([fork,dock+2],"short","#c98f52",s.lane==="short"?2.7:1.35);rail([joint-14,joint+12],"short","#f1b86d",3);}
   if(s.lanes.includes("ramp"))rail([fork,fork+88,rampDock],"ramp","#8cb9a5",s.lane==="ramp"?2.7:1.35);
+  // The worn sleepers show the two actual rail branches even under foliage.
+  for(const lane of s.lanes){
+   const side=lane==="ramp"?1:-1;
+   c.strokeStyle=side>0?"#635c44":"#665544";c.lineWidth=2.2;c.beginPath();
+   for(let i=0;i<7;i++){
+    const x=fork+13+i*13,y=pathY(x,lane);
+    const a=o.project(x,y-13,1),b=o.project(x,y+13,1);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);
+   }c.stroke();
+  }
+  const choice=grounded(p)&&forkReady(p,s)&&s.lanes.length>1?forkLane(p):null;
+  const canChoose=choice&&s.lanes.includes(choice);
+  if(canChoose){
+   // Mark the side the cat is actually standing on, not the current cart rail.
+   const x=fork+15,y=pathY(x,choice),a=o.project(x-7,y,2),b=o.project(x,y+6,2),d=o.project(x+7,y,2);
+   c.strokeStyle=choice==="ramp"?"#bbdbbc":"#f3cb91";c.lineWidth=3;
+   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(d.x,d.y);c.stroke();
+  }
   if(dist(p,point(fork))<163){
    const names=o.en?["Short road: food","Long ramp: stamina"]:["近道：食料","坂道：スタミナ"];
    if(s.lanes.includes("short"))label(o.project(fork+29,laneY-21,4),names[0],"#f4bf81");
@@ -94,6 +114,8 @@
   if(s.jam>t){for(let i=0;i<5;i++){c.fillStyle=i%2?"#ffc86d":"#fff1b1";c.fillRect(16+Math.sin(i*2.1+t*12)*9,-2+Math.cos(i*2.1+t*12)*7,2,2);}}
   if(dist(p,a)<162){
    const text=s.phase!=="run"?(o.en?"Hold action behind the cart":"台車のうしろで○長押し"):
+    canChoose?(choice==="ramp"?(o.en?"Hold action: choose ramp":"○長押し：坂道を選ぶ"):
+     (o.en?"Hold action: choose shortcut":"○長押し：近道を選ぶ")):
     (o.en?"Push from either side":"前後どちらからでも押せる");
    label({x:0,y:-15},text,"#efdbaf");
   }c.restore();

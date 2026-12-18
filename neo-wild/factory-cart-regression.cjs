@@ -108,3 +108,32 @@ function fixture(kind){
 }
 fixture("jam");fixture("retry");
 console.log("Forked cart: 18 actual steering/action journeys (short track, ramp track, reverse + change route); two distinct deliveries, saved rewards, old jam and retry.");
+
+// Two choices are only labelled while the real hold-action gate is open.
+function cueTest(blockedRamp=false){
+ const q={x:m.origin-42,y:m.laneY,hp:55,type:"cat"},drawn=[],actions=[];
+ const o={clear:p=>!blockedRamp||p.y<=m.laneY,closed:false,vx:110,
+  save:()=>true,signal:(e)=>actions.push(e),project:(x,y)=>({x:x-4150,y:y-4060}),width:390,height:740};
+ const c=new Proxy({fillText:t=>drawn.push(t)},{get:(o,k)=>o[k]??(()=>{})});
+ const text=(y,en=false)=>{q.y=y;drawn.length=0;m.draw(c,q,163.65,{...o,en});return [...drawn];};
+ assert(m.activate(q,160,o));q.x=m.fork-50;
+ const ramp=text(m.laneY+36),short=text(m.laneY-17,true);
+ if(blockedRamp){
+  assert(!ramp.some(t=>t.includes("坂道を選ぶ")));assert(!short.some(t=>t.includes("choose")));
+  q.y=m.laneY+36;assert(m.activate(q,164,o));assert.equal(actions.at(-1),"blocked");return;
+ }
+ assert(ramp.includes("○長押し：坂道を選ぶ"));assert(short.includes("Hold action: choose shortcut"));
+ q.y=m.laneY+36;assert(m.activate(q,164,o));assert.equal(actions.at(-1),"ramp");
+ q.flying=true;assert(!text(m.laneY+36).some(t=>t.includes("を選ぶ")));
+ q.flying=false;
+ for(let i=0;i<90;i++){
+  let x=null;m.map({fillRect:(u)=>{if(x===null)x=u+3;}},x=>x,y=>y,q,164+i/30,o);
+  if(Number.isFinite(x)){q.x=x-39;q.y=m.pathY(q.x,"ramp");}
+  m.tick(q,164+i/30,1/30,o);
+  if(x>m.fork+8)break;
+ }
+ const now=167.2;drawn.length=0;m.draw(c,q,now,o);
+ assert(!drawn.some(t=>t.includes("を選ぶ")));assert.equal(m.activate(q,now,o),false);
+}
+cueTest();cueTest(true);
+console.log("Cart fork cues: JA ramp and EN shortcut follow the same hold-action eligibility; single track, air and passed branch never offer a choice.");
