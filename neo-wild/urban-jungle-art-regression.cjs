@@ -59,3 +59,14 @@ const leafColors=new Set(["#9cab60","#739149","#688e4b","#83a25a","#536f40"]);
 assert.ok(fa.polys.filter(p=>leafColors.has(p.color)).length>100,"freestanding folded ivy leaves");
 for(const p of fa.polys.filter(p=>leafColors.has(p.color)))for(const [x,y] of p.xyz)if(y>1380&&y<1411)
  assert.ok(Math.abs(x-(1640+350/2))>=53,"shelter approach remains readable");
+const wide=frame();wide.art.district({...dist,vw:1240,cam:{x:900,y:750}},()=>true);
+assert.ok(triangles(wide.polys)<triangles(a.polys)*.85,"wide secondary mesh has a measured geometry saving");
+const moved=frame();moved.art.district({...dist,vw:1240,cam:{x:2250,y:1300}},()=>true);
+assert.deepEqual(wide.polys,moved.polys,"camera movement cannot retessellate a visible prop");
+const signatures=state=>new Set(state.polys.filter(f=>f.xyz).flatMap(f=>f.xyz).map(p=>JSON.stringify(p)));
+const outer=signatures(a),optimized=signatures(wide);
+assert.ok([...optimized].every(p=>outer.has(p)),"optimized plants introduce no new outline points");
+assert.ok(optimized.size>outer.size*.70,"preserve existing key outline points and large folds");
+const otherMobile=frame();otherMobile.art.district({...dist,vw:390,zoom:2,cam:{x:1120,y:999}},()=>true);
+assert.deepEqual(otherMobile.polys,mobile.polys,"mobile detail is fixed across camera movement");
+console.log("PASS wide secondary mesh",triangles(a.polys),"=>",triangles(wide.polys));

@@ -10,7 +10,13 @@ const TAU=Math.PI*2;
 const M={road:80,moss:81,litter:82,rust:83,glass:84,leaf:85,enamel:86,bark:87,concrete:88,slates:89};
 const clip=(v,a,b)=>Math.min(b,Math.max(a,v));
 function makeArt({triangle,quad,color,withDetail,ellipsoid}){
- let compact=false;
+ let compact=false,wide=false;
+ // Fixed simplification of secondary geometry. The camera never chooses a
+ // different plant silhouette, so panning, zooming and orbit cannot pop LODs.
+ function viewport(vw){
+  compact=Number(vw)>0&&Number(vw)<620;
+  wide=Number(vw)>=620;
+ }
  const T=(a,b,c,hex)=>triangle(a,b,c,color(hex));
  const Q=(a,b,c,d,hex)=>quad(a,b,c,d,color(hex));
  const mat=(id,f)=>withDetail(id,f);
@@ -72,12 +78,12 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
    }
   }
  }
- function leaf(a,b,w,c1,c2,twist=.14){
+ function leaf(a,b,w,c1,c2,twist=.14,secondary=false){
   // Cambered leaf surfaces catch light differently from their rough midrib.
   const d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d)||1,nx=-d[1]/l,ny=d[0]/l;
   const m=[mix(a[0],b[0],.48),mix(a[1],b[1],.48),mix(a[2],b[2],.48)+Math.max(1,w*.23)];
   const lo=[m[0]-nx*w,m[1]-ny*w,m[2]-w*twist],hi=[m[0]+nx*w,m[1]+ny*w,m[2]+w*twist];
-  if(compact&&w<6.5){T(a,lo,b,c2);T(a,b,hi,c1);}
+  if((compact&&w<6.5)||(wide&&secondary)){T(a,lo,b,c2);T(a,b,hi,c1);}
   else{T(a,lo,m,c2);T(m,lo,b,c2);T(a,m,hi,c1);T(m,b,hi,c1);}
  }
  function broadPlant(x,y,z,s,k){
@@ -98,7 +104,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
     const len=rad*(.17*(1.05-t)+.038),w=rad*(.060*(1-t)+.017);
     for(const d of [-1,1])
      leaf(p,[p[0]+dx*len*.24-dy*len*d,p[1]+dy*len*.24+dx*len*d,p[2]+len*.22],w,
-      k%2?"#7a9a50":"#648a46",j%2?"#3f6237":"#466a3c");
+      k%2?"#7a9a50":"#648a46",j%2?"#3f6237":"#466a3c",.14,true);
    }
   }
  }
@@ -120,7 +126,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
     const angle=k*2.39996+j+i*.8,L=(15+rand(i+j*19+k*7)*14)*s,ux=Math.cos(angle),uy=Math.sin(angle),
      z2=m[2]+(3+rand(i*9+j+k*8)*11)*s;
     const p=[m[0]+ux*L*.40,m[1]+uy*L*.33,z2],q=[m[0]+ux*L,m[1]+uy*L*.92,z2-(3+rand(i*k+j)*7)*s];
-    leaf(p,q,(3.6+(k%4)*.7)*s,k%3?"#5f7b45":"#789250",k%3?"#34533a":"#42633e");
+    leaf(p,q,(3.6+(k%4)*.7)*s,k%3?"#5f7b45":"#789250",k%3?"#34533a":"#42633e",.14,k>2);
    }});
 
   }
@@ -182,8 +188,14 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
       a=[hinge[0]-d*len*.46,hinge[1]-side*len*.19,hinge[2]-len*.20],
       c=[hinge[0]+d*len*.42,hinge[1]-side*len*.21,hinge[2]+len*.26];
      const k=(i+j*3+cluster)%ivyLight.length;
-     T(q,a,hinge,ivyDark[k]);T(hinge,a,tip,ivyDark[k]);
-     T(q,hinge,c,ivyLight[k]);T(hinge,tip,c,ivyLight[k]);
+     // Consolidate the two pairs on each small leaf at the same outside
+     // vertices. The main face's outermost leaves stay folded on desktop.
+     if(wide&&(back||i>0&&i<strands-1||j>4)){
+      T(q,a,tip,ivyDark[k]);T(q,tip,c,ivyLight[k]);
+     }else{
+      T(q,a,hinge,ivyDark[k]);T(hinge,a,tip,ivyDark[k]);
+      T(q,hinge,c,ivyLight[k]);T(hinge,tip,c,ivyLight[k]);
+     }
     }
    }
   }
@@ -204,7 +216,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
     if(k===7)continue;
     for(const d of [-1,1])
      leaf(p,[p[0]+dx*len*.56-dy*len*d,p[1]+dy*len*.56+dx*len*d,p[2]-len*.28],w,
-      j%3===0?"#9aaa63":j%3===1?"#849d56":"#668a4e",j%2?"#3b5937":"#426644",.30*d);
+      j%3===0?"#9aaa63":j%3===1?"#849d56":"#668a4e",j%2?"#3b5937":"#426644",.30*d,k>2||j%2===1);
    }
   }
  }
@@ -219,7 +231,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
      u=Math.cos(a),v=Math.sin(a),z=9+rand(seed+i*13)*(kind==="reeds"?23:13),
      start=[x+u*r*.5,y+v*r*.55,1],mid=[x+u*r,y+v*r,z],end=[x+u*L,y+v*L,z*.67];
    strip(start,mid,.83,.41,"#627b48");
-   leaf(mid,end,kind==="reeds"?2.25:4.6,i%3?"#6d8749":"#9aab62",i%2?"#354e34":"#495e40");
+   leaf(mid,end,kind==="reeds"?2.25:4.6,i%3?"#6d8749":"#9aab62",i%2?"#354e34":"#495e40",.14,true);
   }
   return true;
  }
@@ -237,7 +249,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
     const t=(j+1)/5,at=[mix(o[0],c[0],t),mix(o[1],c[1],t),mix(o[2],c[2],t)],d=j%2?-1:1;
     const w=(18-j*1.74)*s;
     leaf(at,[at[0]+(u*.40-v*d)*w,at[1]+(v*.40+u*d)*w,at[2]+w*.30],w*.34,
-     i%3?"#769446":"#98a75f",i%2?"#46643b":"#344e32");
+     i%3?"#769446":"#98a75f",i%2?"#46643b":"#344e32",.14,j>1);
    }
   }
   return true;
@@ -378,7 +390,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   }
   return true;
  }
- return {shelterRoof,sapling,streetGrowth,colonized,viewport(vw){compact=Number(vw)>0&&Number(vw)<620;},district(o,isVisible){compact=Number(o.vw)>0&&Number(o.vw)<620;
+ return {shelterRoof,sapling,streetGrowth,colonized,viewport,district(o,isVisible){viewport(o.vw);
    pavement(isVisible,o.roadsX||[],o.roadsY||[]);groundGrowth(isVisible,o.buildings||[],o.roadsX||[])},
   car(prop){return contains(prop.x,prop.y)&&car(prop)}};
 }
