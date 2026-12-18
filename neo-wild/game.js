@@ -5672,6 +5672,12 @@ function firstGearDrop(){
 function starterGrounded(){return P&&!P.flying&&!(P.groundZ>0||P.jumpTime>0||P.pounceTime>0||P.fallTime>0);}
 function starterText(ja,en){return window.WildI18n?.locale==="en"?en:ja;}
 function starterDepositReady(){return starterGrounded()&&P.starterCargo===true&&atDen();}
+function starterKeyboardReady(){
+ if(!starterGrounded()||waterBlocksLand(P.x,P.y))return false;
+ if(starterDepositReady())return true;
+ const kit=firstGearDrop();
+ return !!kit&&!kit.closedCrate&&dist(P,kit)<=62&&!lineBlocked(P,kit);
+}
 function starterFoodFirst(){return starterDepositReady()&&!!P.carry&&denStash<denCapacity();}
 function inspectFirstGear(longPress){
  if(!starterGrounded())return false;
@@ -13194,7 +13200,7 @@ function keyDown(e){
  }
  if(k==="l")act("jump");
  if(k==="r")act("instinct");
- if(k==="e"){if(mode==="play"&&P&&(nearestGrowthBone()||nearestWeaponScrap(95)))contextAction(false);else act("eat");}if(k==="g")act("carry");if(k==="h")act("den");
+ if(k==="e"){if(mode==="play"&&P&&(nearestGrowthBone()||nearestWeaponScrap(95)||starterKeyboardReady()))contextAction(false);else act("eat");}if(k==="g")act("carry");if(k==="h")act("den");
  if(k==="escape"&&mode==="map")toggleWorldMap();else if(k==="p"||k==="escape")togglePause();
  if(k==="f")fullScreen();if(k==="m")toggleWorldMap();if(k==="-"||k==="_")adjustZoom(-.13);if(k==="="||k==="+")adjustZoom(.13);
 }

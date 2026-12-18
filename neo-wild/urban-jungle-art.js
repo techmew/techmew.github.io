@@ -301,6 +301,36 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
    front([[x-.81,y+.15,17],[x+1.09,y+.15,17],[x+1.09,y+.15,z],[x-.81,y+.15,z]],"#605947",M.bark);
   }
  }
+ // The existing cat-salvage door is on the north wall. Exposed, worn
+ // stone follows the actual gap instead of sending paws into a solid facade.
+ function salvageThreshold(isVisible,buildings){
+  const b=buildings.find(q=>q.interior&&q.x===1640&&q.y===1410);
+  if(!b||!isVisible(b.x+b.w*.5,b.y-66,120))return;
+  const x=b.x+b.w*.5,y=b.y;
+  const pads=[[-24,-126,20,10],[-2,-110,24,11],[8,-91,26,12],[-8,-72,28,13],[4,-53,32,13],[-2,-33,35,13],[0,-14,38,10],[0,14,31,7]];
+  for(const [i,[ox,oy,rx,ry]] of pads.entries()){
+   const xx=x+ox,yy=y+oy;
+   mat(M.litter,()=>polygon(xx,yy,.106,rx+6,ry+4,382+i,"#564f3d",7));
+   mat(M.concrete,()=>polygon(xx,yy,.121,rx,ry,144+i,i%2?"#827e69":"#999278",6));
+   strip([xx-rx*.64,yy+ry*.12,.132],[xx+rx*.48,yy+ry*.37,.132],.82,.48,"#b2a387");
+   if(i%2===0)strip([xx+rx*.14,yy-ry*.62,.135],[xx+rx*.29,yy-ry*.06,.135],.96,.45,"#514e42");
+  }
+  // Framing greenery grows against the two solid wall returns, not across
+  // the 110-unit door. The paving and root overlays have no collision.
+  for(const s of [-1,1]){
+   const xx=x+s*73;
+   mat(M.moss,()=>polygon(xx,y-24,.102,23,38,720+s,"#536047",7));
+   mat(M.bark,()=>strip([xx+s*15,y-3,.16],[xx+s*2,y-39,.17],3.4,1.05,"#635d42"));
+   mat(M.bark,()=>strip([xx+s*2,y-39,.17],[xx+s*13,y-56,.17],1.05,.37,"#5a513b"));
+   broadPlant(xx+s*5,y-13,.13,.58,s+47);
+   fern(xx+s*7,y-46,.12,.53,s+54);
+   for(let i=0;i<3;i++){
+    const d=xx+s*(i*6+7),yy=y-7-i*5,z=27-i*6;
+    mat(M.bark,()=>tapered([d,y-.8,z+8],[d-s*6,yy,z],.72,.37,"#564d39",4));
+    leaf([d-s*6,yy,z],[d+s*2,yy-11,z-6],3.2,"#6d8250","#435e41",.08,true);
+   }
+  }
+ }
  function groundGrowth(isVisible,buildings,roadsX){
   const markers=[
    [1495,1055,4],[1625,1050,1],[1695,1056,1],[1770,1038,2],[1885,1047,4],[1952,1080,1],[2025,1030,2],[2100,1028,2],
@@ -509,7 +539,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
  }
  return {shelterRoof,sapling,streetGrowth,colonized,viewport,district(o,isVisible){viewport(o.vw);
    pavement(isVisible,o.roadsX||[],o.roadsY||[]);groundGrowth(isVisible,o.buildings||[],o.roadsX||[]);
-   northApproach(isVisible,o.buildings||[])},
+   northApproach(isVisible,o.buildings||[]);salvageThreshold(isVisible,o.buildings||[])},
   car(prop){return (contains(prop.x,prop.y)||northWreck(prop))&&car(prop)}};
 }
 global.WildUrbanJungleArt=Object.freeze({contains,materials:M,makeArt});

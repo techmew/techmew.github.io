@@ -96,3 +96,17 @@ assert.ok(oak.polys.some(f=>f.color==="#8f9a59"&&f.xyz.some(p=>p[2]>66)),"replac
 assert.equal(oak.art.sapling({x:3610,y:245.12}),false);
 assert.equal(oak.art.streetGrowth(3336.76,147.34,"ivy"),false,"do not add growth in traffic lane");
 assert.equal(oak.art.streetGrowth(3449.67,131.89,"ivy"),true);
+
+const shelter={x:1640,y:1410,w:300.0180127260319,h:251.8998512958933,kind:1,seed:13,roofZ:0,interior:true};
+const thresholdView=(x,y,r)=>Math.abs(x-(shelter.x+shelter.w/2))<2&&y===1344&&r===120;
+for(const vw of [390,1240]){
+ const e=frame();e.art.district({vw,buildings:[shelter]},thresholdView);
+ assert.ok(triangles(e.polys)>=90&&triangles(e.polys)<=740,"localized threshold geometry budget");
+ const stones=e.polys.filter(q=>q.material===m.concrete);
+ assert.equal(stones.length,48,"exactly eight worn stones in the real entrance");
+ for(const f of e.polys)for(const [x,y,z] of f.xyz||[]){
+  if(Math.abs(x-shelter.x-shelter.w/2)<48)assert.ok(z<.16,"do not crowd the actual door at paw height");
+ }
+ const wrong=frame();wrong.art.district({vw,buildings:[{...shelter,x:2570}]},thresholdView);assert.equal(wrong.polys.length,0);
+ console.log("PASS real north-door threshold:",vw,triangles(e.polys),"triangles");
+}
