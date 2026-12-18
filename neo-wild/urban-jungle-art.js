@@ -3,6 +3,9 @@
 ((global)=>{
 "use strict";
 const PILOT={left:1050,top:880,right:2540,bottom:1580};
+const IVY_NORTH={left:3060,top:96,right:3510,bottom:405,road:3270};
+const northEdge=(x,y)=>y>=IVY_NORTH.top&&y<=IVY_NORTH.bottom&&((x>=3105&&x<=3178)||(x>=3365&&x<=3473));
+const northWreck=p=>p.type==='car'&&p.seed===30&&Math.abs(p.x-3256.4475632604444)<.1&&Math.abs(p.y-180)<.1;
 function contains(x,y){return x>=PILOT.left&&x<=PILOT.right&&y>=PILOT.top&&y<=PILOT.bottom;}
 function mix(a,b,t){return a+(b-a)*t;}
 function rand(i){const q=Math.sin(i*83.37+.729)*28943.3769;return q-Math.floor(q);}
@@ -151,7 +154,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
  // Kasumi's green walls: a roof-rooted vine, shaded footprint, and hanging
  // individual folded leaves (not opaque green curtains). Leave the north door
  // and east broken shutter of the existing shelter completely readable.
- function colonized(b){return b.x===1640&&(b.y===1410||b.y===705);}
+ function colonized(b){return b.x===1640&&(b.y===1410||b.y===705)||b.x===3485&&b.y===90;}
  function climbingWall(b,back=false){
   const shelter=b.interior,h=shelter?83:(b.roofZ||135+b.kind%4*75),side=shelter&&!back?-1:1,
    y=side<0?b.y:b.y+b.h;
@@ -221,7 +224,17 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   }
  }
  function streetGrowth(x,y,kind){
-  if(!contains(x,y)||!["ivy","forest","reeds","wildGrowth"].includes(kind))return false;
+  const localNorth=northEdge(x,y);
+  if(!["ivy","forest","reeds","wildGrowth"].includes(kind)||!contains(x,y)&&!localNorth)return false;
+  if(localNorth){
+   // Replace old pre-existing triangular props at this road shoulder only.
+   const seed=Math.floor(x+y*17);
+   if(kind==='forest')return sapling({x,y});
+   mat(M.moss,()=>polygon(x,y,.145,26,17,seed,"#4a5a40",7));
+   broadPlant(x,y,.14,kind==='ivy'?.87:.62,seed);
+   if(kind==='ivy')fern(x+8,y-9,.14,.63,seed+24);
+   return true;
+  }
   const seed=Math.floor(x+y*19);
   if(kind==="forest"){sapling({x,y});return true;}
   const count=kind==="reeds"?8:kind==="ivy"?11:8;
@@ -236,9 +249,10 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   return true;
  }
  function sapling(p){
-  if(!contains(p.x,p.y))return false;
-  const seed=Math.floor(p.x+7*p.y),s=.48+rand(seed)*.24;
-  if(rand(seed+6)<.35){swordFern(p.x,p.y,s,seed);return true;}
+  if(!contains(p.x,p.y)&&!northEdge(p.x,p.y))return false;
+  const seed=Math.floor(p.x+7*p.y),gateTree=northEdge(p.x,p.y)&&Math.abs(p.x-3395.38)<.2&&Math.abs(p.y-245.12)<.2,
+   s=gateTree?.96:.48+rand(seed)*.24;
+  if(!gateTree&&rand(seed+6)<.35){swordFern(p.x,p.y,s,seed);return true;}
   const x=p.x,y=p.y,start=[x,y,.42],mid=[x-4*s,y+3*s,42*s],top=[x+7*s,y-4*s,85*s];
   mat(M.bark,()=>{tapered(start,mid,4.9*s,3.2*s,"#635b43",5);tapered(mid,top,3.2*s,1.1*s,"#78644a",5);});
   for(let i=0;i<6;i++){
@@ -250,6 +264,17 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
     const w=(18-j*1.74)*s;
     leaf(at,[at[0]+(u*.40-v*d)*w,at[1]+(v*.40+u*d)*w,at[2]+w*.30],w*.34,
      i%3?"#769446":"#98a75f",i%2?"#46643b":"#344e32",.14,j>1);
+   }
+  }
+  if(gateTree){
+   // Rounded overlapping leaf tips only over the specific old triangle's
+   // treetop. Keep branch gaps and the road-facing visual opening below.
+   for(let j=0;j<4;j++){
+    const a=j*2.39996+.4,u=Math.cos(a),v=Math.sin(a),z=(57+j*4)*s,
+     b=[x+u*(19+j*2)*s,y+v*(17+j*2)*s,z],e=[x+u*(31+j*2)*s,y+v*(26+j*2)*s,z+7*s];
+    tapered([x,y,z-13*s],b,2.2*s,.53*s,"#5d5740",4);
+    leaf(b,e,7.4*s,j%2?"#789056":"#8f9a59",j%2?"#4c653f":"#375c35",.26);
+    leaf(b,[e[0]-v*9,e[1]+u*9,e[2]-11*s],6.4*s,"#738851","#475e3a",.19,true);
    }
   }
   return true;
@@ -319,12 +344,95 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
    }
   }
  }
+ // Ivy district, away from the protected den. The road remains wide open;
+ // root plates and the remnants of the stone curb hug its rough edge.
+ function northApproach(isVisible,buildings){
+  const x=IVY_NORTH.road,min=IVY_NORTH.top,max=IVY_NORTH.bottom;
+  if(!isVisible(x+55,(min+max)*.5,320))return;
+  for(let y=min;y<max;y+=53){
+   const length=Math.min(53,max-y);
+   mat(M.road,()=>plane(x-77,y,1.246,154,length,y%2?"#3d4949":"#465151"));
+   // Muted tire runs beside, not instead of, the original crossing paint.
+   for(const side of [-1,1]){
+    const e=x+side*76;
+    polygon(x+side*28+(rand(y+2)-.5)*8,y+25,1.252,10,25,y+side,"#384244",7);
+    mat(M.moss,()=>polygon(e+side*2,y+30,1.268,10+rand(y)*5,23,y+10,"#54644d",7));
+    let a=[e-side*(13+rand(y)*9),y+5,1.285];
+    for(let i=0;i<4;i++){
+     const b=[a[0]-side*(4+rand(y+i*9)*8),a[1]+5+rand(y-i*21)*9,1.287];
+     strip(a,b,1.17,.71,"#2e3837");
+     if(i===1)strip(b,[b[0]+side*4,b[1]+11,b[2]],.71,.12,"#333e3c");
+     a=b;
+    }
+   }
+  }
+  // Chipped granite kerbstones: varied caps and moss only at their seams.
+  for(const side of [-1,1])for(let i=0;i<16;i++){
+   if((i+side+4)%5===0)continue;
+   const y=115+i*16.1,x0=x+side*(85+rand(i*43+side)*8),h=2.4+rand(i*7)*2.9;
+   const ring=[[x0-5,y-6],[x0+3,y-7],[x0+8,y-4],[x0+6,y+6],[x0-2,y+7],[x0-6,y+4]];
+   mat(M.concrete,()=>{
+    for(let k=0;k<ring.length;k++){
+     const a=ring[k],b=ring[(k+1)%ring.length];
+     T([x0,y,h+.31],[...a,h-rand(i+k)*.71],[...b,h-rand(i+k+1)*.71],k%3?"#798177":"#8b8c7b");
+     Q([...a,.8],[...b,.8],[...b,h-rand(i+k+1)*.71],[...a,h-rand(i+k)*.71],k%2?"#494f48":"#5f6659");
+    }
+   });
+   if(i%2)mat(M.moss,()=>polygon(x0+side*3,y+.6,h+.38,5.6,5.8,i,"#53663e",5));
+  }
+  // Asphalt stays clear between the curbs even when the view is rotated.
+  const beds=[[3158,133,0],[3168,175,1],[3130,231,0],[3159,287,2],[3153,356,0],
+    [3374,123,0],[3380,172,2],[3385,226,1],[3369,295,0],[3393,359,2],
+    [3415,168,1],[3440,273,2],[3427,319,1]];
+  for(const [i,[x0,y,k]] of beds.entries()){
+   if(!isVisible(x0,y,140)||buildings.some(b=>x0>b.x-24&&x0<b.x+b.w+24&&y>b.y-24&&y<b.y+b.h+24))continue;
+   const seed=720+i*19,side=Math.sign(x0-x),s=k===2?.65:.52;
+   mat(M.litter,()=>polygon(x0,y,.09,27+rand(seed)*12,17+rand(i)*10,seed,"#404b37",8));
+   if(k===0){swordFern(x0,y,s,seed);}
+   else {
+    mat(M.bark,()=>{const root=[x0+side*6,y,.15];for(let j=0;j<3;j++){
+     const end=[x0+side*(j*8-12),y+9+j*4,.10],mid=[x0+side*(2*j-4),y-9+j*5,2.2+j*.5];
+     tapered(root,mid,2.95,1.28,"#584d39",4);tapered(mid,end,1.28,.32,"#73654a",3);
+    }});
+    broadPlant(x0+side*5,y-6,.11,k===2?.86:.61,seed);
+    if(i%2)fern(x0+side*16,y+9,.11,.59,seed+18);
+   }
+   // Tiny horsetail stems and fading rust-colored spores sit behind the curb.
+   for(let j=0;j<5;j++){
+    const xx=x0+side*(8+j*4),yy=y+(rand(seed+j*13)-.55)*27,
+     h=6+rand(seed+j*9)*7,tip=[xx+side*1.5,yy+.5,h];
+    strip([xx,yy,0],tip,.69,.37,"#7d8151");
+    T(tip,[tip[0]+side*3,tip[1]+1,tip[2]-3.5],[tip[0]-side*.8,tip[1]+3,tip[2]-.5],j%2?"#aa8d63":"#a59e61");
+   }
+  }
+  // West-facing wall of the existing northern block. It is not a new facade
+  // or collider: mesh overgrowth follows the real shell and leaves its corners.
+  const hut=buildings.find(b=>b.x===3485&&b.y===90);
+  if(hut&&isVisible(hut.x,hut.y+hut.h*.5,220)){
+   const h=hut.roofZ||135+hut.kind%4*75,w=Math.min(hut.h,258);
+   for(const [i,v] of [.22,.61,.79].entries()){
+    const Y=hut.y+w*v,span=45+rand(i+73)*24,start=h*.89,height=Math.min(h*.73,101+i*24);
+    mat(M.moss,()=>Q([hut.x-.18,Y-span*.42,start],[hut.x-.18,Y+span*.32,start-10],
+      [hut.x-.18,Y+span*.45,start-height],[hut.x-.18,Y-span*.27,start-height*.83],"#3b5040"));
+    for(let j=0;j<(compact?3:4);j++){
+     const knot=t=>[hut.x-2-t*5-mix(1,3,rand(i+j)),Y+(j-1.3)*14+Math.sin(t*7+j)*6+(i-1)*t*7,start-height*t];
+     for(let k=0;k<5;k++)strip(knot(k*.2),knot((k+1)*.2),1.92-k*.28,1.57-k*.28,"#5a5a3e");
+     for(let k=0;k<(compact?6:8);k++){
+      const t=.05+k*.115,p=knot(t),d=k%2?-1:1,l=(12+rand(411+k*17+j*3)*9)*(1-t*.34);
+      const a=[p[0]-3,p[1]+d*l*.37,p[2]+l*.30],b=[p[0]-l*.46,p[1]+d*l,p[2]-l*.63],c=[p[0]-2,p[1]+d*l*.14,p[2]-l*.53];
+      T(p,a,b,k%3?"#6d8a52":"#849a61");T(p,b,c,k%2?"#3a563d":"#475e37");
+     }
+    }
+   }
+  }
+ }
  function car(prop){
   const a=Number(prop.dir)||0,c=Math.cos(a),s=Math.sin(a),x=prop.x,y=prop.y,k=prop.seed||1;
   const P=(u,v,z)=>[x+u*c-v*s,y+u*s+v*c,z+1.19];
   const panel=(vertices,hex,m=-1)=>{const a=vertices.map(v=>P(...v));const g=()=>Q(a[0],a[1],a[2],a[3],hex);return m<0?g():mat(m,g)};
   const tri=(vertices,hex)=>{const a=vertices.map(v=>P(...v));T(a[0],a[1],a[2],hex)};
-  const body=k%2?"#766d58":"#536966",light=k%2?"#746655":"#536b60";
+  const north=northWreck(prop),
+   body=north?"#754839":k%2?"#766d58":"#536966",light=north?"#704a3c":k%2?"#746655":"#536b60";
   polygon(x+c*5,y+s*5,1.324,36,21,k,"#313a39",10);
   const outer=[[-34,-13],[-26,-17],[24,-17],[34,-14],[34,14],[24,17],[-26,17],[-34,13]];
   const low=outer.map(([u,v])=>[u,v,4+(u<0?1:0)]),high=outer.map(([u,v])=>[u*.986,v*.974,u>23?15:u< -25?16:17]);
@@ -338,8 +446,17 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   const roofA=-11,roofB=8,aL=11,aR=12,uA=-23,uB=19,f=13.5,rz=30;
   panel([[uA,-f,17],[roofA,-aL,rz],[roofA,aL,rz],[uA,f,17]],"#536f76",M.glass);
   panel([[roofB,-aR,rz],[uB,-f,17],[uB,f,17],[roofB,aR,rz]],"#536b6b",M.glass);
-  panel([[roofA,-aL,rz],[roofB,-aR,rz],[roofB,aR,rz],[roofA,aL,rz]],k%2?"#5a594b":"#40594e",M.enamel);
+  panel([[roofA,-aL,rz],[roofB,-aR,rz],[roofB,aR,rz],[roofA,aL,rz]],north?"#674c40":k%2?"#5a594b":"#40594e",M.enamel);
   panel([[-10,-9.4,30.035],[-4,-8.0,30.035],[4,8.6,30.035],[-7,9.2,30.035]],"#556348",M.moss);
+  if(north){
+   // Uneven roof rack, rain-darkened chipped edge and a crease in the hood.
+   for(const v of [-9,9]){
+    panel([[-10,v,30.1],[8,v,30.1],[8,v,33.7],[-10,v,32.75]],"#443b36");
+    panel([[-9,v-1.0,32.8],[8,v-1.1,33.72],[8,v+1.05,33.72],[-9,v+1.0,32.8]],"#917868");
+   }
+   for(const u of [-6.8,6.2])panel([[u-1.0,-9.9,33.6],[u+1,-9.9,33.6],[u+1,10.1,33.6],[u-1.0,10.1,33.6]],"#81786b");
+   tri([[20,-10,16.95],[30,-7,15.75],[27,5,16.1]],"#744737");
+  }
   for(const sign of [-1,1]){
    panel([[uA,-f*sign,17],[uB,-f*sign,17],[roofB,-aR*sign,rz],[roofA,-aL*sign,rz]],body,M.enamel);
    for(const [z0,z1,z2,z3] of [[-19,-3,-3,-10],[-1,15,7,-1]]){
@@ -391,8 +508,9 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   return true;
  }
  return {shelterRoof,sapling,streetGrowth,colonized,viewport,district(o,isVisible){viewport(o.vw);
-   pavement(isVisible,o.roadsX||[],o.roadsY||[]);groundGrowth(isVisible,o.buildings||[],o.roadsX||[])},
-  car(prop){return contains(prop.x,prop.y)&&car(prop)}};
+   pavement(isVisible,o.roadsX||[],o.roadsY||[]);groundGrowth(isVisible,o.buildings||[],o.roadsX||[]);
+   northApproach(isVisible,o.buildings||[])},
+  car(prop){return (contains(prop.x,prop.y)||northWreck(prop))&&car(prop)}};
 }
 global.WildUrbanJungleArt=Object.freeze({contains,materials:M,makeArt});
 })(window);
