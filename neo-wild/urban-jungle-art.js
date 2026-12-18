@@ -471,7 +471,18 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   }
   const verts=[-34,-21,16,34];
   for(let j=0;j<3;j++){const u=verts[j],v=verts[j+1],e=j===1?16:14,b=j===1?16:15;
-   panel([[u,-e,16],[v,-b,v===34?15:17],[v,b,v===34?15:17],[u,e,16]],j===1?body:light,M.enamel);
+   if(north&&j===2){
+    // Bent bonnet and a recessed, dark engine bay; stay inside the existing shell.
+    panel([[16,-16,16],[34,-14,15],[34,-8,15],[20,-10,16.5]],body,M.rust);
+    panel([[16,16,16],[20,10,16.5],[34,8,15],[34,14,15]],body,M.enamel);
+    panel([[16,-16,16],[20,-10,16.5],[20,10,16.5],[16,16,16]],light,M.enamel);
+    panel([[31,-9,14.9],[34,-8,15],[34,8,15],[31,9,14.9]],light,M.enamel);
+    panel([[20,-10,11.4],[31,-9,10.8],[31,9,10.8],[20,10,11.4]],"#282d27",M.rust);
+    for(const side of [-1,1]){
+     panel([[20,side*10,16.5],[31,side*9,14.9],[31,side*9,10.8],[20,side*10,11.4]],"#554032",M.rust);
+     panel([[22,side*6,13.4],[29,side*6,12.6],[29,side*3.9,12.6],[22,side*3.9,13.4]],"#827a60",M.enamel);
+    }
+   }else panel([[u,-e,16],[v,-b,v===34?15:17],[v,b,v===34?15:17],[u,e,16]],j===1?body:light,M.enamel);
   }
   const roofA=-11,roofB=8,aL=11,aR=12,uA=-23,uB=19,f=13.5,rz=30;
   panel([[uA,-f,17],[roofA,-aL,rz],[roofA,aL,rz],[uA,f,17]],"#536f76",M.glass);
@@ -485,7 +496,15 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
     panel([[-9,v-1.0,32.8],[8,v-1.1,33.72],[8,v+1.05,33.72],[-9,v+1.0,32.8]],"#917868");
    }
    for(const u of [-6.8,6.2])panel([[u-1.0,-9.9,33.6],[u+1,-9.9,33.6],[u+1,10.1,33.6],[u-1.0,10.1,33.6]],"#81786b");
-   tri([[20,-10,16.95],[30,-7,15.75],[27,5,16.1]],"#744737");
+   // Branching windshield fractures sit just above the real sloped glass, not as a sticker.
+   const wind=(t,v)=>[mix(uB,roofB,t)+.065,mix(f,aR,t)*v,mix(17,rz,t)+.07];
+   const cracks=[[.43,-.21,.72,-.59],[.43,-.21,.23,-.56],[.43,-.21,.13,.12],[.43,-.21,.58,.25],
+    [.58,.25,.86,.41],[.58,.25,.48,.59],[.23,-.56,.19,-.83]];
+   for(const [a,v,b,w] of cracks)panel([wind(a,v-.012),wind(b,w-.012),wind(b,w+.012),wind(a,v+.012)],"#a1a097");
+   for(const [u,v] of [[29,-10],[21,-9],[24,10]]){
+    const root=P(u,v,15.2),end=P(u-4,v+5,18.4);
+    mat(M.leaf,()=>leaf(root,end,2.7,"#71865b","#476241"));
+   }
   }
   for(const sign of [-1,1]){
    panel([[uA,-f*sign,17],[uB,-f*sign,17],[roofB,-aR*sign,rz],[roofA,-aL*sign,rz]],body,M.enamel);
@@ -511,6 +530,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   }
   panel([[34.24,-5.7,9.0],[34.24,5.7,9.0],[34.24,5.7,12.0],[34.24,-5.7,12.0]],"#3c423d");
   for(const [u0,u1,v,w] of [[21,33,-8,-3],[-31,-22,0,10],[-6,2,-8,0]]){
+   if(north&&u0===21)continue;
    tri([[u0,v,u0<1&&u0>-15?30.05:16.36],[u1,w,u0<1&&u0>-15?30.05:16.36],[u0+2,w+4,u0<1&&u0>-15?30.05:16.36]],"#765d47");
   }
   return true;

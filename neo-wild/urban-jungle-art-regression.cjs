@@ -123,3 +123,7 @@ for(const vw of [390,1240]){
  const far=frame();far.art.district({vw,buildings:[{...shop,x:2600}]},(x,y,r)=>x===stage.corner.x&&y===stage.corner.y&&r===147);assert.equal(far.polys.length,0);
 }
 console.log("PASS ruined-shop alley uses real service coordinates, added static triangles: 62");
+assert.ok(wr.polys.filter(p=>p.color==="#a1a097").length===7,"north windshield cracks");
+assert.ok(wr.polys.some(p=>p.color==="#282d27"&&p.material===m.rust),"north hood recess");
+assert.ok(!vehicle.polys.some(p=>p.color==="#a1a097"||p.color==="#282d27"),"no changes to other cars");
+assert.ok(triangles(wr.polys)<302,"north wreck budget");
