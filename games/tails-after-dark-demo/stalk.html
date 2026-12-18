@@ -1134,6 +1134,16 @@ function railInside(w,p){
  // trackside wall at a similar latitude is not a crossing occupant.
  return p[0]>r.x-.72&&p[0]<r.x+1.72&&p[1]>r.y-1.78&&p[1]<r.y+1.78;
 }
+function railDirection(w){
+ return Math.floor(w.seconds/12)%2===0?1:-1;
+}
+function railTraverse(w){
+ const r=railSite(w);if(!r)return null;
+ const dir=railDirection(w),clock=w.seconds%12,progress=(clock-7.55)/3.10;
+ const origin=w.extraRail?3.5:(r.minX+r.maxX)/2;
+ const front=w.extraRail?progress*13-3:progress*38-12;
+ return {dir,clock,lead:origin+(front-origin)*dir,tail:origin+(front-origin-(w.extraRail?5:13))*dir};
+}
 function railStatus(w){
  if(!railSite(w))return '';
  const t=w.seconds%12;
@@ -1150,14 +1160,12 @@ function railCrossingCue(w){
 // briefly exposes someone waiting in the open; it never deals damage.
 function railTrain(w){
  const r=railSite(w);if(!r||w.number!==4&&!w.extraRail||!w.kin||w.lab||w.labTest||railStatus(w)!=='closed')return null;
- const progress=(w.seconds%12-7.55)/3.10;
- const lead=w.extraRail?progress*13-3:progress*38-12;
- return {lead,tail:lead-(w.extraRail?5:13)};
+ return railTraverse(w);
 }
 function railTrainBeam(w,p,train=railTrain(w)){
  if(!train)return 0;
- const r=railSite(w),dx=p[0]-train.lead;
- if(w.extraRail&&(p[0]<r.minX||p[0]>r.maxX+2||train.lead>r.maxX+1))return 0;
+ const r=railSite(w),dx=(p[0]-train.lead)*train.dir;
+ if(w.extraRail&&(p[0]<r.minX||p[0]>r.maxX+2||(train.dir===1?train.lead>r.maxX+1:train.lead<r.minX-1)))return 0;
  return dx>0&&dx<6&&Math.abs(p[1]-r.y)<.85+dx*.53&&line(w,[train.lead,p[1]<r.y?r.y-2:r.y+2],p)
   ?Math.min(1,(6-dx)*.45):0;
 }
@@ -1166,7 +1174,7 @@ function railTrainBlocks(w,from,to,train=railTrain(w)){
  const r=railSite(w),fy=from[1]-r.y,ty=to[1]-r.y;
  if(Math.abs(fy)<=.38+1e-10||Math.abs(ty)<=.38+1e-10||fy*ty>=0)return false;
  const mid=from[0]-(to[0]-from[0])*fy/(ty-fy);
- return (!w.extraRail||mid>=r.minX-.5&&mid<=r.maxX+.5)&&mid>train.tail&&mid<train.lead;
+ return (!w.extraRail||mid>=r.minX-.5&&mid<=r.maxX+.5)&&mid>Math.min(train.tail,train.lead)&&mid<Math.max(train.tail,train.lead);
 }
 function railMask(w){
  const r=railSite(w);if(!r)return false;
@@ -3841,7 +3849,7 @@ function buildSearch(random=Math.random,previous=null,rogueSeed=null){throw new 
 function searchCryRoute(w,reach=13){return null;}
 function searchStep(w,x,y){return w;}
 function searchRevive(w){return false;}
-return {extraPort,extraWedgeAction,breakerCells,finalReturnFork,create,winterLayer,rogueTiles,rogueReturn,extraSeason,hauntAllowed,hauntVicinity,hauntContact,mainReturnPost,returnPath,nightEye,nightEyeContains,roofBaffle,roofCryBaffled,bambooScreen,bambooHush,bambooHushGuide,festivalLantern,festivalRelight,chainTile,trapControlPreview,slimeLandingCells,bridgeAt,bridgeRush,extraStoneBankText,extraDrain,drainPump,drainPumpTile,drainSprintLane,drainPumpMask,stoneBank,stoneBankBlocks,harborShutter,returnEchoCell,returnEchoNear,returnBellStatus,returnLampReady,springLanding,springPartner,mirrorTarget,buildSearch,searchStep,searchCryRoute,searchGround,worldTile,searchRevive,fakePosition,fakeMorph,PORTABLE,kittenPos,kittenWarning,kittenCue,floorSpecs,GRAB_TAPS,GRAB_SECONDS,TRAP_HOLD_SECONDS,LAB_CASES,labCase,labHint,setupLab,observeLab,labMapSetup,labBatch,labTryPortable,placeLabRoom,nextFormation,ENEMY_FORMATIONS,STAGES,MAIN_NIGHTS:5,HIDDEN_NIGHTS,CHALLENGE_LAST:5,challengeUnlocked,canAdvance,relayGoal,missionGoal,missionTarget,escapeExit,missionText,waterShelterText,winterShelterText,winterShelterNear,streetShiftBusy,STREET_SHIFT_FADE,moonState,moonShadow,returnWatch,markKey,secretClearKey,cycleActive,stageCue,stageWarning,shrineDrumCue,finalLampCue,JET,jetState,fireSpecs,fireState,enemyTrapContact,trappedNow,trapBusy,trapKey,enemyPace,weatherSpecs,weatherState,boltAim,windLanding,windState,autumnWindExposure,roofExposure,stairMotorState,hearingRange,railStatus,railCrossingCue,railMask,railSite,railTrain,railTrainBeam,railTrainBlocks,RAIL_GATE,signState,signRoad,marketPanel,marketBackup,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,beastScale,mutantSpec,mutantPhase,slimeUnder,strikeReach,strikeHalfWidth,strikeTarget,strikeMoment,strikeConfig,update,posture,act,tapKind,houseLatchNear,harborReleaseNear,assist,throwCan,automaticTrapState,gateNear,GATE,LEDGES,hopTarget,hopOption,ladderOption,possibleCover,tile,line,fits,slide,near,block};
+return {extraPort,extraWedgeAction,breakerCells,finalReturnFork,create,winterLayer,rogueTiles,rogueReturn,extraSeason,hauntAllowed,hauntVicinity,hauntContact,mainReturnPost,returnPath,nightEye,nightEyeContains,roofBaffle,roofCryBaffled,bambooScreen,bambooHush,bambooHushGuide,festivalLantern,festivalRelight,chainTile,trapControlPreview,slimeLandingCells,bridgeAt,bridgeRush,extraStoneBankText,extraDrain,drainPump,drainPumpTile,drainSprintLane,drainPumpMask,stoneBank,stoneBankBlocks,harborShutter,returnEchoCell,returnEchoNear,returnBellStatus,returnLampReady,springLanding,springPartner,mirrorTarget,buildSearch,searchStep,searchCryRoute,searchGround,worldTile,searchRevive,fakePosition,fakeMorph,PORTABLE,kittenPos,kittenWarning,kittenCue,floorSpecs,GRAB_TAPS,GRAB_SECONDS,TRAP_HOLD_SECONDS,LAB_CASES,labCase,labHint,setupLab,observeLab,labMapSetup,labBatch,labTryPortable,placeLabRoom,nextFormation,ENEMY_FORMATIONS,STAGES,MAIN_NIGHTS:5,HIDDEN_NIGHTS,CHALLENGE_LAST:5,challengeUnlocked,canAdvance,relayGoal,missionGoal,missionTarget,escapeExit,missionText,waterShelterText,winterShelterText,winterShelterNear,streetShiftBusy,STREET_SHIFT_FADE,moonState,moonShadow,returnWatch,markKey,secretClearKey,cycleActive,stageCue,stageWarning,shrineDrumCue,finalLampCue,JET,jetState,fireSpecs,fireState,enemyTrapContact,trappedNow,trapBusy,trapKey,enemyPace,weatherSpecs,weatherState,boltAim,windLanding,windState,autumnWindExposure,roofExposure,stairMotorState,hearingRange,railStatus,railCrossingCue,railMask,railSite,railDirection,railTraverse,railTrain,railTrainBeam,railTrainBlocks,RAIL_GATE,signState,signRoad,marketPanel,marketBackup,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,beastScale,mutantSpec,mutantPhase,slimeUnder,strikeReach,strikeHalfWidth,strikeTarget,strikeMoment,strikeConfig,update,posture,act,tapKind,houseLatchNear,harborReleaseNear,assist,throwCan,automaticTrapState,gateNear,GATE,LEDGES,hopTarget,hopOption,ladderOption,possibleCover,tile,line,fits,slide,near,block};
 })();
 // Each scene has its own staging, cat poses, hit sounds and aftermath.
 const CAPTURE_SCENES=[
@@ -5643,7 +5651,68 @@ function piano(n,at,vol,pan,dest=bus.music){
  const f=440*Math.pow(2,(n-69)/12);tone(f,at,1.82,vol,dest,'sine',pan);tone(f*2.004,at,.69,vol*.28,dest,'sine',pan);tone(f*3.012,at,.27,vol*.17,dest,'sine',pan);grit(at,.029,vol*.45,1520,dest,pan);
 }
 // Rests are part of the motif; the drainage level replaces the open fifth with a close rub.
-let railRollAt=0,hauntBeatAt=0,hauntBar=0,hauntWorld=null;
+let hauntBeatAt=0,hauntBar=0,hauntWorld=null;
+let railSoundRun=null,railSoundCycle=-1,railBellSlot=-1,railAxleSlot=-1,railHornPlayed=false;
+function railSpatial(w,x,y,reach){
+ const dx=x-w.p[0],dy=y-w.p[1],dist=Math.hypot(dx,dy);
+ // Stereo follows the on-screen lateral axis, not the direction the cat happens to face.
+ const side=w.cameraAim?dy*w.cameraAim[0]-dx*w.cameraAim[1]:dx;
+ const pan=clampMix(side/5.2,-.91,.91);
+ const gain=Math.pow(clampMix(1-dist/reach,0,1),1.34)*(w.hidden?.76:1);
+ return {pan,gain};
+}
+function railAudioPlan(w){
+ const r=F.railSite(w),train=F.railTraverse(w);if(!r||!train)return null;
+ const {dir,clock,lead}=train,cycle=Math.floor(w.seconds/12);
+ const park=(x,n)=>clampMix(x,r.minX-n,r.maxX+n);
+ const bell=clock>=5.7&&clock<10.65?{slot:Math.floor((clock-5.7)/.43),...railSpatial(w,r.x+.5,r.y+(w.p[1]<r.y?-1.8:1.8),13)}:null;
+ const horn=clock>=6.63&&clock<7.42?railSpatial(w,park(lead,4),r.y,34):null;
+ let wheels=null;
+ if(clock>=7.38&&clock<11.49){
+  const body=park(lead-dir*(w.extraRail?2.25:4.6),6);
+  const effect=railSpatial(w,body,r.y,w.extraRail?17:29);
+  const fade=clock<7.55?clampMix((clock-7.38)/.17,.22,1):1-.94*clampMix((clock-10.16)/1.33,0,1);
+  wheels={slot:Math.floor((clock-7.38)/.235),gain:effect.gain*fade,pan:effect.pan,rate:1-.22*clampMix((clock-9.32)/1.5,0,1)};
+ }
+ return {cycle,bell,horn,wheels,dir};
+}
+function railwaySound(w,t){
+ const plan=railAudioPlan(w);if(!plan)return;
+ if(railSoundRun!==w||railSoundCycle!==plan.cycle){
+  railSoundRun=w;railSoundCycle=plan.cycle;railBellSlot=railAxleSlot=-1;railHornPlayed=false;
+ }
+ const {bell,horn,wheels}=plan;
+ if(bell&&bell.slot!==railBellSlot){
+  railBellSlot=bell.slot;
+  const a=bell.gain,p=bell.pan,s=bell.slot%2?1.045:1;
+  // A sharp metal strike and ringing partials: kan, kan, kan, kan.
+  grit(t,.037,.21*a,2690,bus.sfx,p,1.3,.002);
+  tone(944*s,t,.236,.217*a,bus.sfx,'sine',p,913*s);
+  tone(1514*s,t+.003,.171,.089*a,bus.sfx,'sine',p,1435*s);
+  tone(2240*s,t+.005,.097,.049*a,bus.sfx,'triangle',p,2095*s);
+ }
+ if(horn&&!railHornPlayed&&horn.gain>.065){
+  railHornPlayed=true;const a=horn.gain,p=horn.pan;
+  // Two detuned reeds and breath give a rounded electric-train horn.
+  tone(332,t,.70,.37*a,bus.sfx,'triangle',p,306);
+  tone(442,t+.031,.65,.28*a,bus.sfx,'triangle',p,404);
+  tone(664,t+.038,.57,.082*a,bus.sfx,'sine',p,615);
+  grit(t+.015,.53,.12*a,840,bus.sfx,p,1,.051);
+ }
+ if(wheels&&wheels.slot!==railAxleSlot){
+  railAxleSlot=wheels.slot;const a=wheels.gain,p=wheels.pan,r=wheels.rate;
+  if(a>.009){
+   grit(t,.27,.136*a,420*r,bus.sfx,p,.64,.015);
+   tone(63*r,t,.24,.11*a,bus.sfx,'triangle',p,46*r);
+   for(let i=0;i<2;i++){
+    const k=t+i*.076,scale=i?.77:1;
+    grit(k,.053,.23*a*scale,1180*r,bus.sfx,p,1.25,.002);
+    tone(126*r,k,.077,.122*a*scale,bus.sfx,'triangle',p,81*r);
+    tone(688*r,k+.005,.055,.062*a*scale,bus.sfx,'sine',p,461*r);
+   }
+  }
+ }
+}
 function playHauntVoice(w,a){
  if(!ac||ac.state!=='running'||muted||paused)return;
  const e=ear(w,a.p),t=ac.currentTime+.011,soft=$('soft').checked;
@@ -5745,7 +5814,7 @@ function soundTick(){
   dripAt=t+(w.number===1?.17+Math.random()*.65:.83+Math.random()*1.4);const pan=(Math.random()-.5)*1.45;
   if(!chase){const wet=F.tile(w)==='~';grit(t,.10,w.hidden?.035:.092,w.number===1?3350:1080,bus.rain,pan);if(w.number===2||wet){tone(w.number===2?650:980,t,.13,.045,bus.rain,'sine',pan,310);if(w.number===2)tone(420,t+.155,.19,.029,bus.rain,'sine',-pan*.45,278);}}
  }
- if(F.railMask(w)&&t>=railRollAt){railRollAt=t+.48;grit(t,.47,.055,490,bus.rain,.1,.76,.08);}
+ railwaySound(w,t);
  if(t>=pianoAt){
   const tune=themes[w.number-1]||themes[0],n=tune[pianoPos++%tune.length];pianoAt=t+(w.number===1?.67:.92);
   if(n!==null&&!chase&&!risk&&!w.blackout&&!w.hidden){piano(n,t,.13,-.13);if(pianoPos%4===2)piano(n-12,t+.138,.071,.23);}
@@ -5985,6 +6054,7 @@ function playFX(k){
   grit(t+.035,.40,power*.25,810,bus.sfx,0,1.07,.085);return;
  }
  if(k==='wind'){grit(t,.37,.085,680,bus.rain,.32,.6,.075);return;}
+ if((k==='railwarn'||k==='railpass')&&world&&F.railSite(world))return;
  if(k==='railwarn'){for(let j=0;j<3;j++)tone(j%2?540:655,t+j*.27,.10,.105,bus.sfx,'triangle',-.22,510);return;}
  if(k==='railpass'){grit(t,.91,.20,510,bus.rain,-.3,.9,.12);grit(t+.45,.80,.17,380,bus.rain,.31,.7,.10);tone(58,t+.17,.72,.065,bus.rain,'sine',.2,39);return;}
  if(k==='bell'){tone(626,t,.30,.14,bus.sfx,-.26,505);tone(928,t+.035,.21,.083,bus.sfx,-.26,740);return;}
@@ -10134,13 +10204,14 @@ function draw(now){
    for(let j=1;j<22;j+=5)R('#30313a',u+j,v+3,2,16);
    if(track){R('#71717a',u,v+4,22,2);R('#53535f',u,v+15,22,2);}
    if(road&&phase!=='closed'){R('#746353',u+1,v+1,19,21);for(let j=2;j<22;j+=5)R('#444247',u+1,v+j,19,1);}
-   const progress=(s.seconds%12-7.55)/3.10,lead=s.extraRail?progress*13-3:progress*38-12;
-   if(track&&phase==='closed'&&x>=lead-(s.extraRail?5:13)&&x<=lead){
+   const {lead,tail,dir}=F.railTraverse(s);
+   if(track&&phase==='closed'&&x>=Math.min(lead,tail)&&x<=Math.max(lead,tail)){
     R('#44455a',u,v-8,tile,29);R('#746d78',u,v-7,tile,3);R('#aa8f86',u,v+7,tile,2);
     R('#a4b3b6',u+4,v-5,12,8);R('#3e4f5e',u+5,v-3,10,5);
     if(F.railTrain(s)&&x===Math.floor(lead)){
-     R('#372d36',u+16,v-7,6,28);
-     R('#f3cc9a',u+18,v-2,4,3);R('#f3cc9a',u+18,v+10,4,3);
+     const nose=dir>0?16:0,light=dir>0?18:0;
+     R('#372d36',u+nose,v-7,6,28);
+     R('#f3cc9a',u+light,v-2,4,3);R('#f3cc9a',u+light,v+10,4,3);
     }
    }
   }
