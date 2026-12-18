@@ -1,0 +1,59 @@
+/* Rain, warm windows, and tarnished brass. Keep the field and hit areas intact. */
+body:has(.landing){background:radial-gradient(ellipse at 50% 9%,#2c2938 0,transparent 47rem),#0d1118}
+.landing{width:min(100%,1070px)}
+.landing .title-block{border-radius:18px;border:1px solid #8d6d56;box-shadow:0 22px 55px #06080d95,inset 0 0 0 4px #221d26}
+.landing .title-area{background:linear-gradient(125deg,#261f2a,#141822 73%);border-top:1px solid #c5a07580}
+.landing .cover{position:relative}.landing .cover::after{content:"";position:absolute;inset:0;box-shadow:inset 0 -23px 32px -22px #17131deb;pointer-events:none}
+.landing .play{min-height:58px;max-width:30rem;margin:.85rem auto 0;border-radius:9px;background:linear-gradient(115deg,#f9ddb0,#deb581 66%,#c99865);box-shadow:inset 0 0 0 3px #fce6c77a,0 6px 0 #765137,0 12px 25px #090910;letter-spacing:.045em}
+.landing .play:hover{filter:brightness(1.1)}
+.landing #uiLangPanel{margin:0 0 .55rem}.landing #uiLangPanel select{min-height:38px}
+.landing .gore{margin-top:18px}
+.landing .controls h2,.landing .trailer h2{font-family:Georgia,"Yu Mincho","Hiragino Mincho ProN",serif;color:#f5d8b4}
+.landing .diagram{max-width:none;border-color:#796857;border-radius:11px}
+.landing .actions li{background:linear-gradient(145deg,#232936,#151b26);border-color:#534459;border-radius:9px}
+.landing .trailer iframe{border:1px solid #8d725f;border-radius:10px}
+.device-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px;margin-top:14px}
+.device-card{padding:12px;border-radius:9px;background:linear-gradient(130deg,#21252e,#171c26);border:1px solid #53495a;min-width:0}
+.device-card h3{margin:0 0 .5rem;color:#f5d8b4;font-size:.92rem;display:flex;align-items:center;gap:.45rem}
+.device-card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.43rem .65rem;font-size:.8rem}
+.device-card dt{color:#b7c4d4}.device-card dd{margin:0;color:#f5ead9;overflow-wrap:anywhere}
+.device-card p{margin:.5rem 0 0;color:#b9c2ca;font-size:.74rem}
+.device-card kbd{display:inline-block;padding:0 .32em;border:1px solid #a78668;border-radius:4px;background:#322b33;color:#fff2d5;font:inherit;font-weight:750}
+@media(max-width:500px){.landing .title-block{border-radius:12px}.landing .cover img{aspect-ratio:16/10}.landing .device-card dl{grid-template-columns:minmax(4.5rem,auto) minmax(0,1fr)}}
+.guide-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 12px;padding:5px;background:#151923;border:1px solid #5a4d58;border-radius:10px}
+.guide-tabs button{min-width:0;min-height:44px;background:transparent;border:1px solid transparent;border-radius:6px;color:#e1d3c6;font-weight:750;font-size:clamp(.74rem,3.1vw,.92rem);padding:.2rem}
+.guide-tabs button[aria-selected=true]{background:linear-gradient(145deg,#514137,#322a35);color:#ffe4b8;border-color:#b29170}
+.guide-pane[hidden]{display:none}.guide-pane>h2{margin:0 0 .6rem;font:700 clamp(1.2rem,4.6vw,1.7rem) Georgia,"Yu Mincho",serif;color:#f5d8b4}
+#guideTrophyCount{margin:0 0 .55rem;color:#ffe3b9;font-weight:750}
+#guideTrophies details{background:#20212a;border:1px solid #534959;border-radius:8px;margin:6px 0;padding:.4rem .65rem}
+#guideTrophies summary{min-height:38px;padding:.4rem 0;cursor:pointer;color:#f7ddb8;font-weight:720}
+#guideTrophies ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:6px;list-style:none;margin:.35rem 0;padding:0}
+#guideTrophies li{display:grid;grid-template-columns:1.2em minmax(0,1fr);align-content:start;padding:.4rem;border:1px solid #454252;border-radius:5px;color:#ded8d0;font-size:.8rem}
+#guideTrophies li[data-earned=true] span{color:#f4cc91}#guideTrophies li small{grid-column:2;color:#c5bdbe}
+.title-area .play{margin:.72rem 0 0;max-width:30rem;min-height:54px}
+.manual-play-guide{display:inline-flex;align-items:center;min-height:42px;margin:.16rem 0 0;padding:.22rem .08rem;color:#ffe1ad;text-decoration:underline;text-underline-offset:.22em;font-size:.9rem}
+.stage-note{margin:.16rem 0 0;color:#c0bac0;font-size:.76rem;line-height:1.5;font-weight:400;text-wrap:pretty}
+@media(min-width:760px){.landing .title-block{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);align-items:center}.landing .title-area{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-top:0;border-left:1px solid #c5a07560}.landing .cover img{aspect-ratio:16/10;object-fit:cover}.title-area .play{width:100%}.manual-play-guide{align-self:flex-start}}
+ .enemy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+ .enemy-card{min-width:0;padding:.55rem;border:1px solid #68585c;border-radius:8px;background:#202432;color:#e7d5c3}
+ .enemy-card img{display:block;width:100%;height:auto;border:1px solid #3d4d58;border-radius:4px;image-rendering:pixelated}
+ .enemy-card h3{font-size:.98rem;color:#fee0af;margin:.45rem 0 .2rem}.enemy-card p{font-size:.85rem;line-height:1.48;margin:0}
+ @media(max-width:540px){.enemy-grid{grid-template-columns:1fr}.enemy-card{display:grid;grid-template-columns:minmax(94px,31%) 1fr;gap:.2rem .6rem}.enemy-card img{grid-row:auto;align-self:center}.enemy-card h3{margin:0}}
+ .enemy-notes{min-width:0;padding-top:.24rem}
+ .enemy-card .enemy-chapter{display:inline-block;margin:.12rem 0 .26rem;padding:.04rem .4rem;border:1px solid #8e745e;border-radius:.32rem;color:#f6d59b;background:#332b32;font-size:.73rem;line-height:1.35}
+ .enemy-intro{font-size:.82rem;color:#d9cfbf;margin:.45rem 0 .65rem;line-height:1.5}
+ @media(max-width:540px){.enemy-card{grid-template-columns:minmax(94px,37%) 1fr}.enemy-notes{padding-top:0}}
+/* Listening is part of play, not a setup requirement. */
+.listening-card{display:grid;grid-template-columns:clamp(58px,15vw,108px) minmax(0,1fr);gap:clamp(10px,3vw,22px);align-items:center;margin:0 0 20px;padding:clamp(11px,2.3vw,20px);border:1px solid #766453;border-left:3px solid #bf9a6b;border-radius:10px;background:radial-gradient(ellipse at 2% 4%,#303945,transparent 65%),linear-gradient(135deg,#24232d,#161c26);box-shadow:inset 0 1px #e3c4a01a;color:#eee1d1}
+.listening-card svg{display:block;width:100%;height:auto}
+.listening-card h2{font:700 clamp(1.03rem,4vw,1.43rem)/1.25 Georgia,"Yu Mincho",serif;color:#ffe1ad}
+.listening-card p{margin:.3rem 0 0;font-size:clamp(.74rem,2.55vw,.91rem);line-height:1.45}
+.listening-card .listening-note{color:#becbd1;font-size:.75rem}
+
+ .guide-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .title-area .manual-play-guide{width:fit-content}
+ .landing .title-area{min-width:0}
+ .guide-pane{margin-bottom:1.2rem}
+ .guide-pane .enemy-grid img{aspect-ratio:12/7;object-fit:contain;background:#131922}
+ .guide-pane .enemy-card:not(:last-child){margin-bottom:0}
+ 
