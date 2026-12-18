@@ -335,15 +335,6 @@ body[data-field] #storyLanguage{display:none}
 #again:focus-visible{outline:2px solid #fff0c2;outline-offset:3px}
 /* Inventory keys share the action button's top corners without replacing its center. */
 .rightbox>#action{grid-column:1;grid-row:2}
-.item-shortcut{grid-column:1;grid-row:2;align-self:start;z-index:2;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;min-height:44px;margin:4px 5px 0;padding:0;border-radius:10px;touch-action:none;color:#f9e8c3;border:1px solid #c2b186;background:linear-gradient(155deg,#48444c,#202933);box-shadow:inset 0 0 0 2px #151923,0 3px 6px #080e16b8}
-.item-shortcut[hidden]{display:none!important}
-.item-shortcut:active{background:#756752;transform:translateY(1px)}
-.item-shortcut:focus-visible{outline:2px solid #fff2c3;outline-offset:2px}
-.item-shortcut svg{width:27px;height:27px;pointer-events:none}
-#itemCan{justify-self:start}#itemTrap{justify-self:end}
-#action[data-dual-items="true"] .can-flag{display:none}
-#action[data-dual-items="true"] .action-glyph{width:min(30px,24%);height:auto;aspect-ratio:1}
-@media(orientation:landscape) and (max-height:430px){.item-shortcut{margin-block-start:2px;margin-inline:2px}}
 /* Play view: use silhouettes and the two controls, not narration or a waypoint. */
 #fieldSoft{display:none}
 #fieldTimer{display:none;position:absolute;z-index:2;top:7px;left:7px;min-width:30px;text-align:center;padding:2px 6px;border-radius:5px;background:#11151be5;color:#f1d8a8;font:750 .79rem/1.5 system-ui;pointer-events:none}
@@ -399,6 +390,17 @@ body[data-search="1"] #chapter,body[data-search="1"] #seed{display:none!importan
 #chapterBrief{text-align:left;margin:.65rem 0 0}
 #chapterBrief[hidden],#chapterBriefMovie[hidden],#chapterBriefMedia[hidden]{display:none}
 #chapterBrief h2{font-size:1.04rem;color:#c4ecdc;margin:0 0 .38rem;font-weight:750}
+.dual-demo{display:grid;gap:.7rem;margin:.6rem 0;color:#fff1d8;text-align:left;font:inherit}
+.dual-demo figure{margin:0;padding:.7rem;border:1px solid #65766c;border-radius:8px;background:#182726}
+.dual-demo figcaption{font-weight:700;margin-bottom:.4rem}
+.dual-demo ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.dual-demo li{padding:.45rem .35rem;text-align:center;background:#0c171a;border-radius:6px}
+.dual-demo svg{display:block;margin:0 auto .25rem;width:56px;height:40px;stroke:#f0c98c;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dual-demo small{display:block;color:#cddcd4;margin-top:.35rem}
+.dual-demo.is-playing .step1 svg{animation:dualPulse 1.8s ease 1 both}
+.dual-demo.is-playing .step2 svg{animation:dualPulse 1.8s 1.8s ease 1 both}
+@keyframes dualPulse{0%,100%{transform:none;filter:none}50%{transform:scale(1.12);filter:drop-shadow(0 0 5px #f0c98c)}}
+@media(prefers-reduced-motion:reduce){.dual-demo svg{animation:none!important}}
 #chapterBriefList{list-style:none;padding:0;margin:0;display:grid;gap:.35rem}
 #chapterBriefList li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:center;padding:.43rem .55rem;border:1px solid #344843;border-radius:7px;background:#172128;font-size:.9rem;line-height:1.4}
 #chapterBriefList strong,#chapterBriefList span{display:block}
@@ -553,7 +555,7 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea,#
 </style>
 
 
-<script>if(location.origin==="https://techmew.github.io"){const m=document.createElement("script");m.src="/assets/indie-game-metrics.js?v=1";m.dataset.game="tails";document.head.append(m);}</script><script src="./ui-lang.js?v=309"></script>
+<script>if(location.origin==="https://techmew.github.io"){const m=document.createElement("script");m.src="/assets/indie-game-metrics.js?v=1";m.dataset.game="tails";document.head.append(m);}</script><script src="./ui-lang.js?v=316"></script>
 
 <script src="./gamepad.js"></script>
 <script src="./story-scenes.js?v=5"></script>
@@ -584,8 +586,6 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea,#
  <path data-glyph="trap" d="M7 11h26v18H7Zm0 6h26M7 23h26M16 12v17m8-17v17"/>
  <path data-glyph="burst" d="M20 3l2 12 10-5-5 8 10 2-10 3 5 8-10-5-2 11-3-11-9 5 5-8-10-3 10-2-5-8 9 5Z"/>
  </svg><strong id="actionLabel">アクション</strong></button>
-<button class="item-shortcut" id="itemCan" type="button" hidden data-no-translation aria-label="缶を投げる"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffedd4" d="M6 2h12v3H6zm0 17h12v3H6z"/><path fill="#e57f66" d="M5 5h14l-1 14H6z"/><path d="M8 8v8m1-5h7" fill="none" stroke="#ffe2ad" stroke-width="2" stroke-linecap="round"/></svg></button>
-<button class="item-shortcut" id="itemTrap" type="button" hidden data-no-translation aria-label="罠を置く"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#f3d6a4" stroke-width="1.9" stroke-linejoin="round"><path d="M3 14h18l-2 6H5zm1 0 2-7 4 4 2-5 2 5 4-4 2 7M8 16h8"/><circle cx="12" cy="17" r="1.1" fill="#ffaf69" stroke="none"/></svg></button>
 <div id="bag" class="bag" aria-hidden="true"><span id="invCan">缶 0</span><span id="invTrap">罠 なし</span></div>
 </div>
 </div>
@@ -831,19 +831,6 @@ function hopStart(w,to){
  w.hop={from:[...w.p],to,t:0,silent:drainQuiet,drainQuiet};w.stamina=Math.max(0,w.stamina-17);
  w.focus=drainQuiet?'手すりを越えた。着地で水音は立たない。':'高い足場へ飛び移った！ 怪異は向こう側へ回り込む。';w.event=drainQuiet?'drainstep':'jump';return true;
 }
-const SHUTTER=Object.freeze([[8,14],[8,15]].map(Object.freeze));
-const SHUTTER_EDGE=Object.freeze([9,14]);
-function shutterTick(w){
- if(w.number!==1||!w.kin||w.shutter==='closed')return;
- if(!w.shutter){w.shutter='warning';w.shutterAt=w.seconds+.92;w.event='shutterwarn';return;}
- if(w.seconds<w.shutterAt)return;
- // Do not close onto a cat, monster, or a jump landing.
- const clear=o=>SHUTTER.every(p=>near(o,p)>.88);
- if(!clear(w.p)||w.hop&&!clear(w.hop.to)||w.enemies.some(e=>!clear(e.p)))return;
- for(const p of SHUTTER)w.g[G.cell(...p)]='#';
- w.shutter='closed';w.shutterHeardUntil=w.seconds+1.32;w.event='shutter';
- w.focus='帰り道のシャッターが落ちた。北側の草むらか、紫の足場へ。';
-}
 const GATE=Object.freeze({cells:[[11,9],[11,10],[11,11]],ends:[[11,8],[11,12]]});
 const COVER_NAMES={grass:'草むら',shadow:'荷物の影',pipe:'土管',crate:'木箱'};
 const COVER_LAYOUT=[{grass:[[2,14],[2,13],[7,13],[9,13],[8,5],[20,2],[7,2],[2,6]],pipe:[[3,10],[14,12],[15,13],[19,9],[21,12]],crate:[[6,13],[9,11],[13,4],[16,9]]},
@@ -1021,7 +1008,7 @@ const markKey='tails-mirror-traces-v1',secretClearKey='tails-secret-cleared-v1';
 const HIDDEN_NIGHTS=[];
 const challengeUnlocked=()=>false;
 const canAdvance=w=>!!w&&w.phase==='won'&&!w.lab&&w.number<5;
-const authored={5:{name:'空き家の廊下',place:'空き家',home:[2,14],kit:[20,13],hue:['#625144','#362a2d','#3a2a24','#d1a375'],designedRoutes:true,walls:[[12,1,1,15],[6,2,1,8],[8,3,2,5],[16,2,2,4],[17,8,2,3]],holes:[[12,2],[12,6],[6,5]],tiles:[['=',4,10,7,2],['=',10,4,5,3],['=',16,6,4,1],['=',11,13,3,1]],cover:{grass:[[3,13],[10,8],[18,12]],shadow:[[6,13],[10,13],[14,13],[18,13],[19,13]],crate:[[5,8],[10,5],[17,6]],pipe:[[15,14]]},houseBoards:[[11,13],[12,13],[13,13]],aid:{home:[11,13],otherBank:[13,13],kind:'open',onto:[12,13],label:'裏口に戸止めを挟む',routeLabel:'裏口',readyCue:'右ボタンで裏口を固定',openCue:'裏口が開いた・床板は静かに'},trap:{kind:'shelf',approach:[9,10],cell:[9,8],label:'棚を落とす'},trace:[15,9],tip:'床板を走ると怪異に聞こえる。手前の戸止めで裏口を開けば、子猫へまっすぐ進める。',returnTip:'裏口は近いが床板が鳴る。そっと渡るか、北の廊下へ。'}};
+const authored={5:{name:'空き家の廊下',place:'空き家',home:[2,14],kit:[20,13],hue:['#625144','#362a2d','#3a2a24','#d1a375'],designedRoutes:true,walls:[[12,1,1,15],[6,2,1,8],[8,3,2,5],[16,2,2,4],[17,8,2,3]],holes:[[12,2],[12,6],[6,5]],tiles:[['=',4,10,7,2],['=',10,4,5,3],['=',16,6,4,1],['=',11,13,3,1]],cover:{grass:[[3,13],[10,8],[18,12]],shadow:[[6,13],[10,13],[14,13],[18,13],[19,13]],crate:[[5,8],[10,5],[17,6]],pipe:[[15,14]]},houseBoards:[[11,13],[12,13],[13,13]],aid:{home:[11,13],otherBank:[13,13],kind:'open',onto:[12,13],label:'裏口に戸止めを挟む',routeLabel:'裏口',readyCue:'右ボタンで裏口を固定',openCue:'裏口が開いた・床板は静かに'},trap:{kind:'shelf',approach:[9,10],cell:[9,8],label:'棚を落とす'},trace:[15,9],tip:'床板を走ると怪異に聞こえる。手前の戸止めで裏口を開けば、子猫へまっすぐ進める。',returnTip:'子猫を救出。開けた裏口はそのまま帰りに使える。'}};
 const EXTRA_MISSIONS={};
 for(const [key,data] of Object.entries(authored)){
  const number=Number(key);
@@ -1085,7 +1072,7 @@ function drain(){
  for(const [x,y] of [[4,14],[9,13],[10,12],[13,8],[18,5],[20,3],[9,6],[19,14]])g[G.cell(x,y)]='h';
  return g;
 }
-const BREAKERS=[[8,8],[14,8]],MARKET_TRANSFER=BREAKERS[1];
+const BREAKERS=[[8,8]];
 function arcade(){
  const g=Array(G.W*G.H).fill('#');
  const cut=(x,y,w,h,t='.')=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)g[G.cell(i,j)]=t;};
@@ -1106,11 +1093,11 @@ function signRoad(p,w){
 function breakerCells(w){return extraPort(w,'neon')?.panel||BREAKERS;}
 function breakerTransfer(w){return breakerCells(w)[1];}
 function marketPanel(w,p=w.p){
- return (w.number===3||extraPort(w,'neon'))&&w.kin&&!w.lab&&!w.labTest&&near(p,breakerTransfer(w))<.78;
+ return !!extraPort(w,'neon')&&w.kin&&!w.lab&&!w.labTest&&near(p,breakerTransfer(w))<.78;
 }
 function marketBackup(w,p){
  const lamps=extraPort(w,'neon');
- return !!w.marketTransfer&&(lamps?lamps.backup.some(q=>G.same(q,block(p))):p[0]>12.55&&p[0]<16.55&&p[1]>9.45&&p[1]<12.53);
+ return !!(w.marketTransfer&&lamps?.backup.some(q=>G.same(q,block(p))));
 }
 function breakerNear(w){
  if(!w.stage.sign&&!extraPort(w,'neon')||w.hidden||w.marketTransfer)return false;
@@ -1617,7 +1604,7 @@ function chooseRescueNook(w,stage,number,options){
  if(!options)return stage;
  const out=w.g.slice(),back=w.g.slice(),feature=stage.returnSwitch;
  if(number<=2)for(const p of GATE.cells){out[G.cell(...p)]='.';back[G.cell(...p)]='.';}
- for(const p of [...(feature?.shut||[]),...(stage.roofShut||[]),...(number===1?SHUTTER:[])])back[G.cell(...p)]='#';
+ for(const p of [...(feature?.shut||[]),...(stage.roofShut||[])])back[G.cell(...p)]='#';
  for(const p of feature?.open||[])back[G.cell(...p)]='.';
  const away=rescueDistance(out,stage.home),home=rescueDistance(back,stage.mission?.exit||stage.home);
  const fixed=away.d[G.cell(...stage.kit)];
@@ -2262,7 +2249,7 @@ function stairMotorState(w,p=w.p){
  return {near:motor.bands.some(([l,b,wide,high])=>x>=l&&x<l+wide&&y>=b&&y<b+high),
   warn:t>=from-.85&&t<from,active:t>=from&&t<to};
 }
-const STONE_BANKS={6:[7,17,13],16:[15,19,14]};
+const STONE_BANKS={16:[15,19,14]};
 function stoneBank(w,p=w.p){
  const [x,y]=block(p);
  const span=STONE_BANKS[w.number];return !!span&&!w.searchRun&&!w.lab&&!w.labTest&&y===span[2]&&x>=span[0]&&x<=span[1]&&G.pass(w.g,x,y);
@@ -2306,7 +2293,7 @@ function drainPump(w){
 }
 function drainPumpMask(w){return !w.hop&&drainPump(w)?.stage==='rush'&&(drainPumpTile(w,w.p)||drainSprintLane(w,w.p));}
 function stageMask(w){const m=stairMotorState(w);return railMask(w)||(w.stage.cycle?.kind==='drum'&&cycleActive(w))||!!(m?.near&&m.active)||bridgeRush(w)||drainPumpMask(w);}
-const FESTIVAL_LANTERN=Object.freeze([]),FESTIVAL_WAIT=Object.freeze([]);
+const FESTIVAL_LANTERN=Object.freeze([]);
 function festivalReturn(w){return false;}
 function festivalPhase(w){return 0;}
 function festivalWait(w){return;}
@@ -2337,18 +2324,8 @@ function stageWarning(w,lead){
  const t=w.seconds%h.period;return t>=h.start-lead&&t<h.start;
 }
 
-const HARBOR_RELEASE=Object.freeze([]);
 function extraWedgeAction(w){return false;}
-function houseDoor(w){
- return w.kin&&w.number===5&&!w.searchRun&&!w.lab&&!w.labTest&&w.stageAidSpent&&w.stage.aid?.onto;
-}
-function houseLatchNear(w){
- const door=houseDoor(w);
- return !!(door&&!w.houseLatched&&w.p[0]<=11.22&&near(w.p,w.stage.aid.home)<.69&&
-  line(w,w.p,w.stage.aid.home)&&!w.enemies.some(e=>near(e.p,door)<.85||e.hop?.to&&near(e.hop.to,door)<.85));
-}
 function harborReleaseNear(w){return false;}
-const RETURN_ECHO=Object.freeze([]);
 function returnEchoCell(w){return null;}
 function returnEchoNear(w){return false;}
 function returnBellStatus(w,en=false){
@@ -2365,7 +2342,7 @@ function ringStairBell(w,returnEcho=false){
 }
 function extraAidNear(w){
  const a=w.stage.aid;
- if(!a)return false;
+ if(!a||a.kind==='none')return false;
  if(a.kind==='reverse')return w.seconds>=(w.flowHandleReady||0)&&[a.home,a.onto].some(p=>near(w.p,p)<.73);
  return a.kind==='ladder'?!!ladderOption(w):!w.stageAidSpent&&(near(w.p,a.home)<.73||!!a.otherBank&&near(w.p,a.otherBank)<.73&&line(w,w.p,a.otherBank));
 }
@@ -2651,16 +2628,8 @@ function stageCue(w){
   return '中央は近い・鉄板 / 南は遠い・茂み';
  }
  if(w.nightsFlipped)return w.stageLit?'北の非常口・中央とも開放':'北の道が閉鎖・中央の路地が開いた';
- if(houseDoor(w)&&near(w.p,w.stage.aid.home)<2.5){
-  if(w.houseLatched)return '裏口閉鎖：別の廊下は通行可';
-  if(houseLatchNear(w))return '右ボタンで裏口を閉める：戻れなくなる';
- }
- if(w.number===8&&w.kin&&!w.searchRun&&!w.lab&&!w.labTest){
-  const door=harborShutter(w);
-  if(w.harborReleaseSpent&&door?.phase==='override'&&w.p[0]>12.1)return '非常開放：残り '+Math.ceil(w.featureBypass-w.seconds)+'秒';
-  if(harborReleaseNear(w))return '非常レバー：大きな音・３秒だけ開く';
-  if(cycleActive(w)&&w.p[0]>13)return w.harborReleaseSpent?'非常レバー使用済み：南の通用口へ':'閉鎖中：東の非常レバーか南の通用口';
- }
+
+ if(w.number===8&&w.kin&&!w.searchRun&&!w.lab&&!w.labTest&&cycleActive(w)&&w.p[0]>13)return '閉鎖中：南の通用口へ';
  if(w.stage.designedRoutes){
   const a=w.stage.aid;
   if(!w.stageAidSpent&&near(w.p,a.home)<1.5) return a.readyCue;
@@ -2797,17 +2766,14 @@ function tapKind(w){
  if(possibleCover(w))return 'hide';
  if(w.stage.extra&&w.stage.trace&&!w.stageTraces.includes(w.number)&&near(w.p,w.stage.trace)<.68)return 'trace';
  if(extraWedgeAction(w))return 'extraWedge';
- if(houseLatchNear(w))return 'houseLatch';
  if(harborReleaseNear(w))return 'harborRelease';
  if(returnEchoNear(w))return 'returnEcho';
  if(w.stage.extra&&extraAidNear(w))return 'extraAid';
  if(breakerNear(w))return 'breaker';
  if(gateNear(w))return 'gate';
- const jump=hopOption(w);
- // Aim at a marked strike tile from just outside the pad without losing the
- // ordinary one-tap throw. Standing on the pad keeps the jump action.
- if(jump&&!(jump.range>=.65&&w.can&&weatherSpecs(w).some(h=>h.kind==='bolt'&&boltAim(w,h))))return 'hop';
- if(w.carryTrap&&portableDrop(w))return 'trapDrop';
+ if(hopOption(w))return 'hop';
+ // Don't spend a can as a fallback when a carried trap cannot be placed.
+ if(w.carryTrap)return portableDrop(w)?'trapDrop':'trapBlocked';
  return w.can?'can':null;
 }
 function act(w,expected){
@@ -2835,16 +2801,9 @@ function act(w,expected){
   w.event='gate';w.focus=close?'戸止めを外して裏戸を閉めた。':'戸止めを挟んで裏戸を開けた。床板は静かに。';
   return true;
  }
- if(k==='houseLatch'){
-  // Close behind the cat, never onto an actor already crossing.
-  const door=houseDoor(w);
-  w.houseLatched=true;gDoor(w,door,'#');
-  w.focus='裏口を閉めた。追手は遠回りになる。';w.event='gate';
-  return true;
- }
  if(k==='harborRelease'){
   w.harborReleaseSpent=true;w.featureBypass=w.seconds+3;
-  w.noiseRange=7.2;w.noiseAt=[...(extraPort(w,'emergency')||HARBOR_RELEASE)];w.notice=w.seconds+.84;
+  w.noiseRange=7.2;w.noiseAt=[...(extraPort(w,'emergency'))];w.notice=w.seconds+.84;
   w.focus='非常レバーが響いた。シャッターは３秒だけ開く。';w.event='shutter';stageGeometry(w,0);
   return true;
  }
@@ -2867,6 +2826,7 @@ function act(w,expected){
   if(drain){w.focus='排水格子が開いた。音が響いた。';w.event='gate';return true;}
   w.focus=w.number===2?'格子が開いた。水路の直通口は東。物音に注意。':'中央の格子が開いた。西の迂回路より短い。怪異が物音を聞いた。';w.event='gate';if(w.number===2)w.lure={p:[15,7],left:2.6,cause:'gate'};return true;
  }
+ if(k==='trapBlocked'){w.focus='ここには罠を置けない。置ける床へ移動しよう。';return false;}
  if(k==='trapPick'||k==='trapDrop')return (expected===undefined||expected===k)&&portableAct(w,k);
  if(k==='can')return throwCan(w);
  return false;
@@ -3600,6 +3560,7 @@ function update(w,input,dt){
  if(w.hidden||w.hop)delete w.iceGlide;
  if(w.stage.extra)stageGeometry(w,h);
  const gust=gustStep(w,h);if(gust&&!w.windPush){w.event='wind';w.focus='強い横風に押された。';}w.windPush=gust;
+
  if(crackedFloorStep(w,w,landed)||mudTick(w))return;
  if(!w.arrival&&w.enemies.length&&w.p[0]>(w.number===1?2.45:4.8)&&w.p[1]>=12){w.arrival=true;w.scareUntil=w.seconds+1.5;w.focus=w.stage.extra?w.stage.tip:w.number===1?'屋根の向こうで、何かが爪を立てた。':w.stage.sign?'看板の音が一瞬消えた。路地の向こうから足音がする。':w.stage.rail?'線路の奥で警報が鳴りかけた。草むらのそばから赤い目が近づく。':'赤灯が一度だけ明滅した。水の奥で何かが動いた。';w.event='scrape';}
  const machinery=stairMotorState(w);
@@ -3671,7 +3632,7 @@ function update(w,input,dt){
  // Require a clear, traversable approach; don't scoop up through a closed gate.
  const touchingKitten=(!w.searchRun||w.searchRun.kittenSector===w.searchIndex)&&!w.kin&&!w.hop&&!w.hidden&&near(w.p,kitten)<=.80&&line(w,w.p,kitten)&&padApproach(w,kitten);
  if(touchingKitten){w.kin=true;w.rescueAt=w.seconds;festivalWait(w);const streetShift=rogueReturn(w);if(w.stage.survive)w.surviveUntil=w.seconds+w.stage.survive;if(w.number<=2){w.beat=w.seconds+KITTEN_FIRST_CRY;w.kitVoice=.34;w.kitVoiceAt=w.seconds;}else{w.beat=w.seconds+kittenCryInterval(w,true);kittenCall(w,grass);}w.blackout=w.number===2;w.scareUntil=w.seconds+2;w.focus=missionText(w)|| (w.stage.extra?w.stage.returnTip:w.blackout?'子猫を抱いた瞬間、灯りが落ちた。東端の非常灯の下に、帰りの足場が見える。':w.stage.sign?'子猫を抱えた。看板の周期が速まった。南の紫のひさしを渡っても帰れる。':w.stage.rail?'子猫を抱えた。来た踏切へ戻るか、東の歩道橋を渡って帰ろう。':'子猫を抱き上げた。西の路地で、シャッターがきしむ音がする。');if(streetShift){w.streetShift=w.seconds;w.ready=Math.max(.48,w.ready);}w.event=w.blackout?'blackout':'meow';}
- checkRelay(w);canLanding(w);recoverCan(w);shutterTick(w);
+ checkRelay(w);canLanding(w);recoverCan(w);
  if(w.labTest)moveLabTargets(w,h);
  checkTraps(w);respawnTick(w);
  if(!w.labTest&&showHome(w)){
@@ -3735,10 +3696,6 @@ function update(w,input,dt){
    if(e.track!=='decoy')e.tell=w.seconds+.18;
    e.last=lure.p;e.memory=w.seconds+.26;e.track='decoy';
   }else if(!see&&lure&&lure.cause!=='echo'&&near(e.p,lure.p)<8&&!sameTile(e.p,lure.p)){if(e.last!==lure.p)e.tell=w.seconds+.20;e.last=lure.p;e.memory=w.seconds+2.3;e.track=lure.cause==='gate'?'noise':'decoy';}
-  else if(!see&&!hearing&&w.shutter==='closed'&&w.seconds<w.shutterHeardUntil&&e.type===0&&near(e.p,SHUTTER_EDGE)<5.4){
-   if(!e.last)e.tell=w.seconds+.29;
-   e.last=[...SHUTTER_EDGE];e.memory=w.seconds+1.65;e.track='noise';
-  }
   else if(see||hearing){
    // Only announce a cry that actually wins the hearing branch and changes
    // patrol into pursuit. Masked, already-tracked and sight-led cues stay silent.
@@ -3849,7 +3806,7 @@ function buildSearch(random=Math.random,previous=null,rogueSeed=null){throw new 
 function searchCryRoute(w,reach=13){return null;}
 function searchStep(w,x,y){return w;}
 function searchRevive(w){return false;}
-return {extraPort,extraWedgeAction,breakerCells,finalReturnFork,create,winterLayer,rogueTiles,rogueReturn,extraSeason,hauntAllowed,hauntVicinity,hauntContact,mainReturnPost,returnPath,nightEye,nightEyeContains,roofBaffle,roofCryBaffled,bambooScreen,bambooHush,bambooHushGuide,festivalLantern,festivalRelight,chainTile,trapControlPreview,slimeLandingCells,bridgeAt,bridgeRush,extraStoneBankText,extraDrain,drainPump,drainPumpTile,drainSprintLane,drainPumpMask,stoneBank,stoneBankBlocks,harborShutter,returnEchoCell,returnEchoNear,returnBellStatus,returnLampReady,springLanding,springPartner,mirrorTarget,buildSearch,searchStep,searchCryRoute,searchGround,worldTile,searchRevive,fakePosition,fakeMorph,PORTABLE,kittenPos,kittenWarning,kittenCue,floorSpecs,GRAB_TAPS,GRAB_SECONDS,TRAP_HOLD_SECONDS,LAB_CASES,labCase,labHint,setupLab,observeLab,labMapSetup,labBatch,labTryPortable,placeLabRoom,nextFormation,ENEMY_FORMATIONS,STAGES,MAIN_NIGHTS:5,HIDDEN_NIGHTS,CHALLENGE_LAST:5,challengeUnlocked,canAdvance,relayGoal,missionGoal,missionTarget,escapeExit,missionText,waterShelterText,winterShelterText,winterShelterNear,streetShiftBusy,STREET_SHIFT_FADE,moonState,moonShadow,returnWatch,markKey,secretClearKey,cycleActive,stageCue,stageWarning,shrineDrumCue,finalLampCue,JET,jetState,fireSpecs,fireState,enemyTrapContact,trappedNow,trapBusy,trapKey,enemyPace,weatherSpecs,weatherState,boltAim,windLanding,windState,autumnWindExposure,roofExposure,stairMotorState,hearingRange,railStatus,railCrossingCue,railMask,railSite,railDirection,railTraverse,railTrain,railTrainBeam,railTrainBlocks,RAIL_GATE,signState,signRoad,marketPanel,marketBackup,breakerNear,BREAKERS,SHUTTER,shutterTick,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,beastScale,mutantSpec,mutantPhase,slimeUnder,strikeReach,strikeHalfWidth,strikeTarget,strikeMoment,strikeConfig,update,posture,act,tapKind,houseLatchNear,harborReleaseNear,assist,throwCan,automaticTrapState,gateNear,GATE,LEDGES,hopTarget,hopOption,ladderOption,possibleCover,tile,line,fits,slide,near,block};
+return {extraPort,extraWedgeAction,breakerCells,finalReturnFork,create,winterLayer,rogueTiles,rogueReturn,extraSeason,hauntAllowed,hauntVicinity,hauntContact,mainReturnPost,returnPath,nightEye,nightEyeContains,roofBaffle,roofCryBaffled,bambooScreen,bambooHush,bambooHushGuide,festivalLantern,festivalRelight,chainTile,trapControlPreview,slimeLandingCells,bridgeAt,bridgeRush,extraStoneBankText,extraDrain,drainPump,drainPumpTile,drainSprintLane,drainPumpMask,stoneBank,stoneBankBlocks,harborShutter,returnEchoCell,returnEchoNear,returnBellStatus,returnLampReady,springLanding,springPartner,mirrorTarget,buildSearch,searchStep,searchCryRoute,searchGround,worldTile,searchRevive,fakePosition,fakeMorph,PORTABLE,kittenPos,kittenWarning,kittenCue,floorSpecs,GRAB_TAPS,GRAB_SECONDS,TRAP_HOLD_SECONDS,LAB_CASES,labCase,labHint,setupLab,observeLab,labMapSetup,labBatch,labTryPortable,placeLabRoom,nextFormation,ENEMY_FORMATIONS,STAGES,MAIN_NIGHTS:5,HIDDEN_NIGHTS,CHALLENGE_LAST:5,challengeUnlocked,canAdvance,relayGoal,missionGoal,missionTarget,escapeExit,missionText,waterShelterText,winterShelterText,winterShelterNear,streetShiftBusy,STREET_SHIFT_FADE,moonState,moonShadow,returnWatch,markKey,secretClearKey,cycleActive,stageCue,stageWarning,shrineDrumCue,finalLampCue,JET,jetState,fireSpecs,fireState,enemyTrapContact,trappedNow,trapBusy,trapKey,enemyPace,weatherSpecs,weatherState,boltAim,windLanding,windState,autumnWindExposure,roofExposure,stairMotorState,hearingRange,railStatus,railCrossingCue,railMask,railSite,railDirection,railTraverse,railTrain,railTrainBeam,railTrainBlocks,RAIL_GATE,signState,signRoad,marketPanel,marketBackup,breakerNear,BREAKERS,COVER_NAMES,COVER_LAYOUT,coverType,inGrass,stageLedges,captureTerrain,beastScale,mutantSpec,mutantPhase,slimeUnder,strikeReach,strikeHalfWidth,strikeTarget,strikeMoment,strikeConfig,update,posture,act,tapKind,harborReleaseNear,assist,throwCan,automaticTrapState,gateNear,GATE,LEDGES,hopTarget,hopOption,ladderOption,possibleCover,tile,line,fits,slide,near,block};
 })();
 // Each scene has its own staging, cat poses, hit sounds and aftermath.
 const CAPTURE_SCENES=[
@@ -4196,9 +4153,9 @@ const ActionGesture=Object.freeze({
   const age=now-g.at,moving=Math.hypot(x,y)>.10;
   if(s.hidden&&age>=430&&s.poll)g.mode='poll';
   else if(!s.hidden&&moving&&age>=230)g.mode='dash';
-  else if(!s.hidden&&!moving&&s.can&&age>=440)g.mode='can';
+
  },
- effect(g){return g?.mode==='pending'?'tap':g?.mode==='poll'?'poll':g?.mode==='can'?'can':null;}
+ effect(g,now){return g?.mode==='pending'&&now-g.at<440?'tap':g?.mode==='poll'?'poll':null;}
 });
 
 let rescueExitShot=null;
@@ -4495,7 +4452,7 @@ function pair(s){return F.missionTarget?.(s)||(s.kin?(F.relayGoal?.(s)||s.stage.
 function release(){
  const activeStick=stickId,activeAction=actionId;
  held.clear();joy=[0,0];stickId=null;actionId=null;gesture=null;padX=padY=0;padAction=keyAction=false;
- for(const [target,id] of [[$('stick'),activeStick],[$('action'),activeAction],[$('itemCan'),activeAction],[$('itemTrap'),activeAction],[$('board').closest('main'),activeAction]]){
+ for(const [target,id] of [[$('stick'),activeStick],[$('action'),activeAction],[$('board').closest('main'),activeAction]]){
   if(id===null)continue;
   try{if(target?.hasPointerCapture?.(id))target.releasePointerCapture(id);}catch{}
  }
@@ -4505,11 +4462,11 @@ let searchAreaTimer;
 function announceSearchArea(w,label=w.stage.place+'エリア',duration=1000){return;}
 const CHAPTER_CARD_SECONDS=1.5, EXTRA_CARD_SECONDS=2.7;
 const STORY_KITTEN_NAMES=Object.freeze(['こむぎ','しずく','すず','こはく','こまめ']);
-const CHAPTER_BRIEFS={1:[['bonus-grass-hide','草むら','入るだけで隠れます。怪異が通り過ぎるまで待ちます。','Grass','Walk in to hide. Wait until the creature passes.'],['bonus-cover-hide','木箱と土管','入口で右タップ。もう一度押すと外に出ます。','Crates and pipes','Tap the action button at the entrance; tap again to exit.']],
+const CHAPTER_BRIEFS={1:[['','格子の近道','格子の前で右ボタンを短押しすると開きます。開く音は怪異にも聞こえます。','Grate shortcut','Tap Action by the grate to open it. Creatures can hear the noise.'],['bonus-grass-hide','草むら','入るだけで隠れます。怪異が通り過ぎるまで待ちます。','Grass','Walk in to hide. Wait until the creature passes.'],['bonus-cover-hide','木箱と土管','入口で右タップ。もう一度押すと外に出ます。','Crates and pipes','Tap the action button at the entrance; tap again to exit.']],
 2:[['bonus-rail-gate','中央の格子','横で右タップすると近道が開きます。開ける音に注意。','Drain gate','Tap beside it to open the shortcut. The noise can attract creatures.'],['bonus-drain-pump','帰りの排水ポンプ','水音が強い間だけ、水路で足音と鳴き声が隠れます。','Return pump','Loud rushing water masks steps and cries in the channel.']],
-3:[['bonus-market-power','看板の電源','ブレーカーで消灯。子猫を拾った後は東の配電盤も使えます。','Neon sign','Use the breaker to turn off the sign. The east panel can help after the rescue.'],['{lang}-pick','持ち運べる罠','右タップで拾い、もう一度で置きます。怪異を3秒止めます。','Portable trap','Tap to pick up and tap again to place. It stops a creature for three seconds.'],[null,'ひび割れた床','ひびが深くなった床は踏まず、横の道へ。','Cracked floor','Go around deeply cracked tiles.']],
-4:[['bonus-rail-crossing','踏切','警報が出たら待ちます。急ぐなら東の歩道橋へ。','Rail crossing','Wait at the warning signal, or go around via the east footbridge.']],
-5:[['bonus-house-wedge','空き家の裏口','戸止めで開けます。帰りに通った後は閉められます。','Back door','Wedge it open. Close it behind you on the return.']]};
+3:[['{lang}-dual-controls','缶と罠を両方持ったとき','短押しで罠を置きます。罠の上では拾い直し、離れて短押しで缶。動かず投げるならスワイプ。','Carrying a can and a trap','Tap to set the trap. Tap on it to pick it back up, or step away and tap to throw. Swipe to throw without moving.'],['bonus-market-power','看板の電源','西側のブレーカーのそばで右タップすると、看板が一時的に消えます。','Neon sign','Tap beside the west breaker to switch the sign off temporarily.'],['{lang}-pick','持ち運べる罠','置ける床で右ボタンを短押しして罠を置きます。怪異が踏むと発動。罠の上で短押しすると拾い直せます。','Portable trap','Tap Action on clear ground to set the trap. It triggers when a creature steps on it. Tap again while standing on it to pick it up.'],['bonus-cracked-floor','ひび割れた床','ひびが深くなった床は踏まず、横の道へ。','Cracked floor','Go around deeply cracked tiles.'],["","火柱と火炎センサー","怪異が仕掛けを踏むと、火柱が上がります。ボタンは不要です。","Fire jets and flame sensors","Flames erupt when a creature steps on the trap. No button needed."]],
+4:[['bonus-rail-crossing','踏切','警報が出たら待ちます。急ぐなら東の歩道橋へ。','Rail crossing','Wait at the warning signal, or go around via the east footbridge.'],['','線路の足止め罠','怪異が仕掛けを踏むと足止めできます。列車の踏切警報とは別で、ボタンは不要です。','Rail trap','The marked trap holds a creature that steps on it. Separate from the crossing warning; no button needed.']],
+5:[['bonus-house-wedge','空き家の裏口','裏口のそばで右タップすると開き、帰りもそのまま通れます。','Back door','Tap beside the back door to open it. It stays open for the return trip.'],["","棚の罠","怪異が印のある床を踏むと棚が倒れます。棚の正面を避けて通れます。","Falling shelf","The shelf falls when a creature steps on the marked floor. You can go around the front."]]};
 let chapterCardLeft=0,chapterClipUrl=null,chapterClipSerial=0;
 const chapterClipCache=new Map();
 function resetChapterClip(hide=true){
@@ -4536,16 +4493,22 @@ function playChapterClip(id,label,en){
  };
  if(chapterClipCache.has(id)){show();return;}
  window.TailsGuideClipCache=chapterClipCache;
- const a=document.createElement('script');a.src='./guide-clip-'+id+'.js?v=313';
+ const a=document.createElement('script');a.src='./guide-clip-'+id+'.js?v=316';
  a.onload=a.onerror=()=>{a.remove();show();};document.head.append(a);
 }
+const combinedTrapCanDiagram=["<section class=\"dual-demo\" aria-label=\"空き缶と罠を両方持ったとき\"> <figure> <figcaption>基本：罠を置き、少し離れてから投げる</figcaption> <ol> <li class=\"step1\"><svg aria-hidden=\"true\" viewBox=\"0 0 56 40\"><circle cx=\"12\" cy=\"19\" r=\"5\"/><path d=\"M12 8v2m-11 9h3m16 0h3m-11 9v2m17-4h24l-3 7H32zM34 26l4-4 4 4 4-4 4 4\"/></svg><strong>① タップ</strong><br>罠を足元に置く</li> <li class=\"step2\"><svg aria-hidden=\"true\" viewBox=\"0 0 56 40\"><circle cx=\"10\" cy=\"19\" r=\"5\"/><path d=\"M10 8v2m-9 9h2m15 0h3M27 24q9-12 25-10m-4-4 4 4-4 4\"/><rect x=\"29\" y=\"24\" width=\"9\" height=\"9\" rx=\"2\"/></svg><strong>② 罠から離れてタップ</strong><br>空き缶を投げる</li> </ol> </figure> <figure> <figcaption>応用：空き缶を先に投げる</figcaption> <ol> <li class=\"step1\"><svg aria-hidden=\"true\" viewBox=\"0 0 56 40\"><circle cx=\"8\" cy=\"26\" r=\"4\"/><path d=\"M14 23l26-13m-9 1 9-1-4 8\"/><rect x=\"44\" y=\"7\" width=\"9\" height=\"9\" rx=\"2\"/></svg><strong>① スワイプ</strong><br>その方向に空き缶を投げる</li> <li class=\"step2\"><svg aria-hidden=\"true\" viewBox=\"0 0 56 40\"><circle cx=\"12\" cy=\"19\" r=\"5\"/><path d=\"M12 8v2m-11 9h3m16 0h3m-11 9v2m17-4h24l-3 7H32zM34 26l4-4 4 4 4-4 4 4\"/></svg><strong>② タップ</strong><br>罠を足元に置く</li> </ol> </figure> <small>右ボタンのどこでも同じ操作です。置いた罠の上でタップすると、その罠を拾い直します。</small> </section>", "<section class=\"dual-demo\" aria-label=\"Carrying both a can and a trap\"> <figure> <figcaption>Basic: place the trap, then step away</figcaption> <ol> <li class=\"step1\"><svg aria-hidden=\"true\" viewBox=\"0 0 56 40\"><circle cx=\"12\" cy=\"19\" r=\"5\"/><path d=\"M12 8v2m-11 9h3m16 0h3m-11 9v2m17-4h24l-3 7H32zM34 26l4-4 4 4 4-4 4 4\"/></svg><strong>① Tap</strong><br>Place the trap at your feet</li> <li class=\"step2\"><svg aria-hidden=\"true\" viewBox=\"0 0 56 40\"><circle cx=\"10\" cy=\"19\" r=\"5\"/><path d=\"M10 8v2m-9 9h2m15 0h3M27 24q9-12 25-10m-4-4 4 4-4 4\"/><rect x=\"29\" y=\"24\" width=\"9\" height=\"9\" rx=\"2\"/></svg><strong>② Step away and tap</strong><br>Throw the can</li> </ol> </figure> <figure> <figcaption>Optional: throw the can first</figcaption> <ol> <li class=\"step1\"><svg aria-hidden=\"true\" viewBox=\"0 0 56 40\"><circle cx=\"8\" cy=\"26\" r=\"4\"/><path d=\"M14 23l26-13m-9 1 9-1-4 8\"/><rect x=\"44\" y=\"7\" width=\"9\" height=\"9\" rx=\"2\"/></svg><strong>① Swipe</strong><br>Throw the can in that direction</li> <li class=\"step2\"><svg aria-hidden=\"true\" viewBox=\"0 0 56 40\"><circle cx=\"12\" cy=\"19\" r=\"5\"/><path d=\"M12 8v2m-11 9h3m16 0h3m-11 9v2m17-4h24l-3 7H32zM34 26l4-4 4 4 4-4 4 4\"/></svg><strong>② Tap</strong><br>Place the trap at your feet</li> </ol> </figure> <small>Use any part of the right action button. Tap while still beside the trap to pick it back up.</small> </section>"];
 function buildChapterBrief(n,en){
- const rows=CHAPTER_BRIEFS[n]||[];
+ const rows=(CHAPTER_BRIEFS[n]||[]).slice();
  $('chapterBriefHeading').textContent=en?'Chapter tips':'この章のポイント';
  $('chapterBriefStart').textContent=en?'Begin stage':'ステージを始める';
  $('chapterBriefList').replaceChildren(...rows.map(([id,ja,jp,eng,ep])=>{
   const li=document.createElement('li'),body=document.createElement('div'),title=document.createElement('strong'),copy=document.createElement('span');
   title.textContent=en?eng:ja;copy.textContent=en?ep:jp;body.append(title,copy);li.append(body);
+  if(n===3&&id==='{lang}-dual-controls'){
+   const details=document.createElement('details'),summary=document.createElement('summary'),visual=document.createElement('div');
+   summary.textContent=en?'Show both control sequences':'操作を図で見る';
+   visual.innerHTML=combinedTrapCanDiagram[en?1:0];details.append(summary,visual);body.append(details);
+  }
   if(id){
    const clip=document.createElement('button');clip.type='button';clip.textContent=en?'Video':'映像';
    clip.setAttribute('aria-label',(en?'Video: ':'映像：')+title.textContent);
@@ -4825,14 +4788,6 @@ function sync(){
  }
  $('action').dataset.shifting=String(!paused&&shift.busy);
  const retryShift=$('retryShift');if(retryShift)retryShift.hidden=!shift.retry;
- const dual=!!(w.can&&w.carryTrap&&w.phase==='play'&&!paused&&!shift.busy&&!w.grab&&!w.hidden&&!w.hop&&!pol&&!trapShot&&chapterCardLeft<=0);
- $('action').dataset.dualItems=String(dual);
- const itemEn=document.documentElement?.lang==='en';
- for(const [id,label] of [['itemCan',itemEn?'Throw can':'缶を投げる'],['itemTrap',itemEn?'Place trap':'罠を置く']]){
-  const node=$(id);if(!node)continue;
-  node.hidden=!dual;
-  if(node.getAttribute?.('aria-label')!==label){node.setAttribute('aria-label',label);node.title=label;}
- }
  const coverName=F.COVER_NAMES[F.coverType(w,cover||F.block(w.p))];
  const air=F.windState(w),rail=F.railStatus(w),neon=F.signState(w);
  const nextWind=air?(air.gust?'強風 →':'風 →'):'',env=[F.returnBellStatus(w,extraLang()==='en')||(winterShelter?'':F.stageCue(w)),F.moonState?.(w)?.text].filter(Boolean).join(' · ')||(rail?({warn:'踏切警報',closed:'遮断中',open:'踏切開放'}[rail]):neon?({warn:'看板・消灯予兆',off:'看板・消灯',on:'看板・点灯'}[neon]):'');
@@ -4840,7 +4795,7 @@ function sync(){
  windNode.dataset.gust=String(!!air?.gust);
  if(windNode.textContent!==nextWind)windNode.textContent=nextWind;
  if(envNode.textContent!==env)envNode.textContent=env;
- const key=[w.phase,status,F.signState(w),F.railStatus(w),F.railMask(w),w.hidden,grass,w.sneak,tap,coverName,w.shutter,gate,!!ledge,!!w.hop,w.stamina>=17,w.kin,w.can,w.carryTrap?.kind,w.carryTrap?.label,w.trapSpent,Math.floor(w.seconds),w.focus,shelterGuide,shift.busy,shift.notice,paused,w.aidUsed,online,gesture?.mode,$('simMode').checked].join('|');
+ const key=[w.phase,status,F.signState(w),F.railStatus(w),F.railMask(w),w.hidden,grass,w.sneak,tap,coverName,gate,!!ledge,!!w.hop,w.stamina>=17,w.kin,w.can,w.carryTrap?.kind,w.carryTrap?.label,w.trapSpent,Math.floor(w.seconds),w.focus,shelterGuide,shift.busy,shift.notice,paused,w.aidUsed,online,gesture?.mode,$('simMode').checked].join('|');
  if(key!==priorHUD){
   priorHUD=key;$('objective').textContent=w.phase==='lost'?'救出失敗':shelterGuide||F.missionText?.(w)|| (w.kin?(F.relayGoal?.(w)?'青い中継灯へ':'子猫を出口まで'):w.lab?'デバッグ試験場':w.number===2&&!w.gateOpen?'格子か整備足場で対岸へ':'子猫の声をたどる');$('board').dataset.threat=String(danger);$('board').dataset.awareness=status;$('state').dataset.awareness=status;
   const sheltered=w.hidden?'物陰':grass?F.COVER_NAMES[F.coverType(w,F.block(w.p))]:'',msg={seen:'発見された',search:'最後の場所を捜索中',noise:'物音を調べている',decoy:'おとりの音を追っている',clear:'追跡が途切れた'}[status];
@@ -4849,10 +4804,10 @@ function sync(){
   $('clock').textContent=Math.floor(w.seconds/60)+':'+String(Math.floor(w.seconds%60)).padStart(2,'0');
   const mode=gesture?.mode||'idle',pollOK=w.hidden&&!w.aidUsed&&(online||$('simMode').checked);
   $('action').dataset.mode=mode;
-  $('action').dataset.glyph=({escapeTap:'burst',hop:'hop',hide:'hide',exit:'hide',can:'can',trapPick:'trap',trapDrop:'trap'}[tap]||(mode==='dash'?'burst':mode==='can'?'can':'paw'));
+  $('action').dataset.glyph=({escapeTap:'burst',hop:'hop',hide:'hide',exit:'hide',can:'can',trapPick:'trap',trapDrop:'trap',trapBlocked:'trap'}[tap]||(mode==='dash'?'burst':mode==='can'?'can':'paw'));
   $('action').dataset.context=!paused&&mode==='idle'?(tap==='escapeTap'?'escape':tap==='hop'&&w.stamina>=17?'hop':tap==='can'?'can':''):'';
   $('action').dataset.canReady=String(!!w.can);$('invCan').dataset.ready=String(!!w.can);
-  $('actionLabel').textContent=paused?'一時停止中':shift.busy?'道が変わる':mode==='dash'?'ダッシュ':mode==='can'?'缶を投げる':mode==='poll'?'離して投票':w.hop?'ジャンプ中':({escapeTap:'連打で脱出',exit:'出る',hide:'隠れる',hop:'飛び移る',gate:F.extraDrain(w)?'格子を開ける':w.stage.gateLabel,breaker:'看板を消す',bell:w.stage.aid?.label,extraAid:w.stage.aid?.label,harborRelease:'非常レバーを引く',extraWedge:F.extraWedgeAction(w)==='close'?'裏戸を閉める':'戸止めを挟む',returnEcho:'東の呼び鈴を鳴らす',houseLatch:'裏口を閉める',trace:'痕跡を調べる',trapPick:'罠をくわえる',trapDrop:'罠を置く',can:'缶を投げる'}[tap]||'アクション');
+  $('actionLabel').textContent=paused?'一時停止中':shift.busy?'道が変わる':mode==='dash'?'ダッシュ':mode==='can'?'缶を投げる':mode==='poll'?'離して投票':w.hop?'ジャンプ中':({escapeTap:'連打で脱出',exit:'出る',hide:'隠れる',hop:'飛び移る',gate:F.extraDrain(w)?'格子を開ける':w.stage.gateLabel,breaker:'看板を消す',bell:w.stage.aid?.label,extraAid:w.stage.aid?.label,harborRelease:'非常レバーを引く',extraWedge:F.extraWedgeAction(w)==='close'?'裏戸を閉める':'戸止めを挟む',returnEcho:'東の呼び鈴を鳴らす',trace:'痕跡を調べる',trapPick:'罠をくわえる',trapDrop:'罠を置く',trapBlocked:'ここには置けない',can:'缶を投げる'}[tap]||'アクション');
   $('action').setAttribute?.('aria-label',$('actionLabel').textContent);
   $('invCan').textContent=w.can?'缶 ×1':'缶 なし';
   $('invTrap').textContent='罠 '+(w.carryTrap?.label||F.PORTABLE.find(t=>t.kind===w.carryTrap?.kind)?.label||'なし');
@@ -5229,8 +5184,8 @@ window.addEventListener('pointermove',e=>{
 window.addEventListener('pointerup',endStick,true);
 window.addEventListener('pointercancel',endStick,true);
 function gestureStep(x,y){
- if(!world||!gesture||gesture.escapePress||gesture.direction||gesture.itemAtStart)return;
- ActionGesture.step(gesture,performance.now(),x,y,{hidden:world.hidden,can:world.can&&!world.hidden&&!['trapPick','trapDrop'].includes(gesture.tapAtStart),poll:!world.aidUsed&&(online||$('simMode').checked)});
+ if(!world||!gesture||gesture.escapePress||gesture.direction)return;
+ ActionGesture.step(gesture,performance.now(),x,y,{hidden:world.hidden,poll:!world.aidUsed&&(online||$('simMode').checked)});
 }
 function beginAction(){
  if(chapterCardLeft>0||gesture||world?.phase!=='play'||world.hop||paused||pol||trapShot||F.streetShiftBusy(world))return false;
@@ -5244,23 +5199,18 @@ function endAction(cancel=false){
  const x=(held.has('ArrowRight')||held.has('d')?1:0)-(held.has('ArrowLeft')||held.has('a')?1:0);
  const y=(held.has('ArrowDown')||held.has('s')?1:0)-(held.has('ArrowUp')||held.has('w')?1:0);
  gestureStep(x||y?x:stickId!==null?joy[0]:padX,x||y?y:stickId!==null?joy[1]:padY);
- const direction=gesture.direction,item=gesture.itemAtStart,k=direction?'swipe':item?'item':ActionGesture.effect(gesture),expected=gesture.tapAtStart;gesture=null;
+ const direction=gesture.direction,k=direction?'swipe':ActionGesture.effect(gesture,performance.now()),expected=gesture.tapAtStart;gesture=null;
  if(!cancel&&world?.phase==='play'&&!paused&&!pol&&!trapShot&&!F.streetShiftBusy(world)){
   if(k==='swipe')F.throwCan(world,direction);
-  else if(k==='item'&&canUseShortcut())F.act(world,item);
-  else if(k==='tap'){
-   const choice=expected===null&&F.tapKind(world)==='trapDrop'?'trapDrop':expected;
-   F.act(world,choice);
-  }
-  else if(k==='can')F.throwCan(world);
+  else if(k==='tap')F.act(world,expected);
   else if(k==='poll')beginPoll();
  }
  sync();
 }
-function pressAction(e,target,item=null){
- if(actionId!==null||(e.pointerType==='mouse'&&e.button!==0)||item&&!canUseShortcut()||!beginAction())return;
- e.preventDefault();actionId=e.pointerId;gesture.itemAtStart=item;
- if((target===button||item)&&world.can&&!world.hidden&&!gesture.escapePress)gesture.swipeOrigin=[e.clientX,e.clientY];
+function pressAction(e,target){
+ if(actionId!==null||(e.pointerType==='mouse'&&e.button!==0)||!beginAction())return;
+ e.preventDefault();actionId=e.pointerId;
+ if(world.can&&!world.hidden&&!gesture.escapePress)gesture.swipeOrigin=[e.clientX,e.clientY];
  try{target.setPointerCapture?.(e.pointerId);}catch{}
 }
 function swipeDirection(dx,dy){
@@ -5268,7 +5218,7 @@ function swipeDirection(dx,dy){
  return Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];
 }
 function actionSwipe(e){
- if(e.pointerId!==actionId||!gesture?.swipeOrigin||gesture.direction||!['pending','can'].includes(gesture.mode))return;
+ if(e.pointerId!==actionId||!gesture?.swipeOrigin||gesture.direction||gesture.mode!=='pending')return;
  const [x,y]=gesture.swipeOrigin,dir=swipeDirection(e.clientX-x,e.clientY-y);
  if(dir){gesture.direction=dir;gesture.mode='swipe';}
 }
@@ -5276,18 +5226,6 @@ function releaseAction(e,cancel=false){
  if(e.pointerId!==actionId)return;
  if(!cancel)actionSwipe(e);
  actionId=null;endAction(cancel);
-}
-function canUseShortcut(){
- return !paused&&!pol&&!trapShot&&chapterCardLeft<=0&&world?.phase==='play'&&!world.hop&&!world.grab&&!world.hidden&&!F.streetShiftBusy(world)&&!!world.can&&!!world.carryTrap;
-}
-for(const [id,item] of [['itemCan','can'],['itemTrap','trapDrop']]){
- const node=$(id);if(!node)continue;
- node.onpointerdown=e=>pressAction(e,node,item);
- node.onpointerup=e=>releaseAction(e);
- node.onpointercancel=node.onlostpointercapture=e=>releaseAction(e,true);
- node.onclick=e=>{
-  if(e.detail===0&&!e.pointerType&&actionId===null&&!gesture&&canUseShortcut()){wakeAudio();F.act(world,item);sync();}
- };
 }
 button.onpointerdown=e=>pressAction(e,button);
 button.onpointerup=e=>releaseAction(e);
@@ -5496,7 +5434,7 @@ function speciesSound(species,mode,pan,amount=1,variant=0,cut=0,at=ac?.currentTi
 let demoAudioLoad=null;
 function requestDemoAudio(){
  if(!demoAudioLoad){
-  demoAudioLoad=fetch('./demo-audio-313.json',{cache:'force-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  demoAudioLoad=fetch('./demo-audio-316.json',{cache:'force-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
  }
  return demoAudioLoad;
 }
@@ -8337,10 +8275,6 @@ function extraPaint(s,x,y,u,v,t,f,now){
   R('#26233c',u+1,v+4,20,14);R('#b7a2e6',u+3,v+6,16,2);R('#6c609a',u+3,v+15,16,2);
   for(let k=4;k<18;k+=5)R('#7e70aa',u+k,v+9,2,4);
  }
- if(s.number===10&&at(z.aid.onto)){
-  R('#1a1724',u+6,v+3,10,15);R('#c59a6c',u+8,v+5,6,7);R('#ebb980',u+10,v+12,2,3);
-  if(s.lure?.cause==='echo')for(let k=2;k<19;k+=4)R('#e1ad7f',u+k,v+2+(k%3),2,2);
- }
  // World art, not route markers: foam follows the actual current, and the gates reflect passability.
  const routeArt=!s.searchRun&&!s.lab&&!s.labTest;
  if(at(F.returnEchoCell(s))){
@@ -8407,7 +8341,7 @@ function extraPaint(s,x,y,u,v,t,f,now){
   const color=z.returnSwitch.safe.some(at)?'#98c5bd':'#e8be81';
   R('#242d35',u+2,v+15,5,4);R(color,u+3,v+16,3,2);
  }
- if(at(z.aid.home)||['ladder','reverse'].includes(z.aid.kind)&&at(z.aid.onto)){
+ if(z.aid.kind!=='none'&&(at(z.aid.home)||['ladder','reverse'].includes(z.aid.kind)&&at(z.aid.onto))){
   const ink=z.aid.kind==='reverse'?(s.flowReversed?'#93e0d2':'#dd9d78'):s.stageAidSpent?'#61636a':lamp;
   if(z.aid.kind==='ladder'){
    const lift=F.ladderOption(s),hot=!!lift&&G.same(lift.from,[x,y]);
@@ -8431,16 +8365,9 @@ function extraPaint(s,x,y,u,v,t,f,now){
     for(let i=0;i<4;i++){const bx=u+i*6;R(i%2?'#9e7656':'#b68d66',bx,v+7,5,9);R('#e2bb87',bx,v+7,5,1);R('#5d4738',bx+3,v+12,1,3);}
     R('#d4b580',u,v+6,22,1);R('#866548',u,v+16,22,1);
     if(fast)for(let i=0;i<3;i++)R('#e2ede0',u+(motion+i*8+x)%19,v+(i%2?3:19),3,1);
-   }else if(s.number===5&&s.houseLatched){
-    R('#47362e',u+1,v+2,20,18);R('#8d6448',u+2,v+3,18,2);
-    for(let k=4;k<=18;k+=4){R('#654737',u+k,v+4,2,14);R('#342821',u+k+2,v+4,1,13);}
-    R('#b28c62',u+5,v+10,12,3);R('#e0bd88',u+9,v+9,4,1);
    }else if(s.stageAidSpent){for(let i=3;i<20;i+=4)R('#997354',u+1,v+i,20,2);R('#e9bd82',u+9,v+9,4,2);}
    else {R('#806552',u+1,v+2,20,16);R('#272430',u+3,v+4,16,12);R('#f4b070',u+6,v+8,10,2);R('#e7bd8c',u+10,v+5,2,8);}
   }
- }
- if(s.number===5&&s.kin&&s.stageAidSpent&&!s.houseLatched&&!s.searchRun&&!s.lab&&!s.labTest&&at(z.aid.home)){
-  R('#4a382c',u+13,v+3,7,7);R(F.houseLatchNear(s)?'#e8cd8e':'#a0845b',u+14,v+5,5,2);
  }
  const wedge=F.extraPort(s,'wedge');
  if(wedge&&at(wedge[1])){
@@ -8463,13 +8390,6 @@ function extraPaint(s,x,y,u,v,t,f,now){
  }
  if(z.cycle?.kind==='tide'&&z.cycle.cells?.some(at))
   paintTideDepth(x,y,u,v,F.cycleActive(s),F.stageWarning(s,1.2),lowered?0:Math.floor(now/120));
- if(s.number===8&&s.kin&&!s.searchRun&&!s.lab&&!s.labTest&&x===14&&y===6){
-  // East emergency pull: a bright striped handle, not a map arrow.
-  R('#242422',u+13,v+4,7,13);R('#736450',u+13,v+4,7,2);
-  R(s.harborReleaseSpent?'#776555':F.harborReleaseNear(s)?'#ffe193':'#cf935b',u+14,v+8,5,3);
-  R('#2d2925',u+15,v+8,1,3);R('#2d2925',u+17,v+8,1,3);
-  R('#b98963',u+15,v+13,3,1);
- }
  if(at(z.cycle?.tile)){
   const h=F.harborShutter(s);
   if(h){
@@ -10193,13 +10113,6 @@ function draw(now){
    paintHazardGrid(u,v,wet||trap.kind==='flush'?'current':trap.kind==='rail'?'rail':'crush',state==='active'&&wet?'hit':state);
 
   }
-  if(s.number===1&&x===8&&(y===14||y===15)&&visible&&n<5.6){
-   const closed=s.shutter==='closed',warn=s.shutter==='warning';
-   const ink=closed?'#d48f72':warn?'#e2a374':'#8d8572';
-   if(closed){R('#32232b',u+2,v,18,22);for(let j=0;j<7;j++){R(j%2?'#54404a':'#74605c',u+3,v+2+j*3,16,1);}R('#512e30',u+3,v+7,16,3);}
-   R(ink,u+1,v+1,3,20);R(ink,u+18,v+1,3,20);
-   if(!closed){R('#252732',u+4,v+1,14,warn?6:4);R(ink,u+5,v+(warn?6:4),12,1);}
-  }
   if(visible&&(s.labTest||n<6.6)){
    const weather=weatherTraps.find(h=>G.same([x,y],h.cell));
    if(weather)paintHazardGrid(u,v,{bolt:'bolt',rock:'crush',twister:'wind'}[weather.kind],F.weatherState(s,weather));
@@ -10727,10 +10640,10 @@ function showFirstStartGuide(fromLauncher=false){
 ["grass-hide","草むらは入るだけで隠れます","左スティックで草むらに入ります。ボタンは不要です。急いで飛び出さず、怪異が通り過ぎるまで待ちます。","Hide in tall grass","Move into the grass and wait for monsters to pass. No action button is needed.",0.6,"左スティックで草へ","草の中で待つ","Move into the grass","Wait in cover",false],
 ["cover-hide","箱や土管は右ボタンで出入りします","入口に近づいて右ボタンを一度押すと隠れます。もう一度押すと外へ出ます。","Enter and leave boxes or pipes","Approach the entrance and tap Action to hide. Tap again to get out.",0.83,"右：入る","右：出る","Action: enter","Action: leave",true],
 ["drain-pump","水音が大きくなったら水路を渡ります","第2章の救出後、排水ポンプが強く響く間は、水路と東側への継ぎ目で足音と子猫の声がかき消されます。予告だけではまだ隠れません。","Cross the channel when the pump gets loud","After the Chapter 2 rescue, the rushing pump masks footsteps and the kitten’s cries along the channel and its eastward joins. The warning alone does not mask sound.",0.85,"予告：まだ水路の手前","水音が強くなったら渡る","Warning: wait at the edge","Cross in the louder rush",false],
-["market-power","ブレーカーで看板を消します","看板の近くのブレーカーで右ボタンを押します。消灯は約5秒半です。音に怪異が寄る前に渡ります。","Turn off the sign lights","Tap Action at the breaker. The lights go out for about five and a half seconds. Cross before the noise draws a monster.",1,"右：ブレーカー","消灯中に渡る","Action: breaker","Cross while dark",true],
-["rail-crossing","警報が出た踏切は列車を待ちます","信号が警報色に変わったら線路の手前で待ちます。列車と遮断がなくなってから渡ります。真捜索の踏切も同じです。","Wait for the train at a warning signal","Stop short of the tracks when the signal changes. Cross after the train and barrier clear. The same rule applies in True Search.",1.5,"警報：線路の手前で待つ","列車と遮断が消えてから渡る","Warning: wait off the tracks","Cross after the train and barrier clear",false],
-["house-wedge","裏口に戸止めを挟みます","第5章の裏口の横で右ボタンを押すと戸が開きます。床板の上では走らず静かに抜けます。","Wedge the back door open","Tap Action by the back door in Chapter 5. Walk quietly over the floorboards rather than dashing.",1,"右：戸止めを挟む","裏口が開く","Action: wedge door","Back door opens",true]];
- const alias={'move-sneak-dash':'move','carry-kitten':'goal','can-throw':'can','portable-trap':'pick'};
+["market-power","ブレーカーで看板を消します","西側のブレーカーのそばで右ボタンを押します。消灯は約5秒半です。音に怪異が寄る前に渡ります。","Turn off the sign lights","Tap Action at the west breaker. The lights go out for about five and a half seconds. Cross before the noise draws a monster.",1,"右：ブレーカー","消灯中に渡る","Action: breaker","Cross while dark",true],
+["rail-crossing","警報が出た踏切は列車を待ちます","信号が警報色に変わったら線路の手前で待ちます。列車と遮断がなくなってから渡ります。","Wait for the train at a warning signal","Stop short of the tracks when the signal changes. Cross after the train and barrier clear.",1.5,"警報：線路の手前で待つ","列車と遮断が消えてから渡る","Warning: wait off the tracks","Cross after the train and barrier clear",false],
+["house-wedge","空き家の裏口を開けます","第5章の裏口の横で右ボタンを押すと戸が開きます。床板の上では走らず静かに抜けます。","Open the back door","Tap Action by the back door in Chapter 5. Walk quietly over the floorboards rather than dashing.",1,"右：裏口を開ける","裏口が開く","Action: open door","Back door opens",true]];
+ const alias={'house-latch':'house-wedge','move-sneak-dash':'move','carry-kitten':'goal','can-throw':'can','portable-trap':'pick'};
  const rows=en?[
   ['warning','Graphic content warning','This game includes predation and blood. Use the Gore button above, or at the top of the play screen, to turn those effects off.'],
   ['goal','Find the kitten and bring it home','Search the streets at night, pick up the missing kitten, and carry it back to the exit. Avoid the monsters on your way home.'],
@@ -10738,7 +10651,7 @@ function showFirstStartGuide(fromLauncher=false){
   ['can','Throw a can to distract monsters','Tap or swipe the right button to throw a can. Monsters follow the sound, giving you time to slip by.'],
   ['dash','Hold the right button to dash','Hold the right button while moving. Dashing drains stamina. If you run out, release the button and let the bar recover before dashing again.'],
   ['pick','Pick up a trap','Stand on the trap and press the right button to pick it up.'],
-  ['place','Put the trap down','Press the right button again to set down the trap where you want it.'],
+  ['place','Put the trap down','Tap Action on clear ground to place the trap. Tap while standing on it to pick it back up. Step away and tap to throw the can, or swipe without moving.'],
   ['hold','A trap buys you three seconds','When a monster steps on the trap, it is held for three seconds. A trap does not defeat it.'],
   ['danger','Watch the street around you','Watch for cracked floors and moving hazards. If a monster eats you, it is game over.']
  ]:[
@@ -10748,7 +10661,7 @@ function showFirstStartGuide(fromLauncher=false){
   ['can','缶を投げて怪異の注意をそらします','右ボタンをタップするか、投げたい方向にスワイプします。怪異が缶の音に気を取られている間に通り抜けられます。'],
   ['dash','右ボタンの長押しでダッシュします','移動しながら右ボタンを長押しします。走るとスタミナバーが減り、使い切ると走れません。ボタンを離して回復を待ちます。'],
   ['pick','罠をくわえて運びます','罠の上で右ボタンを押すと、罠をくわえます。'],
-  ['place','運んだ罠を置きます','置きたい場所で右ボタンをもう一度押すと、罠を離します。'],
+  ['place','運んだ罠を置きます','置ける床で右ボタンを短押しして罠を置きます。罠の上で押すと拾い直します。缶を投げるなら、罠から離れてタップするか、その場でスワイプします。'],
   ['hold','罠で怪異を3秒間足止めします','怪異が罠を踏むと3秒間足止めできます。倒すことはできないので、その間に逃げます。'],
   ['danger','足元や周囲の変化に気をつけます','ひび割れた床や踏切など、夜によって異なる仕掛けがあります。怪異に食べられるとゲームオーバーです。']
  ];
@@ -10759,7 +10672,10 @@ function showFirstStartGuide(fromLauncher=false){
   const dash=rows.splice(rows.findIndex(row=>row[0]==='dash'),1)[0];
   rows.splice(rows.findIndex(row=>row[0]==='move')+1,0,asStep(sneakRow),dash);
  }
- if(manual){for(const row of bonus)if(row!==sneakRow)rows.push(asStep(row));}
+ if(manual){
+  rows.splice(rows.findIndex(row=>row[0]==='place')+1,0,en?['dual-controls','Can and trap controls','From Chapter 3: Tap to place it. Step away and tap to throw, or swipe on the spot.']:['dual-controls','缶と罠を両方持ったとき','第3章から。短押しで罠を置き、離れて短押しで缶。その場ならスワイプです。']);
+  for(const row of bonus)if(row!==sneakRow)rows.push(asStep(row));
+ }
  else {
   const basic=new Set(['warning','goal','move','dash','can']);
   rows.splice(0,rows.length,...rows.filter(row=>basic.has(row[0])));
@@ -10777,7 +10693,7 @@ function showFirstStartGuide(fromLauncher=false){
   if(clips.has(id))return Promise.resolve(true);
   if(inflight.has(id))return inflight.get(id);
   const a=document.createElement('script');
-  a.src='./guide-clip-'+id+'.js?v=313';
+  a.src='./guide-clip-'+id+'.js?v=316';
   const promise=new Promise(resolve=>{
    a.onload=()=>resolve(clips.has(id));a.onerror=()=>resolve(false);
   }).finally(()=>{a.remove();inflight.delete(id);});
@@ -10799,7 +10715,7 @@ function showFirstStartGuide(fromLauncher=false){
  const showClip=()=>{
   resetVideo();
   if(finished)return;
-  const id=serial,key=rows[step][0];
+  const id=serial,key=rows[step][0];if(key==='danger')return;
   const updateFlag=()=>{const row=bonusById.get(key);flag.hidden=!row||v.hidden;if(row&&!flag.hidden)flag.textContent=row[(en?8:6)+(v.currentTime>=row[5]?1:0)];};
   v.ontimeupdate=updateFlag;
   const showPlay=()=>{if(id!==serial||finished)return;playButton.hidden=false;};

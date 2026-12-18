@@ -7,11 +7,9 @@
   en:{tab:'Items & mechanics',title:'Items & mechanics',intro:'See what each item or mechanism looks like in the game and how to use it.',basic:'Basic items and moves',main:'Ways through the town',later:'Show late-game and extra mechanics (spoilers)',catalog:'All 13 portable traps',watch:'Watch how to use it',alt:'In-game view: '}
  };
  const markers={
-  'festival-lantern':[['点灯','消灯'],['Lit','Dark']],
   'autumn-gust':[['突風の予告'],['Gust warning']],
   'stair-fan':[['送風中の鉄板'],['Fan running']],
-  'shrine-drum':[['音が鳴る間の板'],['Drum masking these boards']],
-  'shutter-lever':[['東の非常レバー'],['East emergency lever']]
+  'shrine-drum':[['音が鳴る間の板'],['Drum masking these boards']]
  };
  let last=null;
  function render(){
@@ -38,7 +36,7 @@
     // Optional: enable only IDs verified by the tutorial owner in the same release.
     if(window.TailsFieldGuideVideoIds?.includes(id)){
      const watch=make('a',L.watch);watch.className='field-guide-watch';
-     const params=new URLSearchParams({guide:'1',step:({"cover-hide":"cover-hide","drain-pump":"drain-pump","market-power":"market-power","rail-crossing":"rail-crossing","house-latch":"house-wedge"})[id]||id,lang,v:"315-demo1"});
+     const params=new URLSearchParams({guide:'1',step:({"cover-hide":"cover-hide","drain-pump":"drain-pump","market-power":"market-power","rail-crossing":"rail-crossing","house-latch":"house-wedge"})[id]||id,lang,v:"316-demo1"});
      watch.href='./stalk.html?'+params.toString();watch.setAttribute('aria-label',label+'：'+L.watch);
      body.append(watch);
     }
