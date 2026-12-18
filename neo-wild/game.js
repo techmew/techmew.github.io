@@ -6165,11 +6165,41 @@ function renderWeaponVault(){
  const clear=$("weapon-unequip");if(clear){clear.disabled=!active||!atDen();}
 }
 // Close-range world-space label: reveals only "ガラクタ", NEVER rarity or species.
+// A short path the dog can smell, not a world-wide navigation overlay.
+const DOG_STARTER_SCENT=[[1930,1181],[1978,1179],[2023,1175],[2069,1174],[2115,1177],[2161,1178]];
+function dogStarterScent(actor,kit,clear){
+ if(actor?.type!=="dog"||!(actor.hp>0)||actor.starterCargo||!kit?.starter||actor.flying||
+    actor.jumpTime>0||actor.pounceTime>0||actor.fallTime>0||actor.groundZ>0||
+    dist(actor,kit)>350)return [];
+ return DOG_STARTER_SCENT.flatMap(([x,y],i)=>{
+  const p={x,y},d=dist(actor,p);
+  return d<25||d>195||!clear(p)?[]:[{...p,i}];
+ });
+}
+function drawDogStarterScent(drops){
+ if(P?.type!=="dog"||P.x<1830||P.x>2245||P.y<1040||P.y>1305||isControlBlocked()||
+    P._ufoAbducting||P._ufoAbducted||waterDepth(P.x,P.y)>.035)return;
+ const steps=dogStarterScent(P,drops.find(q=>q.starter),p=>!waterBlocksLand(p.x,p.y)&&
+  waterDepth(p.x,p.y)<=.035&&!collides(p.x,p.y,P.r,P)&&!lineBlocked(P,p));
+ if(!steps.length)return;
+ ctx.save();
+ for(const p of steps){
+  const pos=projectGroundLabel(p.x,p.y,2);
+  if(pos.x<8||pos.x>vw-8||pos.y<56||pos.y>vh-25)continue;
+  const wave=(Math.sin(elapsed*4.9-p.i*.96)+1)*.5;
+  ctx.globalAlpha=.31+wave*.43;
+  ctx.strokeStyle="#bfe9ae";ctx.fillStyle="#e1ffc9";ctx.lineWidth=1.45;
+  ctx.beginPath();ctx.ellipse(pos.x,pos.y,6+wave*2.8,2.8+wave,0,0,TWO);ctx.stroke();
+  ctx.beginPath();ctx.arc(pos.x+1,pos.y-5-wave*5,1.6,0,TWO);ctx.fill();
+ }
+ ctx.restore();
+}
 function drawWeaponScrapLabels(){
  if(!P||mode!=="play")return;
  const drops=renderableWeaponScraps();if(!drops.length)return;
  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign="center";
  ctx.textBaseline="middle";ctx.font="bold 12px sans-serif";let count=0;
+ drawDogStarterScent(drops);
  for(const drop of drops){
   if(Math.hypot(drop.x-P.x,drop.y-P.y)>230||lineBlocked(P,drop))continue;
   const pos=projectGroundLabel(drop.x,drop.y,28);

@@ -537,6 +537,26 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   }
   return true;
  }
+ function dogAlley(isVisible,buildings){
+  // Low brush grows against existing collapsed walls, not in the dog track.
+  const wall=buildings.find(b=>b.seed===91&&b.x===1990&&b.y===835);
+  if(!wall||!isVisible(2095,1092,165))return;
+  for(const [j,[x,y]] of [[2066,1060],[2194,1067],[2181,1096]].entries()){
+   mat(M.moss,()=>polygon(x,y,1.27,16+j*4,9,260+j,"#536244",7));
+   mat(M.litter,()=>polygon(x+9,y+11,1.29,13,6,275+j,"#514c3d",6));
+   if(j===1)swordFern(x+4,y,.46,332);
+   else broadPlant(x+4,y,.10,.48+j*.05,320+j*12);
+  }
+  for(let i=0;i<7;i++){
+   const x=2001+i*9,y=1046+(i%3)*4,z=.85+i%2*.48;
+   mat(M.concrete,()=>polygon(x,y,z,6+i%3,5,385+i,i%2?"#726f59":"#88816c",5));
+  }
+  for(let i=0;i<5;i++){
+   const x=1997+i*12, y=1044.8, z=8+(i%3)*5;
+   mat(M.bark,()=>strip([x,y,z],[x+6,y+4,2],1.36,.51,"#4e5940"));
+   mat(M.leaf,()=>leaf([x+1,y+.35,z-1],[x+10,y+1.8,z-5],3.4,"#617748","#425836",.2,true));
+  }
+ }
  function supplyAlley(isVisible,buildings){
   // The surfaces share the real delivery coordinates; nothing blocks a paw.
   const site=global.WildRuinSupply?.location(buildings);
@@ -554,7 +574,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
  }
  return {shelterRoof,sapling,streetGrowth,colonized,viewport,district(o,isVisible){viewport(o.vw);
    pavement(isVisible,o.roadsX||[],o.roadsY||[]);groundGrowth(isVisible,o.buildings||[],o.roadsX||[]);
-   northApproach(isVisible,o.buildings||[]);salvageThreshold(isVisible,o.buildings||[]);supplyAlley(isVisible,o.buildings||[])},
+   northApproach(isVisible,o.buildings||[]);salvageThreshold(isVisible,o.buildings||[]);supplyAlley(isVisible,o.buildings||[]);dogAlley(isVisible,o.buildings||[])},
   car(prop){return (contains(prop.x,prop.y)||northWreck(prop))&&car(prop)}};
 }
 global.WildUrbanJungleArt=Object.freeze({contains,materials:M,makeArt});
