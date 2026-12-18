@@ -110,3 +110,16 @@ for(const vw of [390,1240]){
  const wrong=frame();wrong.art.district({vw,buildings:[{...shelter,x:2570}]},thresholdView);assert.equal(wrong.polys.length,0);
  console.log("PASS real north-door threshold:",vw,triangles(e.polys),"triangles");
 }
+vm.runInNewContext(read("ruin-supply.js"),{window:win});
+const shop={x:2570,y:705,w:290,h:245,interior:true};
+const stage=win.WildRuinSupply.location([shop]);
+for(const vw of [390,1240]){
+ const a=frame();a.art.district({vw,buildings:[shop]},(x,y,r)=>x===stage.corner.x&&y===stage.corner.y&&r===147);
+ assert.equal(triangles(a.polys),62);
+ for(const f of a.polys)for(const [x,y,z] of f.xyz||[]){
+  assert.ok(Math.hypot(x-stage.bench.x,y-stage.bench.y)<38||Math.hypot(x-stage.safe.x,y-stage.safe.y)<41||Math.hypot(x-stage.corner.x,y-stage.corner.y)<24);
+  assert.ok(z<1.6,"marks do not create apparent collision");
+ }
+ const far=frame();far.art.district({vw,buildings:[{...shop,x:2600}]},(x,y,r)=>x===stage.corner.x&&y===stage.corner.y&&r===147);assert.equal(far.polys.length,0);
+}
+console.log("PASS ruined-shop alley uses real service coordinates, added static triangles: 62");

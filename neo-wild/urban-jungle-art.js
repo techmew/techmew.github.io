@@ -537,9 +537,24 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   }
   return true;
  }
+ function supplyAlley(isVisible,buildings){
+  // The surfaces share the real delivery coordinates; nothing blocks a paw.
+  const site=global.WildRuinSupply?.location(buildings);
+  if(!site||!isVisible(site.corner.x,site.corner.y,147))return;
+  for(const [q,width,heat] of [[site.safe,30,"#657553"],[site.bench,24,"#647e82"]]){
+   const x=q.x,y=q.y,z=1.48;
+   mat(M.concrete,()=>polygon(x,y,z,width,16,x+y,heat,7));
+   for(const d of [-1,1])mat(M.moss,()=>polygon(x+d*width*.78,y+7,z+.018,9,7,x+d,"#495e45",6));
+   for(let j=-1;j<=1;j++)strip([x+j*6-4,y-5,z+.035],[x+j*6+3,y+6,z+.035],.38,.56,"#889185");
+  }
+  for(const d of [-1,1]){
+   const x=site.corner.x+d*11,y=site.corner.y+5;
+   mat(M.litter,()=>polygon(x,y,1.489,10,5,x+y,"#52654c",6));
+  }
+ }
  return {shelterRoof,sapling,streetGrowth,colonized,viewport,district(o,isVisible){viewport(o.vw);
    pavement(isVisible,o.roadsX||[],o.roadsY||[]);groundGrowth(isVisible,o.buildings||[],o.roadsX||[]);
-   northApproach(isVisible,o.buildings||[]);salvageThreshold(isVisible,o.buildings||[])},
+   northApproach(isVisible,o.buildings||[]);salvageThreshold(isVisible,o.buildings||[]);supplyAlley(isVisible,o.buildings||[])},
   car(prop){return (contains(prop.x,prop.y)||northWreck(prop))&&car(prop)}};
 }
 global.WildUrbanJungleArt=Object.freeze({contains,materials:M,makeArt});

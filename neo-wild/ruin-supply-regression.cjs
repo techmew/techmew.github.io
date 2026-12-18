@@ -32,7 +32,7 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
    tick(p,now,{...o,save:scenario.endsWith("fail")?()=>false:o.save,signal:(...args)=>{events.push(args);o.signal(...args);}});
    if(p.hunger>before[0]&&events.at(-1)?.[0]==="finish")gains.push([p.hunger-before[0],p.sp-before[1]]);
   };
-  service.interact=(p,now,o)=>interact(p,now,{...o,signal:(...args)=>{events.push(args);o.signal(...args);}});
+  service.interact=(p,now,o)=>interact(p,now,{...o,save:scenario.endsWith("fail")?()=>false:o.save,signal:(...args)=>{events.push(args);o.signal(...args);}});
   function step(n=1){for(let i=0;i<n;i++)update(1/30);}
   function walk({x,y},throttle=1,tolerance=11){
    for(let i=0;i<260&&Math.hypot(P.x-x,P.y-y)>tolerance;i++){
@@ -65,6 +65,7 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
    if(scenario==="parcel-repeat"){miss.push(walk(q.door));miss.push(walk(q.crate));contextAction(true);}
    return {miss,handled,first,afterBurden:service.burden(P),gains,events,labels,returned,save:!!getAutoSnapshot()};
   }
+  if(scenario==="medic-full")P.hp=P.maxHp;
   const t0=elapsed;probe();miss.push(walk(q.door));miss.push(walk({x:q.x,y:q.from-12}));
   if(scenario!=="noise"){
    miss.push(walk({x:q.x-35,y:q.from-12}));
@@ -96,7 +97,17 @@ function traverse(type,reverse,year=1,weatherKind="RAIN",scenario="walk"){
   if(scenario.startsWith("medic")){
    miss.push(walk(q.corner,1,16));probe();
    const hp=P.hp;miss.push(walk(q.bench,1,16));probe();
-   return {miss,events,labels,hp: P.hp-hp,burden:service.burden(P),save:!!getAutoSnapshot()};
+   const passive=events.some(e=>e[0]==="finish");
+   if(scenario!=="medic-pass"){
+    contextAction(false);
+    if(events.some(e=>e[0]==="finish")!==passive)throw Error("Tap unexpectedly delivered the bag");
+    contextAction(true);
+   }
+   const didAid=events.some(e=>e[0]==="finish"&&e[2]?.aid),beforeSupply=service.burden(P);
+   if(scenario==="medic-full"||scenario==="medic-pass"){
+    miss.push(walk(q.corner,1,16));miss.push(walk({x:q.x,y:q.safe.y+18},1,22));miss.push(walk(q.safe,1,12));
+   }
+   return {miss,events,labels,passive,didAid,beforeSupply,hp: P.hp-hp,burden:service.burden(P),save:!!getAutoSnapshot()};
   }
   miss.push(walk(q.safe));probe();
   const afterBurden=service.burden(P);
@@ -143,12 +154,21 @@ for(const year of [1,12,99])for(const type of ["cat","dog","deer"]){
   assert.equal(r.events.filter(e=>e[0]==="corner").length,1);
   const finish=r.events.find(e=>e[0]==="finish");assert(finish?.[2].aid);
   assert.equal(Math.round(finish[2].food),9);assert.equal(Math.round(r.hp),25);
-  assert(r.save&&r.burden===1&&r.labels.some(t=>t.includes("手当て台")));
+  assert(!r.passive&&r.save&&r.burden===1&&r.labels.some(t=>t.includes("袋と引き換えに手当て")));
  }catch(e){console.error({year,type,r});throw e;}
 }
 const medicFail=traverse("dog",false,12,"CLEAR","medic-fail");
 assert(medicFail.events.some(e=>e[0]==="saveError"));assert.equal(medicFail.hp,0);assert(medicFail.burden<1);
-console.log("First aid: nine actual alternate deliveries, healing vs supplies, route feedback, and HP rollback.");
+for(const scenario of ["medic-full","medic-pass"]){
+ const r=traverse("cat",false,12,"CLEAR",scenario);
+ try{
+  assert.equal(r.passive,false);assert.equal(r.didAid,false);assert(r.beforeSupply<1);assert(r.save);
+  assert.equal(r.events.filter(e=>e[0]==="finish").length,1);
+  assert.equal(r.events.find(e=>e[0]==="finish")[2].food,23);
+  if(scenario==="medic-full")assert(!r.labels.some(t=>t.includes("手当て")));
+ }catch(e){console.error({scenario,r});throw e;}
+}
+console.log("First aid: nine intentional hold deliveries; walking/tap cannot spend bag; full-health bypass, uninjured no false cue, food-only branch, and HP rollback.");
 
 for(const year of [1,12,99])for(const type of ["cat","dog","deer"]){
  const r=traverse(type,false,year,"CLEAR","decoy");
