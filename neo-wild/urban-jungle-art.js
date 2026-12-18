@@ -142,6 +142,106 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
    }
   }
  }
+ // Kasumi's green walls: a roof-rooted vine, shaded footprint, and hanging
+ // individual folded leaves (not opaque green curtains). Leave the north door
+ // and east broken shutter of the existing shelter completely readable.
+ function colonized(b){return b.x===1640&&(b.y===1410||b.y===705);}
+ function climbingWall(b,back=false){
+  const shelter=b.interior,h=shelter?83:(b.roofZ||135+b.kind%4*75),side=shelter&&!back?-1:1,
+   y=side<0?b.y:b.y+b.h;
+  const ivyLight=["#9cab60","#739149","#688e4b","#83a25a","#536f40"];
+  const ivyDark=["#344b30","#385735","#354c2b","#466644","#314734"];
+  for(const [cluster,frac,width] of (shelter&&!back?[[0,.075,.11],[2,.83,.13],[3,.93,.10]]:back?[[0,.19,.22],[2,.48,.18],[3,.85,.15]]:[[0,.14,.20],[1,.33,.17],[2,.77,.25],[3,.90,.14]])){
+   const center=b.x+b.w*frac,seed=b.seed*71+cluster*13;
+   // Organic dark base is actually set into masonry, not projected as an overlay.
+   if(!shelter||back||cluster!==2){
+    mat(M.moss,()=>{
+     for(let j=0;j<4;j++){
+      const v=rand(seed+j)*21,half=width*b.w*(.31+.10*j),z=h-(j+.6)*h*.17;
+      Q([center-half,y+side*.30,z+v*.4],[center+half,y+side*.30,z-v],
+       [center+half*.63,y+side*.30,z-h*.25],[center-half*.53,y+side*.30,z-h*.30],"#3c4b38");
+     }
+    });
+   }
+   const strands=back?(compact?3:4):(compact?3:5);
+   for(let i=0;i<strands;i++){
+    const x=center+(i/(strands-1)-.5)*width*b.w;
+    const end=h*(.60+rand(seed+i*6)*.34),bias=(rand(seed+i*17)-.5)*31;
+    const get=t=>[x+Math.sin(t*7+seed+i)*7+bias*t,y+side*(3+Math.sin(t*12+i)*1.85+8*t*t),h+2-end*t];
+    mat(M.bark,()=>{
+     let prev=get(0);
+     for(let j=1;j<=6;j++){
+      const n=get(j/6);if(j===1)tapered(prev,n,2.45,2.19,"#484733",3);else strip(prev,n,2.45-j*.25,2.19-j*.25,j%3?"#43472c":"#6c653b");prev=n;
+     }
+    });
+    const count=compact?7:9;
+    for(let j=0;j<count;j++){
+     const t=(j+.2)/count,q=get(t),d=(j+i)%2?1:-1,
+      len=(10+rand(seed+j*11+i)*16)*(1-t*.34),tip=[q[0]+len*d,q[1]+side*(4+len*.36),q[2]-len*.84],
+      hinge=[q[0]+len*.54*d,q[1]+side*(3+len*.26),q[2]-len*.37],
+      a=[hinge[0]-d*len*.46,hinge[1]-side*len*.19,hinge[2]-len*.20],
+      c=[hinge[0]+d*len*.42,hinge[1]-side*len*.21,hinge[2]+len*.26];
+     const k=(i+j*3+cluster)%ivyLight.length;
+     T(q,a,hinge,ivyDark[k]);T(hinge,a,tip,ivyDark[k]);
+     T(q,hinge,c,ivyLight[k]);T(hinge,tip,c,ivyLight[k]);
+    }
+   }
+  }
+ }
+ function swordFern(x,y,s,seed){
+  s=Math.min(s,Math.max(.28,(Math.abs(y-1170)-42)/65));
+  mat(M.litter,()=>polygon(x+8*s,y+8*s,.153,37*s,23*s,seed,"#354738",8));
+  const n=compact?5:6;
+  for(let j=0;j<n;j++){
+   const a=j*TAU/n+rand(seed)*2,dx=Math.cos(a),dy=Math.sin(a),R=(37+rand(seed+j*23)*25)*s;
+   const pos=t=>[x+dx*R*t,y+dy*R*t,.18+R*(1.42*t-1.17*t*t)];
+   let prev=pos(.03);
+   for(let k=1;k<=7;k++){
+    const t=.10+k*.122,p=pos(t);
+    strip(prev,p,1.02*s*(1-t*.70),.75*s*(1-t*.70),j%2?"#b6aa66":"#899959");
+    prev=p;
+    const len=R*(.29*(1-t)+.030),w=len*.265;
+    if(k===7)continue;
+    for(const d of [-1,1])
+     leaf(p,[p[0]+dx*len*.56-dy*len*d,p[1]+dy*len*.56+dx*len*d,p[2]-len*.28],w,
+      j%3===0?"#9aaa63":j%3===1?"#849d56":"#668a4e",j%2?"#3b5937":"#426644",.30*d);
+   }
+  }
+ }
+ function streetGrowth(x,y,kind){
+  if(!contains(x,y)||!["ivy","forest","reeds","wildGrowth"].includes(kind))return false;
+  const seed=Math.floor(x+y*19);
+  if(kind==="forest"){sapling({x,y});return true;}
+  const count=kind==="reeds"?8:kind==="ivy"?11:8;
+  mat(M.moss,()=>polygon(x,y,.145,24,17,seed,"#43563d",6));
+  for(let i=0;i<count;i++){
+   const a=i*2.39996+rand(seed)*3,L=12+rand(seed+i*3)*22,r=.42*L,
+     u=Math.cos(a),v=Math.sin(a),z=9+rand(seed+i*13)*(kind==="reeds"?23:13),
+     start=[x+u*r*.5,y+v*r*.55,1],mid=[x+u*r,y+v*r,z],end=[x+u*L,y+v*L,z*.67];
+   strip(start,mid,.83,.41,"#627b48");
+   leaf(mid,end,kind==="reeds"?2.25:4.6,i%3?"#6d8749":"#9aab62",i%2?"#354e34":"#495e40");
+  }
+  return true;
+ }
+ function sapling(p){
+  if(!contains(p.x,p.y))return false;
+  const seed=Math.floor(p.x+7*p.y),s=.48+rand(seed)*.24;
+  if(rand(seed+6)<.35){swordFern(p.x,p.y,s,seed);return true;}
+  const x=p.x,y=p.y,start=[x,y,.42],mid=[x-4*s,y+3*s,42*s],top=[x+7*s,y-4*s,85*s];
+  mat(M.bark,()=>{tapered(start,mid,4.9*s,3.2*s,"#635b43",5);tapered(mid,top,3.2*s,1.1*s,"#78644a",5);});
+  for(let i=0;i<6;i++){
+   const a=i*2.39996+rand(seed)*TAU,u=Math.cos(a),v=Math.sin(a),r=(23+rand(seed+i)*22)*s,
+    h=(30+8*i)*s,o=[x,y,h],c=[x+u*r,y+v*r,h+8*s];
+   tapered(o,c,2*s,.53*s,"#655f3d",3);
+   for(let j=0;j<5;j++){
+    const t=(j+1)/5,at=[mix(o[0],c[0],t),mix(o[1],c[1],t),mix(o[2],c[2],t)],d=j%2?-1:1;
+    const w=(18-j*1.74)*s;
+    leaf(at,[at[0]+(u*.40-v*d)*w,at[1]+(v*.40+u*d)*w,at[2]+w*.30],w*.34,
+     i%3?"#769446":"#98a75f",i%2?"#46643b":"#344e32");
+   }
+  }
+  return true;
+ }
  function frontage(b){
   // Raised stone footings and weathered 2.5D trim sit against the actual building.
   // The decorative materials do not alter the existing roof height or doorway.
@@ -175,8 +275,8 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   for(const [i,[x,y,k]] of markers.entries()){
    if(!isVisible(x,y,160)||hard(x,y,k===4?19:9)||roadsX.some(v=>Math.abs(x-v)<92))continue;
    mat(M.litter,()=>polygon(x,y,.079,34+rand(i)*11,23+rand(i+5)*10,i,"#5c5942",8));
-   if(k===4){tree(x,y,.08,i,.82+rand(x)*.19);fern(x+14,y-17,.11,.68,i+104);}
-   else if(k===1){fern(x,y,.11,.79+rand(i)*.24,i+8);broadPlant(x+22,y+9,.10,.52,i+47);}
+   if(k===4){tree(x,y,.08,i,.82+rand(x)*.19);swordFern(x+14,y-17,.69,i+104);}
+   else if(k===1){swordFern(x,y,.76+rand(i)*.19,i+8);broadPlant(x+22,y+9,.10,.52,i+47);}
    else if(k===3){tree(x,y,.09,i,.57+rand(i)*.13);broadPlant(x+11,y-25,.09,.61,i+19);}
    else {broadPlant(x,y,.081,k===0?.57:.88,i+11);fern(x-13,y+9,.10,.51,i+62);}
    if(i%4===2){
@@ -189,7 +289,17 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   }
   for(const b of buildings){
    if(!contains(b.x+b.w*.5,b.y+b.h*.5)||b.w<90||!isVisible(b.x+b.w*.5,b.y+b.h,200))continue;
-   frontage(b);vines(b);
+   frontage(b);
+   if(colonized(b)){
+    climbingWall(b);
+    if(b.interior&&isVisible(b.x+b.w*.5,b.y+b.h,70))climbingWall(b,true);
+    const side=b.interior?-1:1,y=b.interior?b.y:b.y+b.h;
+    for(const [k,t] of [.13,.23,.78,.91].entries()){
+     const x=b.x+b.w*t;
+     if(isVisible(x,y,180)&&!roadsX.some(v=>Math.abs(x-v)<92))
+      swordFern(x,y+side*(28+(k%2)*19),.74+(k%2)*.16,b.seed*7+k);
+    }
+   }else vines(b);
    for(let k=0;k<4;k++){
     const px=b.x+(b.w-28)*(k+.5)/4+14,py=b.y+b.h+11+rand(b.seed*5+k)*12;
     mat(M.moss,()=>polygon(px,py,.089,24+(k%2)*6,12,b.seed*7+k,"#5a6942",6));
@@ -202,7 +312,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   const P=(u,v,z)=>[x+u*c-v*s,y+u*s+v*c,z+1.19];
   const panel=(vertices,hex,m=-1)=>{const a=vertices.map(v=>P(...v));const g=()=>Q(a[0],a[1],a[2],a[3],hex);return m<0?g():mat(m,g)};
   const tri=(vertices,hex)=>{const a=vertices.map(v=>P(...v));T(a[0],a[1],a[2],hex)};
-  const body=k%2?"#766d58":"#536966",light=k%2?"#9a8b72":"#83958a";
+  const body=k%2?"#766d58":"#536966",light=k%2?"#746655":"#536b60";
   polygon(x+c*5,y+s*5,1.324,36,21,k,"#313a39",10);
   const outer=[[-34,-13],[-26,-17],[24,-17],[34,-14],[34,14],[24,17],[-26,17],[-34,13]];
   const low=outer.map(([u,v])=>[u,v,4+(u<0?1:0)]),high=outer.map(([u,v])=>[u*.986,v*.974,u>23?15:u< -25?16:17]);
@@ -216,7 +326,8 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   const roofA=-11,roofB=8,aL=11,aR=12,uA=-23,uB=19,f=13.5,rz=30;
   panel([[uA,-f,17],[roofA,-aL,rz],[roofA,aL,rz],[uA,f,17]],"#536f76",M.glass);
   panel([[roofB,-aR,rz],[uB,-f,17],[uB,f,17],[roofB,aR,rz]],"#536b6b",M.glass);
-  panel([[roofA,-aL,rz],[roofB,-aR,rz],[roofB,aR,rz],[roofA,aL,rz]],light,M.enamel);
+  panel([[roofA,-aL,rz],[roofB,-aR,rz],[roofB,aR,rz],[roofA,aL,rz]],k%2?"#5a594b":"#40594e",M.enamel);
+  panel([[-10,-9.4,30.035],[-4,-8.0,30.035],[4,8.6,30.035],[-7,9.2,30.035]],"#556348",M.moss);
   for(const sign of [-1,1]){
    panel([[uA,-f*sign,17],[uB,-f*sign,17],[roofB,-aR*sign,rz],[roofA,-aL*sign,rz]],body,M.enamel);
    for(const [z0,z1,z2,z3] of [[-19,-3,-3,-10],[-1,15,7,-1]]){
@@ -267,7 +378,7 @@ function makeArt({triangle,quad,color,withDetail,ellipsoid}){
   }
   return true;
  }
- return {shelterRoof,district(o,isVisible){compact=Number(o.vw)>0&&Number(o.vw)<620;
+ return {shelterRoof,sapling,streetGrowth,colonized,viewport(vw){compact=Number(vw)>0&&Number(vw)<620;},district(o,isVisible){compact=Number(o.vw)>0&&Number(o.vw)<620;
    pavement(isVisible,o.roadsX||[],o.roadsY||[]);groundGrowth(isVisible,o.buildings||[],o.roadsX||[])},
   car(prop){return contains(prop.x,prop.y)&&car(prop)}};
 }

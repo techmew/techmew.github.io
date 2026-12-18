@@ -115,6 +115,7 @@ void main(){
     shaded=mix(shaded,shaded*vec3(.70,.84,.67)*undergrowth+vec3(.016,.039,.016),ward*.89);
    }
    if((family==1.0||family==2.0)&&vGrassDetail>.9)shaded=mix(shaded,shaded*vec3(.70,.74,.78),ward*.72);
+   if(family==86.0)shaded=mix(shaded,shaded*vec3(.51,.60,.62),ward*.96);
    if(family==85.0)shaded=mix(shaded,shaded*vec3(.74,.81,.78),ward*.82);
   }
  }
@@ -2884,7 +2885,7 @@ function districtDecorationPositions(){
  districtDecorationCache=points;
  return points;
 }
-function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges=[]){
+function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges=[],growth){
  // Raised road edges, lane paint and broken curbs give a consistent world-space scale.
  materialBox(8,0,0,-6,w.w,w.h,6,"#26392f","#53634b");
  // Regional ground changes visibly without drawing every distant building.
@@ -2961,6 +2962,7 @@ function terrain(w,roadsX,roadsY,isVisible,buildings=[],cityWater=[],cityBridges
    if(roadsX.some(v=>Math.abs(px-v)<112)||roadsY.some(v=>Math.abs(py-v)<112))continue;
    if(buildings.some(b=>px>b.x-65&&px<b.x+b.w+65&&py>b.y-65&&py<b.y+b.h+65))continue;
    if(kind==="reeds"&&Math.abs(px-river(py))<177||kind==="dock"&&Math.abs(py-canal(px))<150)continue;
+   if(growth?.streetGrowth(px,py,kind))continue;
    if(kind==="barrier"){
     box(px-34,py-10,0,68,20,16,"#888b83","#c1bba8");
     for(let k=-2;k<=2;k++)box(px+k*12,py-12,16,5,24,2,"#b19a65");
@@ -3072,9 +3074,9 @@ function render(o){
   const dx=cam.x-staticCamX,dy=cam.y-staticCamY;
   const cameraTravel=Math.max(Math.abs(VIEW.a*dx+VIEW.c*dy),Math.abs(VIEW.b*dx+VIEW.d*dy));
   if(regionKey!==staticKey||cameraTravel>=140){
-   staticCamX=cam.x;staticCamY=cam.y;
+   staticCamX=cam.x;staticCamY=cam.y;urbanArt?.viewport(vw);
    const staticVisible=(x,y,margin=150)=>isVisible(x,y,margin+150);
-   meshLength=0;detailScope=1;terrain(WORLD,o.roadsX||[530,1410,2320,3270],o.roadsY||[465,1170,1890],staticVisible,buildings,o.cityWater,o.cityBridges);
+   meshLength=0;detailScope=1;terrain(WORLD,o.roadsX||[530,1410,2320,3270],o.roadsY||[465,1170,1890],staticVisible,buildings,o.cityWater,o.cityBridges,urbanArt);
    mountainTerrain(staticVisible);
    window.WildCatastrophe?.sandTiles(window.WildCoast?.stage()||0,(x,y,w,h,c)=>quad([x,y,2.8],[x+w,y,2.8],[x+w,y+h,2.8],[x,y+h,2.8],color(c)),staticVisible);
    const coast=window.WildCoast;
@@ -3104,6 +3106,7 @@ function render(o){
    for(const p of o.scenicProps||[]){
     if(!staticVisible(p.x,p.y,175))continue;
     if(p.kind==="wildGrowth"){
+     if(urbanArt?.streetGrowth(p.x,p.y,p.kind))continue;
      for(let k=0;k<10;k++){
       const a=k*2.4,r=8+(k%4)*7;
       pyramid(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.65,.3,5+(k%3)*2,5+(k%2)*2,16+(k%5)*7,
@@ -3111,6 +3114,7 @@ function render(o){
      }
      for(let k=0;k<3;k++)ellipsoid(p.x+(k-1)*16,p.y-12,29+(k%2)*9,3,3,3,"#d9c282",0,6,3);
     }else if(p.kind==="sapling"){
+     if(urbanArt?.sapling(p))continue;
      box(p.x-4,p.y-4,.4,8,8,53,"#69573d");
      for(let k=0;k<5;k++){const a=k*TAU/5;
       pyramid(p.x+Math.cos(a)*19,p.y+Math.sin(a)*14,26,25,21,66,k%2?"#43814d":"#6b9c5b");
@@ -3171,13 +3175,13 @@ function render(o){
    // not a newly constructed intact office tower.
    const age=detailNoise(b.seed*271);
    if(b.broken||age>.26){
-    for(let k=0;k<6;k++){
+    for(let k=0;k<(urbanArt?.colonized(b)?0:6);k++){
      const u=detailNoise(b.seed*17+k*9),side=k%2;
      const px=b.x+(side?b.w*.95:b.w*.06),py=b.y+b.h*(.08+u*.83);
      pyramid(px,py,h*(.15+u*.58),11+(k%3)*5,12,36+(k%4)*11,
       k%2?"#497a4b":"#6c9362");
     }
-    for(let k=0;k<4;k++){
+    for(let k=0;k<(urbanArt?.colonized(b)?0:4);k++){
      const tx=b.x+30+k*(b.w-60)/3;
      pyramid(tx,b.y+b.h*.24,h+1,13+(k%3)*6,17,26+(k%2)*16,"#4b8155");
     }
@@ -3204,7 +3208,7 @@ function render(o){
     const bx=b.x+(i%2?b.w*.91:b.w*.09)+(q-.5)*15;
     const by=b.y+b.h*(.12+t*.76);
     pyramid(bx,by,1,9+q*16,8+t*13,7+q*23,i%3?"#6d716a":"#536b55");
-    if(i<3){
+    if(i<3&&!urbanArt?.colonized(b)){
      const wallX=b.x+(i%2?b.w*.97:b.w*.03);
      pyramid(wallX,by,18+t*h*.55,11,13,35+q*65,"#42614b");
     }

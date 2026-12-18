@@ -34,7 +34,7 @@ assert.ok(vehicle.polys.filter(p=>p.color==="#252c2a").length>=40);
 assert.ok(vehicle.polys.flatMap(p=>p.xyz).some(q=>q[2]<.7));
 for(const q of vehicle.polys.flatMap(p=>p.xyz))assert.ok(Math.hypot(q[0]-x,q[1]-y)<47,"does not imply a wider blocked footprint");
 const triangles=p=>p.reduce((cnt,p)=>cnt+(p.sphere?2*p.sphere[8]*(p.sphere[9]-1):p.n-2),0);
-assert.ok(triangles(a.polys)<11000,"bounded static geometry");
+assert.ok(triangles(a.polys)<15800,"bounded static geometry");
 assert.ok(triangles(vehicle.polys)<350,"one car is capped");
 const mobile=frame();mobile.art.district({...dist,vw:390},()=>true);
 assert.ok(triangles(mobile.polys)<triangles(a.polys)*.81,"small fronds use the lighter narrow-screen tessellation");
@@ -46,3 +46,16 @@ assert.ok(webgl.includes("urbanArt?.car(prop)")&&webgl.includes("urban_patinas")
 const img=fs.readFileSync(path.join(__dirname,"textures/urban_patinas_atlas_256.webp"));
 assert.equal(img.toString("ascii",0,4),"RIFF");assert.equal(img.toString("ascii",8,12),"WEBP");assert.ok(img.length<20000);
 console.log("PASS",JSON.stringify({pilotStaticTriangles:triangles(a.polys),carTriangles:triangles(vehicle.polys),patinaBytes:img.length,"outside-pilot":"zero extras"}));
+const oldFerns=frame();
+assert.equal(oldFerns.art.sapling({x:4800,y:1480}),false);
+assert.equal(oldFerns.polys.length,0);
+const actual={x:1640,y:705,w:330,h:295,kind:0,roofZ:0,seed:8},fa=frame();
+assert.ok(fa.art.colonized(actual));assert.ok(fa.art.colonized(dist.buildings[1]));assert.ok(!fa.art.colonized(dist.buildings[0]));
+fa.art.viewport(390);assert.ok(fa.art.sapling({x:1510,y:1010}));assert.ok(fa.polys.length>30);
+fa.polys.length=0;
+fa.art.district({...dist,buildings:[actual,dist.buildings[1]],vw:390},()=>true);
+assert.ok(fa.polys.some(p=>p.material===m.moss&&p.xyz.some(q=>q[2]>74)),"aged ivy backdrop extends to vertical masonry");
+const leafColors=new Set(["#9cab60","#739149","#688e4b","#83a25a","#536f40"]);
+assert.ok(fa.polys.filter(p=>leafColors.has(p.color)).length>100,"freestanding folded ivy leaves");
+for(const p of fa.polys.filter(p=>leafColors.has(p.color)))for(const [x,y] of p.xyz)if(y>1380&&y<1411)
+ assert.ok(Math.abs(x-(1640+350/2))>=53,"shelter approach remains readable");
