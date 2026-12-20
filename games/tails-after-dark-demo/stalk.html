@@ -186,6 +186,12 @@ body[data-field] #clock{display:none}
 #storyLanguage{display:flex;justify-content:flex-end;margin:0 0 8px;font-size:.84rem;gap:.5rem;align-items:center;color:#e8d4b0}
 #storyReplay{min-height:35px;border-radius:6px;padding:.24rem .58rem;font-size:.78rem}#storyLang{color:#f5e4c8;background:#282131;border:1px solid #8c7071;border-radius:6px;padding:.28rem .45rem}
 body[data-field] #storyLanguage{display:none}
+#difficultySetup{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:0 0 .65rem;color:#e8d4b0;font-size:.9rem}
+#guideDifficulty{margin:0 .65rem .65rem;align-items:center;gap:.55rem}
+#guideDifficulty:not([hidden]){display:flex;flex-wrap:wrap}
+:is(#difficultyChoice,#guideDifficultyChoice){min-height:44px;padding:5px 10px;border:1px solid #90826f;border-radius:8px;background:#212838;color:#f2e4ca;font:inherit}
+#difficultyHelp{flex-basis:100%;color:#d5c9bb}
+body[data-field] #difficultySetup,body[data-debug-active="1"] #difficultySetup{display:none}
 #storyDialog .ending-line{font-size:clamp(17px,4.6vw,27px);margin:.45em 0 .25em}#storyDialog .ending-line[hidden]{display:none}#storyDialog .ending-chapter{font-size:clamp(16px,4.7vw,28px);line-height:1.4;letter-spacing:.02em;overflow-wrap:anywhere}#storyDialog .ending-caption{margin-top:.45em}
 #storyDialog .ending-art{aspect-ratio:16/9;height:auto;background:#2e303a}#storyDialog .ending-art img{object-position:50% 50%;background:#2e303a}
 #storyDialog .ending-track i[data-state=current]::after{animation:none}
@@ -592,6 +598,11 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea,#
 </div>
 <p class="caption" id="cap" role="status"></p>
 <div id="storyLanguage"><button type="button" id="trophyOpen" hidden aria-haspopup="dialog">🏆 トロフィー</button><button type="button" id="storyReplay">はじめの物語を見る</button><label for="storyLang">言語 / Language</label><select id="storyLang"><option value="ja">日本語</option><option value="en">English</option></select></div>
+<div id="difficultySetup" data-no-translation>
+ <label id="difficultyLabel" for="difficultyChoice">難易度</label>
+ <select id="difficultyChoice" aria-describedby="difficultyHelp"><option value="standard">標準</option><option value="easy">やさしい</option></select>
+ <small id="difficultyHelp">今までと同じ難しさ。</small>
+</div>
 <div id="launchLanes" class="choose start-row">
  <p id="debugMenuNote" hidden>モードを選んで開始。デバッグプレイはセーブに反映されません。</p>
  <div id="debugEndingLane" hidden><button id="debugEnding" type="button">エンディングを見る（記録なし）</button>
@@ -643,6 +654,7 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea,#
  <div class="guide-head"><h2 id="startGuideTitle">はじめての遊び方</h2><div class="guide-actions"><button id="guideGore" type="button" aria-pressed="true">グロ ON</button><button id="skipStartGuide" type="button">スキップ</button></div></div>
  <section class="guide-step" aria-live="polite" aria-atomic="true"><h3 id="guideStepTitle"></h3><p id="guideStepCopy"></p><p id="guideInputHint" class="guide-input-hint" hidden></p></section>
  <button id="guideVolume" type="button" hidden style="margin:0 .65rem .5rem;align-items:center;gap:.45rem"><span aria-hidden="true" style="display:inline-block;width:1.3em;vertical-align:middle"><svg style="fill:none;stroke:currentColor;stroke-width:2;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span> <span id="guideVolumeLabel">音量設定を開く</span></button>
+ <div id="guideDifficulty" hidden><label id="guideDifficultyLabel" for="guideDifficultyChoice">難易度</label><select id="guideDifficultyChoice"><option value="standard">標準</option><option value="easy">やさしい</option></select></div>
  <div id="guideMovieBox"><video id="startGuideMovie" preload="none" playsinline muted loop aria-hidden="true" disablepictureinpicture hidden></video><div id="guideMotionFlag" aria-hidden="true" hidden></div><button id="guideMotionPlay" type="button" hidden></button></div>
  <nav class="guide-nav" aria-label="説明ページ"><button id="guidePrev" type="button">戻る</button><span id="guideCounter" aria-live="polite"></span><button id="guideNext" type="button" autofocus>次へ</button></nav>
 </dialog>
@@ -3730,7 +3742,8 @@ function update(w,input,dt){
   // The creature calls as it spots the cat, before the capture radius.
   if(see&&!w.hop&&!e.voiceSight&&n<4.65&&attackVoice(w,e))e.voiceSight=true;
   if(e.hot&&n<8){chase=true;seen||=see;search||=!see&&e.track==='sight';noise||=e.track==='noise';decoy||=e.track==='decoy';}
-  const guarded=w.ready>0||protectedZone||concealed||!!w.hop;
+  const easyGrace=easySightGrace(w,e,see);
+  const guarded=w.ready>0||protectedZone||concealed||!!w.hop||easyGrace;
   if(tickStrike(w,e,guarded)){if(w.phase==='caught'||w.grab)return;continue;}
   if(tickMutant(w,e,h,guarded)){if(w.phase==='caught')return;continue;}
   const mutant=mutantSpec(w,e);
@@ -3769,7 +3782,7 @@ function update(w,input,dt){
   // The warning is independent of the hitbox: a last-moment turn toward cover still works.
   if(e.hot&&w.ready<=0&&!protectedZone&&!concealed&&!w.hop&&n>.52&&n<1.62&&line(w,e.p,w.p))attackVoice(w,e);
   queueCreatureStep(w,e,n);
-  if(!w.debugSafe&&w.ready<=0&&!protectedZone&&!concealed&&!w.hop&&n<.52&&!config?.style&&line(w,e.p,w.p)){lose(w,e);return;}
+  if(!w.debugSafe&&w.ready<=0&&!protectedZone&&!concealed&&!w.hop&&n<.52&&!easyGrace&&!config?.style&&line(w,e.p,w.p)){lose(w,e);return;}
  }
  if(w.crackedFloors?.length)for(let i=w.enemies.length-1;i>=0;i--)if(w.enemies[i].pitFallen)w.enemies.splice(i,1);
  // Preserve patrol, memory, movement and target choices. Expose what the existing AI is doing.
@@ -3787,6 +3800,17 @@ function update(w,input,dt){
  w.awareness=now;w.mood=chase?'chase':'roam';
 }
 // Presentation only: actual detection and collision stay in the AI loop.
+function easySightGrace(w,e,see){
+ if(w.difficulty!=='easy')return false;
+ if(see){
+  if(w.seconds-(e.easyLastSight??-Infinity)>=4){
+   e.easyGraceUntil=Math.max(w.seconds,Math.min(e.tell||0,w.seconds+.55))+.45;
+   e.tell=Math.max(e.tell||0,e.easyGraceUntil);
+  }
+  e.easyLastSight=w.seconds;
+ }
+ return w.seconds<(e.easyGraceUntil??-Infinity);
+}
 function faceThreat(e,dx){
  if(Math.abs(dx)>.018)e.fieldFace=Math.sign(dx);
 }
@@ -4593,6 +4617,29 @@ function chapterCardStep(dt){
  // Do not simulate on the last frame of the interstitial either.
  return true;
 }
+const difficultyKey='tails-difficulty-v1';
+let chosenDifficulty='standard';
+try{if(localStorage.getItem(difficultyKey)==='easy')chosenDifficulty='easy';}catch{}
+const difficultyChoices=[$('difficultyChoice'),$('guideDifficultyChoice')];
+function syncDifficultyText(){
+ const en=extraLang()==='en';
+ $('difficultyLabel').textContent=$('guideDifficultyLabel').textContent=en?'Difficulty':'難易度';
+ for(const choice of difficultyChoices){
+  choice.value=chosenDifficulty;
+  choice.options[0].text=en?'Standard':'標準';
+  choice.options[1].text=en?'Easy':'やさしい';
+ }
+ $('difficultyHelp').textContent=chosenDifficulty==='easy'
+  ?(en?'A short extra moment to escape when an enemy spots you.':'怪異に見つかった直後、逃げる猶予が少し増えます。')
+  :(en?'The original difficulty.':'今までと同じ難しさ。');
+}
+for(const choice of difficultyChoices)choice.addEventListener('change',()=>{
+ chosenDifficulty=choice.value==='easy'?'easy':'standard';
+ try{localStorage.setItem(difficultyKey,chosenDifficulty);}catch{}
+ syncDifficultyText();
+});
+document.addEventListener('tails-language',syncDifficultyText);
+syncDifficultyText();
 function start(number=1,debug=null,entry={}){
  if(!Number.isInteger(number)||number<1||number>5||debug)return false;
  clearRescueExit();hideChapterCard();
@@ -4608,6 +4655,7 @@ function start(number=1,debug=null,entry={}){
  }catch{}
   rescue={roll:Math.random(),previous,previousZone,sameSideRun,streetSeed:crypto.getRandomValues(new Uint32Array(1))[0]};}
  world=F.create(number,formation,debug?0:Math.floor(Math.random()*6),false,rescue);
+ if(chosenDifficulty==='easy')world.difficulty='easy';
  if(rescue){try{localStorage.setItem('tails-last-kitten-nook-v1-'+number,world.stage.kit.join(','));
   if(world.kittenZone){
    localStorage.setItem(rescueZoneKey,world.kittenZone);
@@ -10711,7 +10759,10 @@ function showFirstStartGuide(fromLauncher=false){
   ['danger','足元や周囲の変化に気をつけます','ひび割れた床や踏切など、夜によって異なる仕掛けがあります。怪異に食べられるとゲームオーバーです。']
  ];
  const volumeStep=en?['volume','Adjust the volume','Tap the speaker icon, adjust the sliders, then tap Save. Lower Sound effects if creature sounds are uncomfortable. You can adjust the other sounds here, too.']:['volume','音量を調整する','音量マークを押し、スライダーで音量を調整して「保存」を押してください。怪異の声が耳障りな方は「効果音」を下げてください。BGMなど、その他の音量もここで調整できます。'];
- rows.splice(1,0,volumeStep);
+ const difficultyStep=en
+  ?['difficulty','Choose a difficulty','If the game feels too difficult, change the difficulty to Easy. You can change it again from the title menu.']
+  :['difficulty','難易度を選ぶ','難しいと思ったら、難易度設定を「やさしい」に変更してください。タイトル画面でも変更できます。'];
+ rows.splice(1,0,volumeStep,difficultyStep);
  const guideVolume=$('guideVolume');
  $('guideVolumeLabel').textContent=en?'Open volume settings':'音量設定を開く';
  guideVolume.onclick=()=>$('soundMenu').click();
@@ -10784,7 +10835,7 @@ function showFirstStartGuide(fromLauncher=false){
     ]
   ]
 };
-  rows.splice(0,rows.length,warning,volumeStep,...opening[en?'en':'ja']);
+  rows.splice(0,rows.length,warning,volumeStep,difficultyStep,...opening[en?'en':'ja']);
  }
  $('startGuideTitle').textContent=detailed?(en?'Detailed guide':'詳しいガイド'):manual?(en?'Play tutorial':'プレイチュートリアル'):(en?'Getting started':'はじめての遊び方');
  skip.textContent=manual?(en?'Close':'閉じる'):(en?'Skip':'スキップ');
@@ -10821,7 +10872,7 @@ function showFirstStartGuide(fromLauncher=false){
  const showClip=()=>{
   resetVideo();
   if(finished)return;
-  const id=serial,key=rows[step][0];if(key==='danger'||key==='volume')return;
+  const id=serial,key=rows[step][0];if(key==='danger'||key==='volume'||key==='difficulty')return;
   const updateFlag=()=>{const row=bonusById.get(key);flag.hidden=!row||v.hidden;if(row&&!flag.hidden)flag.textContent=row[(en?8:6)+(v.currentTime>=row[5]?1:0)];};
   v.ontimeupdate=updateFlag;
   const showPlay=()=>{if(id!==serial||finished)return;playButton.hidden=false;};
@@ -10840,6 +10891,7 @@ function showFirstStartGuide(fromLauncher=false){
  function renderStep(){
   const row=rows[step];
   guideVolume.hidden=row[0]!=='volume';
+  $('guideDifficulty').hidden=row[0]!=='difficulty';
   $('guideStepTitle').textContent=row[1];$('guideStepCopy').textContent=row[2];
   const inputHint=$('guideInputHint'),hint=guideControlHint(row[0],en,location.protocol==='tails:',matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches);
   const activeHint=hint||(bonusById.get(row[0])?.[10]?guideControlHint('pick',en,location.protocol==='tails:',matchMedia('(pointer: coarse)').matches&&!matchMedia('(any-pointer: fine)').matches):'');
