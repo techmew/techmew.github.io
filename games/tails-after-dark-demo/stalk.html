@@ -69,7 +69,7 @@ header .brand{font-size:9px;color:#c5a47e;letter-spacing:.2em}
 .hud{margin:3px 0 0;padding:6px 1px;gap:6px;border:0;border-radius:0;background:none;font-size:.78rem}
 .hud div:last-child{grid-auto-flow:column;align-items:baseline;gap:7px}#clock{font:600 .72rem ui-monospace,monospace;color:#aab5b7}
 .gore-inline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 9px;padding:3px 0 6px;border-top:1px solid #293036;color:#bac0c0;font-size:.66rem;line-height:1.35}
-.gore-inline label{min-height:30px;display:flex;align-items:center;gap:5px;color:#ddd3c3;font-weight:650}
+.gore-inline label{display:none!important;min-height:30px;display:flex;align-items:center;gap:5px;color:#ddd3c3;font-weight:650}
 .gore-inline input{margin:0;width:15px;height:15px;accent-color:#dfb780}
 .board{border:1px solid #4b4a4a;border-radius:2px;overflow:hidden;box-shadow:none;max-width:none}
 .board::before{box-shadow:inset 0 0 18px 3px #03030971}
@@ -155,7 +155,7 @@ body[data-field] #launcherReset,body[data-debug-active] #launcherReset,#difficul
 
 .field-nav :is(button,a){display:grid;place-items:center;color:#eee3d1;min-height:36px;min-width:36px;padding:4px;border:1px solid #51504d;background:#181d24;border-radius:5px;text-decoration:none}
 #resetProgress{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 7px;color:#f4dbc2;border-color:#846357;font-size:.68rem;font-weight:800}
-#resetProgress svg{width:14px;height:14px;flex:none}
+#resetProgress svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 body[data-field] #resetProgress,body[data-debug-active] #resetProgress{display:none}
 @media(max-width:350px){#resetProgress{min-width:44px;justify-content:center}#resetProgress span{display:none}}
 #resetProgressDialog{max-width:min(420px,calc(100vw - 24px));padding:16px;background:#1e1923;color:#f5e4d6;border:1px solid #a47768;border-radius:9px}
@@ -361,7 +361,7 @@ body[data-field] #difficultySetup,body[data-debug-active="1"] #difficultySetup{d
 /* Inventory keys share the action button's top corners without replacing its center. */
 .rightbox>#action{grid-column:1;grid-row:2}
 /* Play view: use silhouettes and the two controls, not narration or a waypoint. */
-#fieldSoft{display:none}
+#fieldSoft{display:grid;align-content:center;gap:1px;min-width:44px;padding-inline:5px}
 #fieldTimer{display:none;position:absolute;z-index:2;top:7px;left:7px;min-width:30px;text-align:center;padding:2px 6px;border-radius:5px;background:#11151be5;color:#f1d8a8;font:750 .79rem/1.5 system-ui;pointer-events:none}
 body[data-field="play"] main{grid-template-rows:auto minmax(0,1fr) auto}
 body[data-field="play"] header{justify-content:flex-end}
@@ -10890,7 +10890,7 @@ function showFirstStartGuide(fromLauncher=false){
   if(clips.has(id))return Promise.resolve(true);
   if(inflight.has(id))return inflight.get(id);
   const a=document.createElement('script');
-  a.src='./guide-clip-'+id+'.js?v=348';
+  a.src='./guide-clip-'+id+'.js?v=349';
   const promise=new Promise(resolve=>{
    a.onload=()=>resolve(clips.has(id));a.onerror=()=>resolve(false);
   }).finally(()=>{a.remove();inflight.delete(id);});
