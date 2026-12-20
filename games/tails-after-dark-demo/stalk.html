@@ -189,8 +189,8 @@ body[data-field] #storyLanguage{display:none}
 #difficultySetup{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:0 0 .65rem;color:#e8d4b0;font-size:.9rem}
 #guideDifficulty{margin:0 .65rem .65rem;align-items:center;gap:.55rem}
 #guideDifficulty:not([hidden]){display:flex;flex-wrap:wrap}
-:is(#difficultyChoice,#guideDifficultyChoice){min-height:44px;padding:5px 10px;border:1px solid #90826f;border-radius:8px;background:#212838;color:#f2e4ca;font:inherit}
-#difficultyHelp{flex-basis:100%;color:#d5c9bb}
+:is(#difficultyChoice,#guideDifficultyChoice,#pauseDifficultyChoice){min-height:44px;padding:5px 10px;border:1px solid #90826f;border-radius:8px;background:#212838;color:#f2e4ca;font:inherit}
+#sessionDifficulty{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:.7rem 0}#sessionDifficulty small{flex-basis:100%}#difficultyHelp{flex-basis:100%;color:#d5c9bb}
 body[data-field] #difficultySetup,body[data-debug-active="1"] #difficultySetup{display:none}
 #storyDialog .ending-line{font-size:clamp(17px,4.6vw,27px);margin:.45em 0 .25em}#storyDialog .ending-line[hidden]{display:none}#storyDialog .ending-chapter{font-size:clamp(16px,4.7vw,28px);line-height:1.4;letter-spacing:.02em;overflow-wrap:anywhere}#storyDialog .ending-caption{margin-top:.45em}
 #storyDialog .ending-art{aspect-ratio:16/9;height:auto;background:#2e303a}#storyDialog .ending-art img{object-position:50% 50%;background:#2e303a}
@@ -658,7 +658,7 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea,#
  <div id="guideMovieBox"><video id="startGuideMovie" preload="none" playsinline muted loop aria-hidden="true" disablepictureinpicture hidden></video><div id="guideMotionFlag" aria-hidden="true" hidden></div><button id="guideMotionPlay" type="button" hidden></button></div>
  <nav class="guide-nav" aria-label="説明ページ"><button id="guidePrev" type="button">戻る</button><span id="guideCounter" aria-live="polite"></span><button id="guideNext" type="button" autofocus>次へ</button></nav>
 </dialog>
-<dialog id="soundSettings" aria-label="音と配信の設定"><form method="dialog"><button aria-label="閉じる">閉じる</button></form><div class="mixer"><label>BGM<input data-audio="music" type="range" min="0" max="100" value="42"></label><label>環境音<input data-audio="rain" type="range" min="0" max="100" value="32"></label><label>鳴き声<input data-audio="cat" type="range" min="0" max="100" value="68"></label><label>効果音<input data-audio="sfx" type="range" min="0" max="100" value="52"></label></div><button id="saveSound" type="button" class="main" data-no-translation>保存</button> <button id="mute" aria-pressed="false">音をミュート</button><p><label><input type="checkbox" id="simMode">模擬投票</label></p><p id="connection" class="hint"></p>
+<dialog id="soundSettings" aria-label="音と配信の設定"><form method="dialog"><button aria-label="閉じる">閉じる</button></form><div id="sessionDifficulty" data-no-translation><label id="pauseDifficultyLabel" for="pauseDifficultyChoice">難易度</label> <select id="pauseDifficultyChoice" aria-describedby="pauseDifficultyHelp"><option value="standard">標準</option><option value="easy">やさしい</option></select><small id="pauseDifficultyHelp" aria-live="polite">今までと同じ難しさ。</small></div><div class="mixer"><label>BGM<input data-audio="music" type="range" min="0" max="100" value="42"></label><label>環境音<input data-audio="rain" type="range" min="0" max="100" value="32"></label><label>鳴き声<input data-audio="cat" type="range" min="0" max="100" value="68"></label><label>効果音<input data-audio="sfx" type="range" min="0" max="100" value="52"></label></div><button id="saveSound" type="button" class="main" data-no-translation>保存</button> <button id="mute" aria-pressed="false">音をミュート</button><p><label><input type="checkbox" id="simMode">模擬投票</label></p><p id="connection" class="hint"></p>
  <details class="settings-guide"><summary>遊び方・素材クレジット</summary>
  <p>怪異はびこる街ではぐれた子猫を探すゲーム。見つけたら黄色い出口まで連れて帰ります。持ち帰る途中で子猫が鳴くと、怪異が寄ってきます。</p>
  <p><strong>左スティック：</strong>移動。浅く倒すと忍び足。草むらは入るだけで隠れます。</p>
@@ -4620,22 +4620,25 @@ function chapterCardStep(dt){
 const difficultyKey='tails-difficulty-v1';
 let chosenDifficulty='standard';
 try{if(localStorage.getItem(difficultyKey)==='easy')chosenDifficulty='easy';}catch{}
-const difficultyChoices=[$('difficultyChoice'),$('guideDifficultyChoice')];
+const difficultyChoices=[$('difficultyChoice'),$('guideDifficultyChoice'),$('pauseDifficultyChoice')];
 function syncDifficultyText(){
  const en=extraLang()==='en';
- $('difficultyLabel').textContent=$('guideDifficultyLabel').textContent=en?'Difficulty':'難易度';
+ $('difficultyLabel').textContent=$('guideDifficultyLabel').textContent=$('pauseDifficultyLabel').textContent=en?'Difficulty':'難易度';
  for(const choice of difficultyChoices){
   choice.value=chosenDifficulty;
   choice.options[0].text=en?'Standard':'標準';
   choice.options[1].text=en?'Easy':'やさしい';
  }
- $('difficultyHelp').textContent=chosenDifficulty==='easy'
+ $('difficultyHelp').textContent=$('pauseDifficultyHelp').textContent=chosenDifficulty==='easy'
   ?(en?'A short extra moment to escape when an enemy spots you.':'怪異に見つかった直後、逃げる猶予が少し増えます。')
   :(en?'The original difficulty.':'今までと同じ難しさ。');
 }
 for(const choice of difficultyChoices)choice.addEventListener('change',()=>{
  chosenDifficulty=choice.value==='easy'?'easy':'standard';
  try{localStorage.setItem(difficultyKey,chosenDifficulty);}catch{}
+ if(world?.searchRun?.playerMode){
+  for(const sector of world.searchRun.sectors)sector.w.difficulty=chosenDifficulty;
+ }else if(world&&!world.debug)world.difficulty=chosenDifficulty;
  syncDifficultyText();
 });
 document.addEventListener('tails-language',syncDifficultyText);
@@ -10760,8 +10763,8 @@ function showFirstStartGuide(fromLauncher=false){
  ];
  const volumeStep=en?['volume','Adjust the volume','Tap the speaker icon, adjust the sliders, then tap Save. Lower Sound effects if creature sounds are uncomfortable. You can adjust the other sounds here, too.']:['volume','音量を調整する','音量マークを押し、スライダーで音量を調整して「保存」を押してください。怪異の声が耳障りな方は「効果音」を下げてください。BGMなど、その他の音量もここで調整できます。'];
  const difficultyStep=en
-  ?['difficulty','Choose a difficulty','If the game feels too difficult, change the difficulty to Easy. You can change it again from the title menu.']
-  :['difficulty','難易度を選ぶ','難しいと思ったら、難易度設定を「やさしい」に変更してください。タイトル画面でも変更できます。'];
+  ?['difficulty','Choose a difficulty','If the game feels too difficult, change the difficulty to Easy. You can change it anytime before or during play. During play, tap the speaker icon and choose Difficulty.']
+  :['difficulty','難易度を選ぶ','難しいと思ったら、難易度設定を「やさしい」に変更してください。プレイ開始前でも、プレイ中でもいつでも変更できます。プレイ中は音量マークを押して「難易度」を選んでください。'];
  rows.splice(1,0,volumeStep,difficultyStep);
  const guideVolume=$('guideVolume');
  $('guideVolumeLabel').textContent=en?'Open volume settings':'音量設定を開く';
@@ -10850,7 +10853,7 @@ function showFirstStartGuide(fromLauncher=false){
   if(clips.has(id))return Promise.resolve(true);
   if(inflight.has(id))return inflight.get(id);
   const a=document.createElement('script');
-  a.src='./guide-clip-'+id+'.js?v=344';
+  a.src='./guide-clip-'+id+'.js?v=346';
   const promise=new Promise(resolve=>{
    a.onload=()=>resolve(clips.has(id));a.onerror=()=>resolve(false);
   }).finally(()=>{a.remove();inflight.delete(id);});
