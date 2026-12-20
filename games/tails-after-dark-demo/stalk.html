@@ -577,6 +577,24 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea,#
 #startGuide #skipStartGuide{background:#25332e;color:#fff8e9;border-color:#64776e}
 #startGuide #guideCounter{font-variant-numeric:tabular-nums;color:#bdd5ce;white-space:nowrap}
 
+
+main>header,body[data-field] main>header{--toolbar-button:clamp(44px,12vw,52px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:5px}
+main>header>div:first-child{grid-column:2;grid-row:1;min-width:0}
+main>header #launcherReset{grid-column:1;grid-row:1;justify-self:start}
+main>header .header-meta{grid-column:3;grid-row:1;justify-self:end}
+main>header .header-meta .field-nav:not(.field-nav-extra){display:grid;grid-template-columns:repeat(5,var(--toolbar-button));gap:3px;align-items:start}
+main>header .header-meta .field-nav:not(.field-nav-extra)>:is(#fieldSoft,#fieldDifficulty,#soundMenu,#pause,#gameHome),
+main>header #launcherReset #resetProgress{box-sizing:border-box;width:var(--toolbar-button);height:var(--toolbar-button);min-width:var(--toolbar-button);min-height:var(--toolbar-button);max-width:var(--toolbar-button);max-height:var(--toolbar-button);padding:2px;display:grid;place-items:center;align-content:center;gap:2px;line-height:1.1}
+main>header #fieldDifficulty{font-size:clamp(9px,2.35vw,12px);white-space:nowrap}
+main>header #launcherReset #resetProgress span{display:inline;font-size:8px;white-space:nowrap}
+@media(max-width:480px){
+ main>header,body[data-field] main>header{grid-template-columns:var(--toolbar-button) minmax(0,1fr);gap:3px}
+ main>header>div:first-child{grid-column:1/-1;grid-row:2}
+ main>header .header-meta{grid-column:2;grid-row:1}
+}
+@media(max-width:305px){main>header,body[data-field] main>header{--toolbar-button:42px}}
+
+main>header #seed{display:none}
 </style>
 
 
@@ -4499,7 +4517,7 @@ function confirmProgressReset(){
  }
  resumeAfterReset=false;d.close();
  if(restartView){
-  const from=new URL('./stalk.html',location.href);from.searchParams.set('from','title');from.searchParams.set('v','350');from.searchParams.set('lang',extraLang());location.replace(from.href);return true;
+  const from=new URL('./stalk.html',location.href);from.searchParams.set('from','title');from.searchParams.set('v','351');from.searchParams.set('lang',extraLang());location.replace(from.href);return true;
  }
  $('replayMenu').open=false;$('extraMenu').open=false;renderLauncher();$('start').focus();
  return true;
@@ -10902,7 +10920,7 @@ function showFirstStartGuide(fromLauncher=false){
   if(clips.has(id))return Promise.resolve(true);
   if(inflight.has(id))return inflight.get(id);
   const a=document.createElement('script');
-  a.src='./guide-clip-'+id+'.js?v=350';
+  a.src='./guide-clip-'+id+'.js?v=351';
   const promise=new Promise(resolve=>{
    a.onload=()=>resolve(clips.has(id));a.onerror=()=>resolve(false);
   }).finally(()=>{a.remove();inflight.delete(id);});
