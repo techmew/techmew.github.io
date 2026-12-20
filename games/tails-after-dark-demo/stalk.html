@@ -134,6 +134,14 @@ body[data-field] header h1{font-size:clamp(15px,4.2vw,23px)}
 body[data-field] header .brand,body[data-field] #seed{display:none}
 body[data-field] #chapter{font-size:.67rem;margin:0}
 .field-nav{display:flex;align-items:center;gap:4px}
+#fieldDifficulty{display:none}
+body[data-field="play"] #fieldDifficulty{display:inline-flex;min-width:44px;min-height:44px;padding:4px 7px;font-size:.73rem;white-space:nowrap;border-color:#9e8262}
+body[data-field="play"] .field-nav{flex-wrap:wrap;justify-content:flex-end}
+#difficultyDialog{width:min(340px,calc(100vw - 28px));max-height:80dvh;overflow:auto;color:#f2e4ca;background:#171d23;border:1px solid #90826f;border-radius:10px;padding:16px}
+#difficultyDialog::backdrop{background:#05080bb0}
+#difficultyDialog form{display:flex;justify-content:flex-end}
+#difficultyDialog button{min-height:44px}
+
 .field-nav :is(button,a){display:grid;place-items:center;color:#eee3d1;min-height:36px;min-width:36px;padding:4px;border:1px solid #51504d;background:#181d24;border-radius:5px;text-decoration:none}
 #resetProgress{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 7px;color:#f4dbc2;border-color:#846357;font-size:.68rem;font-weight:800}
 #resetProgress svg{width:14px;height:14px;flex:none}
@@ -574,7 +582,7 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea,#
 <button id="soundMenu" type="button" aria-label="音と配信の設定" title="音と配信の設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
 <button id="pause" type="button" aria-label="一時停止" title="一時停止" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-sign" d="M9 5v14m6-14v14"/><path class="play-sign" d="m8 5 11 7-11 7z"/></svg></button>
 <button id="resetProgress" type="button" aria-label="ゲーム進行をリセット" title="ゲーム進行をリセット"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>リセット</span></button>
-<a id="searchEnd" href="./" hidden>終わる</a><a id="gameHome" href="./" aria-label="タイトルへ戻る" title="タイトルへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9m-10 11v-7h6v7"/></svg></a><button id="searchSafe" type="button" aria-pressed="false" hidden>無敵 OFF</button></nav></div></header>
+<a id="searchEnd" href="./" hidden>終わる</a><a id="gameHome" href="./" aria-label="タイトルへ戻る" title="タイトルへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9m-10 11v-7h6v7"/></svg></a><button id="searchSafe" type="button" aria-pressed="false" hidden>無敵 OFF</button><button id="fieldDifficulty" type="button" aria-haspopup="dialog" data-no-translation>難易度</button></nav></div></header>
 <div class="hud"><div id="objective">子猫の声をたどる</div><div class="seek"><span id="compass" aria-hidden="true">➤</span> <span id="distance">…</span></div><div><span id="windMark" hidden></span><span id="envCue" hidden></span><strong id="state">夜の路地</strong><span id="clock">0:00</span></div></div>
 <div class="gore-inline"><span>グロ注意：怪異による猫の捕食・流血表現があります。</span><label><input type="checkbox" id="soft">捕食演出を控えめにする</label></div>
 <section id="labStrip" aria-label="全確認モード 操作" hidden>
@@ -658,7 +666,8 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea,#
  <div id="guideMovieBox"><video id="startGuideMovie" preload="none" playsinline muted loop aria-hidden="true" disablepictureinpicture hidden></video><div id="guideMotionFlag" aria-hidden="true" hidden></div><button id="guideMotionPlay" type="button" hidden></button></div>
  <nav class="guide-nav" aria-label="説明ページ"><button id="guidePrev" type="button">戻る</button><span id="guideCounter" aria-live="polite"></span><button id="guideNext" type="button" autofocus>次へ</button></nav>
 </dialog>
-<dialog id="soundSettings" aria-label="音と配信の設定"><form method="dialog"><button aria-label="閉じる">閉じる</button></form><div id="sessionDifficulty" data-no-translation><label id="pauseDifficultyLabel" for="pauseDifficultyChoice">難易度</label> <select id="pauseDifficultyChoice" aria-describedby="pauseDifficultyHelp"><option value="standard">標準</option><option value="easy">やさしい</option></select><small id="pauseDifficultyHelp" aria-live="polite">今までと同じ難しさ。</small></div><div class="mixer"><label>BGM<input data-audio="music" type="range" min="0" max="100" value="42"></label><label>環境音<input data-audio="rain" type="range" min="0" max="100" value="32"></label><label>鳴き声<input data-audio="cat" type="range" min="0" max="100" value="68"></label><label>効果音<input data-audio="sfx" type="range" min="0" max="100" value="52"></label></div><button id="saveSound" type="button" class="main" data-no-translation>保存</button> <button id="mute" aria-pressed="false">音をミュート</button><p><label><input type="checkbox" id="simMode">模擬投票</label></p><p id="connection" class="hint"></p>
+<dialog id="difficultyDialog" aria-labelledby="pauseDifficultyLabel" data-no-translation><div id="sessionDifficulty" data-no-translation><label id="pauseDifficultyLabel" for="pauseDifficultyChoice">難易度</label> <select id="pauseDifficultyChoice" aria-describedby="pauseDifficultyHelp"><option value="standard">標準</option><option value="easy">やさしい</option></select><small id="pauseDifficultyHelp" aria-live="polite">今までと同じ難しさ。</small></div><form method="dialog"><button id="closeDifficulty" type="submit" class="main">閉じる</button></form></dialog>
+<dialog id="soundSettings" aria-label="音と配信の設定"><form method="dialog"><button aria-label="閉じる">閉じる</button></form><div class="mixer"><label>BGM<input data-audio="music" type="range" min="0" max="100" value="42"></label><label>環境音<input data-audio="rain" type="range" min="0" max="100" value="32"></label><label>鳴き声<input data-audio="cat" type="range" min="0" max="100" value="68"></label><label>効果音<input data-audio="sfx" type="range" min="0" max="100" value="52"></label></div><button id="saveSound" type="button" class="main" data-no-translation>保存</button> <button id="mute" aria-pressed="false">音をミュート</button><p><label><input type="checkbox" id="simMode">模擬投票</label></p><p id="connection" class="hint"></p>
  <details class="settings-guide"><summary>遊び方・素材クレジット</summary>
  <p>怪異はびこる街ではぐれた子猫を探すゲーム。見つけたら黄色い出口まで連れて帰ります。持ち帰る途中で子猫が鳴くと、怪異が寄ってきます。</p>
  <p><strong>左スティック：</strong>移動。浅く倒すと忍び足。草むらは入るだけで隠れます。</p>
@@ -4623,6 +4632,8 @@ try{if(localStorage.getItem(difficultyKey)==='easy')chosenDifficulty='easy';}cat
 const difficultyChoices=[$('difficultyChoice'),$('guideDifficultyChoice'),$('pauseDifficultyChoice')];
 function syncDifficultyText(){
  const en=extraLang()==='en';
+ $('fieldDifficulty').textContent=en?'Difficulty':'難易度';
+ $('closeDifficulty').textContent=en?'Close':'閉じる';
  $('difficultyLabel').textContent=$('guideDifficultyLabel').textContent=$('pauseDifficultyLabel').textContent=en?'Difficulty':'難易度';
  for(const choice of difficultyChoices){
   choice.value=chosenDifficulty;
@@ -5345,7 +5356,7 @@ document.addEventListener('keydown',e=>{
  const k=e.key.length===1?e.key.toLowerCase():e.key;
  if(chapterCardLeft>0||rescueExitShot&&!rescueExitShot.done){if(chapterCardLeft===Infinity&&$('chapterCard').contains(e.target)){if(k==='Tab'&&!e.shiftKey&&e.target===$('chapterBriefStart')){const first=$('chapterBriefList').querySelector('button');if(first){e.preventDefault();first.focus();}}return;}if(actions.has(k))e.preventDefault();return;}
  // Space is a game action only when it isn't activating an actual focused control.
- if($('soundSettings').open||$('searchMapDialog')?.open||focusedButtonOwnsSpace(k,e.target)||!actions.has(k)||!world||phase!=='play'||e.target?.matches?.('input,textarea,select,summary,a,#debugPanel button')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if($('difficultyDialog').open||$('soundSettings').open||$('searchMapDialog')?.open||focusedButtonOwnsSpace(k,e.target)||!actions.has(k)||!world||phase!=='play'||e.target?.matches?.('input,textarea,select,summary,a,#debugPanel button')||e.ctrlKey||e.metaKey||e.altKey)return;
  e.preventDefault();
  if(k==='Escape'){if(!e.repeat)togglePause();}else if(!paused){
   if(k===' '){if(!e.repeat)keyAction=beginAction();}
@@ -5391,7 +5402,7 @@ function padFrame(s){
 const scanPad=window.TailsPad?.connect(navigator,padFrame,document);
 document.addEventListener('pointerdown',()=>document.body.classList.remove('pad-nav'));
 function showPhoneResume(focus=false){
- const visible=phoneInterrupted&&paused&&!document.hidden&&!$('soundSettings').open&&!$('searchMapDialog')?.open;
+ const visible=phoneInterrupted&&paused&&!document.hidden&&!$('difficultyDialog').open&&!$('soundSettings').open&&!$('searchMapDialog')?.open;
  $('phoneResume').hidden=!visible;
  if(visible&&focus)$('phoneResumeButton').focus({preventScroll:true});
 }
@@ -5412,7 +5423,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptPh
 // The two touch zones move on rotation. The browser toolbar doesn't count.
 function pauseForOrientationChange(){
  if(phase!=='play'||world?.phase!=='play')return;
- if(!paused||$('soundSettings').open||$('searchMapDialog')?.open)interruptPhonePlay();
+ if(!paused||$('difficultyDialog').open||$('soundSettings').open||$('searchMapDialog')?.open)interruptPhonePlay();
 }
 window.matchMedia('(orientation: landscape)').addEventListener('change',pauseForOrientationChange);
 function pauseStageLabel(w,en,translate=x=>x){
@@ -5441,6 +5452,19 @@ $('pause').onclick=togglePause;
 $('phoneResumeButton').onclick=()=>{
  if(!phoneInterrupted||!paused||document.hidden||$('soundSettings').open)return;
  togglePause();$('board').focus({preventScroll:true});
+};
+let resumeAfterDifficulty=false;
+$('fieldDifficulty').onclick=()=>{
+ const dialog=$('difficultyDialog');
+ if(dialog.open||world?.phase!=='play'||$('soundSettings').open)return;
+ resumeAfterDifficulty=!paused;
+ if(resumeAfterDifficulty)togglePause();
+ dialog.showModal();$('pauseDifficultyChoice').focus();
+};
+$('difficultyDialog').onclose=()=>{
+ const shouldResume=resumeAfterDifficulty;resumeAfterDifficulty=false;
+ if(shouldResume&&paused&&world?.phase==='play'&&!document.hidden&&!phoneInterrupted)togglePause();
+ showPhoneResume(true);
 };
 let resumeAfterSettings=false;
 $('soundMenu').onclick=()=>{$('saveSound').textContent=document.documentElement.lang==='en'?'Save':'保存';resumeAfterSettings=world?.phase==='play'&&!paused;if(resumeAfterSettings)togglePause();$('soundSettings').showModal();};
@@ -10763,8 +10787,8 @@ function showFirstStartGuide(fromLauncher=false){
  ];
  const volumeStep=en?['volume','Adjust the volume','Tap the speaker icon, adjust the sliders, then tap Save. Lower Sound effects if creature sounds are uncomfortable. You can adjust the other sounds here, too.']:['volume','音量を調整する','音量マークを押し、スライダーで音量を調整して「保存」を押してください。怪異の声が耳障りな方は「効果音」を下げてください。BGMなど、その他の音量もここで調整できます。'];
  const difficultyStep=en
-  ?['difficulty','Choose a difficulty','If the game feels too difficult, change the difficulty to Easy. You can change it anytime before or during play. During play, tap the speaker icon and choose Difficulty.']
-  :['difficulty','難易度を選ぶ','難しいと思ったら、難易度設定を「やさしい」に変更してください。プレイ開始前でも、プレイ中でもいつでも変更できます。プレイ中は音量マークを押して「難易度」を選んでください。'];
+  ?['difficulty','Choose a difficulty','If the game feels too difficult, change the difficulty to Easy. You can change it anytime before or during play. During play, use the Difficulty button at the top right.']
+  :['difficulty','難易度を選ぶ','難しいと思ったら、難易度設定を「やさしい」に変更してください。プレイ開始前でも、プレイ中でもいつでも変更できます。プレイ中は画面右上の「難易度」を押してください。'];
  rows.splice(1,0,volumeStep,difficultyStep);
  const guideVolume=$('guideVolume');
  $('guideVolumeLabel').textContent=en?'Open volume settings':'音量設定を開く';
@@ -10853,7 +10877,7 @@ function showFirstStartGuide(fromLauncher=false){
   if(clips.has(id))return Promise.resolve(true);
   if(inflight.has(id))return inflight.get(id);
   const a=document.createElement('script');
-  a.src='./guide-clip-'+id+'.js?v=346';
+  a.src='./guide-clip-'+id+'.js?v=347';
   const promise=new Promise(resolve=>{
    a.onload=()=>resolve(clips.has(id));a.onerror=()=>resolve(false);
   }).finally(()=>{a.remove();inflight.delete(id);});
