@@ -134,9 +134,20 @@ body[data-field] header h1{font-size:clamp(15px,4.2vw,23px)}
 body[data-field] header .brand,body[data-field] #seed{display:none}
 body[data-field] #chapter{font-size:.67rem;margin:0}
 .field-nav{display:flex;align-items:center;gap:4px}
-#fieldDifficulty{display:none}
-body[data-field="play"] #fieldDifficulty{display:inline-flex;min-width:44px;min-height:44px;padding:4px 7px;font-size:.73rem;white-space:nowrap;border-color:#9e8262}
-body[data-field="play"] .field-nav{flex-wrap:wrap;justify-content:flex-end}
+.field-nav #fieldDifficulty{display:inline-flex;min-width:44px;min-height:44px;padding:4px 7px;font-size:.73rem;white-space:nowrap;border-color:#9e8262}
+.field-nav:not(.field-nav-extra){flex-wrap:nowrap;justify-content:flex-end}
+.field-nav:not(.field-nav-extra)>:is(button,a){flex-shrink:0}
+.field-nav-extra:not(:has(>:not([hidden]))){display:none}
+#pause:disabled{opacity:.5;cursor:default}
+#launcherReset{display:flex;justify-content:flex-end}
+body[data-field] #launcherReset,body[data-debug-active] #launcherReset,#difficultySetup[hidden]{display:none}
+@media(max-width:480px){
+ main>header,body[data-field] main>header{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+ main>header .header-meta{grid-row:1;justify-self:end}
+ main>header>div:first-child{grid-row:2}
+ main>header .field-nav:not(.field-nav-extra){gap:3px}
+ main>header .field-nav:not(.field-nav-extra)>:is(button,a){min-width:44px;min-height:44px}
+}
 #difficultyDialog{width:min(340px,calc(100vw - 28px));max-height:80dvh;overflow:auto;color:#f2e4ca;background:#171d23;border:1px solid #90826f;border-radius:10px;padding:16px}
 #difficultyDialog::backdrop{background:#05080bb0}
 #difficultyDialog form{display:flex;justify-content:flex-end}
@@ -579,10 +590,11 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea,#
 <main>
 <header><div><div class="brand">TAILS AFTER DARK</div><h1><button type="button" data-dev-title>月夜のしっぽ</button></h1><small id="chapter">第1章　雨の抜け道</small></div><div class="header-meta"><span class="tag" id="seed">ステルス・ホラー</span><nav class="field-nav" aria-label="ゲームメニュー">
 <button id="fieldSoft" type="button" aria-label="グロテスク表現" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4 2.7 7.7 7 10 4.3-2.3 7-6 7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg><span id="fieldSoftText" data-no-translation>グロ ON</span></button>
+<button id="fieldDifficulty" type="button" aria-haspopup="dialog" data-no-translation>難易度</button>
 <button id="soundMenu" type="button" aria-label="音と配信の設定" title="音と配信の設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
-<button id="pause" type="button" aria-label="一時停止" title="一時停止" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-sign" d="M9 5v14m6-14v14"/><path class="play-sign" d="m8 5 11 7-11 7z"/></svg></button>
-<button id="resetProgress" type="button" aria-label="ゲーム進行をリセット" title="ゲーム進行をリセット"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>リセット</span></button>
-<a id="searchEnd" href="./" hidden>終わる</a><a id="gameHome" href="./" aria-label="タイトルへ戻る" title="タイトルへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9m-10 11v-7h6v7"/></svg></a><button id="searchSafe" type="button" aria-pressed="false" hidden>無敵 OFF</button><button id="fieldDifficulty" type="button" aria-haspopup="dialog" data-no-translation>難易度</button></nav></div></header>
+<button id="pause" type="button" aria-label="一時停止" title="一時停止" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-sign" d="M9 5v14m6-14v14"/><path class="play-sign" d="m8 5 11 7-11 7z"/></svg></button>
+
+<a id="gameHome" href="./" aria-label="タイトルへ戻る" title="タイトルへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h14V9m-10 11v-7h6v7"/></svg></a></nav><div class="field-nav field-nav-extra"><a id="searchEnd" href="./" hidden>終わる</a><button id="searchSafe" type="button" aria-pressed="false" hidden>無敵 OFF</button></div></div></header>
 <div class="hud"><div id="objective">子猫の声をたどる</div><div class="seek"><span id="compass" aria-hidden="true">➤</span> <span id="distance">…</span></div><div><span id="windMark" hidden></span><span id="envCue" hidden></span><strong id="state">夜の路地</strong><span id="clock">0:00</span></div></div>
 <div class="gore-inline"><span>グロ注意：怪異による猫の捕食・流血表現があります。</span><label><input type="checkbox" id="soft">捕食演出を控えめにする</label></div>
 <section id="labStrip" aria-label="全確認モード 操作" hidden>
@@ -606,11 +618,12 @@ body[data-rescue-exit="playing"] :is(#end,#controls,#searchMapMini,#searchArea,#
 </div>
 <p class="caption" id="cap" role="status"></p>
 <div id="storyLanguage"><button type="button" id="trophyOpen" hidden aria-haspopup="dialog">🏆 トロフィー</button><button type="button" id="storyReplay">はじめの物語を見る</button><label for="storyLang">言語 / Language</label><select id="storyLang"><option value="ja">日本語</option><option value="en">English</option></select></div>
-<div id="difficultySetup" data-no-translation>
+<div id="difficultySetup" data-no-translation hidden>
  <label id="difficultyLabel" for="difficultyChoice">難易度</label>
  <select id="difficultyChoice" aria-describedby="difficultyHelp"><option value="standard">標準</option><option value="easy">やさしい</option></select>
  <small id="difficultyHelp">今までと同じ難しさ。</small>
 </div>
+<div id="launcherReset"><button id="resetProgress" type="button" aria-label="ゲーム進行をリセット" title="ゲーム進行をリセット"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>リセット</span></button></div>
 <div id="launchLanes" class="choose start-row">
  <p id="debugMenuNote" hidden>モードを選んで開始。デバッグプレイはセーブに反映されません。</p>
  <div id="debugEndingLane" hidden><button id="debugEnding" type="button">エンディングを見る（記録なし）</button>
@@ -4689,7 +4702,7 @@ function start(number=1,debug=null,entry={}){
  navX=navY=null;paused=false;phoneInterrupted=false;$('phoneResume').hidden=true;pol=null;priorHUD='';phase='play';$('board').dataset.state='play';$('board').dataset.formation=String(formation);delete $('board').dataset.captureVariant;$('returnGustCue').hidden=true;
  if(typeof resetResultCapture==='function')resetResultCapture();
  $('shareResult').hidden=true;$('showEnding').hidden=true;$('showExtraEnding').hidden=true;
- $('poll').hidden=true;$('end').hidden=true;$('defeat').hidden=true;$('controls').hidden=false;$('start').hidden=true;$('resume2').hidden=true;$('replayMenu').hidden=true;$('extraLane').hidden=true;$('searchLane').hidden=true;$('pause').hidden=false;pauseIcon(false);$('chapter').textContent=world.searchRun?'真捜索':world.stage.name;$('seed').textContent=world.searchRun?'':world.stage.place+(debug?' ／ DEBUG・記録なし':world.rogueSeed!=null?((document.documentElement.lang||'').startsWith('en')?' / Shifting Streets':' ／ 変わる街'):'');startAudio();if(ac&&ambientGain)ambientGain.gain.setTargetAtTime(.14,ac.currentTime,.2);sync();if(!showChapterCard(world,entry))$('board').focus({preventScroll:true});
+ $('poll').hidden=true;$('end').hidden=true;$('defeat').hidden=true;$('controls').hidden=false;$('start').hidden=true;$('resume2').hidden=true;$('replayMenu').hidden=true;$('extraLane').hidden=true;$('searchLane').hidden=true;$('pause').disabled=false;pauseIcon(false);$('chapter').textContent=world.searchRun?'真捜索':world.stage.name;$('seed').textContent=world.searchRun?'':world.stage.place+(debug?' ／ DEBUG・記録なし':world.rogueSeed!=null?((document.documentElement.lang||'').startsWith('en')?' / Shifting Streets':' ／ 変わる街'):'');startAudio();if(ac&&ambientGain)ambientGain.gain.setTargetAtTime(.14,ac.currentTime,.2);sync();if(!showChapterCard(world,entry))$('board').focus({preventScroll:true});
 }
 function clearTrophyToast(){const t=$('trophyToast');t.hidden=true;t.textContent='';}
 function trophyStorage(){try{return localStorage;}catch{return null;}}
@@ -4918,7 +4931,7 @@ function sync(){
   if(lost){
    $('state').textContent='行動不能';$('state').dataset.alert='false';$('objective').textContent='救出失敗';$('distance').textContent='';
   }
-  $('controls').hidden=true;$('pause').hidden=true;
+  $('controls').hidden=true;$('pause').disabled=true;
   $('acoustic').textContent='';$('end').hidden=false;
   const previouslyComplete=!lost&&!w.debug&&w.number>F.MAIN_NIGHTS&&chapterProgress().secretCleared?.length===F.CHALLENGE_LAST-F.MAIN_NIGHTS;
   let savedStage=true;
@@ -5456,8 +5469,8 @@ $('phoneResumeButton').onclick=()=>{
 let resumeAfterDifficulty=false;
 $('fieldDifficulty').onclick=()=>{
  const dialog=$('difficultyDialog');
- if(dialog.open||world?.phase!=='play'||$('soundSettings').open)return;
- resumeAfterDifficulty=!paused;
+ if(dialog.open||$('soundSettings').open)return;
+ resumeAfterDifficulty=world?.phase==='play'&&!paused;
  if(resumeAfterDifficulty)togglePause();
  dialog.showModal();$('pauseDifficultyChoice').focus();
 };
@@ -10787,8 +10800,8 @@ function showFirstStartGuide(fromLauncher=false){
  ];
  const volumeStep=en?['volume','Adjust the volume','Tap the speaker icon, adjust the sliders, then tap Save. Lower Sound effects if creature sounds are uncomfortable. You can adjust the other sounds here, too.']:['volume','音量を調整する','音量マークを押し、スライダーで音量を調整して「保存」を押してください。怪異の声が耳障りな方は「効果音」を下げてください。BGMなど、その他の音量もここで調整できます。'];
  const difficultyStep=en
-  ?['difficulty','Choose a difficulty','If the game feels too difficult, change the difficulty to Easy. You can change it anytime before or during play. During play, use the Difficulty button at the top right.']
-  :['difficulty','難易度を選ぶ','難しいと思ったら、難易度設定を「やさしい」に変更してください。プレイ開始前でも、プレイ中でもいつでも変更できます。プレイ中は画面右上の「難易度」を押してください。'];
+  ?['difficulty','Choose a difficulty','If the game feels too difficult, change the difficulty to Easy. You can change it anytime before or during play. Use the top-right Difficulty button on the game start screen or during play.']
+  :['difficulty','難易度を選ぶ','難しいと思ったら、難易度設定を「やさしい」に変更してください。プレイ開始前でも、プレイ中でもいつでも変更できます。開始画面でもプレイ中でも、右上の「難易度」から変更できます。'];
  rows.splice(1,0,volumeStep,difficultyStep);
  const guideVolume=$('guideVolume');
  $('guideVolumeLabel').textContent=en?'Open volume settings':'音量設定を開く';
@@ -10877,7 +10890,7 @@ function showFirstStartGuide(fromLauncher=false){
   if(clips.has(id))return Promise.resolve(true);
   if(inflight.has(id))return inflight.get(id);
   const a=document.createElement('script');
-  a.src='./guide-clip-'+id+'.js?v=347';
+  a.src='./guide-clip-'+id+'.js?v=348';
   const promise=new Promise(resolve=>{
    a.onload=()=>resolve(clips.has(id));a.onerror=()=>resolve(false);
   }).finally(()=>{a.remove();inflight.delete(id);});
