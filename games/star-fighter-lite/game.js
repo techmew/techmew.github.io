@@ -1301,6 +1301,7 @@ function hideOverlay(){
  ui.overlay.inert=true;
  if(ui.overlay.contains?.(document.activeElement))document.activeElement?.blur?.();
  ui.overlay.setAttribute('aria-hidden','true');
+ ui.overlay.dataset.campaignClear='';
  $('runResult').hidden=true;
 }
 
@@ -1352,6 +1353,8 @@ function showOverlay(kind,preserveShare=false){
   eyebrow.textContent='SCORE ATTACK';subtitle.textContent=G.attack.reason==='time'?localText('制限時間終了','TIME UP'):G.attack.reason==='clear'?localText('全ステージ突破','ALL SECTORS CLEAR'):localText('機体撃破','SHIP LOST');
   intro.textContent='SCORE '+G.score.toLocaleString();ui.start.innerHTML=localText('スコアアタック再挑戦 <span>▶</span>','RETRY SCORE ATTACK <span>▶</span>');seedReplay.hidden=true;
  }
+ // Clear-store card (index.html) reads this flag; G itself stays private to this closure.
+ ui.overlay.dataset.campaignClear=(kind==='win'&&G.stage===1&&!G.debugMode&&!G.bossBattle&&!G.rush&&!G.attack)?'1':'';
  updateRushMenu();updateAttackMenu();updateBossBattleMenu();
  window.StarFighterLocale?.apply();
 }
