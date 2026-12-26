@@ -110,10 +110,10 @@ body:has(.landing){background:radial-gradient(ellipse at 50% 9%,#2c2938 0,transp
 .listening-card p{margin:.3rem 0 0;font-size:clamp(.74rem,2.55vw,.91rem);line-height:1.45}
 .listening-card .listening-note{color:#becbd1;font-size:.75rem}
 </style>
-<script src="./demo-title-lang.js?v=368-demo-rc2"></script>
+<script src="./demo-title-lang.js?v=370-demo-g1"></script>
 
-<script src="./gamepad.js"></script>
-<script src="./landing-guide.js?v=368-demo-rc2" defer></script>
+<script src="./gamepad.js?v=370-demo-g1"></script>
+<script src="./landing-guide.js?v=370-demo-g1" defer></script>
 <style id="field-guide-layout">
 .field-guide{margin:1rem 0 1.75rem;color:#e9e0d4}
 .field-guide h2{font-size:clamp(1.35rem,3vw,1.8rem);margin:0 0 .32rem;color:#f3dcc1}
@@ -141,8 +141,8 @@ body:has(.landing){background:radial-gradient(ellipse at 50% 9%,#2c2938 0,transp
 .field-catalog-grid img{max-width:100%;height:auto;image-rendering:pixelated}
 @media(max-width:420px){.field-guide-card div{padding:.55rem}.field-guide-grid{gap:.5rem}.field-guide-card p{font-size:.82rem}}
 </style>
-<script src="./field-guide-cards.js?v=368-demo-rc2" defer></script>
-<script src="./field-guide-ui.js?v=368-demo-rc2" defer></script>
+<script src="./field-guide-cards.js?v=370-demo-g1" defer></script>
+<script src="./field-guide-ui.js?v=370-demo-g1" defer></script>
 <style id="night-journal-367">
 /* v367: a printed field journal, not a glossy dashboard. */
 :root{--bg:#10171b;--paper:#e7e2d5;--sub:#aebbb9;--gold:#c7b991;--line:#3d4b4c;--heading:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",Georgia,serif;--ui:"Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,system-ui,sans-serif}
@@ -181,7 +181,47 @@ body:has(.landing){background:#10171b;color:var(--paper);font-family:var(--ui)}
 .video-link{display:flex;align-items:baseline;flex-wrap:wrap;gap:.35rem 1rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
 .video-link h2{font-size:1rem;margin:0}.video-link a{font-size:.85rem;text-underline-offset:.22em}
 @media(max-width:520px){.landing .title-block{border-radius:0}.landing .guide-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-strip{gap:5px}.scene-strip figcaption{font-size:.7rem}}
-</style></head>
+</style><style id="night-journal-367">
+/* v367: a printed field journal, not a glossy dashboard. */
+:root{--bg:#10171b;--paper:#e7e2d5;--sub:#aebbb9;--gold:#c7b991;--line:#3d4b4c;--heading:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",Georgia,serif;--ui:"Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,system-ui,sans-serif}
+body:has(.landing){background:#10171b;color:var(--paper);font-family:var(--ui)}
+.landing{max-width:1050px}
+.landing .title-block{border:1px solid #536467;border-radius:0;box-shadow:none;background:#161f22}
+.landing .cover::after{box-shadow:none}
+@media(min-width:760px){.landing .cover{height:100%;min-height:0}.landing .cover img{height:100%;aspect-ratio:auto;object-fit:cover}}
+.landing .title-area{border-color:#536467;background:#161f22}
+.landing .kicker{font-family:var(--heading);color:#aeb9b6;letter-spacing:.18em}
+.landing .kicker::before{display:none}
+.landing .pitch{font-family:var(--heading);font-size:clamp(.95rem,1.9vw,1.08rem);line-height:1.75;text-shadow:none;color:#e7e2d5}
+.landing .play{border:1px solid #d4c7a8;border-radius:0;background:#c7b991;color:#152021;box-shadow:none;letter-spacing:.09em}
+.landing .play:hover{background:#e1d6b8;filter:none}
+.landing .manual-play-guide,.landing a:not(.play){color:#c8c8ad}
+.landing .stage-note{color:#b4c0bd}
+.mode-note{display:grid;gap:.3rem;padding:.7rem 0;border-bottom:1px solid var(--line);color:var(--sub);font-size:.85rem}
+.landing .gore{margin:0 0 1.25rem;padding:.7rem 0;color:#b8bdb4;font-size:.82rem}
+.landing :is(h2,h3,.credits strong){font-family:var(--heading);color:#dfd5bc;letter-spacing:.025em}
+.landing .listening-card{grid-template-columns:1fr;border:0;border-left:2px solid #8b9b84;border-radius:0;background:#1a2527;box-shadow:none;padding:.8rem 1rem;margin:1.2rem 0}
+.listening-card>svg{display:none}
+.landing .listening-card p{line-height:1.6}
+.landing :is(.diagram,.actions li,.device-card,.enemy-card,.enemy-card img,.enemy-chapter,.field-guide-card,.field-guide details,.field-catalog-grid li,.field-guide-frame-marks span,#guideTrophies details,#guideTrophies li,.trailer iframe){border-radius:0;box-shadow:none}
+.landing :is(.actions li,.device-card,.enemy-card,.field-guide-card,.field-guide details,#guideTrophies details){background:#192326;border-color:#3d4b4c}
+.landing :is(.goal,.diagram figcaption span,.diagram figcaption span:last-child){background:#202c2d;color:#dedfd2}
+.landing .goal{border-left-color:#8c9f90}
+.landing .guide-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:transparent;border:0;border-bottom:1px solid #536467;border-radius:0;padding:0}
+.landing .guide-tabs button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:#aebbb9;font:600 clamp(.72rem,2.2vw,.9rem)/1.4 var(--ui)}
+.landing .guide-tabs button[aria-selected=true]{border-bottom-color:#c7b991;background:#202b2d;color:#f0e4c9}
+.play-scenes{margin:1rem 0 1.4rem}
+.play-scenes h2{font-size:1.12rem;margin-bottom:.6rem}
+.scene-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scene-strip figure{margin:0;min-width:0}
+.scene-strip img{display:block;width:100%;height:auto;aspect-ratio:5/3;object-fit:cover;image-rendering:pixelated;border:1px solid #536467}
+.scene-strip figcaption{font-size:.76rem;color:#bfc8bf;padding:.38rem 0;line-height:1.4}
+.video-link{display:flex;align-items:baseline;flex-wrap:wrap;gap:.35rem 1rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.video-link h2{font-size:1rem;margin:0}.video-link a{font-size:.85rem;text-underline-offset:.22em}
+@media(max-width:520px){.landing .title-block{border-radius:0}.landing .guide-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-strip{gap:5px}.scene-strip figcaption{font-size:.7rem}}
+</style>
+<style>.release-version{font-size:.73rem;color:#aebbb9;margin:.35rem 0}.landing .cover img{width:100%;object-fit:cover}</style>
+</head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs>
 <symbol id="ico-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
@@ -199,14 +239,14 @@ body:has(.landing){background:#10171b;color:var(--paper);font-family:var(--ui)}
 </defs></svg>
 <main class="landing">
 <header class="title-block">
- <figure class="cover"><picture><source media="(max-width:700px)" srcset="./cover-mobile.webp"><img src="./demo223/cover-watercolor-omen.webp" alt="雨の路地の水彩画。みゃあが奥にいる子猫を見つめ、暗がりから怪異の長い手が伸びる。" width="1440" height="810" fetchpriority="high"></picture></figure>
+ <figure class="cover"><picture><source media="(max-width:700px)" srcset="./cover-watercolor-omen.webp?v=370-demo-g1"><img src="./cover-watercolor-omen.webp?v=370-demo-g1" alt="雨の路地の水彩画。みゃあが奥にいる子猫を見つめ、暗がりから怪異の長い手が伸びる。" width="1440" height="810" fetchpriority="high"></picture></figure>
  <div class="title-area"><p class="kicker">Tails After Dark</p><h1><span class="title-mark-wrap"><img class="title-wordmark" src="./moon-title.svg" width="528" height="119" alt="月夜のしっぽ" draggable="false"></span></h1>
- <p class="pitch">夜の町で怪異から逃げながら、迷子の子猫を見つけて家まで連れ帰るホラーゲーム。</p>
- <a class="play" data-pad-primary href="./stalk.html?from=title&amp;v=368-demo-rc2"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>プレイ開始</a>
- <a id="manualGuideLink" class="manual-play-guide" data-no-translation href="./stalk.html?guide=1&amp;quick=1&amp;v=368-demo-rc2">プレイチュートリアル</a>
- <p class="stage-note">無料体験版：第1〜5章<br>製品版：全25ステージ（本編12章、エクストラ12夜、真捜索1ステージ）</p>
+ <p class="pitch">怪異が徘徊する夜の町。鳴き声を頼りに子猫を探し、無事に家まで連れ帰ろう。</p>
+ <a class="play" data-pad-primary href="./stalk.html?from=title&amp;v=370-demo-g1"><svg class="i" aria-hidden="true"><use href="#ico-play"/></svg>プレイ開始</a>
+ <a id="manualGuideLink" class="manual-play-guide" data-no-translation href="./stalk.html?guide=1&amp;quick=1&amp;v=370-demo-g1">プレイチュートリアル</a>
+ <p class="stage-note">無料体験版：第1〜5章 · v370<br>製品版：全25ステージ（本編12章、エクストラ12夜、真捜索1ステージ）</p>
  <p class="stage-note" id="quickGuideNote" data-no-translation>プレイチュートリアルは音量設定、難易度設定から始まります。開始画面でもプレイ中でも、右上の「難易度」で変更できます。</p>
- <a id="detailGuideLink" class="manual-play-guide" data-no-translation href="./stalk.html?guide=1&amp;v=368-demo-rc2&amp;lang=ja">詳しいガイド</a>
+ <a id="detailGuideLink" class="manual-play-guide" data-no-translation href="./stalk.html?guide=1&amp;v=370-demo-g1&amp;lang=ja">詳しいガイド</a>
  </div>
 </header>
 <section class="gore" aria-label="表現について"><p id="soundContentNote" data-no-translation>捕獲・暗い画面・強い音などの恐怖表現があります。猫の捕食・流血は描写しません。</p></section>
@@ -277,7 +317,7 @@ body:has(.landing){background:#10171b;color:var(--paper);font-family:var(--ui)}
  <h2>トロフィー</h2><p>トロフィーは製品版の機能です。</p>
 </section>
 
-<section class="trailer"><h2 id="fullGameTitle">本編12章をクリアしてからが、本番。</h2><p id="fullGameCopy">製品版は本編12章＋エクストラ12夜＋真捜索。エクストラは第1〜3夜が基本地形、第4〜8夜は帰り道、第9〜12夜は行き帰りがランダムに変化します。</p></section><div class="aux"><p><a id="demo-prologue" href="./stalk.html?from=prologue&amp;v=368-demo-rc2">はじめの物語を見る</a> · <a id="demo-rank" href="./ranked.html" target="_blank" rel="noopener noreferrer">体験版ランキング（従来ルール）</a> · <a id="demo-feedback" href="https://docs.google.com/forms/d/e/1FAIpQLScXXWj1BmNIzm7_cz2PdaAeTrv_hJvcLACHRKzJnqM-BShi2Q/viewform?hl=ja" target="_blank" rel="noopener noreferrer">体験版の感想を送る（匿名・任意）</a></p>
+<section class="trailer"><h2 id="fullGameTitle">本編12章をクリアしてからが、本番。</h2><p id="fullGameCopy">製品版は本編12章＋エクストラ12夜＋真捜索。エクストラは第1〜3夜が基本地形、第4〜8夜は帰り道、第9〜12夜は行き帰りがランダムに変化します。</p></section><div class="aux"><p><a id="demo-prologue" href="./stalk.html?from=prologue&amp;v=370-demo-g1">はじめの物語を見る</a> · <a id="demo-rank" href="./ranked.html" target="_blank" rel="noopener noreferrer">体験版ランキング（従来ルール）</a> · <a id="demo-feedback" href="https://docs.google.com/forms/d/e/1FAIpQLScXXWj1BmNIzm7_cz2PdaAeTrv_hJvcLACHRKzJnqM-BShi2Q/viewform?hl=ja" target="_blank" rel="noopener noreferrer">体験版の感想を送る（匿名・任意）</a></p>
 
 <footer class="credits" aria-label="クレジット"><strong>クレジット</strong><p>制作：himaneko</p><p>猫の実録音：<a href="https://commons.wikimedia.org/wiki/File:Meow.ogg">Dan Crosby</a> / <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>（原音）。効果音素材：<a href="https://opengameart.org/content/sound-effects-pack">OwlishMedia</a>、<a href="https://opengameart.org/content/ghost-monster-voice-moaning-growling">qubodup</a>、<a href="https://opengameart.org/content/100-cc0-sfx-2">rubberduck</a>（CC0、加工あり）。</p></footer>
 </div>
@@ -290,15 +330,15 @@ function syncGuideLink(){
  document.getElementById('fullGameCopy').textContent=en?'12 story chapters, 12 Extra Nights and True Search. Nights 1–3 retain the base layout; Nights 4–8 randomize the return; Nights 9–12 randomize both directions.':'製品版は本編12章＋エクストラ12夜＋真捜索。エクストラは第1〜3夜が基本地形、第4〜8夜は帰り道、第9〜12夜は行き帰りがランダムに変化します。';
  document.getElementById('quickGuideNote').textContent=en?'The play tutorial begins with volume and difficulty. The top-right Difficulty control works before and during play.':'プレイチュートリアルは音量設定、難易度設定から始まります。開始画面でもプレイ中でも、右上の「難易度」で変更できます。';
  document.getElementById('soundContentNote').textContent=en?'Contains creature encounters, darkness and intense sounds. No on-screen predation or blood.':'捕獲・暗い画面・強い音などの恐怖表現があります。猫の捕食・流血は描写しません。';
- const detail=document.getElementById('detailGuideLink');detail.textContent=en?'Detailed guide':'詳しいガイド';detail.href='./stalk.html?guide=1&v=368-demo-rc2&lang='+(en?'en':'ja');
+ const detail=document.getElementById('detailGuideLink');detail.textContent=en?'Detailed guide':'詳しいガイド';detail.href='./stalk.html?guide=1&v=370-demo-g1&lang='+(en?'en':'ja');
  guideLink.textContent=en?'Play tutorial':'プレイチュートリアル';
- guideLink.setAttribute('href','./stalk.html?guide=1&quick=1&v=368-demo-rc2&lang='+(en?'en':'ja'));
+ guideLink.setAttribute('href','./stalk.html?guide=1&quick=1&v=370-demo-g1&lang='+(en?'en':'ja'));
 }
 const demoLinks=()=>{
  const lang=window.TailsUI?.lang==='en'?'en':'ja';
- document.getElementById('demo-prologue').href='./stalk.html?from=prologue&v=368-demo-rc2&lang='+lang;
+ document.getElementById('demo-prologue').href='./stalk.html?from=prologue&v=370-demo-g1&lang='+lang;
  document.getElementById('demo-feedback').href='https://docs.google.com/forms/d/e/'+(lang==='en'?'1FAIpQLScz7aixy5fp3dBkIYGcmWqkXqTixLMyr4ehRnqsuAnQIAuyyA':'1FAIpQLScXXWj1BmNIzm7_cz2PdaAeTrv_hJvcLACHRKzJnqM-BShi2Q')+'/viewform?hl='+lang;
- document.getElementById('demo-rank').href='./ranked.html?lang='+lang+'&v=368-demo-rc2';
+ document.getElementById('demo-rank').href='./ranked.html?lang='+lang+'&v=370-demo-g1';
 };
 demoLinks();document.addEventListener('tails-language',demoLinks);
 syncGuideLink();document.addEventListener('DOMContentLoaded',syncGuideLink,{once:true});document.addEventListener('tails-language',syncGuideLink);

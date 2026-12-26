@@ -32,6 +32,20 @@ button{background:#223746;color:var(--txt);border:1px solid #58717d;border-radiu
 .board[data-state=lost]{border-color:#9e343c}.board[data-state=lost][data-soft=true]{border-color:#786265}
 .board[data-soft=true] #defeat strong{color:#ead9d3;text-shadow:2px 3px #281f29}
 .board[data-soft=true] #defeat span{color:#bea8ae}
+/* The center wordmark already announces capture, so never repeat the heading and description below it.
+   Keep the result score, retry, title and sharing controls in their original flow. */
+#board[data-capture-title="1"] #defeatLine{
+ font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",Georgia,serif;
+ font-weight:700;line-height:1.25;letter-spacing:.075em;color:#e3b6b8;
+ text-shadow:0 1px #30111b,1px 2px #571e2a,0 0 .35em #8b35495c;
+ font-size:clamp(.88rem,4cqw,1.43rem)
+}
+#end[data-capture-title="1"] :is(#endTitle,#endDesc){display:none}
+#captureWordmark{display:none}
+#defeat strong{font-size:clamp(24px,9cqw,60px);line-height:1.12;overflow-wrap:anywhere}
+#board[data-capture-title="1"] #defeat strong{display:block;width:min(86cqw,555px);line-height:0}
+#board[data-capture-title="1"] #defeat strong .defeatWords{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#board[data-capture-title="1"] #captureWordmark{display:block;width:100%;height:auto;filter:drop-shadow(1px 2px 0 #481a27) drop-shadow(0 0 .11em #8d324f8f)}
 .board[data-state=lost]:not([data-soft=true]) #defeat strong{animation:death-stamp .28s ease-out both}
 @keyframes death-stamp{from{opacity:0;transform:scale(1.065)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.board[data-state=lost] #defeat strong{animation:none}}
@@ -598,13 +612,69 @@ main>header #seed{display:none}
 </style>
 
 
-<script>if(location.origin==="https://techmew.github.io"){const m=document.createElement("script");m.src="/assets/indie-game-metrics.js?v=1";m.dataset.game="tails";document.head.append(m);}</script><script src="./ui-lang.js?v=316"></script>
+<script>if(location.origin==="https://techmew.github.io"){const m=document.createElement("script");m.src="/assets/indie-game-metrics.js?v=1";m.dataset.game="tails";document.head.append(m);}</script><script src="./ui-lang.js?v=370-demo-g1"></script>
 
-<script src="./gamepad.js"></script>
-<script src="./capture-demo.js?v=368-demo-rc2"></script>
-<script src="./story-scenes.js?v=5"></script>
+<script src="./gamepad.js?v=370-demo-g1"></script>
+<script src="./chapter1-field-coach.js?v=370-demo-g1"></script>
+<script src="./chapter3-trap-coach.js?v=370-demo-g1"></script>
+<script src="./first-guide-progress.js?v=370-demo-g1"></script>
 
-<script src="./story-swipe.js?v=199"></script>
+<script src="./capture-demo.js?v=370-demo-g1"></script>
+<script src="./story-scenes.js?v=370-demo-g1"></script>
+
+<script src="./story-swipe.js?v=370-demo-g1"></script>
+<style id="night-journal-367">
+/* v367: matte night-field controls. Paint and type only; no hit-area changes. */
+:root{--bg:#10171b;--card:#1b272a;--line:#536467;--txt:#e7e2d5;--sub:#b3c1bf;--gold:#c7b991;--ui:"Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,system-ui,sans-serif;--heading:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",Georgia,serif}
+body,body[data-field] main{background:#10171b;color:var(--txt);font-family:var(--ui)}
+main h1,main h2,dialog h2,#chapterCardNo,#chapterCardName{font-family:var(--heading);letter-spacing:.035em}
+body:not([data-field]) :is(#board,.run-lane details),body[data-field] #board{border-radius:0;border-color:#536467;box-shadow:none}
+.hud{background:#182326;border-color:#536467;border-radius:0;box-shadow:none}
+button,select,.field-nav :is(button,a),main>header #launcherReset #resetProgress{font-family:var(--ui);border-radius:2px;background:#202c2e;border-color:#657572;color:#e4e5d8;box-shadow:none;text-shadow:none}
+.field-nav :is(button,a){background:#202c2e;border-color:#657572}
+body:not([data-field]) .start-row .main,body:not([data-field]) #resume2:not(:disabled),#next:not([hidden]){color:#152021;background:#c7b991;border-color:#d4c7a8;border-radius:2px;box-shadow:none;text-shadow:none}
+body:not([data-field]) #resume2:not(:disabled) small{background:#233031;color:#e4e5d8;border-radius:0}
+body:not([data-field]) #resume2:not(:disabled):active{background:#aa9d78;box-shadow:none}
+body:not([data-field]) .start-row #extraStart{background:#a4aca4;color:#172123;border-color:#bdc7bf}
+body[data-field] #stick,#stick{background:#1d2b30;border-radius:50%;box-shadow:inset 0 0 0 2px #6b807d,inset 0 0 0 8px #142023}
+#stick .dial-ticks{stroke:#7a8e8a}#stick .dial-arrows{stroke:#becbc0}
+#thumb{background:#879d96;border-color:#bfcec2;box-shadow:0 2px #101719;border-radius:50%}
+#thumb::after{display:none}
+#stick[data-sneak=true] #thumb{background:#6d9885;border-color:#c3e5cc}
+body[data-field] #action,#action[data-context],#action{--accent:#a4b5a7;background:#293839;border:1px solid var(--accent);border-radius:2px;box-shadow:none;color:#dde6d8}
+#action::before,#action::after{display:none}
+body[data-field] #action[data-context=can]{background:#3d332b;--accent:#cba77d}
+body[data-field] #action[data-context=hop]{background:#343244;--accent:#c0b1d2}
+body[data-field] #action[data-context=escape]{background:#532d36;--accent:#e1a3a5}
+body[data-field] #action[data-glyph=hide]{background:#233d36;--accent:#a9c5ad}
+body[data-field] #action[data-glyph=trap]{background:#3c352c;--accent:#d3b68f}
+body[data-field] #action[data-mode=dash]{background:#454231;--accent:#d4c591}
+body[data-field] #action:active{box-shadow:inset 0 0 0 2px var(--accent);background:#455452}
+#actionLabel{color:#eee9d6;text-shadow:none;letter-spacing:.035em}
+.stamina-meter{border-radius:0;background:#182326;border-color:#657572}
+.stamina-meter #stamina{border-radius:0;background:#263537}
+#stamina::-webkit-progress-bar{background:#263537}
+#stamina::-webkit-progress-value{background:var(--energy);border-radius:0}
+#stamina::-moz-progress-bar{background:var(--energy);border-radius:0}
+#bag>span{border-radius:0}
+#end,dialog,.chapter-panel,#scoreResult,#searchBestOnTitle,#trophyToast,#chapterBriefList li{border-radius:2px;box-shadow:none}
+#end,dialog{background:#1b272a;border-color:#657572;color:#e7e2d5}
+/* Chapter title interstitial only: never inherit the result/dialog panel fill. */
+#chapterCard,#chapterCard .chapter-panel{background:#000;border:0;box-shadow:none;border-radius:0}
+#chapterCard .chapter-panel{max-width:100%;min-width:0;text-wrap:balance;overflow-wrap:anywhere}
+#startGuide .guide-head,#startGuide .guide-nav{background:#1b272a}
+#startGuide,#soundSettings,#difficultyDialog,#resetProgressDialog,#trophyBook,#searchScoreDialog{border-radius:2px;box-shadow:none}
+#startGuide #guideNext,#chapterBriefStart{background:#c7b991!important;color:#182021!important;border-color:#d4c7a8}
+#startGuide button,#chapterBrief button,.ending-actions button{border-radius:2px;box-shadow:none}
+#next:not([hidden]):active,button:active{filter:brightness(1.12)}
+main :is(button,a):focus-visible,dialog :is(button,select,input):focus-visible{outline:2px solid #e4d9ad;outline-offset:-3px}
+#captureReview{width:min(94vw,440px);max-height:90dvh;padding:12px;background:#172225;border:1px solid #657572;color:#eee2d8}
+#captureReview[open]{display:grid;gap:8px}#captureReview header{display:flex;justify-content:space-between;align-items:center}
+#captureReview select{min-height:44px;width:100%}#captureReview canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#10141c}
+</style>
+<style>@media(max-width:520px){body[data-field] #fieldDifficulty{font-size:clamp(9px,2.55vw,11px)!important;padding-inline:1px!important;white-space:nowrap;letter-spacing:0}html[lang=en] body[data-field] #fieldDifficulty{font-size:clamp(8px,2.15vw,10px)!important}}</style>
+<style>#chapter1Coach{position:absolute;z-index:3;top:7px;left:50%;transform:translateX(-50%);margin:0;max-width:75%;width:max-content;box-sizing:border-box;padding:.32em .55em;border:1px solid #a5cfba;border-radius:4px;background:#152329f0;color:#e7fff1;text-align:center;font:700 clamp(.72rem,2.8vw,.86rem)/1.3 system-ui;pointer-events:none}
+#chapter1Coach[hidden],#board:not([data-state="play"]) #chapter1Coach,#board[data-trap-cinema] #chapter1Coach{display:none!important}</style>
 <main>
 <header><div><div class="brand">TAILS AFTER DARK</div><h1><button type="button" data-dev-title>月夜のしっぽ</button></h1><small id="chapter">第1章　雨の抜け道</small></div><div id="launcherReset"><button id="resetProgress" type="button" aria-label="ゲーム進行をリセット" title="ゲーム進行をリセット"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>リセット</span></button></div><div class="header-meta"><span class="tag" id="seed">ステルス・ホラー</span><nav class="field-nav" aria-label="ゲームメニュー">
 
@@ -619,7 +689,7 @@ main>header #seed{display:none}
  <div><strong id="labTitle">全確認マップ</strong><span id="labResult" role="status"></span><label><input id="labUnsafe" type="checkbox">被弾あり</label></div>
  <div class="lab-actions"><label class="lab-pick"><span>罠の演出</span><select id="labTrapPick" aria-label="罠の演出"></select></label><button id="labTrapShow" type="button">命中を再生</button><button id="labBatch" type="button">一斉作動</button><button id="labRepeat" type="button">再配置</button><button id="labLeave" type="button">戻る</button></div>
 </section>
-<div class="board" id="board" tabindex="0" aria-label="雨の路地、左スティックまたは矢印キーで猫を操作"><button id="captureSkip" type="button" hidden style="position:absolute;right:8px;top:8px;z-index:20;min-height:32px;padding:4px 10px">スキップ</button><canvas id="map" width="286" height="220" role="img" aria-label="雨の路地、猫と三体の赤い目の怪異"></canvas><div id="pauseStage" role="status" aria-live="polite" aria-hidden="true" data-no-translation><small id="pauseStageKicker"></small><strong id="pauseStageName"></strong></div><div id="streetShiftNote" role="status" hidden><strong id="streetShiftName"></strong><small id="streetShiftNext" hidden></small></div><p id="returnGustCue" role="status" data-no-translation hidden></p><p id="winterShelterCue" role="status" data-no-translation hidden></p><p id="shrineDrumCue" role="status" data-no-translation hidden></p><p id="returnLampCue" data-no-translation hidden></p><output id="fieldTimer" aria-label="夜明けまでの秒数" hidden></output><div id="grabCue" hidden><strong>右ボタンを連打！</strong><progress id="grabTime" max="2.5" value="2.5" aria-label="振りほどくまでの残り時間"></progress><span id="grabCount"></span></div><div id="phoneResume" hidden><button id="phoneResumeButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16l13-8z"/></svg><span>プレイに戻る</span></button></div><div id="defeat" role="status" hidden><strong>YOU DEAD</strong><span id="defeatLine">夜に呑まれた</span></div></div>
+<div class="board" id="board" tabindex="0" aria-label="雨の路地、左スティックまたは矢印キーで猫を操作"><button id="captureSkip" type="button" hidden style="position:absolute;right:8px;top:8px;z-index:20;min-height:32px;padding:4px 10px">スキップ</button><p id="chapter1Coach" role="status" data-no-translation hidden></p><canvas id="map" width="286" height="220" role="img" aria-label="雨の路地、猫と三体の赤い目の怪異"></canvas><div id="pauseStage" role="status" aria-live="polite" aria-hidden="true" data-no-translation><small id="pauseStageKicker"></small><strong id="pauseStageName"></strong></div><div id="streetShiftNote" role="status" hidden><strong id="streetShiftName"></strong><small id="streetShiftNext" hidden></small></div><p id="returnGustCue" role="status" data-no-translation hidden></p><p id="winterShelterCue" role="status" data-no-translation hidden></p><p id="shrineDrumCue" role="status" data-no-translation hidden></p><p id="returnLampCue" data-no-translation hidden></p><output id="fieldTimer" aria-label="夜明けまでの秒数" hidden></output><div id="grabCue" hidden><strong>右ボタンを連打！</strong><progress id="grabTime" max="2.5" value="2.5" aria-label="振りほどくまでの残り時間"></progress><span id="grabCount"></span></div><div id="phoneResume" hidden><button id="phoneResumeButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16l13-8z"/></svg><span>プレイに戻る</span></button></div><div id="defeat" role="status" hidden><strong data-no-translation><span class="defeatWords">救出失敗</span><img id="captureWordmark" src="./capture-caught-ja.svg" alt="" aria-hidden="true" draggable="false"></strong><span id="defeatLine">夜に呑まれた</span></div></div>
 <div id="controls" class="play-controls" hidden>
 <div class="stickbox"><div id="stick" aria-label="移動スティック" role="group"><svg class="stick-dial" viewBox="0 0 100 100" aria-hidden="true"><path class="dial-ticks" d="M50 7v5m0 76v5M7 50h5m76 0h5M20 20l3 3m54 54 3 3m0-60-3 3M23 77l-3 3"/><path class="dial-arrows" d="M46 23l4-5 4 5M46 77l4 5 4-5M23 46l-5 4 5 4m54-8 5 4-5 4"/></svg><span id="thumb"></span></div></div>
 <div class="rightbox"><div class="stamina-meter" id="staminaMeter" data-no-translation><div class="stamina-name"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m8 0-7 8h5l-1 6 8-9H8z"/></svg><span id="staminaName">スタミナ</span></div><progress id="stamina" max="100" value="100" aria-labelledby="staminaName"></progress><output id="staminaValue" aria-hidden="true">100%</output></div>
@@ -653,7 +723,7 @@ main>header #seed{display:none}
  <div id="extraLane" class="run-lane" hidden><button id="extraStart" class="main" type="button">エクストラステージ</button>
  <details id="extraMenu"><summary id="extraSummary">激ムズのステージ選択</summary><p class="hint">水たまりの向こうで、一晩に一ぴき。12夜かけて、こねこを連れて帰ろう。</p><div id="extraOptions" class="challenge-list" aria-label="第一夜から第十二夜"></div></details></div>
 </div>
-<div id="acoustic" class="hint" aria-live="off"></div><div id="end" class="block" hidden><h2 id="endTitle"></h2><div id="trophyToast" role="status" data-no-translation hidden></div><p id="endDesc"></p><p id="nextChapterPreview" data-no-translation hidden><strong></strong><span></span></p><p id="firstRetryTip" data-no-translation hidden></p><p id="retryScore" role="status" data-no-translation hidden></p><p id="retryShift" hidden>この夜を最初から。道や怪異の配置は変わります。</p><p id="progressSaveNote" role="status" hidden></p><div id="scoreResult" hidden><strong id="scorePoints"></strong><small id="scoreDetail"></small><small id="scorePenalties"></small><small id="scoreTotal"></small></div><button type="button" id="trophyEnd" aria-haspopup="dialog" hidden>🏆 トロフィー</button><p id="debugUnlockNote" hidden>真捜索モードが開きました。タイトル画面から「ゲームを始める」を開いて選んでください。</p><div class="choose"><button id="again" class="main">この面をやり直す</button><button id="next" class="main" type="button" data-no-translation hidden>次のステージへ</button><button id="shareResult" type="button" hidden>画像付きでXへ</button><button id="showExtraEnding" type="button" hidden>エクストラの結末を見る</button><button id="showEnding" type="button" hidden>エンディングを見る</button></div></div>
+<div id="acoustic" class="hint" aria-live="off"></div><div id="end" class="block" hidden><h2 id="endTitle"></h2><div id="trophyToast" role="status" data-no-translation hidden></div><p id="endDesc"></p><p id="nextChapterPreview" data-no-translation hidden><strong></strong><span></span></p><p id="firstRetryTip" data-no-translation hidden></p><p id="retryScore" role="status" data-no-translation hidden></p><p id="retryShift" hidden>この夜を最初から。道や怪異の配置は変わります。</p><p id="progressSaveNote" role="status" hidden></p><div id="scoreResult" hidden><strong id="scorePoints"></strong><small id="scoreDetail"></small><small id="scorePenalties"></small><small id="scoreTotal"></small></div><button type="button" id="trophyEnd" aria-haspopup="dialog" hidden>🏆 トロフィー</button><p id="debugUnlockNote" hidden>真捜索モードが開きました。タイトル画面から「ゲームを始める」を開いて選んでください。</p><div class="choose"><button id="defeatHome" type="button" data-no-translation hidden>タイトルへ</button><button id="again" class="main">この面をやり直す</button><button id="next" class="main" type="button" data-no-translation hidden>次のステージへ</button><button id="shareResult" type="button" hidden>画像付きでXへ</button><button id="showExtraEnding" type="button" hidden>エクストラの結末を見る</button><button id="showEnding" type="button" hidden>エンディングを見る</button></div></div>
 <dialog id="storyDialog" aria-labelledby="storyTitle">
  <header class="ending-head"><span id="storyTitle">月夜のしっぽのはじまり</span><div class="story-head-actions"><button id="storyAudio" type="button" aria-label="雨音を再生" title="雨音を再生" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button><button id="storySkip" type="button">スキップ</button></div></header>
  <div aria-live="polite">
@@ -719,7 +789,7 @@ main>header #seed{display:none}
 <label>捕獲演出<select id="debugScene"></select></label>
 <button type="button" id="debugCapture">選んだ捕獲を再生</button>
 <button type="button" id="legacyDebugEnding">エンディングを見る（記録なし）</button>
-<a href="./stalk.html?v=368-demo-rc2">通常モードに戻る</a>
+<a href="./stalk.html?v=370-demo-g1">通常モードに戻る</a>
 </div>
 <div id="debugStatus">無敵や演出テストは通常プレイに反映されません。</div>
 </details>
@@ -4494,7 +4564,7 @@ function renderLauncher(){const progress=chapterProgress(),{unlocked,cleared}=pr
 }
 
 function resetProgressStorage(local,session){
- const keys=[unlockKey,clearedKey,demoLegacyUnlockKey,demoLegacyClearKey,F.markKey,F.secretClearKey,startGuideSeenKey,legacyStartGuideSeenKey,'tails-last-kitten-zone-main-v1'];
+ const keys=[unlockKey,clearedKey,demoLegacyUnlockKey,demoLegacyClearKey,F.markKey,F.secretClearKey,startGuideSeenKey,legacyStartGuideSeenKey,'tails-start-guide-progress-v1','tails-last-kitten-zone-main-v1'];
  for(let i=1;i<=F.STAGES.length;i++)keys.push('tails-last-enemies-v1-'+i,'tails-last-kitten-nook-v1-'+i);
  const records=[];
  try{
@@ -4518,7 +4588,7 @@ function confirmProgressReset(){
  }
  resumeAfterReset=false;d.close();
  if(restartView){
-  const from=new URL('./stalk.html',location.href);from.searchParams.set('from','title');from.searchParams.set('v','368-demo-rc2');from.searchParams.set('lang',extraLang());location.replace(from.href);return true;
+  const from=new URL('./stalk.html',location.href);from.searchParams.set('from','title');from.searchParams.set('v','370-demo-g1');from.searchParams.set('lang',extraLang());location.replace(from.href);return true;
  }
  $('replayMenu').open=false;$('extraMenu').open=false;renderLauncher();$('start').focus();
  return true;
@@ -4553,6 +4623,7 @@ let searchAreaTimer;
 function announceSearchArea(w,label=w.stage.place+'エリア',duration=1000){return;}
 const CHAPTER_CARD_SECONDS=1.5, EXTRA_CARD_SECONDS=2.7;
 const STORY_KITTEN_NAMES=Object.freeze(['こむぎ','しずく','すず','こはく','こまめ']);
+const STORY_KITTEN_NAMES_EN=Object.freeze(['Komugi','Shizuku','Suzu','Kohaku','Komame']);
 const CHAPTER_BRIEFS={
  1:[['{lang}-grate','格子の近道','格子の前で右ボタンを短押しすると開きます。開く音は怪異にも聞こえます。','Grate shortcut','Tap Action by the grate to open it. Creatures can hear the noise.'],['{lang}-hide-grass','草むら','草むらに入ると隠れられます。怪異が「？」なら待ち、「！」になったら離れます。','Grass','Walk into the grass to hide. Wait at “?”, and get away if it turns to “!”.'],['{lang}-hide-pipe','木箱と土管','入口で右タップすると出入りできます。入るところを見られると、怪異がのぞきに来ることがあります。','Crates and pipes','Tap Action to enter or leave. A creature may peek inside if it saw you enter the pipe.']],
  3:[['{lang}-start-trap','罠の置き方','右タップで罠をくわえ、通り道で右タップして置きます。火柱のほかに、稲妻や落石の罠などがあります。火の罠は怪異を3秒止めますが、効かない怪異もいます。','Setting a trap','Tap Action to pick up and place a trap. Types include fire, lightning and falling rocks. Fire traps stop creatures for 3 seconds unless they are immune.'],['{lang}-start-dual','缶と罠の使い分け','両方持っているときは、右タップで罠を足元に置き、すぐもう一度押すとみゃあの向いている方へ缶を投げます。缶を先に投げるときや向きを変えるときは、右ボタンを投げたい方向へスワイプします。','Can and trap controls','When carrying both, tap Action to set the trap at your feet. Tap again right away to throw the can where Myaa is facing. To throw the can first or aim elsewhere, swipe Action in the direction you want to throw.'],['{lang}-start-pit','ひび割れた床','同じ床を3回踏むと崩れます。3回目にみゃあが踏むとゲームオーバーですが、怪異を誘い込んで落とすこともできます。','Cracked floor','The tile collapses the third time it is stepped on. If Myaa takes that step, it’s game over. Lure a creature onto it instead to make it fall.']],
@@ -4602,7 +4673,7 @@ function playChapterClip(row){
  };
  if(chapterClipCache.has(id)){show();return;}
  window.TailsGuideClipCache=chapterClipCache;
- const a=document.createElement('script');a.src='./guide-clip-'+id+'.js?v=368-demo-rc2';
+ const a=document.createElement('script');a.src='./guide-clip-'+id+'.js?v=370-demo-g1';
  a.onload=a.onerror=()=>{a.remove();show();};document.head.append(a);
 }
 function buildChapterBrief(n,en){
@@ -4649,7 +4720,7 @@ function showChapterCard(w,{retry=false}={}){
  $('chapterCardNo').textContent=extra?(en?'Extra Night '+(w.number-F.MAIN_NIGHTS):extraNight(w.number)):(en?'Chapter '+w.number:'第'+w.number+'章');
  const l=window.TailsUI; // The existing game title stays available in Japanese if no translation exists.
  $('chapterCardName').textContent=en?(l?.t?.(title)||title||w.stage.place):(title||w.stage.place);
- $('chapterCardKit').textContent=kit?(en?'Kitten: ':'子猫：')+kit:'';$('chapterCardKit').hidden=!kit;
+ $('chapterCardKit').textContent=kit?(en?'Kitten: '+STORY_KITTEN_NAMES_EN[w.number-1]:'子猫：'+kit):'';$('chapterCardKit').hidden=!kit;
  const purpose=extra&&typeof extraStory!=='undefined'?extraStory?.purpose(w.number-F.MAIN_NIGHTS,extraLang()):'';
  $('chapterCardPurpose').textContent=purpose||'';$('chapterCardPurpose').hidden=!purpose;
  $('board').closest('main').inert=true;
@@ -4677,7 +4748,10 @@ try{if(localStorage.getItem(difficultyKey)==='easy')chosenDifficulty='easy';}cat
 const difficultyChoices=[$('difficultyChoice'),$('guideDifficultyChoice'),$('pauseDifficultyChoice')];
 function syncDifficultyText(){
  const en=extraLang()==='en';
- $('fieldDifficulty').textContent=en?'Difficulty':'難易度';
+ const difficultyButton=$('fieldDifficulty');
+ const difficultyText=chosenDifficulty==='easy'?(en?'Easy':'やさしい'):(en?'Standard':'標準');
+ difficultyButton.textContent=difficultyText;
+ difficultyButton.setAttribute('aria-label',(en?'Difficulty: ':'難易度：')+difficultyText);
  $('closeDifficulty').textContent=en?'Close':'閉じる';
  $('difficultyLabel').textContent=$('guideDifficultyLabel').textContent=$('pauseDifficultyLabel').textContent=en?'Difficulty':'難易度';
  for(const choice of difficultyChoices){
@@ -4960,6 +5034,16 @@ function sync(){
  if((w.phase==='lost'||w.phase==='won')&&phase!=='result'){
   const lost=w.phase==='lost';$('demoFeedbackEnd')?.remove();if(!lost)window.HimanekoGameCount?.track('clear',w.number);
   const hazard=lost?environmentalFailure(w,extraLang()==='en'):null;
+  const captureEnding=lost&&hasSoftCaptureEnding(w), resultEn=extraLang()==='en';
+  const captureCaption=resultEn?'CAUGHT':'つかまってしまった';
+  const captureLettering=captureEnding&&!hazard;
+  $('board').dataset.captureTitle=$('end').dataset.captureTitle=captureLettering?'1':'0';
+  if(lost){$('defeat').querySelector('.defeatWords').textContent=captureLettering?captureCaption:(resultEn?'RESCUE FAILED':'救出失敗');$('captureWordmark').src='./capture-caught-'+(resultEn?'en':'ja')+'.svg';$('defeatLine').hidden=captureLettering;}
+  $('again').textContent=captureEnding?(resultEn?'Try Again':'もう一度'):(resultEn?'Retry this stage':'この面をやり直す');
+  $('defeatHome').textContent=resultEn?'Back to Title':'タイトルへ';
+  $('defeatHome').hidden=!captureEnding;
+  $('defeatHome').onclick=()=>location.assign((resultEn?'./en.html':'./ja.html')+'?v=370-demo-g1');
+
   if(!w.debug?.whole&&document.body)document.body.dataset.field='result';
   phase='result';release();$('board').dataset.state=lost?'lost':'result';$('poll').hidden=true;pol=null;
   $('defeat').hidden=!lost;if(lost)$('defeatLine').textContent=hazard?.[0]||(!SOUND_ONLY_PRESENTATION&&!lowered&&curatedCaptureText(w.captureVariant,'label',extraLang()))||(extraLang()==='en'?'Lost in the dark':'夜に呑まれた');$('end').dataset.outcome=lost?'lost':'won';
@@ -5595,9 +5679,14 @@ function loadFieldSamples(bank){
   }).catch(()=>{});}catch{}
  }
 }
+const STORY_WEATHER=Object.freeze([
+ [106,1.00,.00,.310,4420],[90,.91,.00,.278,4100],[78,.81,.00,.245,3780],
+ [67,.71,.00,.211,3460],[57,.61,.00,.177,3140]
+].map(([drops,rain,fog,mix,cut])=>Object.freeze({drops,rain,fog,mix,cut,cleared:false})));
+function storyWeather(w){return w&&!w.lab&&!w.labTest&&!w.searchRun&&w.number>=1&&w.number<=5?STORY_WEATHER[w.number-1]:null;}
 function selectAmbience(n,season){
  if(!ac||!ambientFilter)return;
- const snow=season?.kind==='snow',key=snow?'snow':n===2?'drain':'rain';
+ const snow=season?.kind==='snow',key=snow?'snow':n===2&&!storyWeather(world)?'drain':'rain';
  const clip=fieldBuffers[key],buffer=clip||fieldBuffers.rain||fieldBuffers.snow;
  const active=clip?key:fieldBuffers.rain?'rain':'seed';
  if(!buffer||ambientKey===active)return;
@@ -5923,18 +6012,31 @@ function soundTick(){
  if($('storyDialog').open||$('endingDialog').open||$('extraStoryDialog').open)return;
  if(!ac||ac.state!=='running'||paused||!world)return;
  const w=world,t=ac.currentTime,a=nearestSound(w);
+ const mainWeather=storyWeather(w);
  const run=phase==='play'&&w.phase==='play'&&!trapShot, risk=Boolean(a&&a.d<4.5), chase=w.awareness==='seen'||w.awareness==='search';
  if(t>=bedAt){
   bedAt=t+.13;
   selectAmbience(w.number,w.season);
   const snow=w.season?.kind==='snow',storm=w.season?.kind==='rain';
-  ambientFilter.frequency.setTargetAtTime(w.hidden?720:w.blackout?790:snow?485:storm?4280:w.number===1?3850:1560,t,.18);
-  ambientGain.gain.setTargetAtTime(run?(chase?.055:w.hidden?.07:snow?.115:storm?.29:w.number===1?.24:.17):.035,t,.20);
+  ambientFilter.frequency.setTargetAtTime(w.hidden?720:w.blackout?790:mainWeather?mainWeather.cut:snow?485:storm?4280:w.number===1?3850:1560,t,.18);
+  const mix=mainWeather?mainWeather.mix*(run?(chase?.25:w.hidden?.39:1):.26):run?(chase?.055:w.hidden?.07:snow?.115:storm?.29:w.number===1?.24:.17):.035;
+  ambientGain.gain.setTargetAtTime(mix,t,.20);
  }
  if(!run||muted)return;
  const hauntLevel=w.haunt?F.hauntVicinity(w):0;
  if(hauntLevel>.085){hauntScore(w,t,hauntLevel);pianoAt=t+.38;}
- if(t>=dripAt&&w.season?.kind==='snow'){
+ if(t>=dripAt&&mainWeather){
+  const amount=mainWeather.rain;
+  dripAt=t+.22+(1-amount)*1.45+Math.random()*(.52+(1-amount)*1.14);
+  if(amount>0&&!chase){
+   const pan=(Math.random()-.5)*1.45,wet=F.tile(w)==='~',gain=(w.hidden?.035:.092)*(.18+amount*.82);
+   grit(t,.10,gain,mainWeather.cut*.77,bus.rain,pan);
+   if(!w.hidden&&(w.number===2||wet)){
+    tone(w.number===2?650:980,t,.13,.043*amount,bus.rain,'sine',pan,310);
+    if(w.number===2)tone(420,t+.155,.19,.026*amount,bus.rain,'sine',-pan*.45,278);
+   }
+  }
+ } else if(t>=dripAt&&w.season?.kind==='snow'){
   dripAt=t+2.2+(w.number%3)*.38;
   if(!chase&&!w.hidden)grit(t,.67,.054,406,bus.rain,Math.sin(w.seconds*.8)*.49,.93,.13);
  }else if(t>=dripAt){
@@ -6464,7 +6566,7 @@ function idleFeline(w,allowed){
 }
 function kittenSprite(s,now,width=26,height=20){
  const moving=!lowered&&!!s.kitten?.walk;
- return felineDisplaySprite(moving?'kitWalk':'kitSit',lowered?0:moving?(s.kitten.gait??actorCycle(now,530)):actorCycle(now,1630),s.kitten?.face||1,width,height);
+ return felineDisplaySprite(moving?'kitWalk':'kitSit',lowered?0:moving?(s.kitten.gait||0):actorCycle(now,1630),s.kitten?.face||1,width,height);
 }
 function drawRescueKitten(s,x,y,d,now){
  c.save();c.globalAlpha=1;
@@ -6506,6 +6608,7 @@ function alleyDetail(s,x,y,t,u,v,a){
  }
 }
 function coverBody(type,u,v){
+ if(!type)return;
  R('#0d1b21',u+1,v+19,20,2);
  if(type==='shadow'){
   R('#29232b',u+1,v+4,20,16);R('#1c1d28',u+1,v+10,20,9);R('#111722',u+2,v+15,19,5);
@@ -8961,11 +9064,42 @@ function paintAttackGroundAt(s,ox,oy,now,lowered,moon){
   }
 
 }
+const chapter1CoachUpdate=window.TailsChapter1Coach.create();
+const chapter3TrapCoachUpdate=window.TailsChapter3TrapCoach.create();
+function syncChapter1Coach(){
+ const node=$('chapter1Coach');
+ const moving=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].some(k=>held.has(k))||Math.hypot(...(stickId!==null?joy:[padX,padY]))>.08;
+ const suppressed=phase!=='play'||paused||chapterCardLeft>0||!!trapShot||!!(rescueExitShot&&!rescueExitShot.done)||!!gesture||!!pol||document.hidden||!!document.querySelector('dialog[open]');
+ const options={moving,suppressed,en:extraLang()==='en'};
+ const text=chapter1CoachUpdate(world,F,options)||chapter3TrapCoachUpdate(world,F,options);
+ if(node.textContent!==text)node.textContent=text;
+ node.hidden=!text;
+}
+function paintStoryRain(s,weather,ox,oy){
+ if(!weather.drops)return;
+ const width=cv.width,height=cv.height,protectX=px(s.p[0],ox)+11,protectY=py(s.p[1],oy)+11;
+ const a=weather.rain,t=lowered?0:s.seconds*(75+115*a),drops=lowered?Math.ceil(weather.drops*.25):weather.drops;
+ c.save();c.globalAlpha=lowered?.14+.10*a:.19+.23*a;
+ for(let i=0;i<drops;i++){
+  const y=((i*67+t*(.72+i%9*.08))%height+height)%height;
+  const x=((i*131-y*(.16+a*.26)+t*.018)%width+width)%width;
+  const dx=x-protectX,dy=y-protectY;
+  if(dx*dx+dy*dy<tile*tile*2.07)continue;
+  const length=2+Math.floor(a*(4+i%7));
+  if(a>.65&&i%3===0){
+   const half=Math.ceil(length*.54);
+   R('#b2c7d6',x,y,1,half);R('#819fba',x-1,y+half,1,length-half);
+  }else R('#9eb9cc',x,y,1,length);
+ }
+ c.restore();
+}
 function draw(now){
  c.imageSmoothingEnabled=false;R('#0c1420',0,0,cv.width,cv.height);
  const dt=prior?Math.min(.035,(now-prior)/1000):0;prior=now;scanPad?.(now);const card=chapterCardStep(dt),frozen=card||trapShotStep(dt);if(!frozen)handleState(dt);
+ syncChapter1Coach();
  if(tickRescueExit(dt)){paintRescueExit(rescueExitShot);presentGame();soundTick();requestAnimationFrame(draw);return;}
  const s=world||teaser,rows=cv.height/tile,columns=s.labTest?G.W:cols;
+ const mainWeather=world&&storyWeather(s);
  if(s.phase==='lost'||s.phase==='caught'||s.phase==='burned'){
   if(s.phase==='lost'){stopDemoCaptureCry();drawDefeat(s,now);}else {if(s.phase==='caught')stepDemoCaptureCry(s);drawCapture(s);}
   presentGame();soundTick();requestAnimationFrame(draw);return;
@@ -8975,7 +9109,7 @@ function draw(now){
  const centeredShot=shotEnemy&&lightningShot?[s.p[0]*.5+shotEnemy[0]*.5,s.p[1]*.5+shotEnemy[1]*.5]:shotEnemy;
  const center=centeredShot||(s.grab?[(s.p[0]+s.grab.e.p[0])/2,(s.p[1]+s.grab.e.p[1])/2]:s.p);
  const tx=Math.max(0,Math.min(G.W-columns,center[0]-(columns-1)/2)),ty=s.searchRun?center[1]-(rows-1)/2:Math.max(0,Math.min(G.height(s.g)-rows,center[1]-(rows-1)/2));
- const pace=1-Math.pow(1-(trapShot&&!lowered&&!lightningShot?.43:.185),dt*60);
+ const pace=1-Math.pow(1-(trapShot&&!lowered&&!lightningShot?29:11)/60,dt*60);
  navX=navX===null?tx:navX+(tx-navX)*pace;navY=navY===null?ty:navY+(ty-navY)*pace;
  const moon=F.moonState(s),ox=navX,oy=navY,highlight=F.possibleCover(s),launch=F.hopOption(s),jumpHot=!!launch&&s.stamina>=17&&F.tapKind(s)==='hop',jumpLinks=F.stageLedges(s),floorTraps=F.fireSpecs(s),weatherTraps=F.weatherSpecs(s),otherTraps=F.floorSpecs(s);
  for(let y=Math.floor(oy);y<(s.searchRun?oy+rows+1:Math.min(G.height(s.g),oy+rows+1));y++)for(let x=Math.floor(ox);x<Math.min(G.W,ox+columns+1);x++){
@@ -9580,7 +9714,8 @@ function draw(now){
   }else R('#beffdb',u+7,v+21,8,1);
  }
  if(!lowered&&F.windState(s)?.gust){c.globalAlpha=.23;for(let j=0;j<13;j++){const x=(j*53+Math.floor(now/10))%cv.width,y=(j*37+29)%cv.height;R('#a6b8b7',x,y,9+j%5,1);}c.globalAlpha=1;}
- if(!lowered&&s.number===1){
+ if(mainWeather&&s.phase==='play'&&!trapShot)paintStoryRain(s,mainWeather,ox,oy);
+ else if(!mainWeather&&!lowered&&s.number===1){
   c.globalAlpha=.22;
   for(let i=0;i<42;i++){
    const rx=(i*97+Math.floor(now/42))%cv.width,ry=(i*61+Math.floor(now/(i%3===0?13:17)))%cv.height;
@@ -9807,7 +9942,7 @@ function showFirstStartGuide(fromLauncher=false){
  skip.textContent=manual?(en?'Close':'閉じる'):(en?'Skip':'スキップ');
  prev.textContent=en?'Back':'戻る';
  const requested=params.get('step'),resolved=alias[requested]||requested;
- let step=manual?Math.max(0,rows.findIndex(r=>r[0]===resolved)):0,finished=false,objectUrl=null,serial=0;
+ let step=manual?Math.max(0,rows.findIndex(r=>r[0]===resolved)):window.TailsFirstGuideProgress.restore(localStorage,rows),finished=false,objectUrl=null,serial=0;
  let motionAllowed=false;
  const clips=new Map(),inflight=new Map();
  window.TailsGuideClipCache=clips;
@@ -9816,7 +9951,7 @@ function showFirstStartGuide(fromLauncher=false){
   if(clips.has(id))return Promise.resolve(true);
   if(inflight.has(id))return inflight.get(id);
   const a=document.createElement('script');
-  a.src='./guide-clip-'+id+'.js?v=368-demo-rc2';
+  a.src='./guide-clip-'+id+'.js?v=370-demo-g1';
   const promise=new Promise(resolve=>{
    a.onload=()=>resolve(clips.has(id));a.onerror=()=>resolve(false);
   }).finally(()=>{a.remove();inflight.delete(id);});
@@ -9849,6 +9984,7 @@ function showFirstStartGuide(fromLauncher=false){
   }catch{v.hidden=true;}
  };
  function renderStep(){
+  if(!manual)window.TailsFirstGuideProgress.remember(localStorage,rows,step);
   const row=rows[step];
   guideVolume.hidden=row[0]!=='volume';
   $('guideDifficulty').hidden=row[0]!=='difficulty';
@@ -9868,7 +10004,7 @@ function showFirstStartGuide(fromLauncher=false){
   if(window.TailsGuideClipCache===clips)delete window.TailsGuideClipCache;
   d.removeEventListener('close',finish);if(d.open)d.close();
   if(manual){location.href=en?'./en.html':'./ja.html';return;}
-  try{localStorage.setItem(startGuideSeenKey,'seen');}catch{}
+  window.TailsFirstGuideProgress.complete(localStorage,startGuideSeenKey);
   if(fromLauncher)openFirstNight();
   else autoOpeningFromTitle(debugEnabled);
  };

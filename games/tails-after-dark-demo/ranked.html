@@ -373,7 +373,7 @@ body[data-search="1"] #gameHome{display:none}
 <script src="./ranked-recorder.js?v=1"></script>
 <script src="./ranked-controller-v2.js?v=2"></script>
 <script src="./gamepad.js"></script>
-<script src="./capture-demo.js?v=368-demo-rc2"></script>
+<script src="./capture-demo.js?v=370-demo-g1"></script>
 <script src="./story-scenes.js?v=4"></script>
 <main>
 <header><div><div class="brand">TAILS AFTER DARK</div><h1><button type="button" data-dev-title>月夜のしっぽ</button></h1><small id="chapter">第1章　雨の抜け道</small></div><div class="header-meta"><span class="tag" id="seed">ステルス・ホラー</span><nav class="field-nav" aria-label="ゲームメニュー">
@@ -506,7 +506,7 @@ body[data-search="1"] #gameHome{display:none}
 <label>捕獲演出<select id="debugScene"></select></label>
 <button type="button" id="debugCapture">選んだ捕獲を再生</button>
 <button type="button" id="debugEnding">エンディングを見る（記録なし）</button>
-<a href="./stalk.html?v=368-demo-rc2">通常モードに戻る</a>
+<a href="./stalk.html?v=370-demo-g1">通常モードに戻る</a>
 </div>
 <div id="debugStatus">無敵や演出テストは通常プレイに反映されません。</div>
 </details>
@@ -3510,7 +3510,7 @@ function playChapterClip(row){
  };
  if(chapterClipCache.has(id)){show();return;}
  window.TailsGuideClipCache=chapterClipCache;
- const a=document.createElement('script');a.src='./guide-clip-'+id+'.js?v=368-demo-rc2';
+ const a=document.createElement('script');a.src='./guide-clip-'+id+'.js?v=370-demo-g1';
  a.onload=a.onerror=()=>{a.remove();show();};document.head.append(a);
 }
 function buildChapterBrief(n,en){
@@ -4064,7 +4064,7 @@ if(debugEnabled){
   if(e&&(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey))return;
   e?.preventDefault();
   try{sessionStorage.setItem('tails-debug-title-tap',String(Date.now()));}catch{location.assign('./');return;}
-  location.assign(new URL('./stalk.html?v=368-demo-rc2',location.href).href);
+  location.assign(new URL('./stalk.html?v=370-demo-g1',location.href).href);
  }
  $('searchEnd').onclick=backToDebugMenu;
  $('gameHome').onclick=e=>{if(world?.debug)backToDebugMenu(e);};
