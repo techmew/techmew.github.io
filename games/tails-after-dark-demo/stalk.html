@@ -612,7 +612,14 @@ main>header #seed{display:none}
 </style>
 
 
-<script>if(location.origin==="https://techmew.github.io"){const m=document.createElement("script");m.src="/assets/indie-game-metrics.js?v=1";m.dataset.game="tails";document.head.append(m);}</script><script src="./ui-lang.js?v=370-demo-g1"></script>
+<script>if(location.origin==="https://techmew.github.io"){const m=document.createElement("script");m.src="/assets/indie-game-metrics.js?v=1";m.dataset.game="tails";document.head.append(m);}</script><style id="feedback-entry-style">
+.feedback-entry{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.36em;min-height:44px;max-width:100%;width:fit-content;padding:6px 12px;border:1px solid #7d846e;background:#212b2b;color:#e6d5ab!important;text-align:center;font:inherit;font-size:.82rem;line-height:1.35;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere}
+.feedback-entry:hover,.feedback-entry:focus-visible{border-color:#e6d5ab;background:#303a36;outline:2px solid #e6d5ab;outline-offset:2px}
+.feedback-entry small{font-size:.8em;color:#b8b7a1;font-weight:normal}
+.feedback-entry-wrap{margin:8px 0 0;text-align:left;max-width:100%}
+#end .feedback-entry{margin-top:8px}
+</style>
+<script src="./ui-lang.js?v=370-demo-g1"></script>
 
 <script src="./gamepad.js?v=370-demo-g1"></script>
 <script src="./chapter1-field-coach.js?v=370-demo-g1"></script>
@@ -723,7 +730,7 @@ main :is(button,a):focus-visible,dialog :is(button,select,input):focus-visible{o
  <div id="extraLane" class="run-lane" hidden><button id="extraStart" class="main" type="button">エクストラステージ</button>
  <details id="extraMenu"><summary id="extraSummary">激ムズのステージ選択</summary><p class="hint">水たまりの向こうで、一晩に一ぴき。12夜かけて、こねこを連れて帰ろう。</p><div id="extraOptions" class="challenge-list" aria-label="第一夜から第十二夜"></div></details></div>
 </div>
-<div id="acoustic" class="hint" aria-live="off"></div><div id="end" class="block" hidden><h2 id="endTitle"></h2><div id="trophyToast" role="status" data-no-translation hidden></div><p id="endDesc"></p><p id="nextChapterPreview" data-no-translation hidden><strong></strong><span></span></p><p id="firstRetryTip" data-no-translation hidden></p><p id="retryScore" role="status" data-no-translation hidden></p><p id="retryShift" hidden>この夜を最初から。道や怪異の配置は変わります。</p><p id="progressSaveNote" role="status" hidden></p><div id="scoreResult" hidden><strong id="scorePoints"></strong><small id="scoreDetail"></small><small id="scorePenalties"></small><small id="scoreTotal"></small></div><button type="button" id="trophyEnd" aria-haspopup="dialog" hidden>🏆 トロフィー</button><p id="debugUnlockNote" hidden>真捜索モードが開きました。タイトル画面から「ゲームを始める」を開いて選んでください。</p><div class="choose"><button id="defeatHome" type="button" data-no-translation hidden>タイトルへ</button><button id="again" class="main">この面をやり直す</button><button id="next" class="main" type="button" data-no-translation hidden>次のステージへ</button><button id="shareResult" type="button" hidden>画像付きでXへ</button><button id="showExtraEnding" type="button" hidden>エクストラの結末を見る</button><button id="showEnding" type="button" hidden>エンディングを見る</button></div></div>
+<div id="acoustic" class="hint" aria-live="off"></div><div id="end" class="block" hidden><h2 id="endTitle"></h2><div id="trophyToast" role="status" data-no-translation hidden></div><p id="endDesc"></p><p id="nextChapterPreview" data-no-translation hidden><strong></strong><span></span></p><p id="firstRetryTip" data-no-translation hidden></p><p id="retryScore" role="status" data-no-translation hidden></p><p id="retryShift" hidden>この夜を最初から。道や怪異の配置は変わります。</p><p id="progressSaveNote" role="status" hidden></p><div id="scoreResult" hidden><strong id="scorePoints"></strong><small id="scoreDetail"></small><small id="scorePenalties"></small><small id="scoreTotal"></small></div><button type="button" id="trophyEnd" aria-haspopup="dialog" hidden>🏆 トロフィー</button><p id="debugUnlockNote" hidden>真捜索モードが開きました。タイトル画面から「ゲームを始める」を開いて選んでください。</p><div class="choose"><button id="defeatHome" type="button" data-no-translation hidden>タイトルへ</button><button id="again" class="main">この面をやり直す</button><button id="next" class="main" type="button" data-no-translation hidden>次のステージへ</button><button id="shareResult" type="button" hidden>画像付きでXへ</button><button id="showExtraEnding" type="button" hidden>エクストラの結末を見る</button><button id="showEnding" type="button" hidden>エンディングを見る</button></div><p class="feedback-entry-wrap" data-no-translation><a id="demoFeedbackEnd" class="feedback-entry" href="https://docs.google.com/forms/d/e/1FAIpQLSfxN5PpKJoKJIpJnRSu4Vytnhy-K1iR84pYgZSsyINdM68C4g/viewform?usp=publish-editor&amp;hl=ja" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">不具合・ご意見<small>ネット接続が必要</small></a></p></div>
 <dialog id="storyDialog" aria-labelledby="storyTitle">
  <header class="ending-head"><span id="storyTitle">月夜のしっぽのはじまり</span><div class="story-head-actions"><button id="storyAudio" type="button" aria-label="雨音を再生" title="雨音を再生" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button><button id="storySkip" type="button">スキップ</button></div></header>
  <div aria-live="polite">
@@ -768,7 +775,7 @@ main :is(button,a):focus-visible,dialog :is(button,select,input):focus-visible{o
  <nav class="guide-nav" aria-label="説明ページ"><button id="guidePrev" type="button">戻る</button><span id="guideCounter" aria-live="polite"></span><button id="guideNext" type="button" autofocus>次へ</button></nav>
 </dialog>
 <dialog id="difficultyDialog" aria-labelledby="pauseDifficultyLabel" data-no-translation><div id="sessionDifficulty" data-no-translation><label id="pauseDifficultyLabel" for="pauseDifficultyChoice">難易度</label> <select id="pauseDifficultyChoice" aria-describedby="pauseDifficultyHelp"><option value="standard">標準</option><option value="easy">やさしい</option></select><small id="pauseDifficultyHelp" aria-live="polite">今までと同じ難しさ。</small></div><form method="dialog"><button id="closeDifficulty" type="submit" class="main">閉じる</button></form></dialog>
-<dialog id="soundSettings" aria-label="音と配信の設定"><form method="dialog"><button aria-label="閉じる">閉じる</button></form><div class="mixer"><label>BGM<input data-audio="music" type="range" min="0" max="100" value="42"></label><label>環境音<input data-audio="rain" type="range" min="0" max="100" value="32"></label><label>鳴き声<input data-audio="cat" type="range" min="0" max="100" value="68"></label><label>効果音<input data-audio="sfx" type="range" min="0" max="100" value="52"></label></div><button id="saveSound" type="button" class="main" data-no-translation>保存</button> <button id="mute" aria-pressed="false">音をミュート</button><p><label><input type="checkbox" id="simMode">模擬投票</label></p><p id="connection" class="hint"></p>
+<dialog id="soundSettings" aria-label="音と配信の設定"><form method="dialog"><button aria-label="閉じる">閉じる</button></form><div class="mixer"><label>BGM<input data-audio="music" type="range" min="0" max="100" value="42"></label><label>環境音<input data-audio="rain" type="range" min="0" max="100" value="32"></label><label>鳴き声<input data-audio="cat" type="range" min="0" max="100" value="68"></label><label>効果音<input data-audio="sfx" type="range" min="0" max="100" value="52"></label></div><button id="saveSound" type="button" class="main" data-no-translation>保存</button> <button id="mute" aria-pressed="false">音をミュート</button><p><label><input type="checkbox" id="simMode">模擬投票</label></p><p id="connection" class="hint"></p><p class="feedback-entry-wrap" data-no-translation><a id="demoFeedbackSettings" class="feedback-entry" href="https://docs.google.com/forms/d/e/1FAIpQLSfxN5PpKJoKJIpJnRSu4Vytnhy-K1iR84pYgZSsyINdM68C4g/viewform?usp=publish-editor&amp;hl=ja" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">不具合・ご意見<small>ネット接続が必要</small></a></p>
  <details class="settings-guide"><summary>遊び方・素材クレジット</summary>
  <p>怪異はびこる街ではぐれた子猫を探すゲーム。見つけたら黄色い出口まで連れて帰ります。持ち帰る途中で子猫が鳴くと、怪異が寄ってきます。</p>
  <p><strong>左スティック：</strong>移動。浅く倒すと忍び足。草むらは入るだけで隠れます。</p>
@@ -5032,7 +5039,7 @@ function sync(){
  $('compass').style.transform='rotate('+(Math.atan2(dy,dx)-(w.cameraAim?Math.atan2(w.cameraAim[1],w.cameraAim[0])+Math.PI/2:0))+'rad)';
  $('distance').textContent=w.phase==='lost'?'':Math.max(0,Math.round(Math.hypot(dx,dy)))+' m';
  if((w.phase==='lost'||w.phase==='won')&&phase!=='result'){
-  const lost=w.phase==='lost';$('demoFeedbackEnd')?.remove();if(!lost)window.HimanekoGameCount?.track('clear',w.number);
+  const lost=w.phase==='lost';if(!lost)window.HimanekoGameCount?.track('clear',w.number);
   const hazard=lost?environmentalFailure(w,extraLang()==='en'):null;
   const captureEnding=lost&&hasSoftCaptureEnding(w), resultEn=extraLang()==='en';
   const captureCaption=resultEn?'CAUGHT':'つかまってしまった';
@@ -5092,10 +5099,6 @@ function sync(){
    const en=extraLang()==='en';
    $('endTitle').textContent=en?'Demo complete':'体験版クリア。';
    $('endDesc').textContent=en?'Five kittens are home safe. The real test begins after Chapter 12. Clear the full story to unlock the 12 Extra Nights, with changing routes and hazards.':'5ひきの子猫が無事に帰りました。本編12章をクリアしてからが、本番。クリア後は道や仕掛けが変わるエクストラ12夜へ。';
-   const feedback=document.createElement('a');feedback.id='demoFeedbackEnd';feedback.target='_blank';feedback.rel='noopener noreferrer';
-   feedback.href=(en?"https://docs.google.com/forms/d/e/1FAIpQLScz7aixy5fp3dBkIYGcmWqkXqTixLMyr4ehRnqsuAnQIAuyyA/viewform?hl=en":"https://docs.google.com/forms/d/e/1FAIpQLScXXWj1BmNIzm7_cz2PdaAeTrv_hJvcLACHRKzJnqM-BShi2Q/viewform?hl=ja");
-   feedback.textContent=en?'Share demo feedback (anonymous, optional)':'体験版の感想を送る（匿名・任意）';
-   $('demoFeedbackEnd')?.remove();$('endDesc').after(feedback);
   }
   const preview=$('nextChapterPreview'), previewEn=extraLang()==='en';
   const earlyPreview=advance&&earlyChapterPreview(w,nextNumber,previewEn);
@@ -10022,6 +10025,17 @@ function showFirstStartGuide(fromLauncher=false){
 
  return true;
 }
+function syncDemoFeedback(){
+ const en=window.TailsUI?.lang==='en';
+ for(const id of ['demoFeedbackEnd','demoFeedbackSettings']){
+  const a=document.getElementById(id);
+  a.href='https://docs.google.com/forms/d/e/1FAIpQLSfxN5PpKJoKJIpJnRSu4Vytnhy-K1iR84pYgZSsyINdM68C4g/viewform?usp=publish-editor&hl='+(en?'en':'ja');
+  a.firstChild.nodeValue=en?'Feedback / bug report':'不具合・ご意見';
+  a.querySelector('small').textContent=en?'Internet required':'ネット接続が必要';
+  a.setAttribute('aria-label',en?'Feedback or bug report for Tails After Dark demo (opens a new tab; Internet required)':'月夜のしっぽ体験版の不具合・ご意見（新しいタブで開く・ネット接続が必要）');
+ }
+}
+syncDemoFeedback();document.addEventListener('tails-language',syncDemoFeedback);
 if(!showFirstStartGuide())autoOpeningFromTitle(debugEnabled);
 requestAnimationFrame(draw);
 </script></html>
