@@ -36,7 +36,7 @@
     // Optional: enable only IDs verified by the tutorial owner in the same release.
     if(window.TailsFieldGuideVideoIds?.includes(id)){
      const watch=make('a',L.watch);watch.className='field-guide-watch';
-     const params=new URLSearchParams({guide:'1',step:({"cover-hide":"cover-hide","drain-pump":"drain-pump","market-power":"market-power","rail-crossing":"rail-crossing","house-latch":"house-wedge"})[id]||id,lang,v:"370-demo-g1"});
+     const params=new URLSearchParams({guide:'1',step:({"cover-hide":"cover-hide","drain-pump":"drain-pump","market-power":"market-power","rail-crossing":"rail-crossing","house-latch":"house-wedge"})[id]||id,lang,v:"371-demo-sampler1"});
      watch.href='./stalk.html?'+params.toString();watch.setAttribute('aria-label',label+'：'+L.watch);
      body.append(watch);
     }
@@ -66,7 +66,7 @@
   });
   el.replaceChildren(title,intro,...groups);
  }
- document.addEventListener('tails-language',render);
+ document.addEventListener('tails-demo-v371-language',render);
  window.addEventListener('pageshow',render);
  render();
 })();

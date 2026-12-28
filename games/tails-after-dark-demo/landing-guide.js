@@ -33,6 +33,6 @@ tabs.forEach((tab,i)=>{
   if(n!==null){ev.preventDefault();activate(n,true);}
  });
 });
-document.addEventListener('tails-language',draw);window.addEventListener('pageshow',draw);
+document.addEventListener('tails-demo-v371-language',draw);window.addEventListener('pageshow',draw);
 draw();
 })();

@@ -25,7 +25,7 @@
    endingAlt:[]
   }
  };
- let lang='ja';const key='tails-story-language-v1';
+ let lang='ja';const key='tails-demo-v371-story-language-v1';
  try{const chosen=new URLSearchParams(location.search).get('lang');lang=(chosen==='en'||chosen==='ja')?chosen:localStorage.getItem(key)==='en'?'en':'ja';}catch{}
  const $=id=>document.getElementById(id);
  const t=()=>story[lang];

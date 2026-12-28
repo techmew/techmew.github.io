@@ -1,7 +1,7 @@
 /* Only the first-start tutorial's own resume marker. Never touches game progress. */
 (function(root){
  'use strict';
- const key='tails-start-guide-progress-v1';
+ const key='tails-demo-v371-start-guide-progress-v1';
  function restore(storage,rows){
   try{
    const saved=storage.getItem(key);

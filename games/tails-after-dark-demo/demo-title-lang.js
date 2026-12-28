@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const copy=Object.freeze({
-"月夜のしっぽ | 無料体験版": "Tails After Dark | Free Demo", "無料体験版：第1〜5章 · v370": "Free demo: Chapters 1–5 · v370", "製品版：全25ステージ（本編12章、エクストラ12夜、真捜索1ステージ）": "Full game: 25 stages (12 story chapters, 12 Extra Nights, 1 True Search)", "体験版の第1〜5章で出会う怪異4種の見分け方。": "How to recognize the four monsters in Chapters 1–5.", "残りの怪異は製品版で登場します。": "The remaining monsters appear in the full game.", "本編12章をクリアしてからが、本番。": "The real test begins after Chapter 12.", "製品版では、挑戦するたびに道や仕掛けの配置が変わるエクストラ12夜が待ち受けます。": "The full game unlocks 12 roguelike Extra Nights, with routes and hazards that change between runs.", "トロフィーは製品版の機能です。": "Trophies are a full-game feature.", "体験版ランキング（従来ルール）": "Demo leaderboard (legacy rules)", "体験版の感想を送る（匿名・任意）": "Share demo feedback (anonymous, optional)", "はじめの物語を見る": "Watch the prologue", "夜の町で怪異から逃げながら、迷子の子猫を見つけて家まで連れ帰るホラーゲーム。": "Find lost kittens and bring them home through a haunted town at night.",
+"月夜のしっぽ | 無料体験版": "Tails After Dark | Free Demo", "無料体験版：本編第1〜3章＋Extra第1・5夜 · v371": "Free demo: Chapters 1–3 + Extra Nights 1 & 5 · v371", "製品版：全25ステージ（本編12章、エクストラ12夜、真捜索1ステージ）": "Full game: 25 stages (12 story chapters, 12 Extra Nights, 1 True Search)", "体験版で出会う怪異の見分け方。": "How to recognize the creatures in the demo.", "残りの怪異は製品版で登場します。": "The remaining monsters appear in the full game.", "本編12章をクリアしてからが、本番。": "The real test begins after Chapter 12.", "製品版では、挑戦するたびに道や仕掛けの配置が変わるエクストラ12夜が待ち受けます。": "The full game unlocks 12 roguelike Extra Nights, with routes and hazards that change between runs.", "トロフィーは製品版の機能です。": "Trophies are a full-game feature.", "体験版ランキング（従来ルール）": "Demo leaderboard (legacy rules)", "体験版の感想を送る（匿名・任意）": "Share demo feedback (anonymous, optional)", "はじめの物語を見る": "Watch the prologue", "夜の町で怪異から逃げながら、迷子の子猫を見つけて家まで連れ帰るホラーゲーム。": "Find lost kittens and bring them home through a haunted town at night.",
 "踏切の警報は踏切から、列車の警笛と車輪の音は、来る側から通り過ぎる側へ移動して聞こえます。":"The crossing bell stays by the tracks. The train horn and wheels travel across the stereo field as the train passes.",
 "本編の怪異（全7種＋？）":"Main Story Monsters (7 + ?)",
 "プレイ開始":"Play",
@@ -15,7 +15,7 @@ const copy=Object.freeze({
 "折れた角と長いあごが目印。狭い路地では、追いつかれる前に横へ抜けよう。":"A broken horn and a long jaw mark this one. Get out of the narrow alley before it catches up.",
 "ゲーム画面の角嘴（つのばし）":"In-game screenshot of Hornbeak",
 "壁這い":"Wall-Crawler",
-"第4章から":"Chapter 4 onward",
+"エクストラで遭遇":"Appears in Extra Nights",
 "ゲーム画面の壁這い":"In-game screenshot of Wall-Crawler",
 
  "月夜のしっぽ": "Tails After Dark",
@@ -107,7 +107,7 @@ const copy=Object.freeze({
 });
 /* EN interface. The game rules, saves and canonical Japanese strings stay untouched. */
 const hasJP=/[ぁ-ゖァ-ヺ㐀-鿿]/u;
-const key='tails-story-language-v1';
+const key='tails-demo-v371-story-language-v1';
 const explicit=new URLSearchParams(location.search).get('lang')||document.documentElement.dataset.demoDefaultLang;
 let locale=explicit==='en'||explicit==='ja'?explicit:'ja';
 try{if(explicit==='en'||explicit==='ja')localStorage.setItem(key,locale);else locale=localStorage.getItem(key)==='en'?'en':'ja';}catch{}
@@ -242,7 +242,7 @@ function change(value){
  }
  if(window.TailsStory&&window.TailsStory.lang!==locale)window.TailsStory.select(locale);
  display();
- document.dispatchEvent?.(new Event('tails-language'));
+ document.dispatchEvent?.(new Event('tails-demo-v371-language'));
 }
 function start(){
  const main=document.querySelector('main')||document.body;if(!main)return;
