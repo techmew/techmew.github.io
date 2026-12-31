@@ -12,22 +12,29 @@ const stage=document.getElementById('stage'),btn=document.getElementById('bell')
   $('langJa')?.addEventListener('click',()=>{L='ja';try{localStorage.setItem('heisei108.language',L)}catch(e){}apply()});
   $('langEn')?.addEventListener('click',()=>{L='en';try{localStorage.setItem('heisei108.language',L)}catch(e){}apply()});
   for(const id of ['startShort','startGame','startBlind','titleTrophy'])$(id)?.addEventListener('click',()=>note.scrollIntoView({block:'center'}));
-  apply();throw new Error('WebGL unavailable: game cannot start in this browser');}}
+  $('assetLoading').hidden=true;apply();throw new Error('WebGL unavailable: game cannot start in this browser');}}
+// Show truthful material loading progress; no artificial countdown.
+let assetsReady=false,appReady=false,assetFailed=0;
+const loadingEl=document.getElementById('assetLoading'),loadingLabel=document.getElementById('assetLoadingLabel'),loadingBar=document.getElementById('assetProgress');
+function readyMaterials(){if(!assetsReady||!appReady)return;loadingEl.hidden=assetFailed===0;if(assetFailed){loadingLabel.textContent=document.documentElement.lang==='en'?'Some room assets failed to load. Reload if the room looks incomplete.':'一部の素材を読み込めませんでした。表示がおかしい場合は再読み込みしてください。';loadingBar.hidden=true;}for(const id of ['startShort','startGame','startBlind'])document.getElementById(id).disabled=false;}
+THREE.DefaultLoadingManager.onProgress=(_,done,total)=>{loadingBar.max=Math.max(1,total);loadingBar.value=done;loadingLabel.textContent=(document.documentElement.lang==='en'?'Loading room: ':'部屋を読み込み中：')+Math.floor(done/Math.max(1,total)*100)+'%';};
+THREE.DefaultLoadingManager.onError=()=>{assetFailed++;};
+THREE.DefaultLoadingManager.onLoad=()=>{assetsReady=true;readyMaterials();};
 const scene=new THREE.Scene();scene.background=new THREE.Color('#171310');
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;stage.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.65:2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;stage.appendChild(renderer.domElement);
 const camera=new THREE.PerspectiveCamera(46,1,.1,50); camera.position.set(1.15,1.03,.25);camera.lookAt(0,.97,-.40);
 // R13 room candidate: actual source of warm light lies below the ceiling.
 // One shadow pass, not a point-light cube map; soft ambient remains for anomaly readability.
-const ambient=new THREE.HemisphereLight(0xffe6cc,0x4f463e,.56);scene.add(ambient);scene.fog=new THREE.FogExp2(0x1a120c,.055);
+const ambient=new THREE.HemisphereLight(0xffe6cc,0x4b423d,.62);scene.add(ambient);scene.fog=new THREE.FogExp2(0x1a120c,.040);
 const lamp=new THREE.PointLight(0xffddb0,7.5,8);lamp.position.set(0,2.83,0);lamp.castShadow=false;scene.add(lamp);
-const roomKey=new THREE.SpotLight(0xffe7c4,6.7,7,1.18,.88,1.45);roomKey.position.set(0,2.81,0);roomKey.target.position.set(0,.05,0);roomKey.castShadow=true;const shadowRes=innerWidth<700?512:1024;roomKey.shadow.mapSize.set(shadowRes,shadowRes);roomKey.shadow.camera.near=.25;roomKey.shadow.camera.far=6.7;roomKey.shadow.radius=3;roomKey.shadow.normalBias=.009;roomKey.shadow.bias=-.0002;scene.add(roomKey,roomKey.target);
-const fill=new THREE.DirectionalLight(0xffe9cf,.44);fill.position.set(2,1.7,2.6);scene.add(fill);
+const roomKey=new THREE.SpotLight(0xffe7c4,6.7,7,1.18,.88,1.45);roomKey.position.set(0,2.81,0);roomKey.target.position.set(0,.05,0);roomKey.castShadow=true;const shadowRes=innerWidth<700?1024:2048;roomKey.shadow.mapSize.set(shadowRes,shadowRes);roomKey.shadow.camera.near=.25;roomKey.shadow.camera.far=6.7;roomKey.shadow.radius=2.5;roomKey.shadow.normalBias=.005;roomKey.shadow.bias=-.00016;scene.add(roomKey,roomKey.target);
+const fill=new THREE.DirectionalLight(0xffe9cf,.44);fill.position.set(2,1.7,2.6);scene.add(fill);const r36WindowBounce=new THREE.DirectionalLight(0x8ea9c8,.17);r36WindowBounce.position.set(-2.7,1.8,-1.1);scene.add(r36WindowBounce);
 // Authored room atlas A, a single 4×4 material image. No newly generated textures.
 let seed=108;const rng=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
-const atlas=new THREE.TextureLoader().load('./A_room_material_atlas.png');atlas.colorSpace=THREE.SRGBColorSpace;atlas.generateMipmaps=true;atlas.minFilter=THREE.LinearMipmapLinearFilter;atlas.magFilter=THREE.LinearFilter;atlas.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+const atlas=new THREE.TextureLoader().load('./A_room_material_atlas.png');atlas.colorSpace=THREE.SRGBColorSpace;atlas.generateMipmaps=true;atlas.minFilter=THREE.LinearMipmapLinearFilter;atlas.magFilter=THREE.LinearFilter;atlas.anisotropy=Math.min(12,renderer.capabilities.getMaxAnisotropy());
 const propClones=[];const propsAtlas=new THREE.TextureLoader().load('./C_props_photo_atlas.png',()=>{for(const t of propClones)t.needsUpdate=true});propsAtlas.colorSpace=THREE.SRGBColorSpace;propsAtlas.generateMipmaps=true;propsAtlas.minFilter=THREE.LinearMipmapLinearFilter;propsAtlas.magFilter=THREE.LinearFilter;propsAtlas.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 function propsCrop(x0,y0,x1,y1){let t=propsAtlas.clone();t.offset.set(x0/1254,1-y1/1254);t.repeat.set((x1-x0)/1254,(y1-y0)/1254);propClones.push(t);t.needsUpdate=true;return t}
-function propMat(x0,y0,x1,y1,r=.82){return new THREE.MeshStandardMaterial({map:propsCrop(x0,y0,x1,y1),roughness:r,metalness:0})}
+function propMat(x0,y0,x1,y1,r=.82){return new THREE.MeshStandardMaterial({map:propsCrop(x0,y0,x1,y1),roughness:r,metalness:0,bumpMap:propsCrop(x0,y0,x1,y1),bumpScale:.005})}
 const crtPhotoFront=propMat(2,2,416,416,.73),crtSide=propMat(461,75,807,376,.81),crtBack=new THREE.MeshStandardMaterial({color:0x4e3027,roughness:.89});
 const sobaPhoto=propMat(3,838,415,1251,.65),cottonPhoto=propMat(426,844,828,1246,.93);
 function roomMaterial(m,i){
@@ -48,10 +55,19 @@ function roomMaterial(m,i){
   vec2 a2=(cell+vec2(.09)+uv2*.82)/4.0;
   vec4 tex1=texture2D(map,a1),tex2=texture2D(map,a2);
   diffuseColor*=mix(tex1,tex2,${kind==='wall'?'0.48':kind==='tatami'?'0.10':'0.22'})*vec4(vec3(roomVar),1.0);
+ `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ vec3 rn36=abs(vRoomNormal); vec2 p36=rn36.y>.5?vRoomLocal.xz:rn36.x>.5?vRoomLocal.zy:vRoomLocal.xy;
+ float h36;
+ ${kind==='tatami'?'h36=.0018*sin(p36.x*240.0+sin(p36.y*78.0)*.8)+.0012*sin(p36.y*170.0);':kind==='wall'?'h36=.0028*sin(p36.x*91.0+sin(p36.y*53.0))*sin(p36.y*107.0)+.0013*sin(p36.x*42.0+p36.y*67.0);':'h36=.0030*sin(p36.x*85.0+sin(p36.y*17.0)*2.0)+.0016*sin(p36.x*149.0+p36.y*4.0);'}
+ vec3 dx36=dFdx(-vViewPosition),dy36=dFdy(-vViewPosition);
+ vec3 rx36=cross(dy36,normal),ry36=cross(normal,dx36);
+ float det36=dot(dx36,rx36);
+ vec3 grad36=sign(det36)*(dFdx(h36)*rx36+dFdy(h36)*ry36);
+ normal=normalize(max(abs(det36),1e-7)*normal-grad36*.65);
  `);};
- m.customProgramCacheKey=()=> 'room-realgrain-v1-'+i;return m;
+ m.customProgramCacheKey=()=> 'room-realgrain-r36-'+i;return m;
 }
-const materials={};function mapped(i){return materials[i]??=new THREE.MeshStandardMaterial({map:atlas,roughness:[6,7].includes(i)?.48:[1,8,14,15].includes(i)?.73:.93,metalness:0})}
+const materials={};function mapped(i){return materials[i]??=new THREE.MeshStandardMaterial({map:atlas,bumpMap:atlas,bumpScale:[0,2,8].includes(i)?.007:.003,roughness:[6,7].includes(i)?.38:[1,8,14,15].includes(i)?.66:.88,metalness:[14,15].includes(i)?.10:0})}
 function uv(g,i){let a=g.attributes.uv;const edges=[0,314,627,941,1254],col=i%4,row=Math.floor(i/4),x0=edges[col]+12,x1=edges[col+1]-12,y0=edges[row]+12,y1=edges[row+1]-12;for(let q=0;q<a.count;q++)a.setXY(q,(x0+a.getX(q)*(x1-x0))/1254,1-(y1-a.getY(q)*(y1-y0))/1254);a.needsUpdate=true;return g}
 const mat=(c,r=.7)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const targets=new Map();function registered(id,ob){ob.userData.target=id;targets.set(id,ob);return ob}function group(id,x=0,y=0,z=0){let o=new THREE.Group();o.position.set(x,y,z);scene.add(o);return registered(id,o)}
@@ -66,12 +82,12 @@ const faceCX=[318,326,315,330],faceCY=[330,332,338,342],faceHalfX=[207,202,198,2
 const skinRows=[100,155,220,285,350,415,480,525,551],skinWidths=[[100,146,183,187,175,151,112,72,50],[86,123,160,171,165,145,105,69,48],[96,137,170,178,165,145,105,69,48],[96,141,180,189,177,151,115,78,50]];
 function skinWidth(row,py){for(let i=0;i<skinRows.length-1;i++)if(py<=skinRows[i+1])return THREE.MathUtils.lerp(skinWidths[row][i],skinWidths[row][i+1],THREE.MathUtils.clamp((py-skinRows[i])/(skinRows[i+1]-skinRows[i]),0,1));return skinWidths[row].at(-1)}
 
-const familyMats=Array.from({length:4},(_,row)=>Array.from({length:4},(_,col)=>new THREE.MeshStandardMaterial({map:familyTexture,roughness:col===1?.92:.95,metalness:0})));
+const familyMats=Array.from({length:4},(_,row)=>Array.from({length:4},(_,col)=>new THREE.MeshStandardMaterial({map:familyTexture,bumpMap:familyTexture,bumpScale:col===1?.004:col===2?.008:.004,roughness:col===1?.70:.87,metalness:0})));
 const faceSkins=[0xb88d76,0xbc907d,0xb98e79,0xbe9178];
 const rowBounds=[0,314,627,941,1254],colBounds=[0,314,627,941,1254],atlasSide=1254;
 function familyUV(g,row,col,pad=12){let a=g.attributes.uv;const x0=colBounds[col]+pad,x1=colBounds[col+1]-pad,y0=rowBounds[row]+pad,y1=rowBounds[row+1]-pad;for(let i=0;i<a.count;i++)a.setXY(i,(x0+a.getX(i)*(x1-x0))/atlasSide,1-(y1-a.getY(i)*(y1-y0))/atlasSide);a.needsUpdate=true;return g}
 function familyEll(rx,ry,rz,x,y,z,row,col,p){let o=mesh(familyUV(new THREE.SphereGeometry(1,24,16),row,col),familyMats[row][col],x,y,z,p);o.scale.set(rx,ry,rz);return o}
-function faceMaterial(row,normalFamily=false){let m=new THREE.MeshStandardMaterial({map:faceTexture,color:faceSkins[row],roughness:.94,metalness:0});
+function faceMaterial(row,normalFamily=false){let m=new THREE.MeshStandardMaterial({map:faceTexture,bumpMap:faceTexture,bumpScale:.0017,color:faceSkins[row],roughness:.84,metalness:0});
  m.onBeforeCompile=shader=>{shader.vertexShader='attribute float faceBlend; varying float vFaceBlend;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFaceBlend = faceBlend;');shader.fragmentShader='varying float vFaceBlend;\n'+shader.fragmentShader.replace('#include <map_fragment>','vec4 facePhoto = texture2D(map, vMapUv);\ndiffuseColor.rgb = mix(diffuseColor.rgb,facePhoto.rgb,vFaceBlend);');if(normalFamily)shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.16;')};
  m.customProgramCacheKey=()=> normalFamily?'heisei-face-blend-r25-family':'heisei-face-blend-v1';return m}
 const smooth=(a,b,x)=>{let t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -134,7 +150,16 @@ function neckLoft(row,p){
 const dark=mat(0x30231c),hair=mat(0x221a16),eye=mat(0x25221e),white=mat(0xe7ded1),noodle=mat(0xbfa16b),soup=mat(0x806344),shoji=mat(0xe9d5ab),red=mat(0x6d342f);
 function mesh(g,m,x,y,z,p=scene){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function tiledWall(w,h,d){const repeat=(n)=>Math.max(1,Math.round(n/.7));let geo=new THREE.BoxGeometry(w,h,d,repeat(w),repeat(h),repeat(d)).toNonIndexed(),v=geo.attributes.uv,P=geo.attributes.position;for(let k=0;k<v.count;k+=3){let x1=P.getX(k),y1=P.getY(k),z1=P.getZ(k),x2=P.getX(k+1),y2=P.getY(k+1),z2=P.getZ(k+1),x3=P.getX(k+2),y3=P.getY(k+2),z3=P.getZ(k+2);let nx=Math.abs((y2-y1)*(z3-z1)-(z2-z1)*(y3-y1)),ny=Math.abs((z2-z1)*(x3-x1)-(x2-x1)*(z3-z1));let U=nx>ny&&nx>.000001?repeat(d):repeat(w),V=ny>nx&&ny>.000001?repeat(d):repeat(h);let cu=Math.floor((v.getX(k)+v.getX(k+1)+v.getX(k+2))*U/3),cv=Math.floor((v.getY(k)+v.getY(k+1)+v.getY(k+2))*V/3);for(let q=k;q<k+3;q++)v.setXY(q,THREE.MathUtils.clamp(v.getX(q)*U-cu,0,1),THREE.MathUtils.clamp(v.getY(q)*V-cv,0,1))}v.needsUpdate=true;return geo}
-function box(w,h,d,x,y,z,i,p=scene){let g=new THREE.BoxGeometry(w,h,d);let m=typeof i==='number'?mapped(i):i;if((i===2)||(i===0&&h<.1)){m=roomMaterial(m.clone(),i)}return mesh(typeof i==='number'?uv(g,i):g,m,x,y,z,p)}
+function r36BeveledBox(w,h,d){
+ const r=Math.min(.012,Math.min(w,h,d)*.16),half=[w/2,h/2,d/2],g=new THREE.BoxGeometry(w,h,d,4,4,4),a=g.attributes.position,n=g.attributes.normal;
+ const p=new THREE.Vector3(),c=new THREE.Vector3(),v=new THREE.Vector3();
+ for(let j=0;j<a.count;j++){
+  const raw=[a.getX(j),a.getY(j),a.getZ(j)],vals=raw.map((value,k)=>{const h=half[k],t=value/h;return Math.abs(t)>.75?Math.sign(t)*h:Math.abs(t)>.25?Math.sign(t)*(h-r):0});
+  p.set(...vals);c.set(...vals.map((q,k)=>THREE.MathUtils.clamp(q,-half[k]+r,half[k]-r)));v.copy(p).sub(c).normalize();p.copy(c).addScaledVector(v,r);a.setXYZ(j,p.x,p.y,p.z);n.setXYZ(j,v.x,v.y,v.z);
+ }
+ a.needsUpdate=true;n.needsUpdate=true;return g;
+}
+function box(w,h,d,x,y,z,i,p=scene){let g=typeof i==='number'&&[1,6,7,8,10,12,14,15].includes(i)&&Math.min(w,h,d)>=.024&&Math.max(w,h,d)<=3?r36BeveledBox(w,h,d):new THREE.BoxGeometry(w,h,d);let m=typeof i==='number'?mapped(i):i;if((i===2)||(i===0&&h<.1)){m=roomMaterial(m.clone(),i)}return mesh(typeof i==='number'?uv(g,i):g,m,x,y,z,p)}
 function ell(rx,ry,rz,x,y,z,i,p=scene){let g=new THREE.SphereGeometry(1,16,12);let o=mesh(typeof i==='number'?uv(g,i):g,typeof i==='number'?mapped(i):i,x,y,z,p);o.scale.set(rx,ry,rz);return o}
 function cyl(r1,r2,h,x,y,z,i,p=scene){let g=new THREE.CylinderGeometry(r1,r2,h,20);return mesh(typeof i==='number'?uv(g,i):g,typeof i==='number'?mapped(i):i,x,y,z,p)}
 // True geometry, open-front cutaway 6m x 5m.
@@ -296,6 +321,46 @@ function person(name,x,z,rot,scale,row){let p=new THREE.Group();p.name=name;p.po
 const people=[person('父',-1.10,.10,Math.PI/2,.92,0),person('母',0,-.92,.42,.91,1),null,person('弟',0,1.11,2.33,.73,3)]; // Player: seated junior-high girl, camera only, no visible player mesh.
 // R18: independent family anomaly geometry; hidden until its typed anomaly is active.
 const familyHeadParts=p=>p.children.filter(o=>/^(sculpted-face-|hair-cap-|head-ear-)/.test(o.name));
+// R36 unique generated UV atlas, calibrated to the original 1254x1254 family sheet.
+const r36FaceA=new THREE.TextureLoader().load('./r36/anomaly-faces-a.webp');r36FaceA.colorSpace=THREE.SRGBColorSpace;r36FaceA.anisotropy=Math.min(12,renderer.capabilities.getMaxAnisotropy());
+
+const r35Tongue=new THREE.Group();r35Tongue.name='r36-anatomical-tongue';r35Tongue.position.set(0,.965,.104);people[1].add(r35Tongue);
+{
+ const g=new THREE.SphereGeometry(1,36,24),a=g.attributes.position,uv=g.attributes.uv;
+ for(let i=0;i<a.count;i++){let x=a.getX(i),y=a.getY(i),z=a.getZ(i),f=.88+.12*smooth(-.95,.6,y);
+ a.setXYZ(i,x*.028*f,y*.036,(z*.015+.011*(1-y))-.003*Math.exp(-Math.pow(x/.18,2))*Math.max(0,z));
+ uv.setXY(i,(961+x*40)/1254,1-(470-y*49)/1254)}
+ g.computeVertexNormals();
+ const m=new THREE.MeshStandardMaterial({map:r36FaceA,bumpMap:r36FaceA,bumpScale:.0016,roughness:.31,metalness:0});
+ mesh(g,m,0,-.013,.014,r35Tongue);r35Tongue.visible=false;
+}
+const r35Pomp=new THREE.Group();r35Pomp.name='r36-swept-pompadour';r35Pomp.position.set(0,1.060,0);people[3].add(r35Pomp);
+{
+ // A connected scalp with front quiff, smooth swept crown and textured fine hairs, not separate lumps.
+ const original=people[3].getObjectByName('hair-cap-3'),g=original.geometry.clone(),a=g.attributes.position;
+ for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),front=smooth(-.04,.105,z),top=smooth(.025,.145,y),roll=Math.exp(-Math.pow((y-.132)/.09,2)-Math.pow(x/.105,2));
+ a.setXYZ(i,x*(1+.055*roll),y+.155*front*roll+.098*top,z+.169*front*roll)}
+ g.computeVertexNormals();const hm=familyMats[3][1].clone();hm.roughness=.57;hm.bumpScale=.004;mesh(g,hm,0,0,0,r35Pomp);
+ for(let i=0;i<34;i++){const x=(i-16.5)*.0056,k=1-Math.abs(x)/.11;
+  const pts=[[x,.094,.138],[x*.97,.183+.045*k,.212+.038*k],[x*.81,.260+.040*k,.193],[x*.64,.277+.030*k,.090],[x*.59,.233,-.015]];
+  const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const o=mesh(new THREE.TubeGeometry(c,20,.0015+(i%3)*.00035,4,false),mat(i%6===0?0x392b23:0x201a18,.48),0,0,0,r35Pomp);o.castShadow=false;
+ }
+ const quiff=new THREE.SphereGeometry(1,48,32),qa=quiff.attributes.position;
+ for(let j=0;j<qa.count;j++){const x=qa.getX(j),y=qa.getY(j),z=qa.getZ(j),t=.88+.12*Math.cos(x*2);qa.setXYZ(j,x*.115*t,y*.080+.235+(z*.025),z*.119+.118+.025*y)}
+ quiff.computeVertexNormals();mesh(familyUV(quiff,3,1),hm,0,0,0,r35Pomp);
+ r35Pomp.visible=false;
+}
+const r36LargeEar=new THREE.Group();r36LargeEar.name='r36-enlarged-auricle';r36LargeEar.position.set(-.130,1.058,-.004);r36LargeEar.rotation.y=-.25;people[3].add(r36LargeEar);
+{
+ const skin=mat(0xbe917d,.78),inner=mat(0x965e51,.85);
+ ell(.031,.055,.016,-.010,0,0,skin,r36LargeEar);
+ ell(.019,.039,.007,-.011,.002,.013,inner,r36LargeEar);
+ const outer=[[-.004,-.037,.015],[-.032,-.022,.017],[-.037,.011,.018],[-.020,.045,.017],[.002,.043,.014],[.012,.014,.016],[.003,-.013,.018]].map(p=>new THREE.Vector3(...p));
+ mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outer),24,.007,8,false),skin,0,0,0,r36LargeEar);
+ const fold=[[-.005,-.027,.021],[-.013,-.009,.022],[-.024,.007,.020],[-.018,.024,.018],[-.008,.029,.016]].map(p=>new THREE.Vector3(...p));
+ mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fold),18,.0044,7,false),skin,0,0,0,r36LargeEar);
+ ell(.008,.012,.006,.006,-.008,.019,skin,r36LargeEar);r36LargeEar.visible=false;
+}
 const familyHands=p=>p.children.filter(o=>/^(palm-|digit-|thumb-)/.test(o.name));
 const blankBrother=ell(.115,.164,.119,0,1.05,0,mat(faceSkins[3],.96),people[3]);blankBrother.name='blank-brother-head';blankBrother.visible=false;
 const motherSecondHead=new THREE.Group();motherSecondHead.name='second-mother-head';motherSecondHead.position.set(.26,.065,.05);for(const o of familyHeadParts(people[1])){let q=o.clone();q.name='double-head-'+o.name;motherSecondHead.add(q);}people[1].add(motherSecondHead);motherSecondHead.visible=false;
@@ -582,7 +647,7 @@ const r19Padlock=box(.20,.22,.095,0,-.04,.035,r19ChainRusted,r19DoorChains);r19P
 // R19 original generated wall-face appears on the solid rear wall, with three actual visual scales.
 const r19WallFaceTarget=group('rearWallFace',-1.14,1.66,2.43);r19WallFaceTarget.rotation.y=Math.PI;
 const r19WallFace=r18Fx('room14giantFace',r19WallFaceTarget);const r19WallFaceTex=new THREE.TextureLoader().load('./r19-faces-exact/wall-face.webp');r19WallFaceTex.colorSpace=THREE.SRGBColorSpace;r19WallFaceTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-const r19WallFacePlane=decal('r19-wall-giant-face',r19WallFace,r19WallFaceTex,0,0,.06,2.08,2.24);r19WallFacePlane.visible=true;r19WallFacePlane.material.color.setHex(0xffffff);
+const r19WallFacePlane=r29Face(r19WallFace,'r19-wall-giant-face',r19WallFaceTex,2.08,2.24,0,0,.31,.38);r19WallFacePlane.visible=true;r19WallFacePlane.material.color.setHex(0x292728);
 // R29 three adult apparitions. Individual transparent portrait assets, no ordinary scene changes.
 function r29Tex(file){const t=new THREE.TextureLoader().load('./r29-faces/'+file+'.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t}
 const r29GlobalIds=new Set(['room11','room12']),r29CanvasFilter=renderer.domElement.style.filter;
@@ -590,12 +655,29 @@ const r29GlobalMarker=document.createElement('span');r29GlobalMarker.hidden=true
 function r29WholeRoomLive(){return !atticOpen&&state.phase==='search'&&state.active.length===1&&r29GlobalIds.has(state.active[0].id)}
 const r29TexWindow=r29Tex('window'),r29TexDoor=r29Tex('door'),r29TexPhoto=r29Tex('photo');
 function r29Face(parent,name,tex,w,h,x,y,z,depth){
- const g=new THREE.PlaneGeometry(w,h,24,28),a=g.attributes.position;
- for(let i=0;i<a.count;i++){const ax=a.getX(i)/(w*.5),ay=a.getY(i)/(h*.5),k=Math.max(0,1-ax*ax-ay*ay);a.setZ(i,depth*Math.pow(k,.75))}
- g.computeVertexNormals();const o=mesh(g,new THREE.MeshStandardMaterial({map:tex,color:0xe5e9e4,transparent:true,depthWrite:true,alphaTest:.28,roughness:.76,side:THREE.DoubleSide,emissiveMap:tex,emissive:0x9f9f9f,emissiveIntensity:.76}),x,y,z,parent);
- o.name=name;o.castShadow=false;o.receiveShadow=false;o.userData.pickMask={alpha:true};return o;
+ const g=new THREE.SphereGeometry(1,48,36),a=g.attributes.position,uv=g.attributes.uv,weights=[];
+ for(let i=0;i<a.count;i++){
+  const sx=a.getX(i),sy=a.getY(i),sz=a.getZ(i),front=Math.max(0,sz),jaw=.82+.18*smooth(-.92,-.28,sy);
+  const nose=.18*Math.exp(-Math.pow(sx/.16,2)-Math.pow((sy-.02)/.24,2))*smooth(.30,.82,sz);
+  const eyes=-.045*(Math.exp(-Math.pow((sx-.34)/.18,2)-Math.pow((sy-.28)/.13,2))+Math.exp(-Math.pow((sx+.34)/.18,2)-Math.pow((sy-.28)/.13,2)))*front;
+  const lip=.045*Math.exp(-Math.pow(sx/.28,2)-Math.pow((sy+.35)/.13,2))*front;
+  a.setXYZ(i,sx*w*.46*jaw,sy*h*.48,(sz+nose+eyes+lip)*Math.max(w*.22,depth*.86));
+  uv.setXY(i,.5+sx*.46,.5+sy*.48);weights.push(smooth(-.06,.51,sz));
+ }
+ g.setAttribute('faceBlend',new THREE.Float32BufferAttribute(weights,1));g.computeVertexNormals();
+ const m=new THREE.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.003,color:0x292728,roughness:.83,emissive:0x111014,emissiveIntensity:.21});
+ m.onBeforeCompile=sh=>{sh.vertexShader='attribute float faceBlend; varying float vFaceBlend;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFaceBlend=faceBlend;');sh.fragmentShader='varying float vFaceBlend;\n'+sh.fragmentShader.replace('#include <map_fragment>','vec4 ghostPhoto=texture2D(map,vMapUv); diffuseColor.rgb=mix(diffuseColor.rgb,ghostPhoto.rgb,vFaceBlend*ghostPhoto.a);')};
+ m.customProgramCacheKey=()=> 'r36-volume-face';
+ const o=mesh(g,m,x,y,z,parent);o.name=name;o.castShadow=true;o.receiveShadow=true;
+ // Physical strands flank the cranium instead of a transparent rectangular image; visible from the side.
+ const hm=mat(0x181516,.64);
+ for(let j=0;j<18;j++){const side=j%2?1:-1,frac=(j%9)/8,xx=side*w*(.24+.18*frac),zz=-w*.04+frac*w*.06;
+  const pts=[[xx,h*.36,zz],[xx*1.12,h*.10,zz+w*.11],[xx*1.08,-h*.16,zz+w*.16],[xx*.84,-h*(.43+.035*Math.sin(j*2)),zz+w*.04]];
+  const q=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),12,w*(.007+.003*(j%3)),5,false),hm,0,0,0,o);q.castShadow=false;
+ }
+ return o;
 }
-const r29Window=r18Fx('r29WindowFace',windowObj,0,0,-.095);
+const r29Window=r18Fx('r29WindowFace',windowObj,0,0,-.229);
 const r29WFace=r29Face(r29Window,'r29-window-adult-face',r29TexWindow,.83,.91,0,0,0,.04);
 const r29Door=r18Fx('r29DoorApproach',rattleDoor);
 const r29DoorOriginals=rattleDoor.children.slice(4).filter(o=>o!==r29Door&&o!==r19DoorChains);
@@ -807,7 +889,7 @@ r31Anim.r31FloorReach=t=>{r31Rise.scale.y=.58+.40*(.5+.5*Math.sin(t*.66));r31Ris
 const r31RearNeck=r31Group('r31RearNeck',2.12,.87,1.92),r31RN=new THREE.Group();r31RearNeck.add(r31RN);r31RN.rotation.y=-2.30;
 const r31NTorso=r31Seg(r31RN,.24,.15,2,r31Cloth,'broad-shoulders'),r31NNeck=r31Seg(r31RN,.075,.065,2,r31Wrap,'unnatural-long-neck');
 const r31Gown=r31Drape(r31RN,.87,.37,r31Wrap,true);r31Gown.position.y=-.87;const r31ElderTex=new THREE.TextureLoader().load('./r31-faces/elder.webp');r31ElderTex.colorSpace=THREE.SRGBColorSpace;
-const r31Elder=mesh(new THREE.PlaneGeometry(.72,.72),new THREE.MeshBasicMaterial({map:r31ElderTex,transparent:true,alphaTest:.035,side:THREE.DoubleSide,depthWrite:false}),0,0,.10,r31RN);r31Elder.name='elder-adult-head';const r31NShoulders=[r31Seg(r31RN,.115,.105,2,r31Cloth,'left-shoulder'),r31Seg(r31RN,.115,.105,2,r31Cloth,'right-shoulder')];r31Set(r31NShoulders[0],[-.07,.03,0],[-.28,-.48,.03]);r31Set(r31NShoulders[1],[.07,.03,0],[.28,-.48,.03]);r31Elder.userData.pickMask={alpha:true};
+const r31Elder=r29Face(r31RN,'elder-adult-head',r31ElderTex,.49,.64,0,0,.10,.12);r31Elder.name='elder-adult-head';const r31NShoulders=[r31Seg(r31RN,.115,.105,2,r31Cloth,'left-shoulder'),r31Seg(r31RN,.115,.105,2,r31Cloth,'right-shoulder')];r31Set(r31NShoulders[0],[-.07,.03,0],[-.28,-.48,.03]);r31Set(r31NShoulders[1],[.07,.03,0],[.28,-.48,.03]);r31Elder.userData.pickMask={alpha:true};
 r31Anim.r31RearNeck=t=>{const k=.55+.30*(.5+.5*Math.sin(t*.76)),x=.21*Math.sin(t*.78);r31Set(r31NTorso,[0,-.50,0],[0,.10,0]);r31Set(r31NNeck,[0,.03,0],[x,k,.045]);r31Elder.position.set(x,k+.24,.14);r31Elder.rotation.z=.23*Math.sin(t*.96);r31RN.rotation.y=-2.3+.18*Math.sin(t*.49)};r31Audio.r31RearNeck=['spirit-breath',.22];
 // 06 thick strands of hair emerge from picture frame, sharply oscillating as a genuine 3D shape.
 const r31Photo=r31Group('r31PhotoFingers',0,0,.13,familyPhoto),r31Hair=[];
@@ -1121,7 +1203,42 @@ Object.assign(variants.find(v=>v.id==='item8'),{target:'familyPhoto',label:'家�
 Object.assign(variants.find(v=>v.id==='room11'),{target:'shade',label:'部屋の照明がすべて消え、真っ暗なままになる',transform:{r29Global:'blackout'},kind:'normal'});
 Object.assign(variants.find(v=>v.id==='room12'),{target:'shade',label:'部屋全体から色が消え、白黒映像のようになる',transform:{r29Global:'monochrome'},kind:'normal'});
 const r18Order=[...['family','tv','item'].flatMap(p=>Array.from({length:15},(_,i)=>p+(i+1))),...Array.from({length:15},(_,i)=>'room'+(i+2)),...['family','tv','item'].flatMap(p=>Array.from({length:10},(_,i)=>p+(i+16))),...Array.from({length:10},(_,i)=>'room'+(i+17)),...['family','tv','item'].flatMap(p=>[p+'26',p+'27']), 'room27','room28'];
-for(const [id,target,label] of r31Defs)add(id,'部屋',target,label,{r31Fx:target},'normal');for(const [id,target,label] of r32Defs)add(id,'部屋',target,label,{r32Fx:target},'normal');const r31Order=[...r18Order,...r31Defs.map(x=>x[0]),...r32Defs.map(x=>x[0])];variants.sort((a,b)=>r31Order.indexOf(a.id)-r31Order.indexOf(b.id));if(variants.length!==128||new Set(variants.map(v=>v.id)).size!==128||variants.some((v,i)=>v.id!==r31Order[i]||!targets.has(v.target)))throw Error('R31 anomaly catalogue contract');if(variants.filter(v=>v.target==='tv').map(v=>v.id).sort().join(',')!=='tv13,tv14,tv24')throw Error('R20 TV target contract');
+for(const [id,target,label] of r31Defs)add(id,'部屋',target,label,{r31Fx:target},'normal');for(const [id,target,label] of r32Defs)add(id,'部屋',target,label,{r32Fx:target},'normal');const r37HannyaTarget=group('r37Hannya',-2.18,1.55,.44);
+const r37Hannya=r18Fx('r37hannya',r37HannyaTarget);
+const r37HannyaTex=new THREE.TextureLoader().load('./r37/hannya.webp');r37HannyaTex.colorSpace=THREE.SRGBColorSpace;r37HannyaTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const r37Mask=new THREE.Group();r37Hannya.add(r37Mask);
+{
+ const w=.67,h=.77,g=new THREE.PlaneGeometry(w,h,48,56),a=g.attributes.position;
+ for(let i=0;i<a.count;i++){const x=a.getX(i)/(w*.5),y=a.getY(i)/(h*.5);
+ const shell=.103*Math.pow(Math.max(0,1-x*x*.86-y*y*.72),.7),nose=.062*Math.exp(-Math.pow(x/.16,2)-Math.pow((y+.16)/.28,2)),brow=.023*(Math.exp(-Math.pow((x-.35)/.23,2))+Math.exp(-Math.pow((x+.35)/.23,2)))*Math.exp(-Math.pow((y-.15)/.18,2));a.setZ(i,shell+nose+brow)}
+ g.computeVertexNormals();const m=new THREE.MeshStandardMaterial({map:r37HannyaTex,bumpMap:r37HannyaTex,bumpScale:.004,roughness:.44,metalness:.08,alphaTest:.22,side:THREE.DoubleSide,emissiveMap:r37HannyaTex,emissive:0x766044,emissiveIntensity:.24});
+ const face=mesh(g,m,0,0,0,r37Mask);face.name='r37-hannya-carved-front';face.userData.pickMask={alpha:true};
+ ell(.238,.303,.075,0,-.05,-.036,mat(0x2d241b,.72),r37Mask);
+ for(const side of [-1,1]){const horn=mesh(new THREE.ConeGeometry(.066,.30,18,5),new THREE.MeshStandardMaterial({color:0x98723c,roughness:.59,metalness:.13}),side*.233,.227,-.025,r37Mask);horn.rotation.z=-side*.37}
+}
+const r37Robe=mat(0x16141a,.84);ell(.31,.41,.18,0,-.51,-.07,r37Robe,r37Hannya);
+ell(.10,.15,.085,0,-.30,-.035,mat(0x292326,.86),r37Hannya);
+const r34Defs=[
+ ['r34s01','家族','family0','父の片袖だけ赤茶色に変わる','Only one of Dad’s sleeves turns reddish brown',{r34Subtle:'sleeve'}],
+ ['r34s02','家具小物','calendar','壁のカレンダーが少し斜めに掛かっている','The wall calendar hangs slightly crooked',rotate(0,0,.19)],
+ ['r34s03','家具小物','bowl0','そばの器が中央へ大きくずれている','One soba bowl is shifted toward the centre',move(.30,0,.07)],
+ ['r34s04','部屋','r37Hannya','般若がこちらをじっと見ている','A Hannya mask figure stares directly at you',{roomFx:'r37hannya'}],
+ ['r34s05','部屋','hallShoes','玄関のスリッパが鮮やかな赤に変わっている','The entryway slippers turn bright red',{r34Subtle:'shoe'}]
+];
+const r35Defs=[
+ ['r35s01','家族','family0','父の片目だけが赤く光っている','Only one of Dad’s eyes glows bright red',{r35Face:'redEye'}],
+ ['r35s02','家族','family1','母が舌を出している','Mum is sticking out her tongue',{r35Face:'tongue'}],
+ ['r35s03','家族','family3','弟の髪型が大きく突き出したリーゼントになっている','Brother has an exaggerated, projecting pompadour',{r35Face:'pomp'}],
+ ['r35s04','家族','family1','母の片方の眉毛だけ白くなる','One of Mum’s eyebrows turns white',{r35Face:'eyebrow'}],
+ ['r35s05','家族','family3','弟の片耳だけ大きくなっている','One of Brother’s ears becomes larger',{r35Face:'ear'}],
+ ['r35s06','家族','family0','父の頬に赤い丸いあざが現れる','A round red birthmark appears on Dad’s cheek',{r35Face:'cheek'}],
+ ['r35s07','家具小物','bowl1','一つのそばの器だけ青く変わる','One soba bowl turns blue',{r35Prop:'blueBowl'}],
+ ['r35s08','家具小物','chopsticks','箸の片方だけ赤くなる','Only one chopstick turns red',{r35Prop:'redChopstick'}],
+ ['r35s09','家具小物','r19Daruma','赤い達磨が金色になる','The red daruma turns gold',{r35Prop:'goldDaruma'}],
+ ['r35s10','家具小物','familyPhoto','家族写真が上下逆さまになっている','The family photograph is upside down',{r35Prop:'photo'}]
+];
+for(const [id,category,target,ja,en,transform] of [...r34Defs,...r35Defs])add(id,category,target,ja,transform,'normal');
+const r31Order=[...r18Order,...r31Defs.map(x=>x[0]),...r32Defs.map(x=>x[0]),...r34Defs.map(x=>x[0]),...r35Defs.map(x=>x[0])];variants.sort((a,b)=>r31Order.indexOf(a.id)-r31Order.indexOf(b.id));if(variants.length!==143||new Set(variants.map(v=>v.id)).size!==143||variants.some((v,i)=>v.id!==r31Order[i]||!targets.has(v.target)))throw Error('R31 anomaly catalogue contract');if(variants.filter(v=>v.target==='tv').map(v=>v.id).sort().join(',')!=='tv13,tv14,tv24')throw Error('R20 TV target contract');
 const byId=new Map(variants.map(v=>[v.id,v]));
 const anomalyEnglish={"family1": "Dad sits facing completely backwards", "family2": "Dad says the wrong year", "family3": "Dad’s height changes", "family4": "Dad’s mouth stretches unnaturally", "family5": "Mum’s eyes turn completely black", "family6": "Mum recalls an impossible memory", "family7": "The empty cushion sinks on its own", "family8": "Mum’s face silently distorts", "family9": "Eyes peer from the dark gap beside the shoji", "family10": "Brother’s body tilts", "family11": "Only Brother’s head turns backwards", "family12": "A figure appears only in the mirror", "family13": "A distant figure stands in the hallway", "family14": "Brother speaks to someone nobody else can see", "family15": "A face appears outside the window", "tv1": "The television screen turns red", "tv2": "A hand presses from inside the CRT", "tv3": "An unfamiliar face appears in the dark reflection", "tv4": "The television shows the same room with nobody inside", "tv5": "The television screen becomes extremely white", "tv6": "The television image stretches vertically", "tv7": "The television image stretches horizontally", "tv8": "The television image rotates", "tv9": "The antenna bends", "tv10": "Every date on the calendar becomes 31", "tv11": "The clock hands become wavy", "tv12": "The television tilts", "tv13": "The television floats", "tv14": "The television shrinks", "tv15": "An unfamiliar face appears in TV static", "item1": "A soba bowl floats", "item2": "A soba bowl grows enormous", "item3": "A soba bowl is turned upside down", "item4": "Soba turns into a mass of black hair", "item5": "Black hair tangles around the chopsticks", "item6": "The teacup tilts and an unfamiliar face appears in the tea", "item7": "Wet footprints cross the tatami", "item8": "One face vanishes from the family photograph", "item9": "Hands emerge from beneath the kotatsu", "item10": "The telephone receiver hangs by itself", "item11": "An unfamiliar shadow appears in the family photograph", "item12": "Several wet handprints appear on the shoji", "item13": "The teacup grows enormous", "item14": "The whole kotatsu turns ink black", "item15": "The clock hands jump to the wrong time", "room1": "The shoji slides out of position", "room2": "The shoji floats", "room3": "A bloody handprint appears on the shoji", "room4": "A figure stands behind the shoji", "room5": "The shoji tilts", "room6": "Long black hair protrudes from the shoji gap", "room7": "Blood drips appear on the wall", "room8": "A long-haired woman appears behind a pillar", "room9": "The back wall shifts away", "room10": "The side wall moves inward", "room11": "The ceiling light grows enormous", "room12": "The ceiling light moves lower", "room13": "The light glows red and floods the room in red", "room14": "A black-eyed face gradually emerges on the wall", "room15": "The back wall distorts and tilts"};
 Object.assign(anomalyEnglish,{"item16": "The calendar page repeatedly curls back on its own", "item17": "The soba disappears completely from its bowl", "item18": "Black tea surges upward toward the ceiling in an enormous column", "item19": "The chopsticks stand upright in a bowl by themselves", "item20": "Radiating cracks appear in the family photo glass", "item21": "The telephone keys repeatedly move by themselves", "item22": "A metal spoon twists itself into a corkscrew", "item23": "An untouched pencil draws a dark spiral on blank paper", "item24": "A tempura shrimp jumps out of the soba and dances, wagging its tail", "item25": "A tower of little bowls rises from the soba bowl and wobbles", "item5": "Thick strands of black hair tangle and hang from the chopsticks", "item11": "A lifelike unfamiliar figure appears behind the family in the photograph", "item12": "Bloody handprints appear across the shoji and blood drips down", "item15": "All three clock hands spin rapidly"});
@@ -1156,13 +1273,13 @@ anomalyEnglish.tv6="A black shadow with Mum’s exact shape appears behind her";
 for(const [id,,,,,,english] of r20NonTv)anomalyEnglish[id]=english;
 for(const [id,,,en] of r20ItemData)anomalyEnglish[id]=en;
 Object.assign(anomalyEnglish,{family15:'A giant pale face fills the window and follows your gaze',room2:'The other door slams repeatedly and a terrifying elongated figure approaches you',item8:'An enormous blood-stained face protrudes physically from the family photograph and stares at you',room11:'The whole room stays almost pitch black when the lights go out',room12:'All color vanishes from the room, as if in an old monochrome film'});
-for(const [id,target,ja,en] of [...r31Defs,...r32Defs])anomalyEnglish[id]=en;
+for(const [id,target,ja,en] of [...r31Defs,...r32Defs])anomalyEnglish[id]=en;for(const [id,category,target,ja,en] of [...r34Defs,...r35Defs])anomalyEnglish[id]=en;
 const firstRounds=[['tv1'],['item15','item1'],['family5','item13','room2']];
 function mixSeed(x){x=Math.imul(x^(x>>>16),0x21f0aaad);x=Math.imul(x^(x>>>15),0x735a2d97);return (x^(x>>>15))>>>0}
 function newSeed(){return crypto.getRandomValues(new Uint32Array(1))[0]}
 function orderedRound(n,seed){const r=mixSeed((seed^Math.imul(n,0x9e3779b9))>>>0);return variants.map((v,i)=>[mixSeed(r^Math.imul(i+1,0x45d9f3b)),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 const r31Zones={r31HallInverted:['hall','hallShoes','rattleDoor','rearGiantGhost','r20Stranger'],r31ShojiHands:['door0','door1','slit','wallBack'],r31CeilingHands:['shade','ceilingLeak','ceilingInvertedFigure','r20CeilingTalismans','r31CeilingCrawler'],r31FloorReach:['tatamiLift','floorMark','r20FloorRoots','r20FloodPool','r31RearCrawler'],r31RearNeck:['r31RearCrawler','rearGiantGhost','rearWallFace','r20Stranger'],r31PhotoFingers:['familyPhoto','mirror','wallSide'],r31CeilingCrawler:['shade','ceilingInvertedFigure','r20CeilingTalismans','ceilingLeak','r31CeilingHands'],r31RearCrawler:['rearGiantGhost','rearWallFace','r20Stranger','hallShoes','r31FloorReach','r31RearNeck'],r31PillarBend:['centerPillar','wallBack','rearGiantGhost','rearWallFace'],r31KotatsuArms:['kotatsu','bowl0','bowl1','bowl2','bowl3','r18Spoon','chopsticks','vacantCushion','family0','family1','family3']};
-function compatiblePair(a,b){if(r32Zones[a.target]?.includes(b.target)||r32Zones[b.target]?.includes(a.target))return false;if(r31Zones[a.target]?.includes(b.target)||r31Zones[b.target]?.includes(a.target))return false;if(a.target===b.target||r29GlobalIds.has(a.id)||r29GlobalIds.has(b.id))return false;if([a,b].some(v=>v.id==='room2')&&[a,b].some(v=>['r20Stranger','rearGiantGhost','rearWallFace','ceilingInvertedFigure','hall','hallShoes'].includes(v.target)))return false;if([a,b].some(v=>v.id==='item8')&&[a,b].some(v=>['mirror','window','rearWallFace','rearGiantGhost'].includes(v.target)))return false;if([a,b].some(v=>v.id==='family19')&&[a,b].some(v=>v.id!=='family19'&&['bowl0','bowl2','kotatsu','cup','r18Spoon','chopsticks'].includes(v.target)))return false;if([a,b].some(v=>v.target==='r18Spoon')&&[a,b].some(v=>v.target!=='r18Spoon'&&['bowl0','bowl1','bowl2','bowl3','kotatsu'].includes(v.target)))return false;if([['familyPhoto','r19Fan'],['familyPhoto','mirror'],['r20Rope','door0'],['r20Rope','wallBack'],['r20Kokeshi','rearCupboard'],['r20Kokeshi','rearRadio'],['r20Fish','r20FloorRoots']].some(pair=>pair.includes(a.target)&&pair.includes(b.target)))return false;if([a,b].some(v=>v.target==='r20Pot')&&[a,b].some(v=>v.target!=='r20Pot'&&['cup','bowl0','bowl1','bowl2','bowl3','kotatsu','chopsticks'].includes(v.target)))return false;if([['r20Stranger','rearWallFace'],['r20Stranger','rearGiantGhost'],['r20Stranger','hallShoes'],['r20BlackCat','r20FloodPool'],['r20BlackCat','r20FloorRoots'],['r20CeilingTalismans','ceilingInvertedFigure'],['r20CeilingTalismans','shade'],['r20Casket','r20FloorRoots'],['r20FloorRoots','tatamiLift'],['r20FloodPool','floorMark']].some(pair=>pair.includes(a.target)&&pair.includes(b.target)))return false;if([a,b].some(v=>v.id==='tv1')&&[a,b].some(v=>v.id!=='tv1'&&['bowl0','bowl1','bowl2','bowl3','cup','chopsticks','kotatsu'].includes(v.target)))return false;if([['rearWallFace','rearGiantGhost'],['rearWallFace','ceilingInvertedFigure']].some(pair=>pair.includes(a.target)&&pair.includes(b.target)))return false;if([['ceilingInvertedFigure','shade'],['ceilingInvertedFigure','ceilingLeak']].some(pair=>pair.includes(a.target)&&pair.includes(b.target)))return false;if([a,b].some(v=>v.id==='family3')&&[a,b].some(v=>v.id==='room27'))return false;if([a,b].some(v=>v.id==='family10')&&[a,b].some(v=>v.id!=='family10'&&['bowl0','bowl1','bowl2','bowl3','cup','chopsticks','kotatsu','r18Spoon','r18Writing'].includes(v.target)))return false;if((a.transform.r18Item==='upright-chopsticks'&&b.target==='bowl2')||(b.transform.r18Item==='upright-chopsticks'&&a.target==='bowl2'))return false;if([['hall','hallShoes'],['rearCupboard','rearRadio']].some(pair=>pair.includes(a.target)&&pair.includes(b.target)))return false;const wallSideObjects=new Set(['familyPhoto','mirror','window','hall','phone','vacantCushion','slit','r18Writing','r19Fan','r20PaperFigure']);const backWallObjects=new Set(['clock','calendar','door0','door1','slit','tv','centerPillar','r19Daruma']);for(const [x,y] of [[a,b],[b,a]]){if(x.target==='wallSide'&&(x.transform.position||x.transform.rotation)&&wallSideObjects.has(y.target))return false;if(x.target==='wallBack'&&(x.transform.position||x.transform.rotation)&&backWallObjects.has(y.target))return false;if(x.target==='door0'&&x.transform.position&&['slit','door1'].includes(y.target))return false}return true}
+function compatiblePair(a,b){if([a,b].some(v=>v.target==='r37Hannya')&&[a,b].some(v=>['phone','wallSide','window','mirror','r37Hannya'].includes(v.target)&&v.target!=='r37Hannya'))return false;if(r32Zones[a.target]?.includes(b.target)||r32Zones[b.target]?.includes(a.target))return false;if(r31Zones[a.target]?.includes(b.target)||r31Zones[b.target]?.includes(a.target))return false;if(a.target===b.target||r29GlobalIds.has(a.id)||r29GlobalIds.has(b.id))return false;if([a,b].some(v=>v.id==='room2')&&[a,b].some(v=>['r20Stranger','rearGiantGhost','rearWallFace','ceilingInvertedFigure','hall','hallShoes'].includes(v.target)))return false;if([a,b].some(v=>v.id==='item8')&&[a,b].some(v=>['mirror','window','rearWallFace','rearGiantGhost'].includes(v.target)))return false;if([a,b].some(v=>v.id==='family19')&&[a,b].some(v=>v.id!=='family19'&&['bowl0','bowl2','kotatsu','cup','r18Spoon','chopsticks'].includes(v.target)))return false;if([a,b].some(v=>v.target==='r18Spoon')&&[a,b].some(v=>v.target!=='r18Spoon'&&['bowl0','bowl1','bowl2','bowl3','kotatsu'].includes(v.target)))return false;if([['familyPhoto','r19Fan'],['familyPhoto','mirror'],['r20Rope','door0'],['r20Rope','wallBack'],['r20Kokeshi','rearCupboard'],['r20Kokeshi','rearRadio'],['r20Fish','r20FloorRoots']].some(pair=>pair.includes(a.target)&&pair.includes(b.target)))return false;if([a,b].some(v=>v.target==='r20Pot')&&[a,b].some(v=>v.target!=='r20Pot'&&['cup','bowl0','bowl1','bowl2','bowl3','kotatsu','chopsticks'].includes(v.target)))return false;if([['r20Stranger','rearWallFace'],['r20Stranger','rearGiantGhost'],['r20Stranger','hallShoes'],['r20BlackCat','r20FloodPool'],['r20BlackCat','r20FloorRoots'],['r20CeilingTalismans','ceilingInvertedFigure'],['r20CeilingTalismans','shade'],['r20Casket','r20FloorRoots'],['r20FloorRoots','tatamiLift'],['r20FloodPool','floorMark']].some(pair=>pair.includes(a.target)&&pair.includes(b.target)))return false;if([a,b].some(v=>v.id==='tv1')&&[a,b].some(v=>v.id!=='tv1'&&['bowl0','bowl1','bowl2','bowl3','cup','chopsticks','kotatsu'].includes(v.target)))return false;if([['rearWallFace','rearGiantGhost'],['rearWallFace','ceilingInvertedFigure']].some(pair=>pair.includes(a.target)&&pair.includes(b.target)))return false;if([['ceilingInvertedFigure','shade'],['ceilingInvertedFigure','ceilingLeak']].some(pair=>pair.includes(a.target)&&pair.includes(b.target)))return false;if([a,b].some(v=>v.id==='family3')&&[a,b].some(v=>v.id==='room27'))return false;if([a,b].some(v=>v.id==='family10')&&[a,b].some(v=>v.id!=='family10'&&['bowl0','bowl1','bowl2','bowl3','cup','chopsticks','kotatsu','r18Spoon','r18Writing'].includes(v.target)))return false;if((a.transform.r18Item==='upright-chopsticks'&&b.target==='bowl2')||(b.transform.r18Item==='upright-chopsticks'&&a.target==='bowl2'))return false;if([['hall','hallShoes'],['rearCupboard','rearRadio']].some(pair=>pair.includes(a.target)&&pair.includes(b.target)))return false;const wallSideObjects=new Set(['familyPhoto','mirror','window','hall','phone','vacantCushion','slit','r18Writing','r19Fan','r20PaperFigure']);const backWallObjects=new Set(['clock','calendar','door0','door1','slit','tv','centerPillar','r19Daruma']);for(const [x,y] of [[a,b],[b,a]]){if(x.target==='wallSide'&&(x.transform.position||x.transform.rotation)&&wallSideObjects.has(y.target))return false;if(x.target==='wallBack'&&(x.transform.position||x.transform.rotation)&&backWallObjects.has(y.target))return false;if(x.target==='door0'&&x.transform.position&&['slit','door1'].includes(y.target))return false}return true}
 function shuffleR18(a,seed){let q=a.slice(),r=seed>>>0;for(let i=q.length-1;i>0;i--){r=mixSeed(r+0x9e3779b9);const j=r%(i+1);[q[i],q[j]]=[q[j],q[i]]}return q}
 // R22: no empty bells. The full plan covers all 108 types once before adding compatible repeats.
 function buildR18Plan(seed){
@@ -1182,71 +1299,91 @@ function buildShortPlan(seed){
  for(let n=0;n<27;n++)for(let j=0;j<counts[n];j++){const i=pool.findIndex(v=>(!r29GlobalIds.has(v.id)||counts[n]===1)&&!(n<3&&v.kind==='fatal')&&rounds[n].every(w=>compatiblePair(v,w)));if(i<0)throw Error('R22 short allocation exhausted');rounds[n].push(pool.splice(i,1)[0])}
  const flat=rounds.flat();if(rounds.length!==27||flat.length!==48||new Set(flat.map(v=>v.id)).size!==48||rounds.some((r,n)=>r.length<1||r.length>3||(n<3&&r.some(v=>v.kind==='fatal'))))throw Error('R22 short schedule contract');return rounds
 }
-function buildBlindRound(attempt,seed,previous=[]){
+function buildBlindRound(attempt,seed,seen=[]){
  const counts=shuffleR18([0,0,1,1,1,2,2,2],seed^mixSeed(Math.floor((attempt-1)/8)+0x3100));
  const count=counts[(attempt-1)%8];if(!count)return [];
  const pool=shuffleR18(variants,seed^mixSeed(attempt+0x31b1)),chosen=[];
- for(const v of pool){if(previous.includes(v.id)||count!==1&&r29GlobalIds.has(v.id)||!chosen.every(w=>compatiblePair(v,w)))continue;chosen.push({...v,severity:1});if(chosen.length===count)break}
+ for(const v of pool){if(seen.includes(v.id)||count!==1&&r29GlobalIds.has(v.id)||!chosen.every(w=>compatiblePair(v,w)))continue;chosen.push({...v,severity:1});if(chosen.length===count)break}
  if(chosen.length!==count)throw Error('R31 blind compatible allocation');return chosen
 }
 function roundFor(n){if(playMode==='full'&&qaMode&&legacyFixture){if(n<=3)return firstRounds[n-1].map(id=>byId.get(id));const result=[],used=new Set(),count=(n-1)%3+1;for(let k=0;result.length<count&&k<variants.length;k++){let v=variants[((n-4)*7+k*13)%variants.length];if(!used.has(v.target)){used.add(v.target);result.push(v)}}return result}if(cacheSeed!==sessionSeed||cacheMode!==playMode){cacheSeed=sessionSeed;cacheMode=playMode;cachedRounds=playMode==='short'?buildShortPlan(sessionSeed):buildR18Plan(sessionSeed)}return cachedRounds[n-1]||[]}
 
-// R33 photo atlas placements: transparent image material conformed to existing anomaly target;
-// all image meshes are captured in the same baseline as the original scene.
-const r33Tx={};for(const n of ['ceiling-adult','door-adult','window-palms','wall-hair','floor-arm','mirror-adult','shoji-shadow','wall-eyes','hall-adult','elder-neck']){const tx=new THREE.TextureLoader().load('./r33-art/'+n+'.webp');tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());r33Tx[n]=tx}
-const r33Art={};function r33ArtLayer(id,parent,asset,w,h,x,y,z,depth=.025){const o=r29Face(parent,'r33-art-'+asset,r33Tx[asset],w,h,x,y,z,depth);o.visible=false;o.material.emissiveIntensity=.42;o.material.alphaTest=.08;o.material.depthWrite=true;r33Art[id]=o;return o}
-r33ArtLayer('room27',r19CeilingFigure,'ceiling-adult',1.23,1.55,0,-.73,.20,.105);
-r33ArtLayer('room2',r29Approach,'door-adult',.72,1.58,0,-.02,.18,.065);
-r33ArtLayer('r31h02',r31Shoji,'window-palms',1.17,.90,0,.04,.045,.01);
-r33ArtLayer('room6',r18Hair,'wall-hair',.75,1.13,-.11,-.49,.05,.015);
-r33ArtLayer('r32h04',r32ArmG,'floor-arm',1.10,.99,0,.35,.12,.07);
-r33ArtLayer('family12',mirror,'mirror-adult',.41,.54,0,-.01,.052,.005);
-r33ArtLayer('r32h10',r32EyesG,'wall-eyes',1.22,1.21,0,.05,.045,.045);
-r33ArtLayer('room4',r18Shadow,'shoji-shadow',.99,1.99,0,0,.002,0);
-r33ArtLayer('family13',hallDepth,'hall-adult',.52,1.72,-.014,-.17,-1.50,.045);
-r33ArtLayer('r31h05',r31RN,'elder-neck',1.02,1.45,0,.30,.21,.085);
-
-r33Art.room4.material.emissiveIntensity=0;r33Art.room4.material.depthWrite=false;r33Art.room4.material.alphaTest=.02;
-function r33ArtApply(v){const o=r33Art[v.id];if(!o)return;o.visible=true;
+// R36 real geometry pass. Remove the R33 cutout layers that hid the articulated meshes.
+const r36Vol={},r36Anim={};
+function r36Group(id,parent,x=0,y=0,z=0){const g=new THREE.Group();g.name='r36-'+id;g.position.set(x,y,z);g.visible=false;parent.add(g);r36Vol[id]=g;return g}
+function r36GhostClothing(r,skin=0x9c9e96){const dark=mat(0x201d21,.88);r.p.traverse(o=>{if(o.isMesh&&!['adult-head'].includes(o.name)&&!o.name.startsWith('hair-cap-')){if(/finger|palm|thumb|neck|arm-lower/.test(o.name))o.material=mat(skin,.83);else o.material=dark}})}
+const r36Hall=r36Group('family13',hallDepth,0,-.10,-1.66),r36HallRig=r31Rig(r36Hall,0);
+r36HallRig.p.scale.setScalar(.83);r36GhostClothing(r36HallRig,0x858781);
+const r36HallFace=r36HallRig.face.getObjectByName('adult-head');r36HallFace.material.emissive.setHex(0x16181b);r36HallFace.material.emissiveIntensity=.24;
+r36Anim.family13=t=>{r31Stand(r36HallRig,t,.025*Math.sin(t*.6));r36HallRig.p.position.z=.12+.19*(.5+.5*Math.sin(t*.57));r36HallRig.p.rotation.y=.16*Math.sin(t*.62)};
+const r36Mirror=r36Group('family12',mirror,0,-.005,.009),r36MirrorHead=r29Face(r36Mirror,'mirror-volume-head',r19MirrorPhoto,.39,.54,0,0,.045,.048);
+r36MirrorHead.scale.z=.52;
+r36Anim.family12=t=>{r36MirrorHead.rotation.y=.13*Math.sin(t*.61);r36MirrorHead.rotation.z=.045*Math.sin(t*.81);r36MirrorHead.position.x=.012*Math.sin(t*.73)};
+const r36Shadow=r36Group('room4',r18Shadow,0,0,.010),r36ShadowRig=r31Rig(r36Shadow,0);
+const r36ShadowMat=new THREE.MeshBasicMaterial({color:0x221b1c,transparent:true,opacity:.86,depthWrite:false});
+r36ShadowRig.p.traverse(o=>{if(o.isMesh){o.material=r36ShadowMat;o.castShadow=false;o.receiveShadow=false}});
+r36ShadowRig.p.scale.set(1.02,1.04,.095);
+r36Anim.room4=t=>{r31Stand(r36ShadowRig,t,.045*Math.sin(t*.72));r36ShadowRig.p.position.x=.045*Math.sin(t*.52);r36ShadowRig.p.rotation.z=.035*Math.sin(t*.64)};
+const r36Slit=r36Group('family9',slit,0,.23,.062);
+const r36Sclera=mat(0xaaa79a,.32),r36Iris=mat(0x462018,.30),r36Pupil=mat(0x070709,.19),r36Eyes=[];
+for(const side of [-1,1]){let q=new THREE.Group();q.position.x=side*.092;r36Slit.add(q);ell(.071,.065,.043,0,0,0,r36Sclera,q);let iris=new THREE.Group();q.add(iris);ellipseEye(iris);r36Eyes.push(iris)}
+function ellipseEye(g){ell(.033,.035,.013,0,0,.040,r36Iris,g);ell(.016,.020,.009,0,0,.052,r36Pupil,g);ell(.006,.006,.004,-.008,.009,.061,new THREE.MeshBasicMaterial({color:0xf4e9d4}),g)}
+r36Anim.family9=t=>{for(const g of r36Eyes){g.position.x=.011*Math.sin(t*.9);g.position.y=.008*Math.sin(t*.71)}};
+const r36Pillar=r36Group('room8',sideWall,.16,.03,-.80);r36Pillar.rotation.y=Math.PI/2;
+const r36PillarRig=r31Rig(r36Pillar,1);r36PillarRig.p.scale.setScalar(.90);r36GhostClothing(r36PillarRig);
+for(let j=0;j<25;j++){const side=j%2?1:-1,k=j%13,x=side*(.08+.004*k);const q=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[x,.10,-.03],[x*1.35,-.12,.02],[x*1.46,-.32,.07],[x*.9,-.52-.016*k,.04]].map(p=>new THREE.Vector3(...p))),16,.006,5,false),mat(0x151216,.59),0,0,0,r36PillarRig.face);q.castShadow=false}
+r36Anim.room8=t=>{r31Stand(r36PillarRig,t,.045*Math.sin(t*.6));r36PillarRig.p.rotation.z=.06*Math.sin(t*.7);r36PillarRig.p.position.z=.06+.18*(.5+.5*Math.sin(t*.57))};
+const r36Under=r36Group('item9',kotatsu),r36UnderArms=[r31Arm(r36Under,1.37),r31Arm(r36Under,1.37)];
+r36Anim.item9=t=>{r36UnderArms.forEach((a,i)=>{const z=.02+(i?1:-1)*.35,w=.5+.5*Math.sin(t*1.6+i*1.2);r31ArmPose(a,[.84,.16,z],[1.15,.16+.08*w,z],[1.54+.11*w,.07,z+.08*Math.sin(t*.9+i)],t,Math.PI*.46,-Math.PI*.5)})};
+const r36Bowl=r36Group('item4',bowls[1],0,.083,0);const r36WetHair=mat(0x151012,.48);
+for(let i=0;i<34;i++){const theta=i*2.39996,r=.035+(i%11)*.014;const pts=Array.from({length:11},(_,k)=>{const a=theta+k*.57;return new THREE.Vector3(Math.cos(a)*r,.006+.012*Math.sin(k*.65+i)+k*.001,Math.sin(a)*r)});mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,.0028+.0015*(i%3),5,false),r36WetHair,0,0,0,r36Bowl).castShadow=false}
+r36Anim.item4=t=>{r36Bowl.scale.y=1+.26*Math.sin(t*1.1)};
+const r36Clock=r36Group('tv11',clock,0,0,.085);const r36ClockHands=[];
+for(const [len,col,r] of [[.105,0x342721,.011],[.16,0x2b201b,.008],[.171,0x8b3b2a,.004]]){const pivot=new THREE.Group();r36Clock.add(pivot);const pts=Array.from({length:12},(_,k)=>new THREE.Vector3(.024*Math.sin(k*.75)*(k/11),len*k/11,.005*Math.sin(k*.8)));mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,r,7,false),mat(col,.54),0,0,0,pivot);r36ClockHands.push(pivot)}
+r36Anim.tv11=t=>{r36ClockHands.forEach((p,i)=>p.rotation.z=[hourHand,hand,secondHand][i].rotation.z+.23*Math.sin(t*1.2+i))};
+const r33Art={r34s04:r37Mask,room27:r19CeilingFigure,room2:r29Approach,r31h02:r31Shoji,room6:r18Hair,r32h04:r32ArmG,family12:r36Mirror,r32h10:r32EyesG,room4:r36Shadow,family13:r36Hall,r31h05:r31RN,family9:r36Slit,room8:r36Pillar,item9:r36Under,item4:r36Bowl,tv11:r36Clock};
+function r33ArtApply(v){
+ const g=r36Vol[v.id];if(g){g.visible=true;r36Anim[v.id]?.(performance.now()/1000)}
  switch(v.id){
- case 'room27':for(const x of r19CeilingFigure.children)if(x!==o)x.visible=false;break;
- case 'room2':for(const x of r29Approach.children)if(x!==o)x.visible=false;break;
- case 'r31h02':for(const x of r31Shoji.children)if(x!==o)x.visible=false;break;
- case 'room6':break; // original projecting hair strands frame the photographic hair
- case 'r32h04':for(const x of r32ArmG.children)if(x!==o&&x!==r32ArmHole)x.visible=false;break;
  case 'family12':mirrorGhost.visible=false;break;
- case 'r32h10':for(const x of r32EyesG.children)if(x!==o)x.visible=false;break;
  case 'room4':shadowFigure.visible=false;break;
  case 'family13':distantHallGhost.visible=false;break;
- case 'r31h05':for(const x of r31RN.children)if(x!==o&&x!==r31Gown)x.visible=false;break;
- }}
-function r33ArtAnimate(v,u,tick,breath){const o=r33Art[v.id];if(!o)return;const b=base.get(o);if(!b)return;
- const move=(x,y,z)=>o.position.copy(b.position).add(new THREE.Vector3(x,y,z));const stretch=(x,y)=>o.scale.copy(b.scale).multiply(new THREE.Vector3(x,y,1));
- switch(v.id){
- case 'room27':move(.065*Math.sin(u*.63),-.15*tick,.05*breath);o.rotation.z=.11*Math.sin(u*.9);break;
- case 'room2':move(.045*Math.sin(u*.55),-.06*tick,.09*tick);o.rotation.z=.06*Math.sin(u*.87);break;
- case 'r31h02':move(.07*Math.sin(u*.81),.23*Math.sin(u*.56),0);stretch(1+.05*breath,1+.06*tick);break;
- case 'room6':move(.045*Math.sin(u*.82),-.06*breath,.02*tick);o.rotation.z=.07*Math.sin(u*.7);break;
- case 'r32h04':{move(.15*Math.sin(u*.94),-.12+.22*tick,.04+.13*breath);const local=r32ArmG.worldToLocal(camera.position.clone()).sub(o.position);o.rotation.y=THREE.MathUtils.clamp(Math.atan2(local.x,local.z),-1.3,1.3);o.rotation.z=1.65+.16*Math.sin(u*.7);break}
- case 'family12':stretch(1+.06*tick,1+.06*breath);move(.018*Math.sin(u*.83),-.015*breath,0);break;
- case 'r32h10':stretch(1+.10*tick,1+.07*breath);move(.02*Math.sin(u*.64),.015*Math.sin(u*.9),.01*tick);break;
- case 'room4':stretch(1+.05*breath,1+.05*tick);move(.023*Math.sin(u*.60),-.025*breath,0);break;
- case 'family13':move(.045*Math.sin(u*.55),-.06*breath,.16*tick);stretch(1+.10*tick,1+.10*tick);break;
- case 'r31h05':move(.12*Math.sin(u*.54),.10+.28*tick,.06*breath);stretch(1+.06*breath,1+.18*tick);o.rotation.z=.18*Math.sin(u*.79);break;
- }}
+ case 'family9':slitEyes.visible=false;break;
+ case 'room8':photoPillarWoman.visible=false;break;
+ case 'item9':photoHandsKotatsu.visible=false;break;
+ case 'tv11':photoClockWave.visible=false;for(const h of [hourHand,hand,secondHand])h.visible=false;break;
+ case 'family7':cushionDentPhoto.visible=false;break;
+ case 'item5':chopHair.visible=false;break;
+ }
+}
+function r33ArtAnimate(v,u){r36Anim[v.id]?.(u);if(v.id==='r34s04'){const pos=r37HannyaTarget.getWorldPosition(new THREE.Vector3()),dir=camera.position.clone().sub(pos);r37HannyaTarget.rotation.y=Math.atan2(dir.x,dir.z);r37Mask.rotation.x=.07+Math.atan2(-dir.y,Math.hypot(dir.x,dir.z))*.50+.025*Math.sin(u*.69);r37Mask.rotation.z=.055*Math.sin(u*.83);r37Hannya.position.y=.024*Math.sin(u*.90)}}
+// Give existing 3D shoji hands depth and keep the paper's dark silhouette.
+// All geometry remains in the baseline scene for reliable resets.
+for(const a of r31Sh){a.h.scale.z=.25}
 anomalyEnglish.room27='An inverted adult spirit clings to the ceiling and stares directly at you';
 const parts={screen,ant,hand};const decals={bloodHand,bloodSplash,photoShojiShadow,photoBloodHand,photoBloodWall,photoPillarWoman,photoDarkFace,photoFootprints,photoHandsKotatsu,photoDoorHair,photoClockWave,photoFaceMissing,photoExtraPerson,mirrorGhost,outsideFace,slitEyes,distantHallGhost,cushionDentPhoto,chopHair,wetShojiHands};
 const qaMode=false;let legacyFixture=qaMode,sessionSeed=newSeed(),cacheSeed=null,cacheMode=null,cachedRounds=[];
 const saveKey=qaMode?'heisei108.R20.trophy.isolatedQA':'heisei108.R6.trophy.local';
-const state={loopStreak:0,loopAttempts:0,loopFailures:0,count:0,phase:'ready',selected:[],found:[],active:[],misses:0,missedAnomalyCount:0,missedAnomalyKeys:[],ending:null,pendingAchievements:[],previousRound:[],runDiscovered:[],judged:0,lastJudgement:null,seenNew:[],pendingNew:[]};
+const state={score:0,scoredKeys:[],lastPoints:0,blindSeen:[],loopStreak:0,loopAttempts:0,loopFailures:0,count:0,phase:'ready',selected:[],found:[],active:[],misses:0,missedAnomalyCount:0,missedAnomalyKeys:[],ending:null,pendingAchievements:[],previousRound:[],runDiscovered:[],judged:0,lastJudgement:null,seenNew:[],pendingNew:[]};
 let roundCheckpoint=null;
 const r20Changed=new Set([1,2,3,4,5,6,7,8,9,12,15,16,17,18,19,20,21,22,23,25,26,27].map(i=>'tv'+i));
 const validTrophy=x=>x&&typeof x==='object'&&Array.isArray(x.discovered)&&x.discovered.every(id=>typeof id==='string'&&(id==='room1'||byId.has(id)))&&typeof x.clear==='boolean'&&typeof x.perfect==='boolean';
 function normalizeShortTrophy(x){const v=x&&typeof x==='object'?x:{};return {reached27:v.reached27===true,clear:v.clear===true,perfect:v.perfect===true,endings:Array.isArray(v.endings)?[...new Set(v.endings.filter(i=>['END1','END2','END3'].includes(i)))]:[]}}
 function normalizeBlindTrophy(x){const q=x&&typeof x==='object'?x:{};const endIds=['END1','END2','END3','END4','END5'];return {clear:q.clear===true,best:Math.max(0,Math.min(10,Number.isFinite(q.best)?Math.floor(q.best):0)),endings:Array.isArray(q.endings)?[...new Set(q.endings.filter(id=>endIds.includes(id)))]:[],lastEnding:endIds.includes(q.lastEnding)?q.lastEnding:null,lastFailures:Number.isSafeInteger(q.lastFailures)&&q.lastFailures>=0?q.lastFailures:null}}
-function loadTrophy(){try{let raw=localStorage.getItem(saveKey);if(raw){let x=JSON.parse(raw);if(validTrophy(x)){const oldN=new Set(x.discovered).size;const legacy60=['family','tv','item','room'].flatMap(p=>Array.from({length:15},(_,i)=>p+(i+1)));if(r18Order.slice(0,108).every(id=>x.discovered.includes(id))||((x.catalogueVersion||0)<108&&legacy60.every(id=>x.discovered.includes(id))))x.allTypesUnlocked=true;if(oldN>=1)x.firstDiscoveredUnlocked=true;if(oldN>=30)x.thirtyDiscoveredUnlocked=true;x.discovered=[...new Set(x.discovered.filter(id=>id!=='room1'))];x.catalogueVersion=variants.length;x.catalogueRevision='R32';x.short=normalizeShortTrophy(x.short);x.blind=normalizeBlindTrophy(x.blind);return x}}}catch(e){}return {discovered:[],clear:false,perfect:false,catalogueVersion:variants.length,catalogueRevision:'R32',short:normalizeShortTrophy(null),blind:normalizeBlindTrophy(null)}}
+function loadTrophy(){try{let raw=localStorage.getItem(saveKey);if(raw){let x=JSON.parse(raw);if(validTrophy(x)){const oldN=new Set(x.discovered).size;const legacy60=['family','tv','item','room'].flatMap(p=>Array.from({length:15},(_,i)=>p+(i+1)));if(r18Order.slice(0,108).every(id=>x.discovered.includes(id))||((x.catalogueVersion||0)<108&&legacy60.every(id=>x.discovered.includes(id))))x.allTypesUnlocked=true;if(oldN>=1)x.firstDiscoveredUnlocked=true;if(oldN>=30)x.thirtyDiscoveredUnlocked=true;x.discovered=[...new Set(x.discovered.filter(id=>id!=='room1'))];x.catalogueVersion=variants.length;x.catalogueRevision='R37';x.short=normalizeShortTrophy(x.short);x.blind=normalizeBlindTrophy(x.blind);return x}}}catch(e){}return {discovered:[],clear:false,perfect:false,catalogueVersion:variants.length,catalogueRevision:'R37',short:normalizeShortTrophy(null),blind:normalizeBlindTrophy(null)}}
 
-let trophy=loadTrophy();let base=new Map(),activeChanges=[],foundMarkers=[],generation=0;const selectionPoints=new Map();let rattleNextAt=0;
+let trophy=loadTrophy();
+const r35Hard=new Set([...r34Defs.map(v=>v[0]),...r35Defs.map(v=>v[0]),'family2','family6','family14']);
+const pointValue=v=>r35Hard.has(v.id)?20:10;
+function awardPoints(correct,wrong,missed,blind=false){
+ const before=state.score;
+ if(blind&&(wrong.length||missed.length)){state.score=0;state.scoredKeys=[];}
+ else if(!wrong.length){if(blind&&!correct.length&&!missed.length){state.score+=5;}else for(const v of correct){const key=state.count+':'+v.id;if(!state.scoredKeys.includes(key)){state.scoredKeys.push(key);state.score+=pointValue(v)}}}
+ state.lastPoints=state.score-before;return state.lastPoints;
+}
+function bestScore(){return Math.max(0,Number(trophy.points?.[playMode])||0)}
+function saveBestScore(){if(!trophy.points||typeof trophy.points!=='object')trophy.points={};trophy.points[playMode]=Math.max(bestScore(),state.score)}
+let base=new Map(),activeChanges=[],foundMarkers=[],generation=0;const selectionPoints=new Map();let rattleNextAt=0;
 function recordBase(o){let t={position:o.position.clone(),rotation:o.rotation.clone(),scale:o.scale.clone(),material:o.material,visible:o.visible};if(o.name.startsWith("sculpted-face")||o.name==='cushion-shape'){t.positions=o.geometry.attributes.position.array.slice();t.uvs=o.geometry.attributes.uv.array.slice()}if(o.material){t.opacity=o.material.opacity;t.emissiveIntensity=o.material.emissiveIntensity;t.map=o.material.map;t.emissiveMap=o.material.emissiveMap;if(o.material.color)t.color=o.material.color.clone();if(o.material.emissive)t.emissive=o.material.emissive.clone()}base.set(o,t)}
 for(let root of targets.values())root.traverse(recordBase);for(let o of Object.values(parts))if(!base.has(o))recordBase(o);
 function restoreAll(){renderer.domElement.style.filter=r29CanvasFilter;r29GlobalMarker.hidden=true;r28BloodTime.value=0;[lamp.intensity,roomKey.intensity,fill.intensity]=r28RoomLightBase;lamp.color.setHex(0xffddb0);roomKey.color.setHex(0xffe7c4);fill.color.setHex(0xffe9cf);for(const [i,k] of Object.keys(tvR18Photo).entries()){let t=tvR18Photo[k];t.offset.set((i%3)/3+.002,1-(Math.floor(i/3)+1)/2+.002);t.repeat.set(1/3-.004,.5-.004)}for(let [o,t] of base){o.position.copy(t.position);o.rotation.copy(t.rotation);o.scale.copy(t.scale);o.visible=t.visible;if(t.positions){o.geometry.attributes.position.array.set(t.positions);o.geometry.attributes.position.needsUpdate=true;o.geometry.attributes.uv.array.set(t.uvs);o.geometry.attributes.uv.needsUpdate=true;o.geometry.computeVertexNormals()}if(t.material){if(o.material!==t.material)o.material.dispose();o.material=t.material;}if(t.material&&t.opacity!==undefined)t.material.opacity=t.opacity;if(t.material&&t.emissiveIntensity!==undefined)t.material.emissiveIntensity=t.emissiveIntensity;if(t.color)t.material.color.copy(t.color);if(t.emissive)t.material.emissive.copy(t.emissive);if(t.material&&(t.material.map!==t.map||t.material.emissiveMap!==t.emissiveMap)){t.material.map=t.map;t.material.emissiveMap=t.emissiveMap;t.material.needsUpdate=true}}for(let o of foundMarkers){scene.remove(o);o.geometry.dispose();o.material.dispose()}foundMarkers=[];selectionPoints.clear();rattleNextAt=0;activeChanges=[]}
@@ -1259,6 +1396,39 @@ function applyChange(v,ratio=1){let root=targets.get(v.target),f=v.transform,o=f
  if(f.rotation&&!screenSignal)o.rotation.set(b.rotation.x+ratio*f.rotation[0],b.rotation.y+ratio*f.rotation[1],b.rotation.z+ratio*f.rotation[2]);
  if(f.scale&&!screenSignal)o.scale.set(b.scale.x*(1+(f.scale[0]-1)*ratio),b.scale.y*(1+(f.scale[1]-1)*ratio),b.scale.z*(1+(f.scale[2]-1)*ratio));
  if(f.tint!==undefined){root.traverse(m=>{if(m.isMesh){let t=base.get(m);if(m.material===t.material){m.material=t.material.clone();m.material.onBeforeCompile=t.material.onBeforeCompile;m.material.customProgramCacheKey=t.material.customProgramCacheKey;}m.material.color.copy(t.color).lerp(new THREE.Color(f.tint),ratio)}})}
+ if(f.r35Face){
+  const type=f.r35Face,row=v.target==='family0'?0:v.target==='family1'?1:3;
+  const face=root.children.find(m=>m.name==='sculpted-face-'+row),m=faceMaterial(row,true);
+  const tx=['ear','cheek'].includes(type)?faceTexture:r36FaceA;m.map=tx;m.bumpMap=tx;m.bumpScale=.0017;m.needsUpdate=true;face.material=m;
+  if(type==='redEye'){
+   const prev=m.onBeforeCompile;
+   m.onBeforeCompile=shader=>{prev(shader);const mark='diffuseColor.rgb = mix(diffuseColor.rgb,facePhoto.rgb,vFaceBlend);';
+    shader.fragmentShader=shader.fragmentShader.replace(mark,mark+` vec2 eye37UV=vec2(vMapUv.x*1254.0,(1.0-vMapUv.y)*1254.0); vec2 eye37=(eye37UV-vec2(255.0,249.0))/vec2(37.0,23.0); float eye37Glow=exp(-2.1*dot(eye37,eye37))*vFaceBlend; float eye37Core=(1.0-smoothstep(.48,.76,length(eye37)))*vFaceBlend; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.006,.002),eye37Glow*.76); `).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(2.85,.012,.006)*eye37Core + vec3(.82,.012,.007)*eye37Glow;');
+   };m.customProgramCacheKey=()=> 'r37-emissive-red-eye';
+  }
+  if(type==='eyebrow'){const uv=face.geometry.attributes.uv,fb=base.get(face);for(let i=0;i<uv.count;i++)uv.setXY(i,fb.uvs[i*2]-.5,fb.uvs[i*2+1]-.5);uv.needsUpdate=true}
+  if(type==='tongue'){
+   r35Tongue.visible=true;
+   // Sculpt the lips and chin around the extended tongue and use the matching open-mouth photo.
+   const geo=face.geometry,a=geo.attributes.position,fb=base.get(face);
+   for(let i=0;i<a.count;i++){const x=fb.positions[3*i],y=fb.positions[3*i+1],z=fb.positions[3*i+2],w=Math.exp(-Math.pow(x/.052,2)-Math.pow((y+.082)/.043,2))*smooth(.025,.11,z);a.setXYZ(i,x,y-.011*w,z-.013*w)}a.needsUpdate=true;geo.computeVertexNormals();
+   const prev=m.onBeforeCompile;m.onBeforeCompile=shader=>{prev(shader);shader.uniforms.r36NormalFace={value:faceTexture};shader.fragmentShader='uniform sampler2D r36NormalFace;\n'+shader.fragmentShader.replace('vec4 facePhoto = texture2D(map, vMapUv);','vec4 facePhoto = texture2D(map, vMapUv); float dy36=(1.0-vMapUv.y)*1254.0; float dx36=vMapUv.x*1254.0; float tongueMask=smoothstep(447.0,466.0,dy36)*(1.0-smoothstep(37.0,55.0,abs(dx36-961.0))); facePhoto=mix(facePhoto,texture2D(r36NormalFace,vMapUv),tongueMask);')};m.customProgramCacheKey=()=> 'r36-tongue-face';
+  }
+  if(type==='cheek'){
+   // A natural pigmented patch modulates the original skin photo, retaining its pores and highlights.
+   const prev=m.onBeforeCompile;m.onBeforeCompile=shader=>{prev(shader);const mark='diffuseColor.rgb = mix(diffuseColor.rgb,facePhoto.rgb,vFaceBlend);';shader.fragmentShader=shader.fragmentShader.replace(mark,mark+` vec2 q36=(vec2(vMapUv.x*1254.0,(1.0-vMapUv.y)*1254.0)-vec2(410.0,349.0))/vec2(39.0,35.0); float n36=.06*sin(q36.x*22.0+q36.y*18.0)+.05*sin(q36.y*31.0); float patch36=(1.0-smoothstep(.62,1.13,length(q36)+n36))*vFaceBlend; vec3 tint36=diffuseColor.rgb*vec3(.85,.32,.29); diffuseColor.rgb=mix(diffuseColor.rgb,tint36,patch36*.92); `)};m.customProgramCacheKey=()=> 'r36-pigmented-skin';
+  }
+  if(type==='pomp'){r35Pomp.visible=true;root.getObjectByName('hair-cap-3').visible=false}
+  if(type==='ear'){const ear=root.children.find(o=>o.name==='head-ear-3'&&o.position.x<0);if(ear)ear.visible=false;r36LargeEar.visible=true;}
+ }
+ if(f.r35Prop){const recolor=(m,color,solid=false)=>{const prev=m.material;m.material=prev.clone();if(solid)m.material.map=null;m.material.color.setHex(color);m.material.needsUpdate=true;};
+  if(f.r35Prop==='blueBowl'){const bowl=root.children.find(m=>m.isMesh&&m.name!=='soba photo top');if(bowl){recolor(bowl,0x285a9a,true);bowl.material.roughness=.32;bowl.material.metalness=.08;}}
+  if(f.r35Prop==='redChopstick'){const sticks=[];root.traverse(m=>{if(m.isMesh&&m.visible)sticks.push(m)});if(sticks[0]){recolor(sticks[0],0xe63429,true);sticks[0].scale.y*=1.5;sticks[0].scale.z*=1.5}}
+  if(f.r35Prop==='goldDaruma'){const body=r19DarumaNormal.children[0];recolor(body,0xd7a941,true);body.material.metalness=.38;body.material.roughness=.36;}
+  if(f.r35Prop==='photo')familyPhotoPlane.rotation.z+=Math.PI;
+ }
+ if(f.r34Subtle==='sleeve'){const m=root.getObjectByName('sleeve-1');const b=base.get(m);m.material=b.material.clone();m.material.onBeforeCompile=b.material.onBeforeCompile;m.material.customProgramCacheKey=b.material.customProgramCacheKey;m.material.color.copy(b.color).lerp(new THREE.Color(0xc74430),.95*ratio)}
+ if(f.r34Subtle==='shoe'){for(const name of ['r18-shoe-left','r18-shoe-right']){const o=hallShoes.getObjectByName(name);o.traverse(m=>{if(!m.isMesh)return;const b=base.get(m);m.material=b.material.clone();m.material.color.setHex(m===o.children[0]?0xa92123:0xe63b32);m.material.roughness=.68;});}}
  if(f.redLight){lamp.color.setHex(0xffddb0).lerp(new THREE.Color(0xff1a0c),ratio);roomKey.color.setHex(0xffe7c4).lerp(new THREE.Color(0xff2412),ratio);fill.color.setHex(0xffe9cf).lerp(new THREE.Color(0xff5040),ratio)}
  if(f.decal){const d=decals[f.decal];d.visible=true;d.material.opacity=v.kind==='gradual'?ratio:1}
  if(f.meshMap){const m=root.children.find(x=>x.name===f.meshName);if(m?.material){m.material=m.material.clone();m.material.map=r11Maps[f.meshMap];m.material.color.setHex(0xffffff);if(f.meshMap==='teaFace'){m.material.emissiveMap=m.material.map;m.material.emissive.setHex(0x595959);m.material.emissiveIntensity=.8}m.material.needsUpdate=true}}
@@ -1304,7 +1474,7 @@ function applyChange(v,ratio=1){let root=targets.get(v.target),f=v.transform,o=f
   }
  }
  if(f.emissive!==undefined){if(f.emissiveIntensity!==undefined)o.material.emissiveIntensity=b.emissiveIntensity+(f.emissiveIntensity-b.emissiveIntensity)*ratio;o.material.emissive.copy(b.emissive).lerp(new THREE.Color(f.emissive),ratio);if(f.screenColor!==undefined)o.material.color.copy(b.color).lerp(new THREE.Color(f.screenColor),ratio)}
- if(f.roomFx){const fx=r18RoomFx[f.roomFx];if(fx){fx.visible=true;if(v.kind==='gradual'){fx.scale.setScalar(.65+.35*ratio)}}}
+ if(f.roomFx){const fx=r18RoomFx[f.roomFx];if(fx){fx.visible=true;if(v.kind==='gradual'){fx.scale.setScalar(.65+.35*ratio)}}}if(v.id==='r34s04')r33ArtAnimate(v,performance.now()/1000);
  if(f.roomAction==='r29Door'){for(const o of r29DoorOriginals)if(!o.name.startsWith('r18-'))o.visible=false;r29Hinge.rotation.y=-1.1;r29Approach.position.z=.35;}
  if(f.roomAction==='r29Window'){r29Window.scale.setScalar(.82+.18*ratio);r29WFace.material.opacity=.86+.14*ratio;}
  if(f.roomAction==='wallFaceGrowth'){r19WallFace.scale.setScalar(.18+.82*ratio);r19WallFacePlane.material.opacity=.60+.40*ratio}
@@ -1319,7 +1489,7 @@ function applyChange(v,ratio=1){let root=targets.get(v.target),f=v.transform,o=f
  applyR18Item(v);
 r33ArtApply(v);}
 const countEl=document.getElementById('count'),msg=document.getElementById('event'),remainEl=document.getElementById('remain'),trophyEl=document.getElementById('trophies'),retry=document.getElementById('retry');
-function persist(){try{trophy.catalogueVersion=variants.length;trophy.catalogueRevision='R32';if(trophy.discovered.length>=1)trophy.firstDiscoveredUnlocked=true;if(new Set(trophy.discovered).size>=30)trophy.thirtyDiscoveredUnlocked=true;if(allTypesUnlocked())trophy.allTypesUnlocked=true;localStorage.setItem(saveKey,JSON.stringify(trophy))}catch(e){}}
+function persist(){try{trophy.catalogueVersion=variants.length;trophy.catalogueRevision='R37';if(trophy.discovered.length>=1)trophy.firstDiscoveredUnlocked=true;if(new Set(trophy.discovered).size>=30)trophy.thirtyDiscoveredUnlocked=true;if(allTypesUnlocked())trophy.allTypesUnlocked=true;localStorage.setItem(saveKey,JSON.stringify(trophy))}catch(e){}}
 const allTypeCount=()=>variants.length;
 const allTypesUnlocked=()=>new Set(trophy.discovered).size>=allTypeCount()||trophy.allTypesUnlocked===true;
 const trophyEndings=()=>Array.isArray(trophy.endings)?trophy.endings.filter(v=>['END1','END2','END3'].includes(v)):[];
@@ -1442,10 +1612,11 @@ const words={'同じ鐘から再挑戦します。':'Retrying the same bell.',
 };
 let lastMessage='最初の鐘が鳴る前に、この部屋と家族の様子をよく覚えましょう。';
 function localize(){
- const en=lang==='en';document.documentElement.lang=lang;$('langJa').setAttribute('aria-pressed',String(!en));$('langEn').setAttribute('aria-pressed',String(en));
+ const en=lang==='en';document.documentElement.lang=lang;$('viewMinus').setAttribute('aria-label',en?'Zoom out':'縮小');$('viewPlus').setAttribute('aria-label',en?'Zoom in':'拡大');$('viewReset').textContent=en?'Reset view':'視点を戻す';$('clearSelection').textContent=en?'Clear':'解除';$('judgementNext').textContent=en?'Continue':'次へ';if(!assetsReady)loadingLabel.textContent=en?'Loading room…':'部屋を読み込み中…';$('langJa').setAttribute('aria-pressed',String(!en));$('langEn').setAttribute('aria-pressed',String(en));
  $('titleCopy').innerHTML=en?'An ordinary New Year’s Eve.<br>Something is changing.':'いつもの年越しが、<br>少しずつ変わっていく。';
  $('intro').textContent=en?`Japan in the early Heisei era, in the 1990s. A family shares year-end soba as the temple bell rings ${runLimit()} times in ${playMode==='short'?'short mode':'full mode'}. Both modes share all ${variants.length} possible anomaly types; short mode draws a different selection each play. Before the first bell, remember the normal room and family. There are one to three active anomalies at each bell, and the actual count is shown at the top right. Tap anomalies to select them, then ring the next bell to check. ${playMode==='short'?'In short mode a newly introduced anomaly appears only once per run.':'In full mode all '+variants.length+' types are scheduled, and an anomaly can appear again at a later bell.'} A missed progressive anomaly can continue and worsen. There is no time limit. The clock advances from 11:29 p.m. to midnight; the final bell is followed by a final check, not another bell. Missing a fatal anomaly ends the run, but you can retry the same bell.`:`平成初期の日本。家族で年越しそばを囲み、${playMode==='short'?'短編モード':'完全モード'}では除夜の鐘を${runLimit()}回鳴らします。異変は両モード共通の${variants.length}種類。短編では毎回その中から異なる異変が選ばれます。最初の鐘の前に正常な部屋と家族を覚えてください。鐘ごとに1〜3箇所の異変があり、実際の異変数を右上に表示します。異変をタップで選び「次の鐘」で判定します。${playMode==='short'?'短編では同じ新規異変は1プレイに一度だけ。':'完全モードでは全'+variants.length+'種類を割り当て、同じ異変が別の鐘で再び起きることもあります。'}見逃した段階型は継続し、悪化することがあります。制限時間はありません。部屋の時計は23時29分から午前0時へ進み、最後の鐘の後は最終判定のみで鐘は追加されません。即アウト型を見逃した時は同じ鐘から再挑戦できます。`;
- if(playMode==='blind')$('intro').textContent=en?'Endless New Year’s Eve Mode (No Hints): Each bell has zero to two anomalies. Select at least one real anomaly and no incorrect locations, then check. If there is no anomaly, leave everything unselected. If you fail, you are sent back to the first bell. Ten correct decisions in a row clear the mode. Your accumulated failures determine which of five endings you receive. No hints, no anomaly count, no time limit.':'終わらない大晦日モード（ヒントなし）：異変は0〜2個。異変があるときは正しい場所を1つ以上選び、誤選択なしで判定してください。異変がないときは何も選ばず判定します。失敗したら最初に戻されます。10回連続正解でクリア。挑戦中の失敗回数で5つのエンディングに分岐します。ヒント・異変数表示・制限時間はありません。';
+ if(playMode==='blind')$('intro').textContent=en?'Endless New Year’s Eve Mode (No Hints): Each bell has zero to two anomalies. Select every anomaly and no incorrect locations, then check. If there is no anomaly, leave everything unselected. No anomaly repeats within one uninterrupted streak. If you fail, you are sent back to the first bell and anomalies may repeat in the new streak. Ten correct decisions in a row clear the mode. Your accumulated failures determine which of five endings you receive. No hints, no anomaly count, no time limit.':'終わらない大晦日モード（ヒントなし）：異変は0〜2個。異変があるときはすべて正しく選び、誤選択なしで判定してください。異変がないときは何も選ばず判定します。連続正解中は同じ異変が再出現しません。失敗すると最初に戻り、次の挑戦では同じ異変が再出現することがあります。10回連続正解でクリア。挑戦中の失敗回数で5つのエンディングに分岐します。ヒント・異変数表示・制限時間はありません。';
+ $('intro').textContent+=en?' Points: ordinary 10, difficult 20; a correct empty bell earns 5 in No Hints mode. Incorrect selections earn no points; a failed No Hints streak resets the score.':' ポイント：通常10、難しい異変20。ヒントなしで異変なしを正解すると5ポイント。誤選択がある判定は加点なし、ヒントなしの失敗でポイントはリセットされます。';
  $('intro').textContent+=en?' Lighting and ambient sounds grow more unsettling as bells pass. These changes and late bell interludes are not anomalies. Waiting does not advance the bell.':'鐘が進むと照明・背景音が不穏になります。この演出と終盤の暗転演出は異変ではありません。待っても鐘は進みません。';
  $('startBlind').textContent=en?'Endless New Year’s Eve Mode (No Hints)':'終わらない大晦日モード（ヒントなし）';$('startGame').textContent=en?'Full · 108 bells':'完全モード 108回';$('startShort').textContent=en?'Short · 27 bells':'短編モード 27回';$('introHeading').textContent=en?'How to play':'遊び方';$('introBack').textContent=en?'Back':'戻る';$('beginGame').textContent=en?'Start game':'ゲーム開始';$('titleGuide').textContent=en?'Drag to look around. Pinch or use the mouse wheel to zoom.':'ドラッグで見回す。ピンチ／ホイールで拡大。';
  $('titleCredit').textContent=en?'Credits':'クレジット';$('titleCredit').href='credits.html?lang='+lang;$('credit').href='credits.html?lang='+lang;$('credit').textContent=en?'Bell: Jnn / CC BY 2.1 JP':'鐘：Jnn / CC BY 2.1 JP';
@@ -1501,7 +1672,13 @@ function r30Sync(){
 }
 function chooseLanguage(v){atticTapCount=0;lang=v;try{localStorage.setItem(qaMode?'heisei108.language.qa':'heisei108.language',lang)}catch(e){}localize()}
 $('langJa').addEventListener('click',()=>chooseLanguage('ja'));$('langEn').addEventListener('click',()=>chooseLanguage('en'));
-function show(text){lastMessage=text;const en=lang==='en';document.body.classList.toggle('memory-phase',state.phase==='ready');document.body.classList.toggle('ended-phase',['failed','complete'].includes(state.phase));document.body.classList.toggle('transition-phase',['dark','lighting','judging'].includes(state.phase));const showAnomalyCount=playMode!=='blind'&&state.active.length>0&&['dark','lighting','search','judging'].includes(state.phase);const anomalyHud=$('anomalyHud');anomalyHud.textContent=showAnomalyCount?(en?'Anomalies: '+state.active.length:'異変 '+state.active.length+'個'):'';anomalyHud.hidden=!showAnomalyCount;anomalyHud.setAttribute('aria-hidden',String(!showAnomalyCount));msg.textContent=en?(words[text]??text):text;countEl.textContent=playMode==='blind'?state.loopStreak:state.count;$('bellLabel').textContent=playMode==='blind'?(en?'Correct streak':'連続正解'):(en?'New Year’s bell':'除夜の鐘');$('bellLimit').textContent=runLimit();remainEl.textContent=state.phase==='ready'?(en?'Look around freely. There is no time limit.':'自由に見回してください。制限時間はありません。'):state.phase==='search'?'':'';
+function show(text){lastMessage=text;const en=lang==='en';$('scoreHud').textContent=(en?'Score: ':'ポイント：')+state.score+' pt';
+ const searching=state.phase==='search',playing=['ready','search'].includes(state.phase);
+ $('viewControls').hidden=!playing;
+ $('selectionControls').hidden=!searching;
+ $('selectionCount').textContent=(en?'Selected: ':'選択：')+state.selected.length;
+ $('clearSelection').disabled=!state.selected.length;
+ $('bellProgress').max=runLimit();$('bellProgress').value=playMode==='blind'?state.loopStreak:state.count;document.body.classList.toggle('memory-phase',state.phase==='ready');document.body.classList.toggle('ended-phase',['failed','complete'].includes(state.phase));document.body.classList.toggle('transition-phase',['dark','lighting','judging'].includes(state.phase));const showAnomalyCount=playMode!=='blind'&&state.active.length>0&&['dark','lighting','search','judging'].includes(state.phase);const anomalyHud=$('anomalyHud');anomalyHud.textContent=showAnomalyCount?(en?'Anomalies: '+state.active.length:'異変 '+state.active.length+'個'):'';anomalyHud.hidden=!showAnomalyCount;anomalyHud.setAttribute('aria-hidden',String(!showAnomalyCount));msg.textContent=en?(words[text]??text):text;countEl.textContent=playMode==='blind'?state.loopStreak:state.count;$('bellLabel').textContent=playMode==='blind'?(en?'Correct streak':'連続正解'):(en?'New Year’s bell':'除夜の鐘');$('bellLimit').textContent=runLimit();remainEl.textContent=state.phase==='ready'?(en?'Look around freely. There is no time limit.':'自由に見回してください。制限時間はありません。'):state.phase==='search'?'':'';
 btn.disabled=!['ready','search'].includes(state.phase);btn.textContent=en?(state.phase==='complete'?'Welcome to the New Year':state.phase==='search'?(state.count===runLimit()?'Final check':'Next bell (check selections)'):'Ready / first bell'):(state.phase==='complete'?'新年を迎えた':state.phase==='search'?(state.count===runLimit()?'最終判定':'次の鐘（選択を判定）'):'覚えた／最初の鐘');if(playMode==='blind'&&state.phase==='search')btn.textContent=en?'Check decision':'判定する';retry.hidden=true;if(['dark','lighting','judging','failed','complete'].includes(state.phase))document.getElementById('dialogue').hidden=true;trophyEl.textContent=(en?'Trial trophies ':'仮トロフィー ')+(Number(trophy.discovered.length>0)+Number(playMode==='short'?trophy.short.clear:trophy.clear)+Number(playMode==='short'?trophy.short.perfect:trophy.perfect))+'/3'+(en?' (Discovered ':'（発見 ')+new Set(trophy.discovered).size+'/'+allTypeCount()+(en?')':'）');r30Sync()}
 // R12 count only unique missed anomaly appearances per bell, independent of the old perfect-run penalty.
 const END_THRESHOLDS=Object.freeze({end2:1,end3:6});
@@ -1510,12 +1687,12 @@ function blindEndingFor(n){return n>=R32_BLIND_END_THRESHOLDS.end5?'END5':n>=R32
 const END_PHOTOS=Object.freeze({END1:'endings/Oomisoka-END1-portrait.png',END2:'endings/Oomisoka-END2-portrait.png',END3:'endings/Oomisoka-END3-portrait.png',END4:'endings/Oomisoka-END4-portrait.png',END5:'endings/Oomisoka-END5-portrait.png'}); // private until owner approves
 function endingFor(n){return n>=END_THRESHOLDS.end3?'END3':n>=END_THRESHOLDS.end2?'END2':'END1'}
 function resultText(id){const en=lang==='en';return id==='END1'?(en?'Happy New Year.':'明けましておめでとう。'):id==='END2'?(en?'A new year begins.':'新しい年が、始まる。'):id==='END3'?(en?'A family photograph.':'家族写真。'):id==='END4'?(en?'It should have been a new year.':'新年を迎えたはずだった。'):id==='END5'?(en?'New Year’s Eve is not over.':'まだ、大晦日は終わらない。'):(en?'You missed an anomaly.':'異変を見逃した。')}
-function closeEnding(){ $('endingPanel').hidden=true;$('endingContinue').hidden=true;$('endingPause').hidden=false;$('endingPhoto').hidden=true;$('endingPhoto').removeAttribute('src');$('endingPlaceholder').hidden=true;$('endingLabel').hidden=true;$('endingMode').hidden=true;$('endingCaption').hidden=true;$('endingActions').hidden=true; }
+function closeEnding(){ $('endingScore').hidden=true;$('endingPanel').hidden=true;$('endingContinue').hidden=true;$('endingPause').hidden=false;$('endingPhoto').hidden=true;$('endingPhoto').removeAttribute('src');$('endingPlaceholder').hidden=true;$('endingLabel').hidden=true;$('endingMode').hidden=true;$('endingCaption').hidden=true;$('endingActions').hidden=true; }
 function revealEnding(id){
  closeEnding();const g=generation;const en=lang==='en';$('endingPanel').hidden=false;$('endingContinue').hidden=!!id||!roundCheckpoint;$('endingPanel').scrollTop=0;$('endingPause').textContent='';
  const activeBell=id&&Number.isFinite(bellAudio.duration)&&!bellAudio.paused?Math.max(0,bellAudio.duration-bellAudio.currentTime):0;
  setTimeout(()=>{if(generation!==g||!['complete','failed'].includes(state.phase))return;
-  $('endingPause').hidden=true;$('endingLabel').textContent=id||'GAME OVER';$('endingLabel').hidden=false;$('endingMode').textContent=en?(playMode==='blind'?'Endless New Year’s Eve Mode (No Hints)':playMode==='short'?'Short mode · 27 bells':'Full mode · 108 bells'):(playMode==='blind'?'終わらない大晦日モード（ヒントなし）':playMode==='short'?'短編モード 27回':'完全モード 108回');if(playMode==='blind'&&id)$('endingLabel').textContent=id;$('endingMode').hidden=false;$('endingCaption').textContent=resultText(id)+(playMode==='blind'&&id?(en?' · Failures: ':'・失敗回数：')+state.loopFailures:'');$('endingCaption').hidden=false;
+  $('endingPause').hidden=true;$('endingLabel').textContent=id||'GAME OVER';$('endingLabel').hidden=false;$('endingMode').textContent=en?(playMode==='blind'?'Endless New Year’s Eve Mode (No Hints)':playMode==='short'?'Short mode · 27 bells':'Full mode · 108 bells'):(playMode==='blind'?'終わらない大晦日モード（ヒントなし）':playMode==='short'?'短編モード 27回':'完全モード 108回');if(playMode==='blind'&&id)$('endingLabel').textContent=id;$('endingMode').hidden=false;$('endingCaption').textContent=resultText(id)+(playMode==='blind'&&id?(en?' · Failures: ':'・失敗回数：')+state.loopFailures:'');$('endingCaption').hidden=false;$('endingScore').textContent=(en?'Score: ':'ポイント：')+state.score+' pt · '+(en?'Best clear: ':'最高クリア：')+bestScore()+' pt';$('endingScore').hidden=false;
   const showActions=()=>setTimeout(()=>{if(generation===g&&['complete','failed'].includes(state.phase))$('endingActions').hidden=false},id?3200:1600);
   if(id){const img=$('endingPhoto');img.src=END_PHOTOS[id];img.alt=en?'Family photograph':'家族写真';img.decode().then(()=>{if(generation===g){img.hidden=false;showActions()}}).catch(()=>{if(generation===g){$('endingPlaceholder').textContent=en?'The photograph could not be loaded.':'写真を読み込めませんでした。';$('endingPlaceholder').hidden=false;showActions()}})}else showActions();
  },id?Math.max(1400,activeBell*1000+300):1200)
@@ -1535,22 +1712,22 @@ function captureRoundCheckpoint(){roundCheckpoint={count:state.count,active:stat
 function retryCurrentBell(){if(playMode==='blind'){reset();return}if(state.phase!=='failed'||!roundCheckpoint||roundCheckpoint.count!==state.count)return;const cp=roundCheckpoint;generation++;stopSounds(soundOneshots);stopSounds(soundLoops);voiceCancel('retry current bell');closeEnding();closeTrophy();restoreAll();state.count=cp.count;state.active=cp.active.map(v=>({...v}));state.misses=cp.misses;state.missedAnomalyCount=cp.missedAnomalyCount;state.missedAnomalyKeys=cp.missedAnomalyKeys.slice();state.judged=cp.judged;state.runDiscovered=cp.runDiscovered.slice();state.previousRound=cp.previousRound.slice();state.seenNew=cp.seenNew.slice();state.pendingNew=cp.pendingNew.slice();state.pendingAchievements=cp.pendingAchievements.slice();state.lastJudgement=cp.lastJudgement?{...cp.lastJudgement}:null;state.ending=null;state.selected=[];state.found=[];state.phase='search';$('judgementPanel').hidden=true;overlay.classList.remove('dark');setStoryClock(state.count,true);for(const v of state.active){applyChange(v,v.kind==='gradual'?severityFactors[(v.severity||1)-1]:1);activeChanges.push(v)}dialogueLines=[];clueFiles=[];priorityFiles=[];voiceReplayAt=0;show('同じ鐘から再挑戦します。');ambientStart();dialogueStep(true);anomalySounds()}
 function returnToTitle(){if(atticOpen)atticExit();titleOpen=true;reset();stopSounds(soundOneshots);stopSounds(soundLoops);voiceCancel('title');titleScreen.hidden=false;titleInner.hidden=false;introPanel.hidden=true;document.body.classList.add('opening');document.body.classList.remove('attic-mode');yaw=-.95;pitch=-.065;zoom=1;view();startGame.focus({preventScroll:true})}
 function adjudicateBlind(){
- const correct=state.active.filter(v=>state.selected.includes(v.target)),missed=state.active.filter(v=>!state.selected.includes(v.target)),wrong=state.selected.filter(t=>!state.active.some(v=>v.target===t)),ok=!wrong.length&&(state.active.length===0?state.selected.length===0:correct.length>=1);
- if(!ok)state.loopFailures++;state.loopStreak=ok?state.loopStreak+1:0;state.judged++;state.found=correct.map(v=>v.id);
+ const correct=state.active.filter(v=>state.selected.includes(v.target)),missed=state.active.filter(v=>!state.selected.includes(v.target)),wrong=state.selected.filter(t=>!state.active.some(v=>v.target===t)),ok=!wrong.length&&missed.length===0&&correct.length===state.active.length;
+ if(!ok){state.loopFailures++;state.blindSeen=[];state.previousRound=[]}state.loopStreak=ok?state.loopStreak+1:0;awardPoints(correct,wrong,missed,true);state.judged++;state.found=correct.map(v=>v.id);
  for(const v of correct){if(!state.runDiscovered.includes(v.id))state.runDiscovered.push(v.id);if(!trophy.discovered.includes(v.id))trophy.discovered.push(v.id)}
- trophy.blind.best=Math.max(trophy.blind.best,state.loopStreak);const finished=state.loopStreak===10;if(finished)recordRunCompletion(blindEndingFor(state.loopFailures));persist();
+ trophy.blind.best=Math.max(trophy.blind.best,state.loopStreak);const finished=state.loopStreak===10;if(finished){recordRunCompletion(blindEndingFor(state.loopFailures));saveBestScore()}persist();
  state.lastJudgement={round:state.count,correct:state.found.slice(),missed:missed.map(v=>v.id),wrong:wrong.slice(),fatal:false};return {round:state.count,correct:[],missedCount:0,wrongCount:0,fatal:false,finished,unlocked:[],carry:[],blind:true,ok,streak:state.loopStreak,failures:state.loopFailures}
 }
 function adjudicate(){
  if(playMode==='blind')return adjudicateBlind();
  const before=allAchievementFlags(),correct=state.active.filter(v=>state.selected.includes(v.target)),missed=state.active.filter(v=>!state.selected.includes(v.target)),wrong=state.selected.filter(t=>!state.active.some(v=>v.target===t));
- if(missed.some(v=>v.kind==='fatal')){state.found=correct.map(v=>v.id);state.lastJudgement={round:state.count,correct:state.found.slice(),missed:missed.map(v=>v.id),wrong:wrong.slice(),fatal:true};return {round:state.count,correct,missedCount:missed.length,wrongCount:wrong.length,fatal:true,finished:false,unlocked:[],carry:[]}}
- state.found=correct.map(v=>v.id);state.misses+=missed.length+wrong.length;state.judged++;
+ if(missed.some(v=>v.kind==='fatal')){state.lastPoints=0;state.found=correct.map(v=>v.id);state.lastJudgement={round:state.count,correct:state.found.slice(),missed:missed.map(v=>v.id),wrong:wrong.slice(),fatal:true};return {round:state.count,correct,missedCount:missed.length,wrongCount:wrong.length,fatal:true,finished:false,unlocked:[],carry:[]}}
+ awardPoints(correct,wrong,missed);state.found=correct.map(v=>v.id);state.misses+=missed.length+wrong.length;state.judged++;
  for(const v of missed){const key=state.count+":"+v.id;if(!state.missedAnomalyKeys.includes(key)){state.missedAnomalyKeys.push(key);state.missedAnomalyCount++}}
  state.lastJudgement={round:state.count,correct:state.found.slice(),missed:missed.map(v=>v.id),wrong:wrong.slice(),fatal:missed.some(v=>v.kind==='fatal')};
  for(let v of correct){if(!state.runDiscovered.includes(v.id))state.runDiscovered.push(v.id);if(!trophy.discovered.includes(v.id))trophy.discovered.push(v.id)}
  const finished=state.count===runLimit()&&!missed.length&&!wrong.length;
- if(finished)recordRunCompletion(endingFor(state.missedAnomalyCount));
+ if(finished){recordRunCompletion(endingFor(state.missedAnomalyCount));saveBestScore()}
  const after=allAchievementFlags(),unlocked=[...new Set([...state.pendingAchievements,...after.flatMap((x,i)=>x&&!before[i]?[i]:[])])];state.pendingAchievements=[];persist();
  return {round:state.count,correct,missedCount:missed.length,wrongCount:wrong.length,fatal:state.lastJudgement.fatal,finished,unlocked,carry:missed.filter(v=>v.kind==='gradual').map(v=>({...v,severity:Math.min(3,(v.severity||1)+1)}))}
 }
@@ -1558,23 +1735,26 @@ const achievementNamesJA=['異変を初発見','異変30種発見','全異変'+a
 const achievementNamesEN=['First anomaly discovered','30 different anomalies','Discover all '+allTypeCount()+' types (legacy unlock retained)','Reach the 108th bell','END1','END2','END3','All seven achievements unlocked'];
 function presentJudgement(result){
  const en=lang==='en',g=++generation;state.phase='judging';r29GlobalMarker.hidden=true;overlay.classList.add('dark');btn.disabled=true;show('');
- const panel=$('judgementPanel'),list=$('judgementNames'),ach=$('judgementUnlock');
- if(result.blind){$('judgementHeading').textContent=en?(result.ok?'Correct':'Incorrect'):(result.ok?'正解':'不正解');$('judgementCount').textContent=(en?'Correct streak: ':'連続正解：')+result.streak+'/10';$('judgementWrong').textContent=result.ok?'':(en?'You return to the first bell.':'最初に戻されます。');list.replaceChildren();ach.hidden=true;panel.hidden=false;setTimeout(()=>{if(generation!==g||state.phase!=='judging')return;panel.hidden=true;if(result.finished){overlay.classList.remove('dark');finish();return}ring([])},2000);return}
+ const panel=$('judgementPanel'),list=$('judgementNames'),ach=$('judgementUnlock'),next=$('judgementNext');
+ const clean=result.blind?result.ok:!result.fatal&&!result.wrongCount&&!result.missedCount;
+ panel.dataset.result=clean?'correct':result.fatal?'fatal':'missed';
+ let advanceTimer;const advance=(callback,delay)=>{const go=()=>{if(generation!==g||state.phase!=='judging')return;clearTimeout(advanceTimer);next.onclick=null;callback()};next.onclick=go;advanceTimer=setTimeout(go,delay)};$('judgementPoints').textContent=(state.lastPoints>=0?'+':'')+state.lastPoints+' pt · '+(en?'Total: ':'合計：')+state.score+' pt';
+ if(result.blind){$('judgementHeading').textContent=en?(result.ok?'Correct':'Incorrect'):(result.ok?'正解':'不正解');$('judgementCount').textContent=(en?'Correct streak: ':'連続正解：')+result.streak+'/10';$('judgementWrong').textContent=result.ok?'':(en?'You return to the first bell.':'最初に戻されます。');list.replaceChildren();ach.hidden=true;panel.hidden=false;advance(()=>{panel.hidden=true;if(result.finished){overlay.classList.remove('dark');finish();return}ring([])},2700);return}
  $('judgementHeading').textContent=en?'Correct discoveries':'異変の判定';
  $('judgementCount').textContent=en?`Correct: ${result.correct.length} / ${result.correct.length+result.missedCount}`:`正解 ${result.correct.length} / ${result.correct.length+result.missedCount}`;
  $('judgementWrong').textContent=result.wrongCount?(en?'Incorrect selections: '+result.wrongCount:'誤選択 '+result.wrongCount+'箇所'):(en?'No incorrect selections':'誤選択なし');
- list.replaceChildren(...result.correct.map(v=>{const li=document.createElement('li');li.textContent=en?anomalyEnglish[v.id]:v.label;return li}));
+ list.replaceChildren(...result.correct.map(v=>{const li=document.createElement('li');li.textContent=(en?anomalyEnglish[v.id]:v.label)+(result.wrongCount||result.fatal?'':' · '+pointValue(v)+' pt');return li}));
  ach.textContent=result.unlocked.length?(en?'Achievement unlocked: ':'実績解除：')+result.unlocked.map(i=>(en?[...achievementNamesEN,...shortNamesEN]:[...achievementNamesJA,...shortNamesJA])[i]).join(en?' / ':'、'):'';ach.hidden=!result.unlocked.length;
  panel.hidden=false;
- setTimeout(()=>{if(generation!==g||state.phase!=='judging')return;panel.hidden=true;
+ advance(()=>{panel.hidden=true;
   if(result.fatal){fail('即アウト型の異変を見逃した。');return}
   if(result.finished){overlay.classList.remove('dark');finish();return}
   if(result.round===runLimit()){state.phase='search';overlay.classList.remove('dark');show('最終判定は未達。選択を見直してください。鐘は追加で鳴りません。');dialogueStep(false);return}
   ring(result.carry)
- },2000)
+ },Math.min(4300,2700+result.correct.length*450))
 }
 function makeRound(n,carry){
- if(playMode==='blind'){const next=buildBlindRound(state.loopAttempts,sessionSeed,state.previousRound);state.previousRound=next.map(v=>v.id);return next}
+ if(playMode==='blind'){const next=buildBlindRound(state.loopAttempts,sessionSeed,state.blindSeen);state.previousRound=next.map(v=>v.id);state.blindSeen.push(...state.previousRound);return next}
  if(playMode==='full'&&qaMode&&legacyFixture){const chosen=carry.slice(),used=new Set(chosen.map(v=>v.target));for(const v of roundFor(n)){if(chosen.length>=3)break;if(!used.has(v.target)&&chosen.every(w=>compatiblePair(v,w))){chosen.push({...v,severity:1});used.add(v.target)}}state.previousRound=chosen.map(v=>v.id);return chosen}
  const chosen=carry.filter(v=>v.kind==='gradual').slice(0,3),scheduled=roundFor(n),short=playMode==='short';
  for(const v of scheduled){if(short){if(!state.seenNew.includes(v.id)&&!state.pendingNew.includes(v.id))state.pendingNew.push(v.id)}else state.pendingNew.push(v.id)}
@@ -1593,13 +1773,18 @@ const ray=new THREE.Raycaster(),norm=new THREE.Vector2();
 let titleOpen=true,atticOpen=false,atticTapCount=0,atticIndex=0,atticNormal=false,atticLevel=2,atticVoiceAudio=null,atticSoundToken=0;
 const titleScreen=document.getElementById('titleScreen'),startGame=document.getElementById('startGame');
 const titleInner=document.getElementById('titleInner'),introPanel=document.getElementById('introPanel');
-function choosePlayMode(mode){if(!titleOpen||atticOpen)return;playMode=mode;atticTapCount=0;if(mode==='short')legacyFixture=false;sessionSeed=newSeed();cacheSeed=null;setStoryClock(0,true);localize();titleInner.hidden=true;introPanel.hidden=false;document.getElementById('beginGame').focus({preventScroll:true})}
+function choosePlayMode(mode){if(!titleOpen||atticOpen||!assetsReady)return;playMode=mode;atticTapCount=0;if(mode==='short')legacyFixture=false;sessionSeed=newSeed();cacheSeed=null;setStoryClock(0,true);localize();titleInner.hidden=true;introPanel.hidden=false;document.getElementById('beginGame').focus({preventScroll:true})}
 startGame.addEventListener('click',()=>choosePlayMode('full'));$('startShort').addEventListener('click',()=>choosePlayMode('short'));$('startBlind').addEventListener('click',()=>choosePlayMode('blind'));
 document.getElementById('introBack').addEventListener('click',()=>{introPanel.hidden=true;titleInner.hidden=false;startGame.focus({preventScroll:true})});
 document.getElementById('beginGame').addEventListener('click',()=>{if(!titleOpen||atticOpen)return;atticTapCount=0;titleOpen=false;introPanel.hidden=true;titleScreen.hidden=true;document.body.classList.remove('opening');view();updateMirrorReference();soundInit().then(ambientStart);dialogueStep(false);btn.focus({preventScroll:true})});
 const canvas=renderer.domElement, pointers=new Map();let yaw=-.95,pitch=-.065,zoom=1,gestureMoved=false,pinchDistance=0;
 function view(){camera.position.set(1.15,1.03,.25);camera.rotation.order='YXZ';camera.rotation.set(titleOpen&&!atticOpen?-.11:pitch,titleOpen&&!atticOpen?.40:-yaw,0);camera.fov=titleOpen&&!atticOpen?(innerWidth<700?91:80):(innerWidth<700?70:61)/zoom;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);updateMarkerView()}
 function adjustZoom(f){zoom=THREE.MathUtils.clamp(zoom*f,.72,2.75);view()}
+function canAdjustView(){return !titleOpen&&!atticOpen&&['ready','search'].includes(state.phase)}
+$('viewMinus').addEventListener('click',()=>{if(canAdjustView())adjustZoom(1/1.22)});
+$('viewPlus').addEventListener('click',()=>{if(canAdjustView())adjustZoom(1.22)});
+$('viewReset').addEventListener('click',()=>{if(canAdjustView()){yaw=-.95;pitch=-.065;zoom=1;view()}});
+$('clearSelection').addEventListener('click',()=>{if(state.phase!=='search'||titleOpen||atticOpen)return;state.selected=[];selectionPoints.clear();updateMarkers();r29GlobalMarker.hidden=true;dialogueSelectionRefresh();show('選択を取り消しました。')});
 function distance(){let a=[...pointers.values()];return a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}
 canvas.addEventListener('pointerdown',e=>{if((titleOpen&&!atticOpen)||['dark','lighting','judging'].includes(state.phase))return;if(e.pointerType==='mouse'&&e.button!==0)return;if(!pointers.size)gestureMoved=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});canvas.setPointerCapture(e.pointerId);if(pointers.size>1){gestureMoved=true;pinchDistance=distance()}});
 canvas.addEventListener('pointermove',e=>{let p=pointers.get(e.pointerId);if(!p)return;let dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(pointers.size===2){let d=distance();if(pinchDistance>0&&d>0)adjustZoom(d/pinchDistance);pinchDistance=d;gestureMoved=true;return}if(pointers.size!==1)return;if(Math.hypot(p.x-p.startX,p.y-p.startY)>(e.pointerType==='touch'?10:6))gestureMoved=true;if(gestureMoved){const speed=innerWidth<700?.0055:.0028;yaw-=(dx*speed/zoom);pitch=THREE.MathUtils.clamp(pitch+dy*speed/zoom,-1.22,1.10);view()}});
@@ -1658,7 +1843,7 @@ function atticExit(){if(!atticOpen)return;atticStopAudio();restoreAll();setStory
 document.querySelector('#titleInner h1').addEventListener('click',()=>{if(titleOpen&&!atticOpen&&!titleInner.hidden&&$('trophyPanel').hidden){atticTapCount++;if(atticTapCount===7)atticEnter()}});
 $('atticSelect').addEventListener('change',e=>atticChoose(Number(e.target.value)));$('atticPrev').addEventListener('click',()=>atticChoose(atticIndex-1));$('atticNext').addEventListener('click',()=>atticChoose(atticIndex+1));$('atticNormal').addEventListener('click',()=>{atticNormal=!atticNormal;atticRender()});$('atticSeverity').addEventListener('change',e=>{atticLevel=Number(e.target.value);atticNormal=false;atticRender()});$('atticSound').addEventListener('click',atticPlaySound);$('atticBack').addEventListener('click',atticExit);$('atticAim').addEventListener('click',atticAim);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&atticOpen)atticStopAudio()});document.addEventListener('keydown',e=>{if(atticOpen&&e.key==='Escape'){e.preventDefault();atticExit()}});
-function reset(){roundCheckpoint=null;stopSounds(soundOneshots);voiceCancel('retry');closeEnding();closeTrophy();spokenIndex=0;tvIndex=0;lastTvAt=-1;resetTalk();dialogueTick=0;dialogueLines=[];clueFiles=[];priorityFiles=[];voiceReplayAt=0;generation++;restoreAll();state.loopStreak=0;state.loopAttempts=0;state.loopFailures=0;state.count=0;setStoryClock(0,true);state.phase='ready';state.active=[];state.selected=[];state.found=[];state.misses=0;state.missedAnomalyCount=0;state.missedAnomalyKeys=[];state.ending=null;state.pendingAchievements=[];$('judgementPanel').hidden=true;state.previousRound=[];state.seenNew=[];state.pendingNew=[];if(!legacyFixture)sessionSeed=newSeed();state.runDiscovered=[];state.judged=0;state.lastJudgement=null;overlay.classList.remove('dark');show('最初の鐘が鳴る前に、この部屋と家族の様子をよく覚えましょう。');ambientStart();dialogueStep(false)}
+function reset(){state.score=0;state.scoredKeys=[];state.lastPoints=0;state.blindSeen=[];roundCheckpoint=null;stopSounds(soundOneshots);voiceCancel('retry');closeEnding();closeTrophy();spokenIndex=0;tvIndex=0;lastTvAt=-1;resetTalk();dialogueTick=0;dialogueLines=[];clueFiles=[];priorityFiles=[];voiceReplayAt=0;generation++;restoreAll();state.loopStreak=0;state.loopAttempts=0;state.loopFailures=0;state.count=0;setStoryClock(0,true);state.phase='ready';state.active=[];state.selected=[];state.found=[];state.misses=0;state.missedAnomalyCount=0;state.missedAnomalyKeys=[];state.ending=null;state.pendingAchievements=[];$('judgementPanel').hidden=true;state.previousRound=[];state.seenNew=[];state.pendingNew=[];if(!legacyFixture)sessionSeed=newSeed();state.runDiscovered=[];state.judged=0;state.lastJudgement=null;overlay.classList.remove('dark');show('最初の鐘が鳴る前に、この部屋と家族の様子をよく覚えましょう。');ambientStart();dialogueStep(false)}
 $('titleTrophy').addEventListener('click',openTrophy);$('endingTrophy').addEventListener('click',openTrophy);$('trophyBack').addEventListener('click',closeTrophy);retry.addEventListener('click',reset);$('endingRetry').addEventListener('click',reset);$('endingContinue').addEventListener('click',retryCurrentBell);$('endingTitle').addEventListener('click',returnToTitle);
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;view()}addEventListener('resize',resize);resize();localize();
 // No elapsed-time progression, countdown, time limit, or time-based failure in R3. Bell fade is display-only. Gradual rarity effects remain static candidates until owner clarifies progression.
@@ -1770,4 +1955,6 @@ function r33Update(t){
  case 'r32h10':for(const {q,k} of r32Eyes){q.scale.setScalar(k*(1.25+.35*tick))}break;
  }}
 }
-renderer.setAnimationLoop(t=>{r30Sync();r31Animate(t);r32Animate(t);updateRattle(t);updateTvR18(t);updateR18Room(t);updateR18Items(t);updateFamilyR19(t);updateFamilyR20(t);r33Update(t);renderer.render(scene,camera)});
+let r36FrameLast=0,r36FrameAverage=16.7,r36FrameCount=0,r36QualityAt=0,r36PixelRatio=Math.min(devicePixelRatio,innerWidth<700?1.65:2);
+function r36Performance(t){const dt=t-r36FrameLast;r36FrameLast=t;if(dt>3&&dt<140&&!document.hidden){r36FrameAverage=r36FrameAverage*.96+dt*.04;r36FrameCount++}if(r36FrameCount<180||t-r36QualityAt<3500)return;r36QualityAt=t;if(r36FrameAverage>34&&r36PixelRatio>1.05){r36PixelRatio=Math.max(1,r36PixelRatio-.15);renderer.setPixelRatio(r36PixelRatio)}}
+appReady=true;readyMaterials();renderer.setAnimationLoop(t=>{r36Performance(t);r30Sync();r31Animate(t);r32Animate(t);updateRattle(t);updateTvR18(t);updateR18Room(t);updateR18Items(t);updateFamilyR19(t);updateFamilyR20(t);r33Update(t);renderer.render(scene,camera)});
