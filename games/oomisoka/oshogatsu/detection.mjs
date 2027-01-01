@@ -1,5 +1,5 @@
 import {catalogue,targetLabels} from './detection-catalogue.mjs';
-import {buildShortPlan,buildFullPlan,buildBlindRound,judgeDetection,advanceBlind,eventOf} from './r4-rules.mjs';
+import {MODES,buildFullPlan,buildBlindRound,judgeDetection,advanceBlind,eventOf} from './r4-rules.mjs?v=R12';
 import {shrines,drawFortune} from './fortune.mjs';
 
 const $=id=>document.getElementById(id);
@@ -8,19 +8,19 @@ const catalogueEntry=id=>catalogue[id];
 const SCENE_NORMAL='observe';
 const SCENE_SHRINE='shrine';
 const RECORD_KEY='oshogatsu.detection.r4.record';
-const modes={short:27,full:108,blind:10};
+const modes=MODES;
 const el=(tag,txt='',cls='')=>{const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n};
 const newSeed=()=>{const x=new Uint32Array(1);try{crypto.getRandomValues(x);return x[0]}catch{return Date.now()>>>0}};
 const endFor=(mode,missed,failures)=>{
  const n=mode==='blind'?failures:Math.max(missed,failures);
- const thresholds=mode==='full'?[1,8,18,30]:[1,3,6,10];
+ const thresholds=mode==='full'?[1,4,8,14]:[1,3,6,10];
  return 'END'+(1+thresholds.filter(x=>n>=x).length);
 };
 export {endFor};
 
 export function initDetection({getRoom,getLanguage,onExit,onScene=()=>{},onPause=()=>{},onStop=()=>{}}){
  const tr=(ja,en)=>getLanguage()==='en'?en:ja;
- const state={active:false,attic:false,phase:'title',mode:'short',seed:0,round:null,roundIndex:0,rounds:[],blind:null,score:0,misses:0,missedKeys:new Set(),failures:0,selected:new Set(),galleryIndex:0,galleryNormal:false,fortunes:{},fortuneOpen:false};
+ const state={active:false,attic:false,phase:'title',mode:'full',seed:0,round:null,roundIndex:0,rounds:[],blind:null,score:0,misses:0,missedKeys:new Set(),failures:0,selected:new Set(),galleryIndex:0,galleryNormal:false,fortunes:{},fortuneOpen:false};
  const room=()=>getRoom();
  const labels=(id)=>{const raw=targetLabels[id];return Array.isArray(raw)?tr(raw[0],raw[1]):(raw&&typeof raw==='object'?tr(raw.ja??id,raw.en??id):id)};
  const name=(id)=>{const a=catalogueEntry(id);return a?tr(a.label,a.en):id};
@@ -46,10 +46,10 @@ export function initDetection({getRoom,getLanguage,onExit,onScene=()=>{},onPause
   const en=getLanguage()==='en';
   document.querySelector('#title .kicker').textContent=tr('正月・異変探しホラー','Japanese New Year anomaly horror');
   $('load').textContent=room()?tr('スマホ・PC対応','Designed for mobile and PC'):tr('この環境では3Dが利用できません。簡易観察モードで正月行事を遊べます。','3D is not available here. Traditional activities use simplified observation mode.');
-  const texts={detectShort:['短編モード','27回 · 異変数のヒントあり','Short mode','27 rounds · Anomaly count shown'],detectFull:['完全モード','108回 · 異変数のヒントあり','Full mode','108 rounds · Anomaly count shown'],detectBlind:['終わらないお正月','ヒントなし · 10回連続正解','Endless New Year','No hints · 10 consecutive correct rounds']};
+  const texts={detectFull:['通常モード','21回 · 異変数のヒントあり','Normal mode','21 observations · Anomaly count shown'],detectBlind:['終わらないお正月','ヒントなし · 9回連続正解','Endless New Year','No hints · 9 consecutive correct rounds']};
   for(const [id,arr] of Object.entries(texts)){$(id).replaceChildren(el('b',arr[en?2:0]),el('small',arr[en?3:1]));$(id).disabled=!room()}
   $('detectTitleModes').setAttribute('aria-label',tr('異変探し','Anomaly detection'));
-  $('legacyModesTitle').textContent=tr('正月行事モード（従来の遊び方）','Traditional activity modes (original gameplay)');
+  $('legacyModes').hidden=!!room();$('legacyModesTitle').textContent=tr('正月行事モード（従来の遊び方）','Traditional activity modes (original gameplay)');
   $('detectModeStatus').textContent=room()?tr('異変 '+IDS.length+'種類 · 時間制限なし','Anomalies: '+IDS.length+' · No time limit'):tr('異変探しは3D対応ブラウザで遊べます。正月行事モードは下から利用できます。','Detection requires a 3D-capable browser. Traditional activities remain available below.');
   $('detectZoomIn').setAttribute('aria-label',tr('拡大','Zoom in'));$('detectZoomOut').setAttribute('aria-label',tr('縮小','Zoom out'));$('detectResetView').setAttribute('aria-label',tr('視点リセット','Reset view'));
   $('detectScoreLabel').textContent=tr('ポイント：','Points: ');$('detectResetView').textContent=tr('視点を戻す','Reset view');$('detectExit').textContent=tr('戻る','Exit');
@@ -64,8 +64,8 @@ export function initDetection({getRoom,getLanguage,onExit,onScene=()=>{},onPause
  function tickProgress(){
   const max=modes[state.mode],current=state.mode==='blind'?state.blind.streak:state.roundIndex;
   $('detectProgressBar').style.width=Math.min(100,100*current/max)+'%';
-  if(state.phase==='baseline')$('detectProgressText').textContent=state.mode==='blind'?tr('連続正解 '+current+' / 10','Correct streak '+current+' / 10'):tr('観察 '+current+' / '+max,'Observation '+current+' / '+max);
-  else $('detectProgressText').textContent=state.mode==='blind'?tr('連続正解 '+current+' / 10','Consecutive correct '+current+' / 10'):tr('観察 '+(current+1)+' / '+max,'Observation '+(current+1)+' / '+max);
+  if(state.phase==='baseline')$('detectProgressText').textContent=state.mode==='blind'?tr('連続正解 '+current+' / '+max,'Correct streak '+current+' / '+max):tr('観察 '+current+' / '+max,'Observation '+current+' / '+max);
+  else $('detectProgressText').textContent=state.mode==='blind'?tr('連続正解 '+current+' / '+max,'Consecutive correct '+current+' / '+max):tr('観察 '+(current+1)+' / '+max,'Observation '+(current+1)+' / '+max);
   $('detectHeading').textContent=state.mode==='blind'?tr('終わらないお正月','Endless New Year'):tr('お正月','Oshogatsu');
  }
  function render(){
@@ -112,18 +112,19 @@ export function initDetection({getRoom,getLanguage,onExit,onScene=()=>{},onPause
   if(!room())return;
   state.mode=mode;state.seed=newSeed();state.fortunes={};state.fortuneOpen=false;state.score=0;state.misses=0;state.missedKeys.clear();state.failures=0;state.roundIndex=0;
   state.blind={streak:0,failures:0,seen:[],attempt:1,done:false};
-  try{state.rounds=mode==='short'?buildShortPlan(catalogue,state.seed):mode==='full'?buildFullPlan(catalogue,state.seed):[]}
+  try{state.rounds=mode==='full'?buildFullPlan(catalogue,state.seed):[]}
   catch(error){console.error(error);modal(tr('準備できませんでした','Unable to start'),[el('p',tr('異変の組合せを準備できませんでした。','An anomaly schedule could not be prepared.'))],[button(tr('戻る','Back'),close,true)]);return}
   state.active=true;state.attic=false;state.selected.clear();
   $('title').hidden=true;$('hud').hidden=true;$('fallback').hidden=true;$('detectHud').hidden=false;
   room().setPick(toggle);prepareRound(true);
  }
  function intro(mode){
-  const heading=mode==='blind'?tr('終わらないお正月','Endless New Year'):mode==='short'?tr('短編モード · 27回','Short mode · 27 rounds'):tr('完全モード · 108回','Full mode · 108 rounds');
+  const heading=mode==='blind'?tr('終わらないお正月','Endless New Year'):tr('通常モード · 21回','Normal mode · 21 observations');
   const rule=mode==='blind'
-   ?tr('異変は0〜2個。数のヒントはありません。10回連続で正解するとクリア。1回でも間違うと連続正解と得点は0に戻ります。','There are 0–2 anomalies per round, with no count hint. Win by answering 10 consecutive rounds correctly. Any error resets the streak and score to zero.')
+   ?tr('異変は0〜2個。数のヒントはありません。9回連続で正解するとクリア。1回でも間違うと連続正解と得点は0に戻ります。','There are 0–2 anomalies per round, with no count hint. Win by answering 9 consecutive rounds correctly. Any error resets the streak and score to zero.')
    :tr('異変は1〜3個。すべてタップして判定すると次へ。途中の見逃しはエンディングに影響します。最後の観察は全て正しく判定するまで再確認できます。','There are 1–3 anomalies. Tap them all and submit to move on. Missed anomalies affect the ending. The final observation must be judged correctly before the ending.');
-  modal(heading,[el('p',tr('日本の九州・中国地方などには、新年に三つの神社へ初詣する「三社参り」の風習があります。この物語では三が日に一社ずつ参拝します。','In parts of western Japan, especially Kyushu and Chugoku, people visit three shrines at New Year, a custom called sansha-mairi. In this story, you visit one shrine each day during the first three days.')),el('p',tr('毎日：朝の自宅 → 神社 → 夜の自宅\n1月1日　一社目・朝日神社\n1月2日　二社目・雪杜神社\n1月3日　三社目・深森神社','Each day: Home (morning) → shrine → home (night)\nJan 1: Asahi Shrine (first)\nJan 2: Yukimori Shrine (second)\nJan 3: Fukamori Shrine (third)')),el('p',tr('場所が変わったら正常な風景を覚える。各神社でおみくじを引けます（任意・異変ではありません）。暗転後の変化を選択して進む。日を追うごとに異変は激しくなります。','Memorize the normal scene whenever the location changes. Each shrine offers an optional ordinary fortune. Report changes after the screen fades. Anomalies grow more intense as the days pass.')),el('p',rule),el('p',tr('見回しはドラッグ、拡大・縮小は2本指（PCはホイール）。時間制限なし。周囲の壁・天井・真後ろも忘れずに。','Drag to look around, pinch or use the mouse wheel to zoom. No time limit. Check all around, including the ceiling and behind you.'))],[button(tr('戻る','Back'),close),button(tr('開始','Start'),()=>{close();start(mode)},true)]);
+  const schedule=mode==='blind'?tr('1日3回（朝・神社・夜）×3日＝9回。','3 observations per day (morning, shrine, evening) × 3 days = 9.'):tr('1日7回（朝2・神社3・夜2）×3日＝21回。','7 observations per day (2 morning, 3 shrine, 2 evening) × 3 days = 21.');
+  modal(heading,[el('p',schedule),el('p',tr('日本の九州・中国地方などには、新年に三つの神社へ初詣する「三社参り」の風習があります。この物語では三が日に一社ずつ参拝します。','In parts of western Japan, especially Kyushu and Chugoku, people visit three shrines at New Year, a custom called sansha-mairi. In this story, you visit one shrine each day during the first three days.')),el('p',tr('毎日：朝の自宅 → 神社 → 夜の自宅\n1月1日　一社目・朝日神社\n1月2日　二社目・雪杜神社\n1月3日　三社目・深森神社','Each day: Home (morning) → shrine → home (night)\nJan 1: Asahi Shrine (first)\nJan 2: Yukimori Shrine (second)\nJan 3: Fukamori Shrine (third)')),el('p',tr('場所が変わったら正常な風景を覚える。各神社でおみくじを引けます（任意・異変ではありません）。暗転後の変化を選択して進む。日を追うごとに異変は激しくなります。','Memorize the normal scene whenever the location changes. Each shrine offers an optional ordinary fortune. Report changes after the screen fades. Anomalies grow more intense as the days pass.')),el('p',rule),el('p',tr('見回しはドラッグ、拡大・縮小は2本指（PCはホイール）。時間制限なし。周囲の壁・天井・真後ろも忘れずに。','Drag to look around, pinch or use the mouse wheel to zoom. No time limit. Check all around, including the ceiling and behind you.'))],[button(tr('戻る','Back'),close),button(tr('開始','Start'),()=>{close();start(mode)},true)]);
  }
  function listedTargets(){
   // All available locations in this normal scene, not just active anomalies.
@@ -174,7 +175,7 @@ export function initDetection({getRoom,getLanguage,onExit,onScene=()=>{},onPause
    el('p',result.ok?tr('正解。','Correct.'):state.mode==='blind'?tr('不正解。最初に戻されます。','Incorrect. You return to the beginning.'):tr('不正解。','Incorrect.')),
    el('div','+'+result.points+' pt','read'),
   ];
-  if(state.mode==='blind')parts.push(el('p',result.ok?tr('連続正解：','Streak: ')+state.blind.streak+' / 10':tr('連続正解は0に戻りました。','Your streak has reset to zero.')));
+  if(state.mode==='blind')parts.push(el('p',result.ok?tr('連続正解：','Streak: ')+state.blind.streak+' / '+modes.blind:tr('連続正解は0に戻りました。','Your streak has reset to zero.')));
   // Gameplay feedback does not reveal the anomaly identities, missed counts or answer locations.
   const nextLabel=done?tr('結果を見る','View ending'):retryFinal?tr('もう一度確認する','Recheck observation'):state.mode==='blind'&&!result.ok?tr('最初から観察する','Restart streak'):tr('次の観察へ','Next observation');
   modal(result.ok?tr('正解','Correct'):tr('不正解','Incorrect'),parts,[button(nextLabel,()=>{
@@ -218,7 +219,7 @@ export function initDetection({getRoom,getLanguage,onExit,onScene=()=>{},onPause
   const now=Date.now();if(now-lastTap>2500)taps=0;lastTap=now;
   if(++taps>=7){taps=0;galleryOpen()}
  });
- $('detectShort').onclick=()=>intro('short');$('detectFull').onclick=()=>intro('full');$('detectBlind').onclick=()=>intro('blind');
+ $('detectFull').onclick=()=>intro('full');$('detectBlind').onclick=()=>intro('blind');
  $('detectZoomIn').onclick=()=>room()?.zoom(1.22);$('detectZoomOut').onclick=()=>room()?.zoom(1/1.22);$('detectResetView').onclick=()=>room()?.resetView();
  $('detectExit').onclick=askExit;$('detectFortune').onclick=openFortune;$('detectNext').onclick=adjudicate;$('detectReportList').onclick=reportList;
  $('detectClear').onclick=()=>{if(state.phase==='observe'){state.selected.clear();render()}};

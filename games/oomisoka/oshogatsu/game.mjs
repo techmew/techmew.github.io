@@ -41,9 +41,9 @@ try{const c=document.createElement('canvas');if(!c.getContext('webgl2'))throw Er
 
 // R4 detection is a separate screen/controller. Legacy rule engine and saves stay unchanged.
 try {
- const {initDetection}=await import('./detection.mjs?v=R10-en-audit');
+ const {initDetection}=await import('./detection.mjs?v=R12');
  initDetection({getRoom:()=>room,getLanguage:()=>lang,onExit:()=>{room?.setPick(toggle);title()},onScene:(outside)=>showFamilyAudio(document.querySelector('#detectHud .bottom'),outside),onPause:()=>familyAudio.pause(false),onStop:hideFamilyAudio});
 } catch(e) {
- console.warn('Oshogatsu detection module unavailable:',e);
+ console.warn('Oshogatsu detection module unavailable:',e); $('legacyModes').hidden=false;
  $('detectModeStatus').textContent=t('異変探しを読み込めません。正月行事モードは遊べます。','Detection could not load. The traditional activity modes remain available.');
 }
