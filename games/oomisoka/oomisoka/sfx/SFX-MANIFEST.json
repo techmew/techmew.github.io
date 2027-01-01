@@ -1,0 +1,103 @@
+{
+  "sources": [
+    {
+      "output": "shoji-slide.mp3",
+      "source": "https://commons.wikimedia.org/wiki/File:Sliding_door_of_veranda_opening.ogg",
+      "author": "ezwa",
+      "license": "PD-author",
+      "changes": "trim/NL/HP-LP/fade"
+    },
+    {
+      "output": "clock-tick.mp3",
+      "source": "https://commons.wikimedia.org/wiki/File:Alarm_clock_ticking.ogg",
+      "author": "ezwa",
+      "license": "PD-author",
+      "changes": "trim/NL/HP-LP/fade"
+    },
+    {
+      "output": "wood-creak.mp3",
+      "source": "https://commons.wikimedia.org/wiki/File:Creaky_wooden_casket.ogg",
+      "author": "stephan",
+      "license": "PD-author",
+      "changes": "normalize/HP-LP/fade"
+    },
+    {
+      "output": "wood-knock.mp3",
+      "source": "https://commons.wikimedia.org/wiki/File:Knocking_on_wood_or_door.ogg",
+      "author": "stephan",
+      "license": "PD-author",
+      "changes": "trim/NL/HP-LP/fade"
+    },
+    {
+      "output": "tv-static.mp3",
+      "source": "original procedural sound effect",
+      "author": "HimanekoGames/Micro",
+      "license": "original",
+      "changes": "analog-style bandlimited noise, 60Hz hum, dropout bursts; no TV recording or music"
+    },
+    {
+      "output": "tv-room-hum.mp3",
+      "source": "original procedural sound effect",
+      "author": "HimanekoGames/Micro",
+      "license": "original",
+      "changes": "quiet hum and bandlimited noise; not a genuine TV program recording"
+    },
+    {
+      "output": "room-rumble.mp3",
+      "source": "original procedural sound effect",
+      "author": "HimanekoGames/Micro",
+      "license": "original",
+      "changes": "low air/structural vibration"
+    },
+    {
+      "output": "door-rattle.mp3",
+      "source": "Original procedural foley, seed 19931231; bandpass noise, damped metal and wood latch clacks, no external source/music",
+      "author": "HimanekoGames / original procedural production",
+      "license": "Original game asset",
+      "changes": "Original 1.85s synthesis, MP3 96k encoding"
+    }
+  ],
+  "files": [
+    {
+      "path": "clock-tick.mp3",
+      "size": 68380,
+      "sha256": "00afef50e2791525e02f9f70571753d175a357ebb798fbc5801eff325561a476"
+    },
+    {
+      "path": "room-rumble.mp3",
+      "size": 34839,
+      "sha256": "32042334206bb929d7942e4a8d4afbf1b7ee4c60d67848033904c9d2bb3275a5"
+    },
+    {
+      "path": "shoji-slide.mp3",
+      "size": 46750,
+      "sha256": "d147d7cd74c2d3bb7b53a0d86b675c9321a505884dea1477bc6aff3a2575a2a5"
+    },
+    {
+      "path": "tv-room-hum.mp3",
+      "size": 73082,
+      "sha256": "523130acea76f7a9ddc16318ba6db487ca01ada84e2eaddf4e3823cb7e06ad23"
+    },
+    {
+      "path": "tv-static.mp3",
+      "size": 49258,
+      "sha256": "8cacc202620cf69b8ef9aab58776404498b6559fd39bd0d5c746d8f30ed56fec"
+    },
+    {
+      "path": "wood-creak.mp3",
+      "size": 17911,
+      "sha256": "78f86fc158d7be3767fa83fec6517edeb33fac46b754b443a66b0cfdcd871a31"
+    },
+    {
+      "path": "wood-knock.mp3",
+      "size": 15404,
+      "sha256": "f3b16137c7d7e4683d7fbbaf67a5d639f1601ada7d043038fda46e2c4d84b313"
+    },
+    {
+      "size": 22927,
+      "sha256": "77f6cfaf555bc2afa2c5f63341987e05c2cb55e60a3d843cf416923f4bead7a6",
+      "duration": 1.880816,
+      "path": "door-rattle.mp3"
+    }
+  ]
+}
