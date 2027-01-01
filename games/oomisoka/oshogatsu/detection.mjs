@@ -60,7 +60,7 @@ export function initDetection({getRoom,getLanguage,onExit,onScene=()=>{},onPause
  }
  function roundLabel(r){const date=tr('1月'+r.day+'日','Jan '+r.day);return date+' · '+(r.event===SCENE_SHRINE?tr(['一','二','三'][r.day-1]+'社目 '+shrines[r.day-1].ja,'Shrine '+r.day+' · '+shrines[r.day-1].en):tr(r.phase==='morning'?'朝・自宅':'夜・帰宅',r.phase==='morning'?'Morning · Home':'Evening · Home'))}
  function currentPlanRound(){if(state.mode!=='blind')return state.rounds[state.roundIndex];return buildBlindRound(catalogue,state.blind.attempt,state.seed,state.blind.seen,state.blind.streak)}
- function viewRound(r,ids){room().showRound(r.event,r.day,r.hour,ids,{detection:true});onScene(r.event===SCENE_SHRINE)}
+ function viewRound(r,ids){room().showRound(r.event,r.day,r.hour,ids,{detection:true});onScene(r.event===SCENE_SHRINE,r)}
  function tickProgress(){
   const max=modes[state.mode],current=state.mode==='blind'?state.blind.streak:state.roundIndex;
   $('detectProgressBar').style.width=Math.min(100,100*current/max)+'%';
@@ -179,7 +179,7 @@ export function initDetection({getRoom,getLanguage,onExit,onScene=()=>{},onPause
   // Gameplay feedback does not reveal the anomaly identities, missed counts or answer locations.
   const nextLabel=done?tr('結果を見る','View ending'):retryFinal?tr('もう一度確認する','Recheck observation'):state.mode==='blind'&&!result.ok?tr('最初から観察する','Restart streak'):tr('次の観察へ','Next observation');
   modal(result.ok?tr('正解','Correct'):tr('不正解','Incorrect'),parts,[button(nextLabel,()=>{
-   close();if(done){finish();return}if(retryFinal){state.phase='observe';onScene(state.round.event===SCENE_SHRINE);render();return}if(state.mode!=='blind')state.roundIndex++;
+   close();if(done){finish();return}if(retryFinal){state.phase='observe';onScene(state.round.event===SCENE_SHRINE,state.round);render();return}if(state.mode!=='blind')state.roundIndex++;
    prepareRound(state.mode==='blind'&&!result.ok,previousScene,previousDay,previousHour);
   },true)]);
  }

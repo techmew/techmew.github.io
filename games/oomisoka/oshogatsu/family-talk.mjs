@@ -1,4 +1,5 @@
-import {voiceManifest} from './family-voice-manifest.mjs?v=R13';
+import {voiceManifest} from './family-voice-manifest.mjs?v=R14'
+import {authoredScenes} from './family-authored-r14.mjs?v=R14';
 // Original bilingual dialogue; coherent topic plus seven independently varied turns.
 // 12 * 8^7 = 25,165,824 possible complete exchanges, not that many prerecorded utterances.
 const topics=[
@@ -32,20 +33,38 @@ export function buildExchange(index){
  const fill=text=>text.replaceAll('{topic}',topic[0]).replaceAll('{kana}',topic[1]).replaceAll('{en}',topic[2]).replaceAll('{reply}',topic[3]).replaceAll('{engreply}',topic[4]);
  return slots.map(slot=>{const variant=slot.variants[value%slot.variants.length];value=Math.floor(value/slot.variants.length);return {speaker:slot.who,name:names[slot.who],ja:fill(variant[0]),kana:fill(variant[1]),en:fill(variant[2])}});
 }
+
+export const authoredDialogueCount=authoredScenes.length;
+export function createDialoguePicker(random=Math.random){
+ let used=new Set(),last=-1,oldLast=-1,cycle=0;
+ return {choose(day,phase){
+  const indices=authoredScenes.map((x,i)=>i).filter(i=>authoredScenes[i].phase===phase);
+  const exact=indices.filter(i=>authoredScenes[i].day===day);
+  // Only correct day and place; reset local pool after all authored topics have played.
+  let pool=exact.filter(i=>!used.has(i)&&i!==last);
+  if(!pool.length && phase!=='shrine' && exact.length && cycle%4===0){
+   let i=Math.floor(random()*dialogueCount);if(i===oldLast)i=(i+1)%dialogueCount;oldLast=i;cycle++;return {topic:'legacy-'+i,exchange:buildExchange(i),authored:false};
+  }
+  if(!pool.length){for(const i of exact)used.delete(i);pool=exact.filter(i=>i!==last)}
+  if(!pool.length)pool=authoredScenes.map((x,i)=>i).filter(i=>i!==last);
+  const i=pool[Math.floor(random()*pool.length)];used.add(i);last=i;cycle++;return {topic:authoredScenes[i].topic,exchange:authoredScenes[i].lines,authored:true};
+ },reset(){used.clear();last=-1;oldLast=-1;cycle=0}};
+}
+
 // Four baked speaker recordings, matching Oomisoka's existing family cast.
 // Never fall back to a single operating-system voice if playback is unavailable.
 export function createFamilyAudio({element,getLanguage}){
  const music=new Audio('./newyear-original.mp3');music.loop=true;music.volume=.18;music.preload='auto';
- const voices=new Map(),buffers=new Map();let ctx=null,source=null,timer,active=false,muted=false,lastIndex=-1,exchange=[],line=0,token=0;
+ const voices=new Map(),buffers=new Map();let ctx=null,source=null,timer,active=false,muted=false,exchange=[],line=0,token=0,currentDay=1,currentPhase='morning';const picker=createDialoguePicker();
  const Context=window.AudioContext||window.webkitAudioContext;
  const clips=voiceManifest.lines;
  function context(){if(!Context)return null;try{if(!ctx)ctx=new Context();if(ctx.state==='suspended')ctx.resume().catch(()=>{});return ctx}catch{return null}}
  function interrupt(){token++;clearTimeout(timer);if(source){try{source.stop()}catch{}try{source.disconnect()}catch{}source=null}}
  function pack(role){
-  if(!voices.has(role)){const p=fetch('./'+voiceManifest.packs[role].file+'?v=R13').then(r=>{if(!r.ok)throw Error('Voice load '+r.status);return r.arrayBuffer()}).then(b=>{if(b.byteLength!==voiceManifest.packs[role].bytes)throw Error('Voice data mismatch');return b});voices.set(role,p);p.catch(()=>{if(voices.get(role)===p)voices.delete(role)})}
+  if(!voices.has(role)){if(voices.size>=8)voices.delete(voices.keys().next().value);const p=fetch('./'+voiceManifest.packs[role].file+'?v=R14').then(r=>{if(!r.ok)throw Error('Voice load '+r.status);return r.arrayBuffer()}).then(b=>{if(b.byteLength!==voiceManifest.packs[role].bytes)throw Error('Voice data mismatch');return b});voices.set(role,p);p.catch(()=>{if(voices.get(role)===p)voices.delete(role)})}
   return voices.get(role);
  }
- function preload(){for(const role of Object.keys(voiceManifest.packs))pack(role).catch(()=>{})}
+ function preload(){for(const s of exchange.slice(line,line+2)){const a=clips[s.speaker+'|'+s.kana];if(a)pack(a[4]||s.speaker).catch(()=>{})}}
  function schedule(id,ms){if(id===token&&active&&!document.hidden)timer=setTimeout(tick,ms)}
  async function play(lineData,id){
   const row=clips[lineData.speaker+'|'+lineData.kana],fallback=Math.max(3700,lineData.kana.length*150+650);
@@ -53,7 +72,7 @@ export function createFamilyAudio({element,getLanguage}){
   const c=context();if(!c){schedule(id,fallback);return}
   try{
    const key=lineData.speaker+'|'+lineData.kana;let buffer=buffers.get(key);
-   if(!buffer){const data=await Promise.race([pack(lineData.speaker),new Promise((_,reject)=>setTimeout(()=>reject(Error('Voice load timeout')),12000))]);if(id!==token||!active||muted)return;buffer=await c.decodeAudioData(data.slice(row[0],row[0]+row[1]));if(buffers.size>=24)buffers.delete(buffers.keys().next().value);buffers.set(key,buffer)}
+   if(!buffer){const data=await Promise.race([pack(row[4]||lineData.speaker),new Promise((_,reject)=>setTimeout(()=>reject(Error('Voice load timeout')),12000))]);if(id!==token||!active||muted)return;buffer=await c.decodeAudioData(data.slice(row[0],row[0]+row[1]));if(buffers.size>=24)buffers.delete(buffers.keys().next().value);buffers.set(key,buffer)}
    if(id!==token||!active||muted||document.hidden)return;
    if(c.state!=='running'){schedule(id,fallback);return}
    const clip=c.createBufferSource(),gain=c.createGain();clip.buffer=buffer;gain.gain.value=.85;clip.connect(gain);gain.connect(c.destination);source=clip;
@@ -62,17 +81,16 @@ export function createFamilyAudio({element,getLanguage}){
   }catch(e){if(id===token)schedule(id,fallback)}
  }
  function tick(){if(!active||document.hidden)return;interrupt();const id=token;
-  if(!exchange.length||line>=exchange.length){let r=new Uint32Array(1);try{crypto.getRandomValues(r)}catch{r[0]=Date.now()};let i=r[0]%dialogueCount;if(i===lastIndex)i=(i+1)%dialogueCount;lastIndex=i;exchange=buildExchange(i);line=0}
+  if(!exchange.length||line>=exchange.length){const next=picker.choose(currentDay,currentPhase);exchange=next.exchange;line=0;if(getLanguage()!=='en')preload()}
   const s=exchange[line++],eng=getLanguage()==='en';element.textContent=s.name[eng?1:0]+(eng?': ':'：')+(eng?s.en:s.ja);element.hidden=false;
-  if(eng||muted){schedule(id,Math.max(3700,(eng?s.en.length*83:s.kana.length*163)+1050));return}play(s,id);
+  if(eng||muted){schedule(id,Math.max(3700,(eng?s.en.length*83:s.kana.length*163)+1050));return}preload();play(s,id);
  }
- function activate(outside=false){if(outside){pause(true);return}if(!muted){music.play().catch(()=>{});if(getLanguage()!=='en')context()}if(active)return;active=true;if(getLanguage()!=='en')preload();tick()}
+ function activate(outside=false,round=null){const day=Math.max(1,Math.min(3,Number(round?.day)||1));const phase=outside?'shrine':(round?.phase==='evening'||Number(round?.hour)>=18?'evening':'morning');if(day!==currentDay||phase!==currentPhase){interrupt();exchange=[];line=0;active=false;currentDay=day;currentPhase=phase}if(outside)music.pause();else if(!muted)music.play().catch(()=>{});if(!muted&&getLanguage()!=='en')context();if(active)return;active=true;tick()}
  function pause(stopMusic=false){active=false;interrupt();element.hidden=true;if(stopMusic)music.pause()}
- function toggle(){muted=!muted;music.muted=muted;if(muted){interrupt();if(active)tick()}else if(active){music.play().catch(()=>{});if(getLanguage()!=='en'){context();preload()}tick()}return muted}
- function stop(){pause(true);music.currentTime=0;exchange=[];line=0}
+ function toggle(){muted=!muted;music.muted=muted;if(muted){interrupt();if(active)tick()}else if(active){if(currentPhase!=='shrine')music.play().catch(()=>{});if(getLanguage()!=='en'){context();preload()}tick()}return muted}
+ function stop(){pause(true);music.currentTime=0;exchange=[];line=0;picker.reset()}
  document.addEventListener('pointerdown',()=>{if(active&&!muted&&getLanguage()!=='en')context()},{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){interrupt();music.pause()}else if(active){if(!muted)music.play().catch(()=>{});tick()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){interrupt();music.pause()}else if(active){if(!muted&&currentPhase!=='shrine')music.play().catch(()=>{});tick()}});
  window.addEventListener('pagehide',stop);
- if(getLanguage()!=='en')preload();
  return {activate,pause,stop,toggle,get muted(){return muted}};
 }
